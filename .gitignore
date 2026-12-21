@@ -1,0 +1,29 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+node_modules/
+dist/
+.wrangler/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+local.properties
+
+# Secrets - never commit
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+.dev.vars
+*.pem
+backup-key*.txt
