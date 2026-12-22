@@ -78,4 +78,7 @@
     <string name="profile_gotra_hint">Helps the Panditji with the sankalp</string>
     <string name="profile_gotra_error">Write at least 2 letters, or leave it empty.</string>
     <string name="profile_fill_all">Please fill the fields marked in red.</string>
+    <string name="profile_skip">Skip for now</string>
+    <string name="profile_skip_role_needed">Choose Devotee or Panditji first, then you can skip.</string>
+    <string name="profile_skip_note">By skipping you accept the consent above. Fill in your details later from Profile.</string>
 </resources>

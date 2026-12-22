@@ -79,4 +79,7 @@
     <string name="profile_gotra_hint">संकल्पक समय पंडित जीक काज अबैत अछि</string>
     <string name="profile_gotra_error">कमसँ कम 2 अक्षर लिखू, वा खाली छोड़ि दिअ।</string>
     <string name="profile_fill_all">लाल रंगबला खाना भरू।</string>
+    <string name="profile_skip">एखन छोड़ू</string>
+    <string name="profile_skip_role_needed">पहिने भक्त वा पंडितजी चुनू, तखन छोड़ि सकैत छी।</string>
+    <string name="profile_skip_note">छोड़ला पर ऊपर देल सहमति मानल जाएत। विवरण बाद मे प्रोफाइल सँ भरू।</string>
 </resources>

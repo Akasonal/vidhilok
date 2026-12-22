@@ -69,15 +69,17 @@ data class ConsentDto(
 data class RegisterRequest(
     val role: String,
     val language: String,
-    val name: String,
-    val city: String,
-    val phone: String,
-    val gender: String,
-    @SerialName("birth_year") val birthYear: Int,
-    @SerialName("native_place") val nativePlace: String,
+    val name: String? = null,
+    val city: String? = null,
+    val phone: String? = null,
+    val gender: String? = null,
+    @SerialName("birth_year") val birthYear: Int? = null,
+    @SerialName("native_place") val nativePlace: String? = null,
     val gotra: String? = null,
     val profession: String? = null,
     val consent: ConsentDto,
+    /** "Skip for now": only role, language and consent are needed; the details sent are still saved. */
+    @SerialName("skip_details") val skipDetails: Boolean? = null,
 )
 
 /** Only the fields that are set (non-null) are sent and changed. An empty [gotra] clears it. */

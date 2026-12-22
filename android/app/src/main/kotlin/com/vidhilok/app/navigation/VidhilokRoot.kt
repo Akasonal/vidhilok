@@ -134,14 +134,15 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
             LaunchedEffect(account) {
                 when {
                     account is AccountStatus.NotRegistered -> nav.navigate(Routes.PROFILE_NEW) { popUpTo(0) }
-                    account is AccountStatus.Registered && !account.account.complete ->
+                    // Incomplete profiles are asked for the rest, unless the person tapped "Skip for now".
+                    account is AccountStatus.Registered && !account.account.complete && !vm.detailsSkipped ->
                         nav.navigate(Routes.PROFILE_COMPLETE) { popUpTo(0) }
                 }
             }
             val signOut = { vm.signOut { nav.navigate(Routes.WELCOME) { popUpTo(0) } } }
             when (account) {
                 null, is AccountStatus.NotRegistered -> HomeLoading()
-                is AccountStatus.Registered -> if (!account.account.complete) {
+                is AccountStatus.Registered -> if (!account.account.complete && !vm.detailsSkipped) {
                     HomeLoading()
                 } else {
                     MainScreen(
@@ -233,6 +234,7 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 save = save,
                 onLoadCities = vm::loadCities,
                 onSave = { input, role, consent -> vm.saveProfile(input, currentLanguageTag() ?: "mai", role, consent) },
+                onSkip = { input, role, consent -> vm.skipDetails(input, currentLanguageTag() ?: "mai", role, consent) },
                 onSaved = {
                     vm.consumeSaved()
                     nav.navigate(Routes.HOME) { popUpTo(0) }
@@ -274,6 +276,8 @@ private fun ProfileEditRoute(vm: OnboardingViewModel, nav: NavHostController, co
             if (complete) nav.navigate(Routes.HOME) { popUpTo(0) } else nav.popBackStack()
         },
         onBack = if (complete) null else ({ nav.popBackStack() }),
+        // Only when the app asks for missing details; editing from the profile tab has Back instead.
+        onSkip = if (complete) ({ _, _, _ -> vm.skipDetails(null, currentLanguageTag() ?: "mai") }) else null,
     )
 }
 

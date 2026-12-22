@@ -107,7 +107,17 @@ interface AccountGateway {
     suspend fun me(): AccountStatus
     /** null if the list could not be loaded. */
     suspend fun cities(): List<City>?
-    suspend fun register(role: Role, language: String, consent: ConsentChoices, profile: ProfileInput): SaveResult
+    /**
+     * Creates the account. With [skipDetails] ("Skip for now") blank or missing details are left out
+     * and filled in later from the profile.
+     */
+    suspend fun register(
+        role: Role,
+        language: String,
+        consent: ConsentChoices,
+        profile: ProfileInput,
+        skipDetails: Boolean = false,
+    ): SaveResult
     /** Changes only what is given: a profile, a language, or both. */
     suspend fun update(profile: ProfileInput? = null, language: String? = null): SaveResult
 }

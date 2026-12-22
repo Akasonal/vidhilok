@@ -163,6 +163,9 @@ account.get('/v1/me', requireLogin, async (c) => {
 
 /**
  * Create the Vidhilok account in one step: role, consent and the full profile.
+ * With `skip_details: true` (the "Skip for now" button) only role, language and consent are needed:
+ * any details sent are still checked and saved, the name falls back to the Google name, and the
+ * account stays `complete: false` until the person fills in the rest from their profile.
  * The user row and every consent record are written together or not at all.
  */
 account.post('/v1/register', requireLogin, async (c) => {
@@ -170,15 +173,16 @@ account.post('/v1/register', requireLogin, async (c) => {
   const body = await c.req.json<Record<string, unknown>>().catch(() => null);
   if (!body) return c.json({ error: 'invalid_body' }, 400);
 
-  const name = cleanText(body.name, 2, 60);
-  const city = findCity(body.city);
+  const skip = body.skip_details === true;
+  const name = cleanText(body.name, 2, 60) ?? (skip ? cleanText(fb.name, 2, 60) : null);
+  const city = 'city' in body || !skip ? findCity(body.city) : null;
   const role = body.role;
   const language = body.language;
   const consent = (body.consent ?? {}) as Record<string, unknown>;
   const noticeVersion = typeof consent.notice_version === 'string' ? consent.notice_version.slice(0, 20) : '';
 
-  if (!name) return c.json({ error: 'invalid_name' }, 400);
-  if (!city) return c.json({ error: 'invalid_city' }, 400);
+  if (!name && !skip) return c.json({ error: 'invalid_name' }, 400);
+  if (!city && (!skip || 'city' in body)) return c.json({ error: 'invalid_city' }, 400);
   if (!oneOf(ROLES, role)) return c.json({ error: 'invalid_role' }, 400);
   if (!oneOf(LANGUAGES, language)) return c.json({ error: 'invalid_language' }, 400);
   if (!noticeVersion) return c.json({ error: 'consent_required' }, 400);
@@ -186,15 +190,17 @@ account.post('/v1/register', requireLogin, async (c) => {
   const extras = readExtras(body);
   if ('error' in extras) return c.json({ error: extras.error }, 400);
   const { phone, gender, birthYear, nativePlace, gotra } = extras.values;
-  if (!phone) return c.json({ error: 'invalid_phone' }, 400);
-  if (!gender) return c.json({ error: 'invalid_gender' }, 400);
-  if (!birthYear) return c.json({ error: 'invalid_birth_year' }, 400);
-  if (!nativePlace) return c.json({ error: 'invalid_native_place' }, 400);
-  const minor = isMinor(birthYear);
+  if (!skip) {
+    if (!phone) return c.json({ error: 'invalid_phone' }, 400);
+    if (!gender) return c.json({ error: 'invalid_gender' }, 400);
+    if (!birthYear) return c.json({ error: 'invalid_birth_year' }, 400);
+    if (!nativePlace) return c.json({ error: 'invalid_native_place' }, 400);
+  }
+  const minor = birthYear ? isMinor(birthYear) : false;
   if (role === 'panditji' && minor) return c.json({ error: 'panditji_must_be_adult' }, 400);
 
   const key = await phoneKey(c.env.PHONE_KEY);
-  if (!key) return c.json({ error: 'phone_key_missing' }, 503);
+  if (!key && phone) return c.json({ error: 'phone_key_missing' }, 503);
 
   const professionConsent = role === 'devotee' && consent.profession_analytics === true;
   const profession = professionConsent && oneOf(PROFESSIONS, body.profession) ? body.profession : null;
@@ -218,7 +224,7 @@ account.post('/v1/register', requireLogin, async (c) => {
   const consentInsert = db.prepare(
     'INSERT INTO consents (id, user_id, purpose, granted, notice_version, at) VALUES (?, ?, ?, ?, ?, ?)',
   );
-  const phoneEnc = await encryptPhone(key, phone);
+  const phoneEnc = phone && key ? await encryptPhone(key, phone) : null;
   try {
     await db.batch([
       db
@@ -229,8 +235,8 @@ account.post('/v1/register', requireLogin, async (c) => {
                    json_object('name', ?, 'gender', ?, 'native_place', ?, 'gotra', ?), ?, ?)`,
         )
         .bind(
-          userId, fb.uid, role, status, language, city.id, city.tier, phoneEnc, birthYear, minor ? 1 : 0,
-          profession, name, gender, nativePlace, gotra ?? null, now, now,
+          userId, fb.uid, role, status, language, city?.id ?? null, city?.tier ?? null, phoneEnc, birthYear ?? null,
+          minor ? 1 : 0, profession, name ?? null, gender ?? null, nativePlace ?? null, gotra ?? null, now, now,
         ),
       ...purposes.map(([purpose, granted]) =>
         consentInsert.bind(newId(), userId, purpose, granted ? 1 : 0, noticeVersion, now),

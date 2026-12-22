@@ -117,6 +117,35 @@ class OnboardingViewModel(
         }
     }
 
+    /**
+     * True once the person tapped "Skip for now" on the details screen. Home then opens even though
+     * the profile is incomplete. Only for this run of the app: next time the details are asked again,
+     * with Skip still offered.
+     */
+    var detailsSkipped: Boolean = false
+        private set
+
+    /** "Skip for now" on the details screen. New people still get an account (role and consent are
+     *  needed; whatever details they filled correctly are saved). Existing accounts just go Home. */
+    fun skipDetails(profile: ProfileInput?, appLanguage: String, role: Role? = null, consent: ConsentChoices? = null) {
+        detailsSkipped = true
+        if (role == null || consent == null || profile == null) {
+            _save.value = SaveUiState.Saved
+            return
+        }
+        if (_save.value == SaveUiState.Saving) return
+        _save.value = SaveUiState.Saving
+        viewModelScope.launch {
+            val result = gateway.register(role, appLanguage, consent, profile, skipDetails = true)
+            _save.value = if (result is SaveResult.Saved) {
+                _welcome.value = WelcomeUiState.Ready(auth.displayName, AccountStatus.Registered(result.account))
+                SaveUiState.Saved
+            } else {
+                SaveUiState.Error(result)
+            }
+        }
+    }
+
     fun consumeSaved() {
         if (_save.value == SaveUiState.Saved) _save.value = SaveUiState.Idle
     }

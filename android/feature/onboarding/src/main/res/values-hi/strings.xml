@@ -78,4 +78,7 @@
     <string name="profile_gotra_hint">संकल्प के समय पंडित जी के काम आता है</string>
     <string name="profile_gotra_error">कम से कम 2 अक्षर लिखें, या खाली छोड़ दें।</string>
     <string name="profile_fill_all">लाल रंग वाले खाने भरें।</string>
+    <string name="profile_skip">अभी छोड़ें</string>
+    <string name="profile_skip_role_needed">पहले भक्त या पंडितजी चुनें, फिर छोड़ सकते हैं।</string>
+    <string name="profile_skip_note">छोड़ने पर ऊपर दी गई सहमति मान ली जाएगी। विवरण बाद में प्रोफ़ाइल से भरें।</string>
 </resources>

@@ -55,16 +55,19 @@ class ApiAccountGateway(
         language: String,
         consent: ConsentChoices,
         profile: ProfileInput,
+        skipDetails: Boolean,
     ): SaveResult = save {
+        // When skipping, blank details are not sent at all, so the server does not reject them.
+        fun String.orSkip(): String? = if (skipDetails) ifBlank { null } else this
         val request = RegisterRequest(
             role = role.name.lowercase(),
             language = language,
-            name = profile.name,
-            city = profile.cityId,
-            phone = profile.phone,
-            gender = profile.gender.orEmpty(),
-            birthYear = profile.birthYear ?: 0,
-            nativePlace = profile.nativePlace,
+            name = profile.name.orSkip(),
+            city = profile.cityId.orSkip(),
+            phone = profile.phone.orSkip(),
+            gender = if (skipDetails) profile.gender else profile.gender.orEmpty(),
+            birthYear = if (skipDetails) profile.birthYear else profile.birthYear ?: 0,
+            nativePlace = profile.nativePlace.orSkip(),
             gotra = profile.gotra.ifBlank { null },
             profession = profile.profession,
             consent = ConsentDto(
@@ -74,6 +77,7 @@ class ApiAccountGateway(
                 noticeVersion = consent.noticeVersion,
                 acceptedAt = consent.acceptedAtMillis,
             ),
+            skipDetails = if (skipDetails) true else null,
         )
         try {
             withToken { api.register(it, request) }
