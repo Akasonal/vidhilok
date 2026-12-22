@@ -145,6 +145,20 @@ BOOKS = {
         ],
         "kinds": ["shloka", "shloka", "shloka"],
     },
+    "shiv-chalisa": {
+        "title": {"mai": "श्री शिव चालीसा", "hi": "श्री शिव चालीसा", "en": "Shri Shiv Chalisa"},
+        "source": "Ayodhyadas (traditional; public domain). Typed from the page images of a PDF supplied by Akhil Anand, "
+                  "22 Dec 2026; missing words and two half-lines restored to the standard reading, spelling slips fixed "
+                  "(all listed in the text file). Hindi meaning written by Vidhilok, to be checked.",
+        "checked_by": None,
+        "sort_order": 10,
+        "chapters": [
+            {"mai": "आरम्भ दोहा", "hi": "आरंभ दोहा", "en": "Opening doha"},
+            {"mai": "चौपाई", "hi": "चौपाई", "en": "Chaupai"},
+            {"mai": "समापन दोहा", "hi": "समापन दोहा", "en": "Closing doha"},
+        ],
+        "kinds": ["doha", "chaupai", "doha"],
+    },
     "shiv-stuti": {
         "title": {"mai": "श्री शिव स्तुति", "hi": "श्री शिव स्तुति", "en": "Shri Shiv Stuti"},
         "source": "Popular Hindi bhajan 'Ashutosh Shashank Shekhar' (author not known). Typed from a PDF page (India TV) "
