@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">होम</string>
+    <string name="tab_panchang">पंचांग</string>
+    <string name="tab_bookings">बुकिंग</string>
+    <string name="tab_library">ग्रंथालय</string>
+    <string name="tab_profile">प्रोफ़ाइल</string>
+    <string name="greeting">प्रणाम</string>
+    <string name="greeting_named">प्रणाम, %1$s</string>
+    <string name="date_line">%1$s, %2$d %3$s</string>
+    <string name="help_title">कौन-सी पूजा करें, कैसे करें — उलझन है?</string>
+    <string name="help_body">सत्यापित पंडितजी से बात करें। यह निःशुल्क है, और बुकिंग का कोई दबाव नहीं।</string>
+    <string name="help_action">पंडितजी से पूछें — निःशुल्क</string>
+    <string name="section_need_panditji">जब पंडितजी चाहिए</string>
+    <string name="service_home_puja">घर पर पंडितजी</string>
+    <string name="service_home_puja_line">संस्कार, कथा, पाठ और शांति — पूरा दाम पहले</string>
+    <string name="service_consult">पंडितजी से पूछें</string>
+    <string name="service_consult_line">कौन-सी पूजा, कैसे — निःशुल्क सलाह</string>
+    <string name="service_group_puja">सामूहिक पूजा</string>
+    <string name="service_group_puja_line">त्योहारों पर पूजा में जुड़ें, संकल्प में आपका नाम</string>
+    <string name="service_brahman_bhoj">ब्राह्मण भोज</string>
+    <string name="service_brahman_bhoj_line">श्राद्ध, बरसी और अन्य अवसरों के लिए</string>
+    <string name="badge_soon">जल्द</string>
+    <string name="opening_soon_message">यह अगले अपडेट में खुलेगा।</string>
+    <string name="not_in_city_short">पूजा बुकिंग अभी बिहार और दिल्ली NCR में है।</string>
+    <string name="coming_title">पंचांग, त्योहार और धर्मग्रंथ</string>
+    <string name="coming_body">सावधानी से तैयार हो रहे हैं। जल्द यहीं दिखेंगे।</string>
+    <string name="panchang_soon">आपके शहर के लिए तिथि, सूर्योदय, सूर्यास्त और त्योहार तैयार हो रहे हैं।</string>
+    <string name="library_soon">धर्मग्रंथ, कथा और मंत्र आपकी भाषा में अर्थ के साथ तैयार हो रहे हैं।</string>
+    <string name="see_pujas">पूजाएँ और दाम देखें</string>
+    <string name="bookings_empty_title">अभी कोई बुकिंग नहीं</string>
+    <string name="bookings_empty_body">बुकिंग अगले अपडेट में खुलेगी। अभी आप हर पूजा और उसका पूरा दाम देख सकते हैं।</string>
+    <string name="bookings_empty_panditji">सत्यापन के बाद परिवारों की बुकिंग यहाँ दिखेंगी।</string>
+    <string name="panditji_pending_title">पंडितजी खाता</string>
+    <string name="panditji_pending_body">सत्यापन बाकी है: फ़ोटो, आधार और एक छोटी ज्ञान-वार्ता। हमारी टीम आपसे संपर्क करेगी।</string>
+    <string name="panditji_active_body">आप सत्यापित हैं। बुकिंग आपको यहीं मिलेंगी।</string>
+    <string name="role_devotee">भक्त</string>
+    <string name="role_panditji">पंडितजी</string>
+    <string name="edit_profile">प्रोफ़ाइल बदलें</string>
+    <string name="change_language">भाषा</string>
+    <string name="sign_out">साइन आउट</string>
+    <string name="app_version">विधिलोक %1$s</string>
+    <string name="please_wait">कृपया प्रतीक्षा करें…</string>
+    <string name="no_network_title">इंटरनेट नहीं है</string>
+    <string name="no_network_body">इंटरनेट कनेक्शन देखें और फिर कोशिश करें।</string>
+    <string name="error_title">कुछ गड़बड़ हुई</string>
+    <string name="error_body">थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="retry">फिर कोशिश करें</string>
+    <string name="back">वापस</string>
+    <string name="duration_minutes">%1$d मिनट</string>
+    <string name="duration_one_hour">1 घंटा</string>
+    <string name="duration_hours">%1$s घंटे</string>
+    <string name="size_small">छोटी पूजा</string>
+    <string name="size_large">बड़ी पूजा</string>
+    <string name="filter_all">सभी</string>
+    <string name="pujas_promise">आपके घर सत्यापित पंडितजी। पूरा दाम, पहले ही।</string>
+    <string name="search_pujas">पूजा खोजें</string>
+    <string name="prices_for_city">%1$s के दाम</string>
+    <string name="no_match">कोई पूजा नहीं मिली। दूसरा शब्द आज़माएँ।</string>
+    <string name="token_short">टोकन %1$s</string>
+    <string name="not_in_city_title">आपके शहर में अभी नहीं</string>
+    <string name="not_in_city_body">पूजा बुकिंग अभी बिहार और दिल्ली NCR में है। पंचांग और धर्मग्रंथ हर जगह चलेंगे।</string>
+    <string name="verified_line">केवल सत्यापित पंडितजी: फ़ोटो, आधार और ज्ञान की जाँच</string>
+    <string name="what_happens">क्या होगा</string>
+    <string name="step_1">आप तारीख़ और जगह चुनकर अनुरोध भेजते हैं। हम पंडितजी तय करते हैं और उनका नाम, फ़ोटो और परंपरा दिखाते हैं। 24 घंटे में कोई तय न हो सके तो पूरा टोकन वापस।</string>
+    <string name="step_2">पंडितजी समय पर आते हैं और विधि से पूजा कराते हैं, आपकी भाषा में समझाते हुए।</string>
+    <string name="step_3">बाकी रकम पूजा के दिन, शुरू होने से पहले विधिलोक पर दें। नकद मोलभाव नहीं।</string>
+    <string name="bill_title">पूरा दाम — कुछ छिपा नहीं</string>
+    <string name="bill_dakshina">दक्षिणा</string>
+    <string name="bill_dakshina_note">विधिलोक का सेवा शुल्क शामिल। कोई और शुल्क नहीं।</string>
+    <string name="bill_kit">सामग्री किट</string>
+    <string name="bill_total">कुल</string>
+    <string name="bill_now">अभी दें</string>
+    <string name="bill_now_note">टोकन — कुल का हिस्सा, अनुरोध भेजते समय</string>
+    <string name="bill_later">पूजा के दिन</string>
+    <string name="bill_later_note">पूजा शुरू होने से पहले</string>
+    <string name="cancel_rule">निःशुल्क रद्द %1$s। उसके बाद टोकन पंडितजी को जाता है, उनके रोके गए समय के लिए।</string>
+    <string name="cancel_small">एक दिन पहले तक</string>
+    <string name="cancel_large">3 दिन पहले तक</string>
+    <string name="request_soon">बुकिंग जल्द खुलेगी</string>
+    <string name="request_soon_note">अगले अपडेट में आप यहीं से अनुरोध भेज सकेंगे।</string>
+    <string-array name="weekday_names">
+        <item>सोमवार</item>
+        <item>मंगलवार</item>
+        <item>बुधवार</item>
+        <item>गुरुवार</item>
+        <item>शुक्रवार</item>
+        <item>शनिवार</item>
+        <item>रविवार</item>
+    </string-array>
+    <string-array name="month_names">
+        <item>जनवरी</item>
+        <item>फ़रवरी</item>
+        <item>मार्च</item>
+        <item>अप्रैल</item>
+        <item>मई</item>
+        <item>जून</item>
+        <item>जुलाई</item>
+        <item>अगस्त</item>
+        <item>सितंबर</item>
+        <item>अक्टूबर</item>
+        <item>नवंबर</item>
+        <item>दिसंबर</item>
+    </string-array>
+</resources>

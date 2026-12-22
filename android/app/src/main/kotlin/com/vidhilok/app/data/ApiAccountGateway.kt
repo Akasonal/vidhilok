@@ -123,6 +123,7 @@ class ApiAccountGateway(
         language = language,
         name = name,
         cityId = city,
+        cityTier = cityTier,
         profession = profession,
     )
 }

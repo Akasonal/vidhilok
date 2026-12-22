@@ -1,7 +1,17 @@
 package com.vidhilok.feature.onboarding
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +48,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role as SemanticsRole
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.vidhilok.core.designsystem.ArghyaScene
+import com.vidhilok.core.designsystem.Aripan
+import com.vidhilok.core.designsystem.AripanFloor
+import com.vidhilok.core.designsystem.AripanRule
+import com.vidhilok.core.designsystem.OPENING_FULL_SECONDS
+import com.vidhilok.core.designsystem.Tattva
+import com.vidhilok.core.designsystem.Vidhilok
 import com.vidhilok.core.designsystem.ChoiceCard
 import com.vidhilok.core.designsystem.PrimaryButton
 import com.vidhilok.core.designsystem.VidhilokColors
@@ -46,42 +61,98 @@ import kotlinx.coroutines.delay
 
 // ───────────────────────── Opening screen ─────────────────────────
 
+/**
+ * The opening: an aripan is drawn on the earth floor, the five elements awaken around it,
+ * the diya is lit, then the name appears (Design System section 6).
+ *
+ * @param full the whole ~4 s drawing (first open). Otherwise a short version (< 1 s).
+ * @param reduceMotion show the finished picture without movement.
+ */
 @Composable
-fun SplashScreen(onFinished: () -> Unit, animate: Boolean = true) {
-    val progress = remember { Animatable(if (animate) 0f else 1f) }
+fun SplashScreen(onFinished: () -> Unit, full: Boolean, reduceMotion: Boolean) {
+    val haptics = LocalHapticFeedback.current
+    val startAt = if (full && !reduceMotion) 0f else OPENING_FULL_SECONDS
+    val clock = remember { Animatable(startAt) }
+    var finished by remember { mutableStateOf(false) }
+    val finish = { if (!finished) { finished = true; onFinished() } }
+
     LaunchedEffect(Unit) {
-        if (animate) progress.animateTo(1f, tween(durationMillis = 1400, easing = FastOutSlowInEasing))
-        delay(250)
-        onFinished()
+        if (full && !reduceMotion) {
+            var buzzed = false
+            clock.animateTo(OPENING_FULL_SECONDS, tween((OPENING_FULL_SECONDS * 1000).toInt(), easing = LinearEasing)) {
+                if (!buzzed && value >= 3.0f) {
+                    buzzed = true
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+            }
+            delay(700)
+        } else {
+            delay(if (reduceMotion) 1200 else 800)
+        }
+        finish()
     }
-    SplashContent(progress.value)
+
+    val flicker = if (reduceMotion) {
+        0f
+    } else {
+        val transition = rememberInfiniteTransition(label = "diya")
+        transition.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "flicker").value
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = finish),
+    ) {
+        SplashContent(t = clock.value, flicker = flicker, showSkipHint = full && !reduceMotion)
+    }
 }
 
-/** Static content of the opening screen at a given animation progress (also used by previews and tests). */
+/** The opening at time [t] seconds (also used by previews and tests). */
 @Composable
-fun SplashContent(progress: Float) {
-    Box(Modifier.fillMaxSize().background(VidhilokColors.Ink)) {
-        ArghyaScene(
-            progress = progress,
-            modifier = Modifier.fillMaxSize(),
-            description = stringResource(R.string.splash_scene_description),
-        )
+fun SplashContent(t: Float, flicker: Float = 0f, showSkipHint: Boolean = false) {
+    Box(Modifier.fillMaxSize()) {
+        AripanFloor(t, Modifier.fillMaxSize(), centerYFraction = 0.40f)
         Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .safeDrawingPadding()
-                .padding(start = 24.dp, end = 24.dp, bottom = 64.dp),
+            Modifier.fillMaxSize().safeDrawingPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("विधिलोक", style = MaterialTheme.typography.displaySmall, color = VidhilokColors.Cream)
-            Text("Vidhilok", style = MaterialTheme.typography.titleMedium, color = VidhilokColors.Turmeric)
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(R.string.tagline),
-                style = MaterialTheme.typography.titleMedium,
-                color = VidhilokColors.Cream,
-                textAlign = TextAlign.Center,
+            Spacer(Modifier.weight(0.6f))
+            Aripan(
+                t = t,
+                flicker = flicker,
+                modifier = Modifier.fillMaxWidth(0.92f).aspectRatio(1f),
+                description = stringResource(R.string.splash_scene_description),
             )
+            val words = ((t - 3.6f) / 0.6f).coerceIn(0f, 1f)
+            Column(
+                Modifier.padding(horizontal = 24.dp).alpha(words),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    stringResource(R.string.brand_name),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = VidhilokColors.GoldLight,
+                )
+                Spacer(Modifier.height(6.dp))
+                AripanRule(color = VidhilokColors.Gold)
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    stringResource(R.string.tagline),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = VidhilokColors.Rice,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            if (showSkipHint) {
+                Text(
+                    stringResource(R.string.splash_skip_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = VidhilokColors.Rice.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(bottom = 20.dp),
+                )
+            }
         }
     }
 }
@@ -108,7 +179,8 @@ private fun OnboardingScaffold(
                 .padding(horizontal = 24.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = Vidhilok.palette.ink)
+            AripanRule()
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -169,12 +241,14 @@ fun RoleScreen(initial: Role?, onContinue: (Role) -> Unit) {
         ChoiceCard(
             title = stringResource(R.string.role_devotee),
             subtitle = stringResource(R.string.role_devotee_desc),
+            tattva = Tattva.JAL,
             selected = selected == Role.DEVOTEE,
             onClick = { selected = Role.DEVOTEE },
         )
         ChoiceCard(
             title = stringResource(R.string.role_panditji),
             subtitle = stringResource(R.string.role_panditji_desc),
+            tattva = Tattva.AGNI,
             selected = selected == Role.PANDITJI,
             onClick = { selected = Role.PANDITJI },
         )
@@ -243,7 +317,7 @@ fun ConsentScreen(role: Role, onAccept: (ConsentChoices) -> Unit) {
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    Text(text, style = MaterialTheme.typography.titleMedium, color = Vidhilok.palette.agni.deep)
 }
 
 @Composable

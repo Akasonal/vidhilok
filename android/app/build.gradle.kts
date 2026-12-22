@@ -14,8 +14,8 @@ android {
         applicationId = "com.vidhilok.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         buildConfigField("String", "API_BASE_URL", "\"https://vidhilok-api.vidhilok-server.workers.dev\"")
     }
 
@@ -47,6 +47,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:network"))
     implementation(project(":feature:onboarding"))
+    implementation(project(":feature:home"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)

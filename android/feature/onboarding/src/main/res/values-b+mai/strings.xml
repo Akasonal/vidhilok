@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Maithili. To be reviewed by the admin before release (PRD D-19). -->
 <resources>
+    <string name="brand_name">विधिलोक</string>
+    <string name="splash_skip_hint">छोड़बाक लेल छुबू</string>
     <string name="tagline">विधि सँ, श्रद्धा सँ</string>
     <string name="promise_line">सही दाम, भरोसेमंद पंडितजी</string>
-    <string name="splash_scene_description">मिथिलाक मंदिर पर भोर: एक भक्त उगैत सूर्यकेँ अर्घ्य दऽ रहल छथि</string>
+    <string name="splash_scene_description">धरती पर अरिपन बनैत अछि, ओकर चारूकात पाँच तत्व अबैत अछि आ दीप जरैत अछि</string>
 
     <string name="role_title">अहाँ विधिलोकक उपयोग कोना करब?</string>
     <string name="role_devotee">भक्तक रूपमे जुड़ू</string>

@@ -25,6 +25,7 @@ Vidhilok uses **Cloudflare D1** (SQLite databases run by Cloudflare). There are 
 Each database can grow to 500 MB on the free plan. Location: Asia-Pacific. Only the API can reach them (no public address, no password).
 
 **Also used (not D1):**
+
 - **KV cache** (`CACHE`): service switches per city, cached price lists, health ping.
 - **Firebase Authentication**: Google sign-in accounts. Our database keeps only the Firebase user id (`firebase_uid`), not passwords.
 - **Google Drive** (private folder): encrypted backups; Panditji documents if any are ever needed (only a file id would be kept in D1).

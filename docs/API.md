@@ -133,6 +133,7 @@ Request:
 ```
 
 Rules:
+
 - Name: 2–60 characters, trimmed. City: an id from `/v1/cities`.
 - Devotee → status `active`. Panditji → status `pending` (verification needed), and must be adult.
 - Profession is saved only for a devotee who agreed to `profession_analytics`; otherwise ignored.

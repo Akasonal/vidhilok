@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — design concept v2 (Aripan + Pancha Tattva)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --akash:#232B47; --akash-t:#E6E8F0;
+    --vayu:#5E7C78;  --vayu-t:#E5EDEA;
+    --agni:#9E3B24;  --agni-t:#F5E2D8;
+    --jal:#23616A;   --jal-t:#DDEBEA;
+    --prithvi:#7E5734; --prithvi-t:#EFE3D2;
+    --geru:#4A2219;  --rice:#F3EAD8;
+    --gold:#B48A36;  --gold-l:#D9BF7E;
+    --ivory:#F8F3EA; --paper:#FFFCF6; --ink:#231C18; --muted:#6B5E55; --line:#E6DAC6;
+    --serif:'Tiro Devanagari Hindi', serif; --body:'Mukta', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:var(--body); color:var(--ink); background:#E9E1D3; }
+  .wrap { max-width:1420px; margin:auto; padding:0 44px; }
+  header.top { background: var(--geru); color:var(--rice); padding:46px 0 40px; position:relative; overflow:hidden; }
+  header.top::after { content:""; position:absolute; left:0; right:0; bottom:0; height:10px;
+    background: radial-gradient(circle, var(--rice) 2.2px, transparent 2.6px) 0 50%/16px 10px repeat-x; opacity:.8; }
+  header.top h1 { font-family:var(--serif); font-weight:400; font-size:40px; margin:0; color:var(--gold-l); }
+  header.top p { font-size:18px; max-width:880px; margin:8px 0 0; color:#EADBC2; }
+  h2 { font-family:var(--serif); font-weight:400; font-size:30px; color:var(--agni); margin:44px 0 4px; }
+  .lead { color:var(--muted); font-size:17px; max-width:940px; margin:0 0 20px; }
+  .tag { font:13px var(--body); background:var(--gold-l); color:#4E3A10; padding:2px 10px; border-radius:99px; vertical-align:middle; margin-left:8px; }
+
+  /* ---------- phones ---------- */
+  .row { display:flex; gap:34px; flex-wrap:wrap; align-items:flex-start; }
+  .pw { text-align:center; }
+  .pw > h3 { font-family:var(--serif); font-weight:400; font-size:21px; margin:12px 0 2px; }
+  .pw > p { margin:0 auto; color:var(--muted); font-size:14.5px; max-width:310px; }
+  .phone { width:310px; height:650px; border-radius:44px; background:#141110; padding:10px; box-shadow:0 22px 50px rgba(40,22,10,.28); }
+  .scr { width:100%; height:100%; border-radius:35px; overflow:hidden; position:relative; text-align:left; background:var(--ivory); }
+  button.rp { margin-top:10px; font:14px var(--body); border:1px solid var(--line); background:var(--paper); border-radius:99px; padding:5px 16px; cursor:pointer; }
+
+  /* ---------- opening (Aripan) ---------- */
+  .floor { background:
+      radial-gradient(circle at 50% 42%, rgba(255,190,120,0) 0, transparent 60%),
+      radial-gradient(ellipse at 50% 45%, #6A3122 0%, #4A2219 48%, #2A120C 100%); }
+  .floor .grain { position:absolute; inset:0; opacity:.22; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.9'/></svg>"); }
+  .floor svg.arip { position:absolute; left:50%; top:41%; width:290px; transform:translate(-50%,-50%); overflow:visible; }
+  .draw { fill:none; stroke:var(--rice); stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; animation:draw var(--d,1s) var(--s,0s) ease-in-out forwards; }
+  @keyframes draw { to { stroke-dashoffset:0 } }
+  .dots { fill:none; stroke:var(--rice); stroke-linecap:round; opacity:0; animation:appear .6s var(--s,0s) forwards; }
+  @keyframes appear { to { opacity:1 } }
+  .tattva { opacity:0; transform-box:fill-box; transform-origin:center; animation:tattva .8s var(--s) cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes tattva { 0% { opacity:0; transform:scale(.4) } 60% { opacity:1; transform:scale(1.15) } 100% { opacity:1; transform:scale(1) } }
+  .halo { opacity:0; animation:halo 1.4s var(--s) ease-out forwards; }
+  @keyframes halo { 0% { opacity:0 } 40% { opacity:.9 } 100% { opacity:.35 } }
+  .diya-flame { transform-box:fill-box; transform-origin:50% 100%; opacity:0; animation:lit .6s var(--s) ease-out forwards, flick 1.5s calc(var(--s) + .6s) ease-in-out infinite; }
+  @keyframes lit { from { opacity:0; transform:scale(.1) } to { opacity:1; transform:scale(1) } }
+  @keyframes flick { 0%,100% { transform:scale(1) } 50% { transform:scale(1.07,.95) rotate(2deg) } }
+  .lightfill { position:absolute; left:50%; top:41%; width:40px; height:40px; border-radius:50%; transform:translate(-50%,-50%) scale(0);
+    background:radial-gradient(circle, rgba(255,200,120,.55), rgba(255,170,90,.15) 45%, transparent 70%); animation:fill 1.6s 3.15s ease-out forwards; }
+  @keyframes fill { to { transform:translate(-50%,-50%) scale(13) } }
+  .brand { position:absolute; left:0; right:0; top:73%; text-align:center; opacity:0; animation:rise .9s 3.6s ease-out forwards; }
+  @keyframes rise { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:none } }
+  .brand .nm { font-family:'Cormorant Garamond', serif; font-weight:600; font-size:44px; letter-spacing:3px; color:var(--gold-l); line-height:1; }
+  .brand .rule { width:120px; height:8px; margin:10px auto 8px; background:radial-gradient(circle, var(--gold-l) 1.6px, transparent 2px) 0 50%/12px 8px repeat-x; }
+  .brand .tl { color:#EADBC2; font-size:15px; letter-spacing:.3px; }
+  .skip { position:absolute; right:18px; top:18px; font-size:12px; color:#CDB89A; opacity:.7; }
+
+  .timeline { flex:1; min-width:340px; max-width:560px; }
+  .timeline ol { padding-left:0; list-style:none; margin:0; counter-reset:t; }
+  .timeline li { position:relative; padding:10px 0 10px 64px; border-bottom:1px dashed var(--line); font-size:16px; }
+  .timeline li b { font-family:var(--serif); font-weight:400; font-size:18px; }
+  .timeline li .t { position:absolute; left:0; top:12px; font-size:13px; color:#fff; background:var(--geru); border-radius:99px; padding:1px 9px; }
+  .timeline .sym { display:inline-block; width:22px; text-align:center; font-weight:600; }
+
+  /* ---------- tattva system ---------- */
+  .tgrid { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; }
+  .tc { background:var(--paper); border-radius:26px; overflow:hidden; border:1px solid var(--line); }
+  .tc .hd { padding:18px 18px 14px; color:#fff; display:flex; align-items:center; gap:12px; }
+  .tc .hd svg { width:46px; height:46px; flex:none; }
+  .tc .hd b { font-family:var(--serif); font-weight:400; font-size:24px; display:block; line-height:1.1; }
+  .tc .hd small { font-size:13px; opacity:.85; }
+  .tc .tint { height:18px; }
+  .tc .bd { padding:12px 18px 16px; font-size:14px; color:var(--muted); }
+  .tc .bd strong { color:var(--ink); font-weight:600; }
+
+  /* ---------- app UI ---------- */
+  .app { height:100%; display:flex; flex-direction:column; background:var(--ivory); }
+  .app .sc { flex:1; overflow-y:auto; overflow-x:hidden; }
+  .app .sc::-webkit-scrollbar { display:none; }
+  .sky { background:linear-gradient(160deg, #232B47 0%, #2E2F52 60%, #43344F 100%); color:#F2EBDD; padding:16px 18px 20px; position:relative; border-radius:0 0 30px 30px; }
+  .sky::after { content:""; position:absolute; left:22px; right:22px; bottom:8px; height:6px;
+    background:radial-gradient(circle, var(--gold-l) 1.4px, transparent 1.8px) 0 50%/11px 6px repeat-x; opacity:.55; }
+  .hrow { display:flex; justify-content:space-between; align-items:center; }
+  .greet { font-family:var(--serif); font-size:21px; color:#F6EEDF; }
+  .mark { width:34px; height:34px; }
+  .bell { width:34px; height:34px; border-radius:50%; border:1px solid rgba(217,191,126,.45); display:grid; place-items:center; }
+  .pstrip { margin-top:10px; display:flex; gap:10px; align-items:center; }
+  .pstrip .tithi { font-family:var(--serif); font-size:17px; color:var(--gold-l); }
+  .pstrip small { color:#CFC6D8; font-size:12.5px; display:block; }
+  .pstrip .sun { margin-left:auto; white-space:nowrap; flex:none; text-align:right; font-size:12px; color:#CFC6D8; line-height:1.35; }
+  .heroq { margin:-2px 16px 0; position:relative; top:14px; background:var(--paper); border-radius:26px; padding:16px; border:1px solid var(--line); box-shadow:0 10px 24px rgba(40,25,15,.10); }
+  .heroq .k { font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:var(--vayu); font-weight:600; display:flex; align-items:center; gap:6px; }
+  .heroq h4 { font-family:var(--serif); font-weight:400; font-size:19px; margin:6px 0 4px; line-height:1.3; }
+  .heroq p { margin:0 0 12px; font-size:13.5px; color:var(--muted); line-height:1.4; }
+  .btn { display:inline-flex; align-items:center; gap:8px; background:var(--agni); color:#FFF6EE; border-radius:99px; padding:8px 16px; font-size:14px; font-weight:500; }
+  .btn.ghost { background:transparent; color:var(--agni); border:1px solid var(--agni); }
+  .sh { display:flex; justify-content:space-between; align-items:baseline; padding:30px 18px 8px; }
+  .sh b { font-family:var(--serif); font-weight:400; font-size:18px; }
+  .sh a { font-size:13px; color:var(--agni); white-space:nowrap; margin-left:10px; }
+  .sh2 { padding-top:16px; }
+  .hs { display:flex; gap:12px; overflow-x:auto; padding:2px 16px 8px; scroll-snap-type:x mandatory; cursor:grab; }
+  .hs::-webkit-scrollbar { display:none; }
+  .fest { flex:0 0 240px; border-radius:24px; background:var(--paper); border:1px solid var(--line); padding:14px; scroll-snap-align:start; position:relative; overflow:hidden; }
+  .fest .date { display:flex; gap:10px; align-items:center; }
+  .fest .dd { width:50px; height:56px; border-radius:16px; background:var(--jal-t); color:var(--jal); text-align:center; line-height:1; padding-top:8px; }
+  .fest .dd b { font-family:var(--serif); font-weight:400; font-size:24px; display:block; }
+  .fest .dd small { font-size:11px; }
+  .fest h5 { font-family:var(--serif); font-weight:400; font-size:17px; margin:0; line-height:1.2; }
+  .fest .mt { font-size:12px; color:var(--jal); }
+  .fest p { font-size:13px; color:var(--muted); margin:10px 0 10px; line-height:1.4; }
+  .fest .acts { display:flex; gap:8px; }
+  .fest .acts span { font-size:12.5px; border-radius:99px; padding:4px 12px; border:1px solid var(--line); }
+  .fest .acts span.p { background:var(--jal); color:#fff; border-color:var(--jal); }
+  .svc { flex:0 0 132px; border-radius:24px; padding:14px 12px 12px; scroll-snap-align:start; min-height:142px; border:1px solid rgba(0,0,0,.03); }
+  .svc svg { width:38px; height:38px; margin-bottom:12px; }
+  .svc b { display:block; font-size:15px; font-weight:600; line-height:1.2; }
+  .svc small { display:block; color:var(--muted); font-size:12px; margin-top:4px; line-height:1.3; }
+  .read { margin:0 16px 18px; border-radius:24px; background:var(--akash); color:#EFE7D8; padding:14px 16px; display:flex; gap:14px; align-items:center; }
+  .read .bk { width:44px; height:58px; border-radius:8px; background:linear-gradient(#9E3B24,#7A2A18); border:2px solid var(--gold-l); display:grid; place-items:center; color:var(--gold-l); font-family:var(--serif); font-size:20px; flex:none; }
+  .read b { font-family:var(--serif); font-weight:400; font-size:16px; display:block; }
+  .read small { font-size:12px; color:#C9C3D6; }
+  .bar { height:4px; border-radius:4px; background:rgba(255,255,255,.15); margin-top:6px; }
+  .bar i { display:block; height:100%; width:58%; border-radius:4px; background:var(--gold-l); }
+  .nav { display:flex; justify-content:space-around; padding:8px 4px 12px; background:var(--paper); border-top:1px solid var(--line); }
+  .nav div { text-align:center; font-size:11px; color:var(--muted); width:58px; }
+  .nav svg { width:22px; height:22px; display:block; margin:4px auto 2px; }
+  .nav .on { color:var(--agni); font-weight:600; }
+  .nav .on .pill { background:var(--agni-t); }
+  .nav .pill { width:50px; height:30px; border-radius:99px; margin:0 auto; display:grid; place-items:center; }
+  .nav .pill svg { margin:0; }
+
+  /* puja list */
+  .ahd { background:linear-gradient(150deg,#7D2C19,#9E3B24 55%,#A9532E); color:#FBEFE5; padding:16px 18px 20px; border-radius:0 0 30px 30px; position:relative; overflow:hidden; }
+  .ahd .pat { position:absolute; right:-40px; top:-40px; width:190px; opacity:.18; }
+  .ahd .bk { font-size:13px; opacity:.85; }
+  .ahd h4 { font-family:var(--serif); font-weight:400; font-size:25px; margin:8px 0 2px; }
+  .ahd p { margin:0; font-size:13px; opacity:.92; }
+  .search { margin-top:14px; background:var(--paper); color:var(--muted); border-radius:99px; padding:9px 16px; font-size:13.5px; display:flex; gap:8px; align-items:center; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:14px 16px 4px; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chips span { flex:none; padding:5px 14px; border-radius:99px; border:1px solid var(--line); font-size:13px; background:var(--paper); }
+  .chips span.on { background:var(--ink); color:var(--ivory); border-color:var(--ink); }
+  .pc { margin:10px 16px; background:var(--paper); border:1px solid var(--line); border-radius:24px; padding:12px; display:flex; gap:12px; align-items:center; }
+  .pc .ic { width:56px; height:56px; border-radius:18px; display:grid; place-items:center; flex:none; }
+  .pc .ic svg { width:30px; height:30px; }
+  .pc .tx { flex:1; min-width:0; }
+  .pc b { font-family:var(--serif); font-weight:400; font-size:16.5px; display:block; line-height:1.2; }
+  .pc small { color:var(--muted); font-size:12.5px; }
+  .pc .pr { text-align:right; font-weight:600; color:var(--ink); font-size:16px; }
+  .pc .pr small { display:block; font-weight:400; color:var(--muted); font-size:11.5px; }
+  .vbadge { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:#6E5316; background:#F4E9CC; border-radius:99px; padding:1px 8px; margin-top:4px; }
+
+  /* puja detail */
+  .det .cover { height:190px; position:relative; background:radial-gradient(ellipse at 50% 120%, #B8693A, #7D2C19 70%); overflow:hidden; }
+  .det .cover svg { position:absolute; left:50%; top:58%; width:250px; transform:translate(-50%,-50%); opacity:.9; }
+  .det .cover .bk { position:absolute; left:16px; top:14px; color:#FBEFE5; font-size:13px; }
+  .det .card { margin:-34px 14px 0; position:relative; background:var(--paper); border-radius:28px; padding:16px; border:1px solid var(--line); box-shadow:0 10px 24px rgba(40,25,15,.10); }
+  .det h4 { font-family:var(--serif); font-weight:400; font-size:24px; margin:0; }
+  .det .meta { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 2px; }
+  .det .meta > span { font-size:12px; border-radius:99px; padding:2px 10px; background:var(--ivory); border:1px solid var(--line); }
+  .det .sec { padding:14px 18px 0; }
+  .det .sec b.h { font-family:var(--serif); font-weight:400; font-size:17px; }
+  .det ul { margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--muted); }
+  .bill { margin:8px 0 0; background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:10px 14px; font-size:13.5px; }
+  .bill div { display:flex; justify-content:space-between; padding:4px 0; }
+  .bill .tot { border-top:1px dashed var(--line); margin-top:4px; padding-top:8px; font-weight:600; font-size:15px; }
+  .bill .now { color:var(--agni); font-weight:600; }
+  .cta { position:absolute; left:0; right:0; bottom:0; padding:12px 16px 16px; background:linear-gradient(transparent, var(--ivory) 30%); }
+  .cta .btn { width:100%; justify-content:center; padding:12px; font-size:15px; }
+
+  /* dark */
+  .dark .app { background:#141829; }
+  .dark .sh b, .dark .fest h5, .dark .svc b { color:#EEE6D6; }
+  .dark .fest, .dark .heroq { background:#1D2238; border-color:#2C3250; }
+  .dark .heroq h4 { color:#F1E8D8; }
+  .dark .heroq p, .dark .fest p, .dark .svc small { color:#A9A3B8; }
+  .dark .fest .acts span { border-color:#3A4060; color:#D8D0C2; }
+  .dark .nav { background:#1A1F33; border-color:#2C3250; }
+  .dark .nav div { color:#9C97AE; }
+  .dark .nav .on { color:#E39A7C; }
+  .dark .nav .on .pill { background:#3A2A2E; }
+  .dark .sky { background:linear-gradient(160deg,#0F1222,#1A1D35); }
+  .dark .svc { filter:saturate(.9); }
+  .dark .read { background:#1D2238; }
+
+  /* icon + type */
+  .icons { display:flex; gap:28px; flex-wrap:wrap; align-items:center; }
+  .icons figure { margin:0; text-align:center; font-size:14px; color:var(--muted); }
+  .appicon { width:120px; height:120px; border-radius:28px; box-shadow:0 10px 24px rgba(30,20,10,.25); display:block; margin-bottom:8px; }
+  .lang { display:inline-flex; gap:6px; background:var(--paper); border-radius:99px; padding:4px; border:1px solid var(--line); margin:0 0 18px; }
+  .lang button { border:0; background:none; font:15px var(--body); padding:4px 16px; border-radius:99px; cursor:pointer; color:var(--muted); }
+  .lang button.on { background:var(--akash); color:#fff; }
+  .box { background:var(--paper); border:1px solid var(--line); border-radius:26px; padding:20px 26px; }
+  .box li { margin:7px 0; font-size:16px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <h1>Vidhilok — design concept v2</h1>
+  <p><b>Aripan + Pancha Tattva.</b> Every puja in Mithila begins with aripan drawn on the floor. Vidhilok begins the same way, and the five elements — each with its traditional yantra sign — carry the design through every screen. Premium means restraint: few colours per screen, gold only for sacred moments, classical letters, generous space.</p>
+</div></header>
+
+<div class="wrap">
+
+<h2>1. Opening: "Aripan" <span class="tag">first open after install · about 4 seconds · tap to skip</span></h2>
+<p class="lead">Drawn entirely in code (no video), so it is tiny, sharp on every screen and smooth on cheap phones. On later opens it is under 1 second: the finished aripan with the diya lighting. If the phone's "reduce motion" setting is on, it shows the finished picture without animation.</p>
+<div class="row">
+  <div class="pw">
+    <div class="phone"><div class="scr floor" id="op">
+      <div class="grain"></div>
+      <div class="lightfill"></div>
+      <svg class="arip" id="arip" viewBox="0 0 360 360"></svg>
+      <div class="skip">Skip ›</div>
+      <div class="brand"><div class="nm">VIDHILOK</div><div class="rule"></div><div class="tl">Rooted in ritual, guided by faith</div></div>
+    </div></div>
+    <button class="rp" onclick="playOpening()">Play again</button>
+  </div>
+  <div class="timeline">
+    <ol>
+      <li><span class="t">0.0 s</span><b>The floor.</b> Warm earth-red, like a freshly lipa (plastered) Mithila courtyard. Silence.</li>
+      <li><span class="t">0.3 s</span><b>Aripan draws itself</b> in rice-white: circles, a lotus of eight petals, a border of dots — the way it is drawn by hand, from the centre outwards.</li>
+      <li><span class="t">1.6 s</span><b>The five elements awaken</b>, heaviest to subtlest, each with its yantra sign and colour:<br>
+        <span class="sym" style="color:#C79A55">■</span> Prithvi · <span class="sym" style="color:#7FB2B5">☽</span> Jal · <span class="sym" style="color:#D9744E">▲</span> Agni · <span class="sym" style="color:#9BB3AE">✡</span> Vayu · <span class="sym" style="color:#9EA8D4">◉</span> Akash</li>
+      <li><span class="t">3.0 s</span><b>The diya lights</b> at the centre of the lotus; its warm glow fills the screen. A soft vibration at that moment (no sound — people open apps in public).</li>
+      <li><span class="t">3.6 s</span><b>The name appears in gold</b>, with the tagline in the person's language. Then the language screen.</li>
+    </ol>
+    <p class="lead" style="margin-top:14px">Why this works: it is unmistakably Mithila, it is a puja beginning — not an advertisement — and it explains the brand (the five elements) without a single word.</p>
+  </div>
+</div>
+
+<h2>2. The five elements and their signs</h2>
+<p class="lead">The traditional tattva yantra signs become Vidhilok's icon language. Each service belongs to one element, so people learn the colours naturally.</p>
+<div class="tgrid" id="tgrid"></div>
+
+<h2>3. Inside the app <span class="tag">try the language buttons · drag the rows</span></h2>
+<p class="lead"><b>Home puts people's problems first, not sales.</b> The first thing on Home is help: "Confused about a puja? Ask a Panditji — free." Next, what is coming up and <i>how to observe it</i>. Services come after, for those who already know what they need. Tithi and dates are samples.</p>
+<div class="lang" id="langs"><button data-l="en" class="on">English</button><button data-l="hi">हिन्दी</button><button data-l="mai">मैथिली</button></div>
+
+<div class="row">
+  <!-- HOME -->
+  <div class="pw"><div class="phone"><div class="scr" id="homeL"></div></div>
+    <h3>Home</h3><p>Panchang in a night-sky band; free help first; festivals with "how to observe"; services; continue reading.</p></div>
+  <!-- LIST -->
+  <div class="pw"><div class="phone"><div class="scr"><div class="app"><div class="sc">
+    <div class="ahd"><svg class="pat" viewBox="0 0 360 360" data-aripan="1"></svg>
+      <div class="bk" data-t="back"></div><h4 data-t="s_home"></h4><p data-t="list_d"></p>
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B5E55" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-t="search"></span></div></div>
+    <div class="chips"><span class="on" data-t="c_all"></span><span data-t="c_sanskar"></span><span data-t="c_katha"></span><span data-t="c_shanti"></span><span data-t="c_shraddh"></span></div>
+    <div id="plist"></div>
+  </div></div></div></div>
+    <h3>Panditji at Home</h3><p>The service page takes its element's colour (Agni). Every price is the full price; the token is shown with it.</p></div>
+  <!-- DETAIL -->
+  <div class="pw"><div class="phone"><div class="scr det"><div class="app"><div class="sc" style="padding-bottom:80px">
+    <div class="cover"><div class="bk" data-t="back"></div><svg viewBox="0 0 360 360" data-aripan="1"></svg></div>
+    <div class="card"><h4 data-t="p1"></h4>
+      <div class="meta"><span data-t="h2"></span><span data-t="small"></span><span class="vbadge" style="margin:0">✓ <span data-t="verified"></span></span></div></div>
+    <div class="sec"><b class="h" data-t="inc"></b><ul><li data-t="inc1"></li><li data-t="inc2"></li><li data-t="inc3"></li></ul></div>
+    <div class="sec"><b class="h" data-t="price_full"></b>
+      <div class="bill"><div><span data-t="dak"></span><span>₹1,800</span></div><div><span data-t="kit"></span><span>₹450</span></div>
+        <div class="tot"><span data-t="total"></span><span>₹2,250</span></div>
+        <div class="now"><span data-t="paynow"></span><span>₹701</span></div><div><span data-t="paylater"></span><span>₹1,549</span></div></div></div>
+  </div>
+  <div class="cta"><span class="btn" data-t="send"></span></div></div></div></div>
+    <h3>Puja detail</h3><p>"Sahi Daam" made visible: the complete bill before anything is paid, and what happens next.</p></div>
+  <!-- DARK -->
+  <div class="pw"><div class="phone"><div class="scr dark" id="homeD"></div></div>
+    <h3>Night mode "Sandhya"</h3><p>Follows the phone's dark setting: deep Akash indigo, same element colours, gold softened.</p></div>
+</div>
+
+<h2>4. App icon</h2>
+<div class="icons" id="icons"></div>
+
+<h2>5. What makes it feel premium and Indian</h2>
+<div class="two">
+  <div class="box"><ul>
+    <li><b>Classical letters.</b> Headings in <i>Tiro Devanagari</i> (made for Hindi/Sanskrit printing, with matching English); the logo in <i>Cormorant</i> capitals; body in <i>Mukta</i>, very clear on small screens.</li>
+    <li><b>Restraint.</b> One element colour per screen, ivory paper background, gold only for sacred moments (verified badge, diya, puja complete).</li>
+    <li><b>Mithila details, lightly.</b> Aripan dot borders under headers, the aripan lotus as a faint watermark on service pages and the puja cover.</li>
+  </ul></div>
+  <div class="box"><ul>
+    <li><b>Rounded, soft shapes.</b> Cards 24 px, sheets 28–30 px, pill buttons; gentle shadows only on the most important card.</li>
+    <li><b>Honest and calm.</b> No countdown timers, no "only 2 slots left", no pop-up offers. Full price always shown.</li>
+    <li><b>Elders first.</b> Large text, 48 px touch areas, words with every icon, works at 200% text size.</li>
+    <li><b>Light.</b> All art drawn in code; fonts downloaded by the phone; app stays near 10 MB.</li>
+  </ul></div>
+</div>
+<p style="height:40px"></p>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const C = { akash:'#9EA8D4', vayu:'#9BB3AE', agni:'#D9744E', jal:'#7FB2B5', prithvi:'#C79A55' };
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function yantra(kind, g, x, y, s, stroke, fill, sw) {
+  const a = { stroke, fill: fill || 'none', 'stroke-width': sw || 2.2, 'stroke-linejoin': 'round' };
+  if (kind === 'prithvi') return el('rect', { ...a, x: x - s, y: y - s, width: 2 * s, height: 2 * s, rx: 1.5 }, g);
+  if (kind === 'jal') return el('path', { ...a, d: `M${x - s} ${y - s * .2} A${s} ${s} 0 0 0 ${x + s} ${y - s * .2} A${s * 1.15} ${s * .85} 0 0 1 ${x - s} ${y - s * .2}Z` }, g);
+  if (kind === 'agni') return el('path', { ...a, d: `M${x} ${y - s * 1.1} L${x + s * 1.1} ${y + s * .8} L${x - s * 1.1} ${y + s * .8}Z` }, g);
+  if (kind === 'vayu') { const t = el('g', {}, g);
+    el('path', { ...a, d: `M${x} ${y - s * 1.1} L${x + s * .95} ${y + s * .55} L${x - s * .95} ${y + s * .55}Z` }, t);
+    el('path', { ...a, d: `M${x} ${y + s * 1.1} L${x + s * .95} ${y - s * .55} L${x - s * .95} ${y - s * .55}Z` }, t); return t; }
+  if (kind === 'akash') { const t = el('g', {}, g); el('circle', { ...a, cx: x, cy: y, r: s }, t); el('circle', { cx: x, cy: y, r: s * .28, fill: stroke }, t); return t; }
+}
+// ---------- the aripan ----------
+function buildAripan(svg, animated) {
+  svg.innerHTML = '';
+  const cx = 180, cy = 180;
+  const defs = el('defs', {}, svg);
+  const rg = el('radialGradient', { id: 'halo' + Math.random().toString(36).slice(2, 6) }, defs);
+  el('stop', { offset: '0', 'stop-color': '#FFD79A', 'stop-opacity': '.9' }, rg); el('stop', { offset: '1', 'stop-color': '#FFD79A', 'stop-opacity': '0' }, rg);
+  const g = el('g', {}, svg);
+  const line = (d, s, dur, w = 2.4) => el('path', { d, class: animated ? 'draw' : '', pathLength: 1, style: animated ? `--s:${s}s;--d:${dur}s` : '', stroke: '#F3EAD8', fill: 'none', 'stroke-width': w, 'stroke-linecap': 'round' }, g);
+  const circ = r => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  line(circ(30), .3, .5); line(circ(36), .45, .5, 1.4);
+  for (let i = 0; i < 8; i++) {       // eight-petal lotus
+    const a = i * Math.PI / 4 - Math.PI / 2, a1 = a - .36, a2 = a + .36;
+    const p = (r, t) => [cx + r * Math.cos(t), cy + r * Math.sin(t)];
+    const [x0, y0] = p(38, a), [x1, y1] = p(80, a1), [x2, y2] = p(80, a2), [xt, yt] = p(104, a);
+    line(`M${x0} ${y0} Q${x1} ${y1} ${xt} ${yt} Q${x2} ${y2} ${x0} ${y0}`, .7 + i * .06, .7);
+    const [ix, iy] = p(50, a), [jx, jy] = p(86, a);
+    line(`M${ix} ${iy} L${jx} ${jy}`, 1.0 + i * .05, .4, 1.3);
+    const [dx, dy] = p(100, a + Math.PI / 8);
+    el('circle', { cx: dx, cy: dy, r: 3, fill: '#F3EAD8', class: animated ? 'dots' : '', style: animated ? `--s:${1.2 + i * .04}s` : '' }, g);
+  }
+  line(circ(116), 1.1, .8, 1.6);
+  el('circle', { cx, cy, r: 124, stroke: '#F3EAD8', 'stroke-width': 3.2, 'stroke-dasharray': '0 9.7', fill: 'none', 'stroke-linecap': 'round', class: animated ? 'dots' : '', style: animated ? '--s:1.4s' : '' }, g);
+  line(circ(132), 1.3, .8, 1.2);
+  // five tattva signs around the aripan: Prithvi, Jal, Agni, Vayu, Akash (gross → subtle)
+  const order = ['prithvi', 'jal', 'agni', 'vayu', 'akash'];
+  const ang = { akash: -90, vayu: -18, agni: 54, jal: 126, prithvi: 198 };
+  order.forEach((k, i) => {
+    const t = ang[k] * Math.PI / 180, x = cx + 160 * Math.cos(t), y = cy + 160 * Math.sin(t);
+    const s = 1.6 + i * .28;
+    const grp = el('g', { class: animated ? 'tattva' : '', style: animated ? `--s:${s}s` : '' }, g);
+    el('circle', { cx: x, cy: y, r: 26, fill: `url(#${rg.id})`, class: animated ? 'halo' : '', style: animated ? `--s:${s}s` : 'opacity:.35' }, grp);
+    yantra(k, grp, x, y, 11, C[k], 'none', 2.6);
+  });
+  // diya at the centre
+  const dg = el('g', {}, g);
+  el('path', { d: `M${cx - 17} ${cy + 4} H${cx + 17} C${cx + 15} ${cy + 16} ${cx + 8} ${cy + 20} ${cx} ${cy + 20} C${cx - 8} ${cy + 20} ${cx - 15} ${cy + 16} ${cx - 17} ${cy + 4}Z`, fill: '#C9A24E',
+    class: animated ? 'dots' : '', style: animated ? '--s:2.8s' : '' }, dg);
+  const fl = el('g', { class: animated ? 'diya-flame' : '', style: animated ? '--s:3.0s' : '' }, dg);
+  el('path', { d: `M${cx} ${cy - 22} C${cx + 8} ${cy - 10} ${cx + 8} ${cy - 2} ${cx} ${cy + 3} C${cx - 8} ${cy - 2} ${cx - 8} ${cy - 10} ${cx} ${cy - 22}Z`, fill: '#F2B45C' }, fl);
+  el('path', { d: `M${cx} ${cy - 11} C${cx + 3.5} ${cy - 5} ${cx + 3.5} ${cy - 1} ${cx} ${cy + 2} C${cx - 3.5} ${cy - 1} ${cx - 3.5} ${cy - 5} ${cx} ${cy - 11}Z`, fill: '#FFF2D2' }, fl);
+}
+function playOpening() {
+  const op = document.getElementById('op');
+  const clone = op.cloneNode(true); op.replaceWith(clone);
+  buildAripan(clone.querySelector('#arip'), true);
+}
+playOpening();
+document.querySelectorAll('svg[data-aripan]').forEach(s => buildAripan(s, false));
+
+// ---------- tattva cards ----------
+const TT = [
+  ['prithvi', 'पृथ्वी', 'Prithvi · Earth', '#7E5734', '#EFE3D2', 'Square — stability. Sandalwood clay.', 'Brahman Bhoj, samagri kit'],
+  ['jal', 'जल', 'Jal · Water', '#23616A', '#DDEBEA', 'Crescent — flow. Ganga teal.', 'Group Puja, festivals'],
+  ['agni', 'अग्नि', 'Agni · Fire', '#9E3B24', '#F5E2D8', 'Triangle — rising flame. Kumkum ember.', 'Panditji at Home, main buttons'],
+  ['vayu', 'वायु', 'Vayu · Air', '#5E7C78', '#E5EDEA', 'Six-pointed star — movement. Incense smoke.', 'Free consultation (breath, voice)'],
+  ['akash', 'आकाश', 'Akash · Space', '#232B47', '#E6E8F0', 'Circle and bindu — all-holding space. Twilight indigo.', 'Library, mantras, Panchang (sound)'],
+];
+const tg = document.getElementById('tgrid');
+TT.forEach(([k, dev, en, deep, tint, sym, use]) => {
+  const d = document.createElement('div'); d.className = 'tc';
+  d.innerHTML = `<div class="hd" style="background:${deep}"><svg viewBox="0 0 46 46"></svg><div><b>${dev}</b><small>${en}</small></div></div>
+    <div class="tint" style="background:${tint}"></div><div class="bd">${sym}<br><strong>${use}</strong></div>`;
+  yantra(k, d.querySelector('svg'), 23, 24, 12, '#FFF6E8', 'none', 2.4);
+  tg.appendChild(d);
+});
+
+// ---------- text in three languages ----------
+const T = {
+  en: { greet:'Pranam, Akhil', tithi:'Paush Shukla Tritiya', city:'Darbhanga · Tue, 22 Dec', sun:'↑ 6:41<br>↓ 17:06',
+    qk:'Free · no booking needed', qh:'Unsure which puja, or how to do it?', qp:'Talk to a verified Panditji in your language. Free, once a month for every family.', qb:'Ask a Panditji',
+    week:'Coming up — and how to observe', seeall:'See all', f1:'Makar Sankranti', f1m:'Tila Sankranti in Mithila', f1p:'Til, chura-dahi and a dip at dawn. See the vidhi and timings for Darbhanga.',
+    f2:'Saraswati Puja', f2m:'Vasant Panchami', f2p:'Puja for students and learning; what to keep ready at home.', how:'How to observe', remind:'Remind me', jan:'Jan', feb:'Feb',
+    serv:'When you need a Panditji', s_home:'Panditji at Home', s_home_d:'Puja at your home', s_cons:'Free consultation', s_cons_d:'Guidance by call',
+    s_grp:'Group Puja', s_grp_d:'Your name in the sankalp', s_bhoj:'Brahman Bhoj', s_bhoj_d:'5 to 21 Brahmans', s_lib:'Library', s_lib_d:'Read and recite',
+    cont:'Continue reading', book:'Hanuman Chalisa', prog:'Chaupai 22 of 40',
+    n_home:'Home', n_pan:'Panchang', n_book:'Bookings', n_lib:'Library', n_me:'Profile',
+    back:'‹ Back', list_d:'Verified Panditji · full price shown before you book', search:'Search a puja', c_all:'All', c_sanskar:'Sanskar', c_katha:'Katha', c_shanti:'Shanti', c_shraddh:'Shraddh',
+    p1:'Satyanarayan Katha', p2:'Griha Pravesh', p3:'Rudrabhishek', p4:'Mundan Sanskar', p5:'Namkaran', h2:'2 hours', h4:'3–4 hours', h15:'1.5 hours', small:'Small', large:'Large',
+    tok251:'token ₹251', tok1001:'token ₹1,001', verified:'Verified Panditji', inc:'What happens', inc1:'A verified Panditji of your tradition comes to your home', inc2:'Full katha with vidhi in your language',
+    inc3:'Samagri kit optional — or keep your own', price_full:'Full price — nothing hidden', dak:'Dakshina', kit:'Samagri kit (optional)', total:'Total', paynow:'Pay now: token + kit', paylater:'On the puja day, before it starts', send:'Send request' },
+  hi: { greet:'प्रणाम, अखिल', tithi:'पौष शुक्ल तृतीया', city:'दरभंगा · मंगलवार, 22 दिसम्बर', sun:'↑ 6:41<br>↓ 17:06',
+    qk:'मुफ़्त · बुकिंग की ज़रूरत नहीं', qh:'कौन-सी पूजा करें, या कैसे करें?', qp:'अपनी भाषा में सत्यापित पंडितजी से बात करें। हर परिवार के लिए महीने में एक बार मुफ़्त।', qb:'पंडितजी से पूछें',
+    week:'आने वाले पर्व — और कैसे मनाएँ', seeall:'सब देखें', f1:'मकर संक्रांति', f1m:'मिथिला में तिला संक्रांति', f1p:'तिल, चूड़ा-दही और भोर का स्नान। दरभंगा के लिए विधि और समय देखें।',
+    f2:'सरस्वती पूजा', f2m:'वसंत पंचमी', f2p:'विद्यार्थियों और विद्या की पूजा; घर पर क्या तैयार रखें।', how:'कैसे मनाएँ', remind:'याद दिलाएँ', jan:'जन', feb:'फ़र',
+    serv:'जब पंडितजी चाहिए', s_home:'घर पर पंडितजी', s_home_d:'आपके घर पूजा', s_cons:'मुफ़्त परामर्श', s_cons_d:'फ़ोन पर मार्गदर्शन',
+    s_grp:'सामूहिक पूजा', s_grp_d:'संकल्प में आपका नाम', s_bhoj:'ब्राह्मण भोज', s_bhoj_d:'5 से 21 ब्राह्मण', s_lib:'पुस्तकालय', s_lib_d:'पढ़ें और पाठ करें',
+    cont:'पढ़ना जारी रखें', book:'हनुमान चालीसा', prog:'चौपाई 22 / 40',
+    n_home:'होम', n_pan:'पंचांग', n_book:'बुकिंग', n_lib:'पुस्तकालय', n_me:'प्रोफ़ाइल',
+    back:'‹ वापस', list_d:'सत्यापित पंडितजी · बुकिंग से पहले पूरा दाम', search:'पूजा खोजें', c_all:'सभी', c_sanskar:'संस्कार', c_katha:'कथा', c_shanti:'शांति', c_shraddh:'श्राद्ध',
+    p1:'सत्यनारायण कथा', p2:'गृह प्रवेश', p3:'रुद्राभिषेक', p4:'मुंडन संस्कार', p5:'नामकरण', h2:'2 घंटे', h4:'3–4 घंटे', h15:'1.5 घंटे', small:'छोटी', large:'बड़ी',
+    tok251:'टोकन ₹251', tok1001:'टोकन ₹1,001', verified:'सत्यापित पंडितजी', inc:'क्या होगा', inc1:'आपकी परंपरा के सत्यापित पंडितजी आपके घर आएँगे', inc2:'आपकी भाषा में विधि सहित पूरी कथा',
+    inc3:'सामग्री किट वैकल्पिक — या अपनी रखें', price_full:'पूरा दाम — कुछ छिपा नहीं', dak:'दक्षिणा', kit:'सामग्री किट (वैकल्पिक)', total:'कुल', paynow:'अभी: टोकन + किट', paylater:'पूजा के दिन, शुरू होने से पहले', send:'अनुरोध भेजें' },
+  mai: { greet:'प्रणाम, अखिल', tithi:'पौष शुक्ल तृतीया', city:'दरभंगा · मंगल, 22 दिसम्बर', sun:'↑ 6:41<br>↓ 17:06',
+    qk:'निःशुल्क · बुकिंगक आवश्यकता नहि', qh:'कोन पूजा करी, वा कोना करी?', qp:'अपन भाषामे सत्यापित पंडितजी सँ गप्प करू। प्रत्येक परिवारक लेल मासमे एक बेर निःशुल्क।', qb:'पंडितजी सँ पूछू',
+    week:'आबैत पाबनि — आ कोना मनाबी', seeall:'सभ देखू', f1:'मकर संक्रांति', f1m:'मिथिलामे तिला संक्रांति', f1p:'तिल, चूड़ा-दही आ भोरक स्नान। दरभंगाक लेल विधि आ समय देखू।',
+    f2:'सरस्वती पूजा', f2m:'वसंत पंचमी', f2p:'विद्यार्थी आ विद्याक पूजा; घरमे की तैयार राखी।', how:'कोना मनाबी', remind:'मोन पाड़ू', jan:'जन', feb:'फर',
+    serv:'जखन पंडितजी चाही', s_home:'घर पर पंडितजी', s_home_d:'अहाँक घरमे पूजा', s_cons:'निःशुल्क परामर्श', s_cons_d:'फोन पर मार्गदर्शन',
+    s_grp:'सामूहिक पूजा', s_grp_d:'संकल्पमे अहाँक नाम', s_bhoj:'ब्राह्मण भोज', s_bhoj_d:'5 सँ 21 ब्राह्मण', s_lib:'पुस्तकालय', s_lib_d:'पढ़ू आ पाठ करू',
+    cont:'पढ़ब जारी राखू', book:'हनुमान चालीसा', prog:'चौपाई 22 / 40',
+    n_home:'होम', n_pan:'पंचांग', n_book:'बुकिंग', n_lib:'पुस्तकालय', n_me:'प्रोफाइल',
+    back:'‹ पाछाँ', list_d:'सत्यापित पंडितजी · बुकिंग सँ पहिने पूरा दाम', search:'पूजा खोजू', c_all:'सभ', c_sanskar:'संस्कार', c_katha:'कथा', c_shanti:'शांति', c_shraddh:'श्राद्ध',
+    p1:'सत्यनारायण कथा', p2:'गृह प्रवेश', p3:'रुद्राभिषेक', p4:'मुंडन संस्कार', p5:'नामकरण', h2:'2 घंटा', h4:'3–4 घंटा', h15:'1.5 घंटा', small:'छोट', large:'पैघ',
+    tok251:'टोकन ₹251', tok1001:'टोकन ₹1,001', verified:'सत्यापित पंडितजी', inc:'की होएत', inc1:'अहाँक परंपराक सत्यापित पंडितजी अहाँक घर औताह', inc2:'अहाँक भाषामे विधि सहित पूरा कथा',
+    inc3:'सामग्री किट वैकल्पिक — वा अपन राखू', price_full:'पूरा दाम — किछु नुकाएल नहि', dak:'दक्षिणा', kit:'सामग्री किट (वैकल्पिक)', total:'कुल', paynow:'एखन: टोकन + किट', paylater:'पूजाक दिन, शुरू होएबा सँ पहिने', send:'अनुरोध पठाउ' },
+};
+
+// ---------- build Home (light + dark share the markup) ----------
+function svcIcon(k, deep) { return `<svg viewBox="0 0 38 38" data-y="${k}" data-c="${deep}"></svg>`; }
+function homeHTML() {
+  return `<div class="app"><div class="sc">
+  <div class="sky"><div class="hrow"><div style="display:flex;gap:10px;align-items:center"><svg class="mark" viewBox="0 0 360 360" data-aripan="1"></svg><div class="greet" data-t="greet"></div></div>
+    <div class="bell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9BF7E" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></div></div>
+    <div class="pstrip"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#D9BF7E" stroke-width="1.5"/><path d="M15 4a11 11 0 010 22a7 11 0 010-22z" fill="#D9BF7E"/></svg>
+      <div><div class="tithi" data-t="tithi"></div><small data-t="city"></small></div><div class="sun" data-th="sun"></div></div></div>
+  <div class="heroq"><div class="k">${'<svg width="16" height="16" viewBox="0 0 38 38" data-y="vayu" data-c="#5E7C78"></svg>'}<span data-t="qk"></span></div>
+    <h4 data-t="qh"></h4><p data-t="qp"></p><span class="btn"><span data-t="qb"></span> ›</span></div>
+  <div class="sh"><b data-t="week"></b><a data-t="seeall"></a></div>
+  <div class="hs">
+    <div class="fest"><div class="date"><div class="dd"><b>14</b><small data-t="jan"></small></div><div><h5 data-t="f1"></h5><div class="mt" data-t="f1m"></div></div></div><p data-t="f1p"></p>
+      <div class="acts"><span class="p" data-t="how"></span><span data-t="remind"></span></div></div>
+    <div class="fest"><div class="date"><div class="dd"><b>—</b><small data-t="feb"></small></div><div><h5 data-t="f2"></h5><div class="mt" data-t="f2m"></div></div></div><p data-t="f2p"></p>
+      <div class="acts"><span class="p" data-t="how"></span><span data-t="remind"></span></div></div>
+  </div>
+  <div class="sh sh2"><b data-t="serv"></b></div>
+  <div class="hs">
+    <div class="svc" style="background:var(--agni-t)">${svcIcon('agni', '#9E3B24')}<b data-t="s_home"></b><small data-t="s_home_d"></small></div>
+    <div class="svc" style="background:var(--vayu-t)">${svcIcon('vayu', '#5E7C78')}<b data-t="s_cons"></b><small data-t="s_cons_d"></small></div>
+    <div class="svc" style="background:var(--jal-t)">${svcIcon('jal', '#23616A')}<b data-t="s_grp"></b><small data-t="s_grp_d"></small></div>
+    <div class="svc" style="background:var(--prithvi-t)">${svcIcon('prithvi', '#7E5734')}<b data-t="s_bhoj"></b><small data-t="s_bhoj_d"></small></div>
+    <div class="svc" style="background:var(--akash-t)">${svcIcon('akash', '#232B47')}<b data-t="s_lib"></b><small data-t="s_lib_d"></small></div>
+  </div>
+  <div class="sh sh2"><b data-t="cont"></b></div>
+  <div class="read"><div class="bk">ॐ</div><div style="flex:1"><b data-t="book"></b><small data-t="prog"></small><div class="bar"><i></i></div></div></div>
+  </div>
+  <div class="nav">
+    <div class="on"><div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-6 8 6v8H4z"/></svg></div><span data-t="n_home"></span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 14A7 7 0 019 5a7 7 0 109 9z"/></svg><span data-t="n_pan"></span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-t="n_book"></span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span data-t="n_lib"></span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="4"/><path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5"/></svg><span data-t="n_me"></span></div>
+  </div></div>`;
+}
+document.getElementById('homeL').innerHTML = homeHTML();
+document.getElementById('homeD').innerHTML = homeHTML();
+
+// puja list
+const P = [['agni', '#F5E2D8', '#9E3B24', 'p1', 'h2', 'small', '₹1,800', 'tok251'], ['prithvi', '#EFE3D2', '#7E5734', 'p2', 'h4', 'large', '₹3,500', 'tok1001'],
+  ['akash', '#E6E8F0', '#232B47', 'p3', 'h2', 'small', '₹2,100', 'tok251'], ['jal', '#DDEBEA', '#23616A', 'p4', 'h4', 'large', '₹3,100', 'tok1001'], ['vayu', '#E5EDEA', '#5E7C78', 'p5', 'h15', 'small', '₹1,500', 'tok251']];
+document.getElementById('plist').innerHTML = P.map(([k, t, d, n, h, s, pr, tk]) =>
+  `<div class="pc"><div class="ic" style="background:${t}">${svcIcon(k, d)}</div><div class="tx"><b data-t="${n}"></b><small><span data-t="${h}"></span> · <span data-t="${s}"></span></small></div>
+   <div class="pr">${pr}<small data-t="${tk}"></small></div></div>`).join('');
+
+// draw yantra icons + small aripans everywhere
+document.querySelectorAll('svg[data-y]').forEach(s => { yantra(s.dataset.y, s, 19, 20, 10, s.dataset.c, s.dataset.c + '22', 2.4); });
+document.querySelectorAll('svg[data-aripan]').forEach(s => { if (!s.childNodes.length) buildAripan(s, false); });
+
+// icons
+const icons = document.getElementById('icons');
+[['Dark (recommended)', 'radial-gradient(circle at 50% 45%, #6A3122, #3A1A12 80%)'], ['Indigo', 'radial-gradient(circle at 50% 45%, #2E3658, #171B2E 80%)'], ['Light', 'radial-gradient(circle at 50% 45%, #FFFCF6, #EFE3D2 90%)']]
+.forEach(([name, bg], i) => {
+  const f = document.createElement('figure');
+  f.innerHTML = `<div class="appicon" style="background:${bg};display:grid;place-items:center"><svg viewBox="0 0 360 360" width="110" height="110"></svg></div>${name}`;
+  icons.appendChild(f);
+  const s = f.querySelector('svg'); buildAripan(s, false);
+  if (i === 2) s.querySelectorAll('[stroke="#F3EAD8"]').forEach(e => e.setAttribute('stroke', '#7E3A22')), s.querySelectorAll('[fill="#F3EAD8"]').forEach(e => e.setAttribute('fill', '#7E3A22'));
+});
+
+function setLang(l) {
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[l][e.dataset.t] ?? '');
+  document.querySelectorAll('[data-th]').forEach(e => e.innerHTML = T[l][e.dataset.th] ?? '');
+  document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+}
+document.querySelectorAll('#langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+setLang('en');
+document.querySelectorAll('.hs, .chips').forEach(row => {
+  let down = false, x = 0, left = 0;
+  row.addEventListener('mousedown', e => { down = true; x = e.pageX; left = row.scrollLeft; });
+  window.addEventListener('mouseup', () => down = false);
+  row.addEventListener('mousemove', e => { if (down) { e.preventDefault(); row.scrollLeft = left - (e.pageX - x); } });
+});
+</script>
+</body>
+</html>

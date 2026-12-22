@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon foreground: a diya (lamp) with its flame, inside the adaptive-icon safe zone. -->
+<!-- Vidhilok app icon: rice-white aripan with a lit diya (Design System section 9). Generated; edit with care. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- flame glow -->
-    <path android:fillColor="#55FFE08A" android:pathData="M54,26a14,14 0,1 1,-0.1 0z" />
-    <!-- flame -->
-    <path android:fillColor="#FFF2B10A" android:pathData="M54,28 C60,37 63,45 54,55 C45,45 48,37 54,28 Z" />
-    <path android:fillColor="#FFFFF8EC" android:pathData="M54,38 C57,43 58,47 54,52 C50,47 51,43 54,38 Z" />
-    <!-- diya bowl -->
-    <path android:fillColor="#FFF2B10A" android:pathData="M30,58 L78,58 C76,70 66,77 54,77 C42,77 32,70 30,58 Z" />
-    <!-- rim and wick -->
-    <path android:fillColor="#FFFFF8EC" android:pathData="M30,56 L78,56 L78,59 L30,59 Z" />
-    <path android:fillColor="#FF2B1B12" android:pathData="M52.5,52 L55.5,52 L55.5,57 L52.5,57 Z" />
-    <!-- base -->
-    <path android:fillColor="#FFF2B10A" android:pathData="M46,77 L62,77 L64,82 L44,82 Z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M23,54 a31,31 0 1,0 62,0 a31,31 0 1,0 -62,0 Z M28,54 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0 Z M44,54 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z M54,43 Q47.13,35.75 54,30 Q60.87,35.75 54,43 Z M61.78,46.22 Q62.05,36.24 70.97,37.03 Q71.76,45.95 61.78,46.22 Z M65,54 Q72.25,47.13 78,54 Q72.25,60.87 65,54 Z M61.78,61.78 Q71.76,62.05 70.97,70.97 Q62.05,71.76 61.78,61.78 Z M54,65 Q60.87,72.25 54,78 Q47.13,72.25 54,65 Z M46.22,61.78 Q45.95,71.76 37.03,70.97 Q36.24,62.05 46.22,61.78 Z M43,54 Q35.75,60.87 30,54 Q35.75,47.13 43,54 Z M46.22,46.22 Q36.24,45.95 37.03,37.03 Q45.95,36.24 46.22,46.22 Z" android:strokeColor="#F3EAD8" android:strokeWidth="1.25" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"/>
+    <path android:pathData="M81.55,54 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M80.59,61.32 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M77.76,68.15 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M73.26,74.01 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M67.4,78.51 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M60.57,81.34 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M53.25,82.3 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M45.93,81.34 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M39.1,78.51 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M33.24,74.01 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M28.74,68.15 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M25.91,61.32 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M24.95,54 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M25.91,46.68 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M28.74,39.85 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M33.24,33.99 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M39.1,29.49 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M45.93,26.66 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M53.25,25.7 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M60.57,26.66 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M67.4,29.49 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M73.26,33.99 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M77.76,39.85 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M80.59,46.68 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0 Z M61.9,32.75 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M74.35,45.2 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M74.35,62.8 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M61.9,75.25 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M44.3,75.25 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M31.85,62.8 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M31.85,45.2 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z M44.3,32.75 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 Z" android:fillColor="#F3EAD8"/>
+    <path android:pathData="M47.5,55.5 L60.5,55.5 C59.8,60 57,61.6 54,61.6 C51,61.6 48.2,60 47.5,55.5 Z" android:fillColor="#C9A24E"/>
+    <path android:pathData="M54,45 C57.3,50 57.3,53.2 54,55.2 C50.7,53.2 50.7,50 54,45 Z" android:fillColor="#F2B45C"/>
+    <path android:pathData="M54,49.5 C55.4,52 55.4,53.6 54,54.8 C52.6,53.6 52.6,52 54,49.5 Z" android:fillColor="#FFF2D2"/>
 </vector>

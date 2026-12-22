@@ -88,14 +88,19 @@ class OnboardingViewModel(
      * the server is told quietly so messages and reminders use the same language.
      */
     fun loadWelcome(appLanguage: String?) {
-        _welcome.value = WelcomeUiState.Loading
+        // Keep showing a known account while refreshing (no loading flash when coming back to Home).
+        // Sign-out resets this to Loading, so another person's data is never shown.
+        val known = (_welcome.value as? WelcomeUiState.Ready)?.account is AccountStatus.Registered
+        if (!known) _welcome.value = WelcomeUiState.Loading
         viewModelScope.launch {
             var status = gateway.me()
             if (status is AccountStatus.Registered && appLanguage != null && status.account.language != appLanguage) {
                 val result = gateway.update(language = appLanguage)
                 if (result is SaveResult.Saved) status = AccountStatus.Registered(result.account)
             }
-            _welcome.value = WelcomeUiState.Ready(auth.displayName, status)
+            // A failed background refresh keeps the account already on screen.
+            val failed = status is AccountStatus.NoNetwork || status is AccountStatus.Error
+            if (!(known && failed)) _welcome.value = WelcomeUiState.Ready(auth.displayName, status)
         }
     }
 

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="vidhilok_cream">#FFFFF8EC</color>
-    <color name="vidhilok_sindoor">#FFB3201F</color>
-    <color name="vidhilok_ink">#FF2B1B12</color>
+    <!-- Geru, the earth floor of the opening screen (Design System section 2). -->
+    <color name="vidhilok_geru">#FF4A2219</color>
+    <color name="vidhilok_agni">#FF9E3B24</color>
 
     <style name="Theme.Vidhilok" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/vidhilok_ink</item>
-        <item name="colorPrimary">@color/vidhilok_sindoor</item>
+        <item name="android:windowBackground">@color/vidhilok_geru</item>
+        <item name="colorPrimary">@color/vidhilok_agni</item>
     </style>
 </resources>

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_name">विधिलोक</string>
+    <string name="splash_skip_hint">छोड़ने के लिए छुएँ</string>
     <string name="tagline">विधि से, श्रद्धा से</string>
     <string name="promise_line">सही दाम, भरोसेमंद पंडितजी</string>
-    <string name="splash_scene_description">मिथिला के मंदिर पर भोर: एक भक्त उगते सूर्य को अर्घ्य दे रहे हैं</string>
+    <string name="splash_scene_description">ज़मीन पर अरिपन बनता है, उसके चारों ओर पाँच तत्व आते हैं और दीया जलता है</string>
 
     <string name="role_title">आप विधिलोक का उपयोग कैसे करेंगे?</string>
     <string name="role_devotee">भक्त के रूप में जुड़ें</string>

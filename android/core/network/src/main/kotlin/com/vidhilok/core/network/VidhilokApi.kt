@@ -75,6 +75,23 @@ data class UpdateMeRequest(
 )
 
 @Serializable
+data class ServiceName(val mai: String, val hi: String, val en: String)
+
+@Serializable
+data class ServiceDto(
+    val id: String,
+    val kind: String,
+    val name: ServiceName,
+    @SerialName("duration_min") val durationMin: Int,
+    val size: String,
+    @SerialName("dakshina_paise") val dakshinaPaise: Int,
+    @SerialName("kit_paise") val kitPaise: Int,
+)
+
+@Serializable
+data class ServicesResponse(val tier: String, val services: List<ServiceDto>)
+
+@Serializable
 private data class ErrorBody(val error: String? = null)
 
 /**
@@ -91,6 +108,9 @@ class VidhilokApi(
     suspend fun me(idToken: String): MeResponse = call("GET", "/v1/me", idToken)
 
     suspend fun cities(): CitiesResponse = call("GET", "/v1/cities", null)
+
+    /** Price list for a city tier ("patna", "bihar_other", "delhi_ncr"). Public. */
+    suspend fun services(tier: String): ServicesResponse = call("GET", "/v1/services?tier=$tier", null)
 
     suspend fun register(idToken: String, request: RegisterRequest): MeResponse =
         call("POST", "/v1/register", idToken, json.encodeToString(RegisterRequest.serializer(), request).toRequestBody(jsonType))

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: a screen to look at designs without signing in. Not in release builds. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".DesignPreviewActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Vidhilok" />
+    </application>
+</manifest>

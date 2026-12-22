@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_name">Vidhilok</string>
+    <string name="splash_skip_hint">Tap to skip</string>
     <string name="tagline">Rooted in ritual, guided by faith</string>
     <string name="promise_line">Fair price, trusted Panditji</string>
-    <string name="splash_scene_description">Dawn at a Mithila temple: a devotee offers water to the rising sun</string>
+    <string name="splash_scene_description">An aripan is drawn on the floor, the five elements appear around it and a diya is lit</string>
 
     <string name="role_title">How will you use Vidhilok?</string>
     <string name="role_devotee">Join as Devotee</string>

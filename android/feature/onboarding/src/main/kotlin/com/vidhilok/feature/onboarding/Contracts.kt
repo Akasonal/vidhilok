@@ -54,6 +54,8 @@ data class Account(
     val language: String,
     val name: String?,
     val cityId: String?,
+    /** Price tier of the city: "patna", "bihar_other", "delhi_ncr" or "other". */
+    val cityTier: String?,
     val profession: String?,
 )
 

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — UI concepts (draft for discussion)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500;600;700&family=Noto+Serif:wght@500;600;700&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Pancha Tattva — the five elements */
+    --akash: #2B3452;      --akash-tint: #E7E9F1;   /* space: deep twilight indigo */
+    --vayu: #6F8C88;       --vayu-tint: #E8EFEC;    /* air: incense-smoke sage */
+    --agni: #A8462B;       --agni-tint: #F7E4DA;    /* fire: kumkum / havan ember */
+    --jal: #2F6B70;        --jal-tint: #DFEDEC;     /* water: Ganga / peacock teal */
+    --prithvi: #8C643F;    --prithvi-tint: #F1E5D6; /* earth: sandalwood clay */
+    --gold: #B8913A;       --gold-soft: #E9D7A8;    /* diya gold, used sparingly */
+    --bg: #FAF6EF;         /* ivory parchment */
+    --surface: #FFFDF8;
+    --ink: #2A2420;        --muted: #6E6259;  --line: #E7DCCB;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EFE8DC; color: var(--ink); font-family: 'Mukta', 'Noto Sans Devanagari', sans-serif; }
+  header.page { padding: 40px 48px 10px; max-width: 1200px; margin: auto; }
+  header.page h1 { font-family: 'Noto Serif', serif; font-weight: 600; font-size: 32px; margin: 0 0 6px; color: var(--akash); }
+  header.page p { margin: 4px 0; color: var(--muted); font-size: 17px; max-width: 860px; }
+  section { max-width: 1200px; margin: 18px auto 40px; padding: 0 48px; }
+  section > h2 { font-family: 'Noto Serif', serif; font-weight: 600; color: var(--agni); font-size: 24px; margin: 30px 0 4px; }
+  section > p.lead { color: var(--muted); margin: 0 0 18px; font-size: 16px; max-width: 900px; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 99px; background: var(--gold-soft); color: #5E4614; margin-left: 8px; vertical-align: middle; font-family: 'Mukta'; }
+
+  /* palette */
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .sw { background: var(--surface); border-radius: 22px; overflow: hidden; box-shadow: 0 2px 10px rgba(60,40,20,.08); }
+  .sw .chip { height: 110px; display: flex; align-items: flex-end; padding: 12px 16px; color: #fff; font-family: 'Noto Serif Devanagari', serif; font-size: 22px; }
+  .sw .info { padding: 12px 16px 16px; font-size: 14px; color: var(--muted); }
+  .sw .info b { color: var(--ink); font-size: 16px; display: block; }
+  .sw .tint { height: 26px; }
+  .neutrals { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .neutrals div { flex: 1; min-width: 150px; border-radius: 16px; padding: 14px; font-size: 13px; border: 1px solid var(--line); }
+
+  /* phones */
+  .row { display: flex; gap: 36px; flex-wrap: wrap; align-items: flex-start; }
+  .phone-wrap { text-align: center; }
+  .phone-wrap > h3 { font-family: 'Noto Serif', serif; font-weight: 600; margin: 12px 0 2px; font-size: 18px; }
+  .phone-wrap > p { margin: 0; color: var(--muted); font-size: 14px; max-width: 300px; }
+  .phone { width: 300px; height: 620px; border-radius: 40px; background: #1d1a18; padding: 10px; box-shadow: 0 18px 40px rgba(40,25,10,.25); position: relative; }
+  .screen { text-align: left; width: 100%; height: 100%; border-radius: 31px; overflow: hidden; position: relative; background: var(--bg); }
+  .replay { margin-top: 10px; font: 14px 'Mukta'; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 16px; cursor: pointer; }
+
+  /* Concept A — Deep Jyoti */
+  .jyoti { background: radial-gradient(circle at 50% 45%, #3A3352 0%, #1E2236 55%, #141725 100%); }
+  .jyoti .glow { position: absolute; left: 50%; top: 44%; width: 30px; height: 30px; border-radius: 50%; transform: translate(-50%,-50%) scale(.2);
+    background: radial-gradient(circle, rgba(255,196,110,.55), rgba(255,170,80,.18) 45%, transparent 70%); animation: glow 2.2s ease-out forwards; }
+  @keyframes glow { 0%,25% { transform: translate(-50%,-50%) scale(.2); opacity: 0 } 100% { transform: translate(-50%,-50%) scale(14); opacity: 1 } }
+  .jyoti svg.diya { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -20%); width: 120px; }
+  .jyoti .flame { transform-origin: 60px 52px; animation: flame-in .7s .4s ease-out both, flicker 1.6s 1.1s ease-in-out infinite; }
+  @keyframes flame-in { from { transform: scale(0); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+  @keyframes flicker { 0%,100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.06,.96) rotate(1.5deg) } }
+  .ring { position: absolute; left: 50%; top: 44%; width: 190px; height: 190px; transform: translate(-50%,-50%); }
+  .ring span { position: absolute; width: 12px; height: 12px; border-radius: 50%; left: 89px; top: 89px; opacity: 0; animation: orbit 1s ease-out forwards; }
+  @keyframes orbit { to { opacity: 1; transform: rotate(var(--a)) translateY(-88px) } }
+  .wordmark { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; animation: fade .8s forwards; }
+  .wordmark .name { font-family: 'Noto Serif', serif; font-size: 34px; font-weight: 600; letter-spacing: .5px; }
+  .wordmark .tl { font-size: 15px; margin-top: 2px; }
+  @keyframes fade { to { opacity: 1 } }
+
+  /* Concept B — Panch-dal Kamal */
+  .kamal { background: radial-gradient(circle at 50% 40%, #FFFDF8, #F6EEE1 70%); }
+  .kamal svg { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); width: 210px; }
+  .kamal .petal { transform-origin: 100px 118px; transform: scale(0) rotate(var(--r)); animation: bloom .7s ease-out forwards; }
+  @keyframes bloom { to { transform: scale(1) rotate(var(--r)) } }
+  .kamal .seed { animation: fade .5s 1.6s both; opacity: 0 }
+
+  /* Concept C — Prabhat (current idea, refined) */
+  .prabhat { background: linear-gradient(#2B3452 0%, #6B5A72 38%, #D99A6C 62%, #F3D9B5 75%, #8C643F 75.2%, #6E4E31 100%); }
+  .prabhat .sun { position: absolute; left: 50%; top: 66%; width: 70px; height: 70px; border-radius: 50%; transform: translate(-50%, 40px);
+    background: radial-gradient(circle, #FFE2A8, #F2B45C 60%, transparent 72%); animation: rise 2s ease-out forwards; }
+  @keyframes rise { to { transform: translate(-50%,-30px) } }
+
+  /* App UI */
+  .app { font-family: 'Mukta', sans-serif; height: 100%; display: flex; flex-direction: column; }
+  .app .scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; }
+  .app .scroll::-webkit-scrollbar { display: none; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 6px; }
+  .topbar .hi { font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 19px; font-weight: 600; color: var(--akash); }
+  .topbar .sub { font-size: 12.5px; color: var(--muted); margin-top: -2px; }
+  .iconbtn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; }
+  .today { margin: 8px 16px 4px; border-radius: 24px; padding: 16px 18px; color: #F5EFE2;
+    background: radial-gradient(circle at 85% 15%, rgba(233,215,168,.35), transparent 40%), linear-gradient(135deg, #2B3452, #3D3A5C 60%, #5A4560); position: relative; overflow: hidden; }
+  .today .lbl { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-soft); }
+  .today .tithi { font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 21px; font-weight: 600; margin: 2px 0 6px; }
+  .today .meta { display: flex; gap: 14px; font-size: 13px; color: #DCD3C3; }
+  .today .fest { margin-top: 10px; background: rgba(255,255,255,.1); border-radius: 14px; padding: 6px 12px; font-size: 13px; display: inline-block; }
+  .sec-h { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px 6px; }
+  .sec-h b { font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 16px; font-weight: 600; }
+  .sec-h a { font-size: 13px; color: var(--agni); }
+  .hs { display: flex; gap: 12px; overflow-x: auto; padding: 2px 16px 6px; scroll-snap-type: x mandatory; }
+  .hs::-webkit-scrollbar { display: none; }
+  .svc { flex: 0 0 128px; border-radius: 22px; padding: 14px 12px; scroll-snap-align: start; min-height: 132px; position: relative; }
+  .svc .ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 10px; }
+  .svc b { display: block; font-size: 14.5px; line-height: 1.2; }
+  .svc small { color: var(--muted); font-size: 12px; line-height: 1.25; display: block; margin-top: 3px; }
+  .svc .el { position: absolute; top: 12px; right: 12px; font-size: 10.5px; opacity: .75; font-family: 'Noto Serif Devanagari', serif; }
+  .puja { flex: 0 0 168px; background: var(--surface); border-radius: 22px; overflow: hidden; border: 1px solid var(--line); scroll-snap-align: start; }
+  .puja .art { height: 78px; display: grid; place-items: center; }
+  .puja .body { padding: 9px 12px 12px; }
+  .puja b { font-size: 14.5px; display: block; line-height: 1.2; }
+  .puja .row2 { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .puja .price { color: var(--agni); font-weight: 600; font-size: 15px; margin-top: 4px; }
+  .fest-card { flex: 0 0 150px; border-radius: 22px; padding: 12px; background: var(--jal-tint); scroll-snap-align: start; }
+  .fest-card .d { font-family: 'Noto Serif', serif; font-size: 26px; color: var(--jal); line-height: 1; }
+  .fest-card .m { font-size: 12px; color: var(--muted); }
+  .fest-card b { display: block; margin-top: 6px; font-size: 14px; line-height: 1.2; }
+  .fest-card .mith { font-size: 11px; background: #fff; border-radius: 99px; padding: 1px 8px; display: inline-block; margin-top: 6px; color: var(--jal); }
+  .nav { display: flex; justify-content: space-around; padding: 8px 6px 12px; background: var(--surface); border-top: 1px solid var(--line); }
+  .nav div { text-align: center; font-size: 11px; color: var(--muted); width: 56px; }
+  .nav div .dot { width: 46px; height: 28px; border-radius: 99px; margin: 0 auto 2px; display: grid; place-items: center; }
+  .nav div.on { color: var(--agni); font-weight: 600; }
+  .nav div.on .dot { background: var(--agni-tint); }
+
+  .hero { padding: 16px 18px 18px; color: #FBEFE6; border-radius: 0 0 28px 28px;
+    background: radial-gradient(circle at 90% 0%, rgba(233,215,168,.35), transparent 45%), linear-gradient(140deg, #8E3A24, #A8462B 55%, #B8693A); }
+  .hero .back { font-size: 13px; opacity: .85; }
+  .hero h4 { font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 22px; margin: 6px 0 2px; font-weight: 600; }
+  .hero p { margin: 0; font-size: 13px; opacity: .9; }
+  .search { margin: 12px 0 0; background: rgba(255,255,255,.95); color: var(--muted); border-radius: 99px; padding: 8px 14px; font-size: 13px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips span { flex: none; padding: 5px 14px; border-radius: 99px; border: 1px solid var(--line); font-size: 13px; background: var(--surface); }
+  .chips span.on { background: var(--agni); color: #fff; border-color: var(--agni); }
+  .li { display: flex; gap: 12px; margin: 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 12px; align-items: center; }
+  .li .art { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; flex: none; }
+  .li .t { flex: 1; }
+  .li b { font-size: 15px; display: block; line-height: 1.2; }
+  .li small { color: var(--muted); font-size: 12.5px; }
+  .li .p { color: var(--agni); font-weight: 600; font-size: 15px; text-align: right; }
+  .li .p small { display: block; font-weight: 400; }
+  .pill { display: inline-block; font-size: 11px; padding: 0 8px; border-radius: 99px; margin-left: 4px; vertical-align: 1px; }
+  .lang { display: inline-flex; gap: 6px; background: var(--surface); border-radius: 99px; padding: 4px; border: 1px solid var(--line); margin: 6px 0 16px; }
+  .lang button { border: 0; background: none; font: 15px 'Mukta', 'Noto Sans Devanagari'; padding: 4px 16px; border-radius: 99px; cursor: pointer; color: var(--muted); }
+  .lang button.on { background: var(--akash); color: #fff; }
+  .notes { background: var(--surface); border-radius: 22px; padding: 18px 24px; border: 1px solid var(--line); font-size: 15.5px; }
+  .notes li { margin: 6px 0; }
+  .typo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .typo > div { background: var(--surface); border-radius: 22px; padding: 18px 22px; border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Vidhilok — design concepts</h1>
+  <p>Draft for discussion, 22 Dec 2026. Nothing here is final: pick what you like, and tell me what feels wrong.</p>
+  <p>Idea: <b>Pancha Tattva</b> — the five elements (Akash, Vayu, Agni, Jal, Prithvi) give Vidhilok its colours. Calm, earthy, devotional; bright colour only where it matters (a lit diya, a price, the main button).</p>
+</header>
+
+<section>
+  <h2>1. Colours from the five elements</h2>
+  <p class="lead">Each element has a deep colour (for icons, headings, buttons) and a soft tint (for card backgrounds). Each service in the app belongs to one element, so people learn the colours without being told.</p>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--akash)">आकाश</div><div class="tint" style="background:var(--akash-tint)"></div>
+      <div class="info"><b>Akash · Space</b>Twilight indigo #2B3452<br>Sound (shabda) is Akash's quality → <b style="display:inline">Library, mantras, Panchang</b></div></div>
+    <div class="sw"><div class="chip" style="background:var(--vayu)">वायु</div><div class="tint" style="background:var(--vayu-tint)"></div>
+      <div class="info"><b>Vayu · Air</b>Incense-smoke sage #6F8C88<br>Breath and voice → <b style="display:inline">Free consultation</b></div></div>
+    <div class="sw"><div class="chip" style="background:var(--agni)">अग्नि</div><div class="tint" style="background:var(--agni-tint)"></div>
+      <div class="info"><b>Agni · Fire</b>Kumkum ember #A8462B<br>Havan and puja → <b style="display:inline">Panditji at Home</b>, main buttons</div></div>
+    <div class="sw"><div class="chip" style="background:var(--jal)">जल</div><div class="tint" style="background:var(--jal-tint)"></div>
+      <div class="info"><b>Jal · Water</b>Ganga teal #2F6B70<br>Tirtha and ghats → <b style="display:inline">Group Puja, festivals</b></div></div>
+    <div class="sw"><div class="chip" style="background:var(--prithvi)">पृथ्वी</div><div class="tint" style="background:var(--prithvi-tint)"></div>
+      <div class="info"><b>Prithvi · Earth</b>Sandalwood clay #8C643F<br>Anna and samagri → <b style="display:inline">Brahman Bhoj, kit</b></div></div>
+  </div>
+  <div class="neutrals">
+    <div style="background:var(--bg)"><b>Background</b><br>Ivory parchment #FAF6EF</div>
+    <div style="background:var(--surface)"><b>Cards</b><br>Warm white #FFFDF8</div>
+    <div style="background:var(--ink);color:#fff"><b>Text</b><br>Ink #2A2420</div>
+    <div style="background:var(--gold);color:#fff"><b>Diya gold</b><br>#B8913A — only for sacred moments (aarti done, verified badge)</div>
+    <div style="background:#FFF"><b>Lines</b><br>Soft sand #E7DCCB</div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Opening screen — three ideas <span class="tag">all drawn in code: tiny, sharp on every phone</span></h2>
+  <p class="lead">Plays fully (about 2 seconds) only on the very first open after install. After that, a short version (under 1 second) so the app feels fast. Click "Play again" to replay.</p>
+  <div class="row" id="openers">
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen jyoti" id="opA">
+        <div class="glow"></div>
+        <div class="ring">
+          <span style="background:#8E9AC4;--a:0deg;animation-delay:1.0s"></span>
+          <span style="background:#9DB5AF;--a:72deg;animation-delay:1.1s"></span>
+          <span style="background:#E07A55;--a:144deg;animation-delay:1.2s"></span>
+          <span style="background:#5FA3A6;--a:216deg;animation-delay:1.3s"></span>
+          <span style="background:#C49A6C;--a:288deg;animation-delay:1.4s"></span>
+        </div>
+        <svg class="diya" viewBox="0 0 120 110">
+          <g class="flame"><path d="M60 14 C70 30 72 42 60 54 C48 42 50 30 60 14Z" fill="#F2B45C"/><path d="M60 30 C65 38 65 45 60 51 C55 45 55 38 60 30Z" fill="#FFF1CF"/></g>
+          <path d="M18 62 H102 C98 82 82 94 60 94 C38 94 22 82 18 62Z" fill="#B8913A"/>
+          <path d="M18 62 H102" stroke="#E9D7A8" stroke-width="3"/>
+          <path d="M46 94 H74 L78 102 H42Z" fill="#8E7030"/>
+        </svg>
+        <div class="wordmark" style="top:70%;animation-delay:1.6s;color:#F5EFE2"><div class="name">Vidhilok</div><div class="tl" style="color:#E9D7A8">Rooted in ritual, guided by faith</div></div>
+      </div></div>
+      <button class="replay" onclick="replay('opA')">Play again</button>
+      <h3>A · Deep Jyoti <span class="tag">recommended</span></h3>
+      <p>Twilight sky. A diya lights itself, its glow fills the screen, five small lights (the five elements) form a circle. Simple, sacred, works for every festival and every tradition.</p>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen kamal" id="opB">
+        <svg viewBox="0 0 200 200">
+          <g>
+            <path class="petal" style="--r:-72deg;animation-delay:.2s" d="M100 118 C80 90 84 56 100 34 C116 56 120 90 100 118Z" fill="#8E9AC4" opacity=".85"/>
+            <path class="petal" style="--r:-36deg;animation-delay:.35s" d="M100 118 C80 90 84 56 100 34 C116 56 120 90 100 118Z" fill="#9DB5AF" opacity=".85"/>
+            <path class="petal" style="--r:36deg;animation-delay:.5s" d="M100 118 C80 90 84 56 100 34 C116 56 120 90 100 118Z" fill="#5FA3A6" opacity=".85"/>
+            <path class="petal" style="--r:72deg;animation-delay:.65s" d="M100 118 C80 90 84 56 100 34 C116 56 120 90 100 118Z" fill="#C49A6C" opacity=".85"/>
+            <path class="petal" style="--r:0deg;animation-delay:.8s" d="M100 118 C80 90 84 56 100 34 C116 56 120 90 100 118Z" fill="#C8644A" opacity=".92"/>
+          </g>
+          <path class="seed" d="M62 124 Q100 140 138 124" stroke="#B8913A" stroke-width="3" fill="none"/>
+          <circle class="seed" cx="100" cy="114" r="7" fill="#B8913A"/>
+        </svg>
+        <div class="wordmark" style="top:66%;animation-delay:1.7s;color:var(--akash)"><div class="name">Vidhilok</div><div class="tl" style="color:var(--agni)">Rooted in ritual, guided by faith</div></div>
+      </div></div>
+      <button class="replay" onclick="replay('opB')">Play again</button>
+      <h3>B · Panch-dal Kamal</h3>
+      <p>A lotus opens petal by petal; each of the five petals is one element. Light and graceful; the lotus can also become the app icon.</p>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen prabhat" id="opC">
+        <div class="sun"></div>
+        <svg viewBox="0 0 300 620" style="position:absolute;inset:0;width:100%;height:100%">
+          <path d="M120 465 L120 400 L132 400 L150 330 L168 400 L180 400 L180 465Z" fill="#3B2A22"/>
+          <path d="M150 330 L150 312 L166 318 L150 324" fill="#A8462B"/>
+          <path d="M210 465 C212 450 214 440 222 436 L226 426 C228 420 236 420 236 428 L238 438 C244 444 244 456 244 465Z" fill="#3B2A22"/>
+        </svg>
+        <div class="wordmark" style="top:80%;animation-delay:1.4s;color:#FAF1E4"><div class="name">Vidhilok</div><div class="tl" style="color:#F3D9B5">Rooted in ritual, guided by faith</div></div>
+      </div></div>
+      <button class="replay" onclick="replay('opC')">Play again</button>
+      <h3>C · Prabhat (today's idea, calmer)</h3>
+      <p>Sunrise behind a temple with a devotee offering arghya. Meaningful, but busy on a small screen and tied to one ritual — which is why it felt weak.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Inside the app <span class="tag">try the language buttons</span></h2>
+  <p class="lead">Rounded cards everywhere (22–24 px corners). Each row scrolls left and right — drag it with the mouse. Every word follows the chosen language; only the language-choice screen mixes languages. Tithi, times and dates here are samples, not real panchang.</p>
+  <div class="lang" id="langs">
+    <button data-l="en" class="on">English</button><button data-l="hi">हिन्दी</button><button data-l="mai">मैथिली</button>
+  </div>
+  <div class="row">
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen"><div class="app">
+        <div class="scroll">
+          <div class="topbar"><div><div class="hi" data-t="greet"></div><div class="sub" data-t="city"></div></div>
+            <div class="iconbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E6259" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></div></div>
+          <div class="today">
+            <div class="lbl" data-t="today"></div>
+            <div class="tithi" data-t="tithi"></div>
+            <div class="meta"><span data-t="sunrise"></span><span data-t="sunset"></span></div>
+            <div class="fest" data-t="festsoon"></div>
+          </div>
+
+          <div class="sec-h"><b data-t="services"></b></div>
+          <div class="hs">
+            <div class="svc" style="background:var(--agni-tint)"><span class="el" style="color:var(--agni)">अग्नि</span><div class="ic" style="background:var(--agni)"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2c3 4 5 7 5 11a5 5 0 01-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-6 1-9z" fill="#FFE9C9"/></svg></div><b data-t="s_home"></b><small data-t="s_home_d"></small></div>
+            <div class="svc" style="background:var(--vayu-tint)"><span class="el" style="color:var(--vayu)">वायु</span><div class="ic" style="background:var(--vayu)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F8F6" stroke-width="2" stroke-linecap="round"><path d="M3 9h11a3 3 0 10-3-3"/><path d="M3 14h15a3 3 0 11-3 3"/></svg></div><b data-t="s_consult"></b><small data-t="s_consult_d"></small></div>
+            <div class="svc" style="background:var(--jal-tint)"><span class="el" style="color:var(--jal)">जल</span><div class="ic" style="background:var(--jal)"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z" fill="#E6F3F3"/></svg></div><b data-t="s_group"></b><small data-t="s_group_d"></small></div>
+            <div class="svc" style="background:var(--prithvi-tint)"><span class="el" style="color:var(--prithvi)">पृथ्वी</span><div class="ic" style="background:var(--prithvi)"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 13h16a8 8 0 01-16 0z" fill="#FBF1E4"/><path d="M8 10c1-2 3-2 4 0M12 10c1-2 3-2 4 0" stroke="#FBF1E4" stroke-width="1.6" fill="none"/></svg></div><b data-t="s_bhoj"></b><small data-t="s_bhoj_d"></small></div>
+            <div class="svc" style="background:var(--akash-tint)"><span class="el" style="color:var(--akash)">आकाश</span><div class="ic" style="background:var(--akash);color:#E9D7A8;font:600 20px 'Noto Serif Devanagari'">ॐ</div><b data-t="s_lib"></b><small data-t="s_lib_d"></small></div>
+          </div>
+
+          <div class="sec-h"><b data-t="pujas"></b><a data-t="seeall"></a></div>
+          <div class="hs">
+            <div class="puja"><div class="art" style="background:var(--agni-tint)"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 2c3 4 5 7 5 11a5 5 0 01-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-6 1-9z" fill="#A8462B"/></svg></div><div class="body"><b data-t="p1"></b><div class="row2"><span data-t="h2"></span><span data-t="small"></span></div><div class="price">₹1,800</div></div></div>
+            <div class="puja"><div class="art" style="background:var(--prithvi-tint)"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z" fill="#8C643F"/><path d="M10 20v-5h4v5" fill="#F1E5D6"/></svg></div><div class="body"><b data-t="p2"></b><div class="row2"><span data-t="h4"></span><span data-t="large"></span></div><div class="price">₹3,500</div></div></div>
+            <div class="puja"><div class="art" style="background:var(--akash-tint)"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M12 3a5 5 0 015 5c0 4-5 6-5 13-0-7-5-9-5-13a5 5 0 015-5z" fill="#2B3452"/></svg></div><div class="body"><b data-t="p3"></b><div class="row2"><span data-t="h2"></span><span data-t="small"></span></div><div class="price">₹2,100</div></div></div>
+          </div>
+
+          <div class="sec-h"><b data-t="fests"></b><a data-t="seeall"></a></div>
+          <div class="hs">
+            <div class="fest-card"><div class="d">14</div><div class="m" data-t="jan"></div><b data-t="f1"></b></div>
+            <div class="fest-card"><div class="d">—</div><div class="m" data-t="feb"></div><b data-t="f2"></b></div>
+            <div class="fest-card"><div class="d">—</div><div class="m" data-t="jul"></div><b data-t="f3"></b><span class="mith" data-t="mithila"></span></div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="on"><div class="dot">●</div><span data-t="n_home"></span></div>
+          <div><div class="dot">☾</div><span data-t="n_panchang"></span></div>
+          <div><div class="dot">▤</div><span data-t="n_book"></span></div>
+          <div><div class="dot">ॐ</div><span data-t="n_lib"></span></div>
+          <div><div class="dot">◯</div><span data-t="n_me"></span></div>
+        </div>
+      </div></div></div>
+      <h3>Home</h3>
+      <p>Today's panchang on top (Akash card), then rows you swipe sideways: services, pujas, festivals. Bottom bar for the five main places.</p>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone"><div class="screen"><div class="app">
+        <div class="scroll">
+          <div class="hero"><div class="back" data-t="back"></div><h4 data-t="s_home"></h4><p data-t="hero_d"></p><div class="search" data-t="search"></div></div>
+          <div class="chips"><span class="on" data-t="c_all"></span><span data-t="c_sanskar"></span><span data-t="c_katha"></span><span data-t="c_shanti"></span><span data-t="c_shraddh"></span></div>
+          <div class="li"><div class="art" style="background:var(--agni-tint)"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2c3 4 5 7 5 11a5 5 0 01-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-6 1-9z" fill="#A8462B"/></svg></div><div class="t"><b data-t="p1"></b><small data-t="h2"></small><span class="pill" style="background:var(--vayu-tint)" data-t="small"></span></div><div class="p">₹1,800<small data-t="tok251"></small></div></div>
+          <div class="li"><div class="art" style="background:var(--prithvi-tint)"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z" fill="#8C643F"/></svg></div><div class="t"><b data-t="p2"></b><small data-t="h4"></small><span class="pill" style="background:var(--prithvi-tint)" data-t="large"></span></div><div class="p">₹3,500<small data-t="tok1001"></small></div></div>
+          <div class="li"><div class="art" style="background:var(--akash-tint)"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 3a5 5 0 015 5c0 4-5 6-5 13-0-7-5-9-5-13a5 5 0 015-5z" fill="#2B3452"/></svg></div><div class="t"><b data-t="p3"></b><small data-t="h2"></small><span class="pill" style="background:var(--vayu-tint)" data-t="small"></span></div><div class="p">₹2,100<small data-t="tok251"></small></div></div>
+          <div class="li"><div class="art" style="background:var(--jal-tint)"><svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="#2F6B70"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6z" fill="#2F6B70"/></svg></div><div class="t"><b data-t="p4"></b><small data-t="h4"></small><span class="pill" style="background:var(--prithvi-tint)" data-t="large"></span></div><div class="p">₹3,100<small data-t="tok1001"></small></div></div>
+          <div class="li"><div class="art" style="background:var(--vayu-tint)"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 4l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z" fill="#6F8C88"/></svg></div><div class="t"><b data-t="p5"></b><small data-t="h15"></small><span class="pill" style="background:var(--vayu-tint)" data-t="small"></span></div><div class="p">₹1,500<small data-t="tok251"></small></div></div>
+        </div>
+      </div></div></div>
+      <h3>Panditji at Home → puja list</h3>
+      <p>Tapping a service opens its own page in its element colour: search, category chips that scroll sideways, then rounded puja cards with full price and token.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>4. Letters and shapes</h2>
+  <div class="typo">
+    <div><div style="font-family:'Noto Serif Devanagari';font-size:30px;color:var(--akash)">सत्यनारायण कथा</div><div style="font-family:'Noto Serif';font-size:26px;color:var(--akash)">Satyanarayan Katha</div>
+      <p style="color:var(--muted)">Headings: <b>Noto Serif</b> and <b>Noto Serif Devanagari</b> — classic, like a printed pothi, but very readable.</p></div>
+    <div><div style="font-family:'Mukta';font-size:20px">दो घंटे · पंडितजी आपके घर आएँगे</div><div style="font-family:'Mukta';font-size:18px">2 hours · Panditji comes to your home</div>
+      <p style="color:var(--muted)">Body text: <b>Mukta</b> — made for Devanagari and Latin together, clear on cheap screens. Fonts download from Google on the phone, so the app stays small. Body text is larger than usual for elders.</p></div>
+  </div>
+  <div class="notes" style="margin-top:16px">
+    <ul>
+      <li><b>Rounded everywhere:</b> cards 22–24 px, sheets 28 px, buttons fully rounded (pill), small chips pill-shaped.</li>
+      <li><b>Soft, not flashy:</b> no neon, no heavy shadows; warm ivory background; colour mostly as soft tints.</li>
+      <li><b>Mithila touch, used lightly:</b> thin Madhubani line borders on special screens (festival page, puja complete), not on every screen.</li>
+      <li><b>Night mode "Sandhya":</b> Akash indigo background, the same element colours slightly lighter.</li>
+      <li><b>Elders first:</b> large text, 48 px touch areas, icons always with words.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  function replay(id) {
+    const el = document.getElementById(id);
+    const clone = el.cloneNode(true);
+    el.parentNode.replaceChild(clone, el);
+  }
+  const T = {
+    en: { greet:'Pranam, Akhil', city:'Darbhanga', today:'Today · Tue, 22 Dec', tithi:'Paush Shukla Tritiya', sunrise:'Sunrise 6:41', sunset:'Sunset 17:06',
+      festsoon:'Makar Sankranti in 23 days', services:'Our services', s_home:'Panditji at Home', s_home_d:'Puja at your home', s_consult:'Free consultation',
+      s_consult_d:'Talk to a Panditji', s_group:'Group Puja', s_group_d:'Join at the temple', s_bhoj:'Brahman Bhoj', s_bhoj_d:'5 to 21 Brahmans',
+      s_lib:'Library', s_lib_d:'Chalisa, Gita, Saptashati', pujas:'Pujas at home', seeall:'See all', p1:'Satyanarayan Katha', p2:'Griha Pravesh',
+      p3:'Rudrabhishek', p4:'Mundan Sanskar', p5:'Namkaran', h2:'2 hours', h4:'3–4 hours', h15:'1.5 hours', small:'Small', large:'Large', fests:'Coming festivals',
+      jan:'January', feb:'February', jul:'July', f1:'Makar Sankranti', f2:'Saraswati Puja', f3:'Madhushravani', mithila:'Mithila',
+      n_home:'Home', n_panchang:'Panchang', n_book:'Bookings', n_lib:'Library', n_me:'Profile', back:'‹ Back', hero_d:'Verified Panditji · fair price, shown in full',
+      search:'Search a puja', c_all:'All', c_sanskar:'Sanskar', c_katha:'Katha', c_shanti:'Shanti', c_shraddh:'Shraddh', tok251:'token ₹251', tok1001:'token ₹1,001' },
+    hi: { greet:'प्रणाम, अखिल', city:'दरभंगा', today:'आज · मंगलवार, 22 दिसम्बर', tithi:'पौष शुक्ल तृतीया', sunrise:'सूर्योदय 6:41', sunset:'सूर्यास्त 17:06',
+      festsoon:'मकर संक्रांति 23 दिन में', services:'हमारी सेवाएँ', s_home:'घर पर पंडितजी', s_home_d:'आपके घर पूजा', s_consult:'मुफ़्त परामर्श',
+      s_consult_d:'पंडितजी से बात करें', s_group:'सामूहिक पूजा', s_group_d:'मंदिर में जुड़ें', s_bhoj:'ब्राह्मण भोज', s_bhoj_d:'5 से 21 ब्राह्मण',
+      s_lib:'पुस्तकालय', s_lib_d:'चालीसा, गीता, सप्तशती', pujas:'घर पर पूजा', seeall:'सब देखें', p1:'सत्यनारायण कथा', p2:'गृह प्रवेश',
+      p3:'रुद्राभिषेक', p4:'मुंडन संस्कार', p5:'नामकरण', h2:'2 घंटे', h4:'3–4 घंटे', h15:'1.5 घंटे', small:'छोटी', large:'बड़ी', fests:'आने वाले त्योहार',
+      jan:'जनवरी', feb:'फ़रवरी', jul:'जुलाई', f1:'मकर संक्रांति', f2:'सरस्वती पूजा', f3:'मधुश्रावणी', mithila:'मिथिला',
+      n_home:'होम', n_panchang:'पंचांग', n_book:'बुकिंग', n_lib:'पुस्तकालय', n_me:'प्रोफ़ाइल', back:'‹ वापस', hero_d:'सत्यापित पंडितजी · सही दाम, पूरा दिखाया गया',
+      search:'पूजा खोजें', c_all:'सभी', c_sanskar:'संस्कार', c_katha:'कथा', c_shanti:'शांति', c_shraddh:'श्राद्ध', tok251:'टोकन ₹251', tok1001:'टोकन ₹1,001' },
+    mai: { greet:'प्रणाम, अखिल', city:'दरभंगा', today:'आइ · मंगल, 22 दिसम्बर', tithi:'पौष शुक्ल तृतीया', sunrise:'सूर्योदय 6:41', sunset:'सूर्यास्त 17:06',
+      festsoon:'मकर संक्रांति 23 दिनमे', services:'हमर सेवा', s_home:'घर पर पंडितजी', s_home_d:'अहाँक घरमे पूजा', s_consult:'निःशुल्क परामर्श',
+      s_consult_d:'पंडितजी सँ गप्प करू', s_group:'सामूहिक पूजा', s_group_d:'मंदिरमे जुड़ू', s_bhoj:'ब्राह्मण भोज', s_bhoj_d:'5 सँ 21 ब्राह्मण',
+      s_lib:'पुस्तकालय', s_lib_d:'चालीसा, गीता, सप्तशती', pujas:'घर पर पूजा', seeall:'सभ देखू', p1:'सत्यनारायण कथा', p2:'गृह प्रवेश',
+      p3:'रुद्राभिषेक', p4:'मुंडन संस्कार', p5:'नामकरण', h2:'2 घंटा', h4:'3–4 घंटा', h15:'1.5 घंटा', small:'छोट', large:'पैघ', fests:'आबैत पाबनि',
+      jan:'जनवरी', feb:'फरवरी', jul:'जुलाई', f1:'मकर संक्रांति (तिला संक्रांति)', f2:'सरस्वती पूजा', f3:'मधुश्रावणी', mithila:'मिथिला',
+      n_home:'होम', n_panchang:'पंचांग', n_book:'बुकिंग', n_lib:'पुस्तकालय', n_me:'प्रोफाइल', back:'‹ पाछाँ', hero_d:'सत्यापित पंडितजी · सही दाम, पूरा देखाओल',
+      search:'पूजा खोजू', c_all:'सभ', c_sanskar:'संस्कार', c_katha:'कथा', c_shanti:'शांति', c_shraddh:'श्राद्ध', tok251:'टोकन ₹251', tok1001:'टोकन ₹1,001' }
+  };
+  function setLang(l) {
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[l][e.dataset.t] ?? ''; });
+    document.querySelectorAll('#langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  }
+  document.querySelectorAll('#langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+  setLang('en');
+  // drag-to-scroll for the sideways rows (mouse)
+  document.querySelectorAll('.hs, .chips').forEach(row => {
+    let down = false, x = 0, left = 0;
+    row.addEventListener('mousedown', e => { down = true; x = e.pageX; left = row.scrollLeft; row.style.cursor = 'grabbing'; });
+    window.addEventListener('mouseup', () => { down = false; row.style.cursor = ''; });
+    row.addEventListener('mousemove', e => { if (down) { e.preventDefault(); row.scrollLeft = left - (e.pageX - x); } });
+  });
+</script>
+</body>
+</html>

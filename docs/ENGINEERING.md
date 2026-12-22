@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Version | **1.0** |
+| Version | **1.1** |
 | Date | 22 Dec 2026 |
 | Owner | Akhil Anand |
 | Status | Baseline for the build. Follows PRD v1.0. Replaces the earlier "Technical plan" draft. |
-| Related | [Product Requirements (PRD)](PRD.md) · [Database Design](DATABASE.md) · [API Design](API.md) |
+| Related | [Product Requirements (PRD)](PRD.md) · [Database Design](DATABASE.md) · [API Design](API.md) · [Design System](DESIGN.md) |
 
 **How to read this document:** the PRD says *what* Vidhilok does. This document says *how it is built*: the parts of the system, the technology, the rules every piece of code follows, and what is built today. Requirement IDs from the PRD (F1, R-PAY-2 …) are referenced so every piece of engineering can be traced back to a product need. Engineering requirements have their own IDs (E-…).
 
@@ -99,12 +99,13 @@ Not in version 1 (PRD section 14): iOS, AI answers (Sahayak), Premium, payment g
 | Module | Holds | Status |
 |---|---|---|
 | `app` | Entry point, navigation, wiring, Firebase sign-in, DataStore, server gateway | Built |
-| `core:designsystem` | Colours (sindoor, turmeric, cream), typography, buttons, choice cards, opening scene (Arghya) | Built |
+| `core:designsystem` | Pancha Tattva colours (light and night), Tiro + Mukta fonts, shapes, buttons, cards, tattva icons, line icons, Aripan opening scene (see Design System) | Built |
 | `core:network` | API client and data shapes | Built |
-| `feature:onboarding` | Language, role, consent, sign-in, profile, home (temporary) | Built |
+| `feature:onboarding` | Opening, language, role, consent, sign-in, profile | Built |
+| `feature:home` | Home (help first), bottom bar, Panditji at Home list and puja detail with full price, profile tab | Built (booking button not yet live) |
 | `core:database` | Room offline cache | Planned (panchang/library step) |
 | `core:panchang` | Panchang calculation | Planned |
-| `feature:home`, `feature:panchang`, `feature:library`, `feature:consult`, `feature:booking`, `feature:grouppuja`, `feature:feedback`, `feature:profile`, `feature:pandit` | One module per feature | Planned |
+| `feature:panchang`, `feature:library`, `feature:consult`, `feature:booking`, `feature:grouppuja`, `feature:feedback`, `feature:profile`, `feature:pandit` | One module per feature | Planned |
 
 Each feature module depends only on `core` modules and on small interfaces (contracts) it declares; the `app` module supplies the real implementations. This keeps features testable on their own.
 
@@ -316,7 +317,7 @@ Fixed costs: Google Play developer account (one time); a domain for the privacy 
 | Distribution | APK copied by hand | Firebase App Distribution (testers get updates with one tap) | Play closed test: 12+ testers for 14 days, then production |
 | App ID | `com.vidhilok.app` | Same (never changes) | Same |
 
-- Version numbers `MAJOR.MINOR.PATCH`; `versionCode` goes up with every build given to testers. Current: 0.2.0 (code 2).
+- Version numbers `MAJOR.MINOR.PATCH`; `versionCode` goes up with every build given to testers. Current: 0.3.0 (code 3).
 - The API will send a minimum supported app version; older apps show "Please update".
 - Release notes in all three languages.
 
@@ -344,6 +345,7 @@ Fixed costs: Google Play developer account (one time); a domain for the privacy 
 |---|---|---|
 | 0 | Accounts (Firebase, Cloudflare, private GitHub), project skeleton, D1 databases and schema, live API | **Done** |
 | 1 | Login, roles, consent, profile, edit profile | **Done** (parent consent approval, account deletion: next) |
+| 1b | New design (Design System v1.0): Aripan opening, tattva colours, night mode, new Home, puja list and prices, new icon, language fix | **Done** (0.3.0) |
 | 1a | Firebase App Distribution for testers; sign-in history | Next |
 | 2 | Booking for families: services, quote, request, token by UPI, my bookings | Planned |
 | 3 | Admin panel: requests and assignment, payment confirmation, Panditji verification, consent view, Telegram alerts | Planned |
@@ -370,4 +372,5 @@ Fixed costs: Google Play developer account (one time); a domain for the privacy 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 22 Dec 2026 | Modules and build status updated for app 0.3.0 (new design, `feature:home`). |
 | 1.0 | 22 Dec 2026 | Replaces the "Technical plan" draft (21 Dec). Aligned with PRD v1.0: no SOS, no daily quote, no profession concessions, no age limit with parent consent, admin assigns Panditji, balance before the puja via Vidhilok QR, UPI only, Aadhaar last 4 + knowledge check. Records the stack as built (AGP 9.5, compileSdk 37.2, OkHttp + serialization, manual wiring) and the build status. |

@@ -2,13 +2,14 @@
 
 | | |
 |---|---|
-| Version | **1.0 (approved baseline for the build)** |
+| Version | **1.0.1 (approved baseline for the build)** |
 | Date | 22 Dec 2026 |
 | Owner | Akhil Anand |
 | Status | Approved by Akhil on 22 Dec 2026. Changes from here are new versions with a change-log entry. |
-| Related | [Engineering Requirements](ENGINEERING.md) · [Database Design](DATABASE.md) · [API Design](API.md) |
+| Related | [Engineering Requirements](ENGINEERING.md) · [Database Design](DATABASE.md) · [API Design](API.md) · [Design System](DESIGN.md) |
 
 **Tagline**
+
 - Maithili: **विधि सँ, श्रद्धा सँ**
 - Hindi: **विधि से, श्रद्धा से**
 - English: **Rooted in ritual, guided by faith**
@@ -106,8 +107,10 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 - R-OFF-2: Offline actions (feedback, profile edits) are queued; bookings and payments need a connection and say so clearly.
 
 ### 6.4 Look and feel
-- Colours: sindoor red, turmeric yellow, cream; Mithila (Madhubani) line-art accents.
-- **Opening screen:** at dawn, a Mithila temple in outline, a devotee offering arghya from a copper lota towards the rising sun, the water stream gently moving; "विधिलोक / Vidhilok" and the tagline in the chosen language. ≤ 1.5 s, vector animation.
+- The full look and feel is in the **[Design System](DESIGN.md)**.
+- Colours: the five elements (Pancha Tattva): earth, water, fire, air, space; calm and devotional, with night mode.
+- **Opening screen:** an aripan is drawn on an earth floor, the five element signs appear around it, a diya is lit, then the name and tagline appear in the chosen language. About 4 s on first open only (tap to skip); under 1 s after that.
+- After a language is chosen, every word on every screen is in that language, including the app name.
 
 ---
 
@@ -121,6 +124,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 **Profile basics (Devotee):** name (from Google, editable), city (approximate location or chosen from a list), family tradition/gotra *(optional)*, profession *(optional, see F12)*, year of birth, phone number (needed before the first booking, kept private).
 
 **Rules**
+
 - R-ROLE-1: One role per account. To change, the user raises a request in Settings; an admin deactivates the current role; the user completes onboarding for the other role. Past bookings and payments stay on record.
 - R-ROLE-2: Panditji accounts start as **Pending** until onboarding is complete (F16).
 - R-AGE-1: **No age limit to use the app.** Because Indian law (DPDP Act) treats anyone under 18 as a child:
@@ -155,6 +159,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 
 ### F5. Library (texts)
 **R1 books:** Hanuman Chalisa, Durga Saptashati, Bhagavad Gita — **original text only** (meanings in R2). More books added over time.
+
 - Browse book → chapter → verse; search in Devanagari or Roman letters.
 - Reader: font size, day/night/sepia, bookmark, continue reading, download for offline.
 - Every verse has a permanent ID (needed for R2 Sahayak).
@@ -167,6 +172,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 **Flow:** topic → short note (text or voice) → language → slot (next 7 days) → confirmation → reminders 1 h and 10 min before → in-app **audio call** → Panditji's summary → rating.
 
 **Rules**
+
 - R-CON-1: **No time limit** on a consultation; the Panditji ends the call when the family's questions are answered. Slots are booked in 30-minute steps for scheduling only.
 - R-CON-2: **1 free consultation per family per month.**
 - R-CON-3: Calls are in-app only; neither side sees the other's phone number. **Not recorded** in R1.
@@ -183,6 +189,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 **Flow:** choose puja → date/time → address → add samagri kit? → **price breakdown** → **send request** + pay token → admin assigns a Panditji → Panditji accepts → **confirmed** (family sees the Panditji's profile) → reminders → puja day: Panditji marks **Arrived** → family pays the balance on Vidhilok's QR/link (F11) → Panditji starts → **Puja complete** → rate.
 
 **Rules**
+
 - R-PRICE-1: One published price per puja per city, shown in full before the request: Dakshina (includes Vidhilok's margin) + travel (if any) + kit (if chosen) = total; token now; balance on the puja day before it starts. No hidden charges. Starting price list: section 13.
 - R-SIZE-1: A puja is **Large** if it usually takes **more than 3 hours**; otherwise **Small**. Each service carries an expected duration set by admin, which decides its size. Brahman Bhoj is always Large.
 - R-ASSIGN-1: **The admin assigns the Panditji.** The admin panel suggests Panditji who are verified, perform this puja, serve this area, are free then and speak the family's language, ranked using consultation activity, ratings and distance (R-CON-7). The admin picks one.
@@ -256,6 +263,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 
 ### F16. Panditji mode
 **Onboarding**
+
 1. Language → **Join as Panditji** → consent → Google sign-in.
 2. Profile: name, **profile photo (mandatory, clear face)**, date of birth, languages, traditions, pujas performed, experience, home city and areas served, short intro (text or 60-second voice).
 3. **Aadhaar (mandatory):** verified through Aadhaar offline verification (scan of the QR on the Aadhaar card / paperless offline e-KYC, or DigiLocker), with the Panditji's consent. Rules in R-PAN-ID-5.
@@ -268,6 +276,7 @@ A Panditji **without a profile photo, Aadhaar verification or a passed knowledge
 **Daily use:** today's bookings and consultations, earnings, availability (weekly schedule + blocked dates), accept/decline assigned bookings within 2 hours, navigation, **Arrived**, show **payment QR/link** to the family, **Puja complete**, consultation summaries, payout statements, ratings with one reply, reliability score, consultation count.
 
 **Rules**
+
 - R-PAN-ID-1: Panditji never see a family's phone number or profession, nor payment details beyond "paid / pending" for their own booking.
 - R-PAN-ID-2: Pay is guaranteed for completed pujas and paid within 1–3 days.
 - R-PAN-ID-3: Reliability score = on-time, cancellations, completion, rating; low score → admin review.
@@ -389,6 +398,7 @@ Brahman Bhoj: Vidhilok's margin is ₹1,000 per booking, inside the per-Brahman 
 ## 14. Release 2 backlog and out of scope
 
 **Release 2:**
+
 - Meanings and translations of verses (by our own pandits).
 - Tradition-wise vidhi (step-by-step puja guides).
 - **Sahayak:** answers only from our verse cards with citations; "Ask a Panditji" fallback; free gpt-oss models (Workers AI, Groq fallback).
@@ -452,4 +462,5 @@ No open questions remain. New questions found during the build are added here as
 |---|---|---|
 | 0.1 | 21 Dec 2026 | First draft from brainstorm, brief v4 and build decisions |
 | 0.2 | 22 Dec 2026 | Akhil's answers: no age limit (parent consent), price list added, Aadhaar + photo + lead-Panditji check for Panditji, Brahman Bhoj visible in testing, payouts 1–3 days, profession as data only (no segments or concessions), SOS removed, daily quote removed, admin assigns Panditji, balance paid before the puja via Vidhilok QR, UPI only, margins ₹500/₹1,000, all Bihar + Delhi, no consultation fee or time limit |
+| 1.0.1 | 22 Dec 2026 | Look and feel (6.4) now follows the Design System: Pancha Tattva colours and the Aripan opening replace the sindoor colours and the lota scene. No change to features or rules. |
 | 1.0 | 22 Dec 2026 | Open questions answered: motto 'Sahi Daam, Bharosemand Panditji', Vishwasniya Parivar kept, under-18 flow, unpaid-balance rule (30 min, token kept), Delhi NCR, lead Panditji chosen by admin. Approved as the build baseline. |

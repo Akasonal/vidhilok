@@ -17,6 +17,7 @@ FILES = [
     ("ENGINEERING.md", "Vidhilok_2_Engineering_Requirements.pdf", "Engineering Requirements Document"),
     ("DATABASE.md", "Vidhilok_3_Database_Design.pdf", "Database Design"),
     ("API.md", "Vidhilok_4_API_Design.pdf", "API Design"),
+    ("DESIGN.md", "Vidhilok_5_Design_System.pdf", "Design System"),
 ]
 PDF_NAME = {md: pdf for md, pdf, _ in FILES}
 BROWSERS = [
