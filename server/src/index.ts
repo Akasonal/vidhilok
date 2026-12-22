@@ -1,13 +1,15 @@
 import { Hono } from 'hono';
+import { requireLogin, type FirebaseUser } from './auth';
 
 type Bindings = {
   DB_CORE: D1Database;
   DB_CONTENT: D1Database;
   DB_LOGS: D1Database;
   CACHE: KVNamespace;
+  FIREBASE_PROJECT_ID: string;
 };
 
-const app = new Hono<{ Bindings: Bindings }>();
+const app = new Hono<{ Bindings: Bindings; Variables: { user: FirebaseUser } }>();
 
 app.get('/', (c) => c.json({ name: 'vidhilok-api', status: 'ok' }));
 
@@ -51,6 +53,22 @@ app.get('/v1/services', async (c) => {
   const services = results.map((r) => ({ ...r, name: JSON.parse(String(r.name)) }));
   c.header('Cache-Control', 'public, max-age=300');
   return c.json({ tier, services });
+});
+
+/**
+ * Who am I? Needs a valid Firebase login.
+ * Returns the Vidhilok account if onboarding is done, otherwise `registered: false`
+ * so the app knows to show language → role → consent → profile.
+ */
+app.get('/v1/me', requireLogin, async (c) => {
+  const fb = c.get('user');
+  const row = await c.env.DB_CORE.prepare(
+    'SELECT id, role, status, language, city, city_tier FROM users WHERE firebase_uid = ? AND deleted_at IS NULL',
+  )
+    .bind(fb.uid)
+    .first();
+  if (!row) return c.json({ registered: false, google_name: fb.name ?? null });
+  return c.json({ registered: true, user: row });
 });
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));

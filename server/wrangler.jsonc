@@ -9,6 +9,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
 
+  // Not secrets: public identifiers
+  "vars": {
+    "FIREBASE_PROJECT_ID": "vidhilok-88f92"
+  },
+
   "d1_databases": [
     {
       // Users, Panditji, consultations, bookings, payments, payouts, feedback, compliance
