@@ -62,7 +62,7 @@ BOOKS = {
                   "of a PDF from ishwarpooja.com supplied by Akhil Anand on 22 Dec 2026; spelling slips fixed, "
                   "website header/footer removed. Wording rights to be confirmed before publishing.",
         "checked_by": None,
-        "status": "draft",  # not shown in the app until the wording is cleared and checked
+        # Published 23 Dec 2026 on Akhil Anand's decision, before checking (migration 0019).
         "sort_order": 3,
         "chapters": [
             {"mai": "प्रथम अध्याय", "hi": "प्रथम अध्याय", "en": "Chapter 1"},
@@ -81,7 +81,7 @@ BOOKS = {
                   "site notes and a repeated shloka removed. Hindi meaning written by Vidhilok, to be checked. "
                   "sanskritdocuments.org asks not to repost its files: confirm before publishing.",
         "checked_by": None,
-        "status": "draft",
+        # Published 23 Dec 2026 on Akhil Anand's decision, before checking (migration 0019).
         "sort_order": 4,
         "chapters": [
             {"mai": "पूर्वपीठिका", "hi": "पूर्वपीठिका", "en": "Introduction"},
@@ -100,7 +100,7 @@ BOOKS = {
                   "and the Hanuman Chalisa (a separate book) removed. Original verses only: the Gita Press Hindi translation is "
                   "under copyright and is kept out of the app (local copy in reference/sundarkand/, not in the repo).",
         "checked_by": None,
-        "status": "draft",
+        # Published 23 Dec 2026 on Akhil Anand's decision, before checking (migration 0019).
         "sort_order": 5,
         "chapters": "from_file",  # 69 sections: aarti, vidhi, Kishkindha doha 29-30, mangalacharan, doha 1-60, ...
         "kinds": "verse",          # every verse carries its own @kind tag
@@ -112,7 +112,7 @@ BOOKS = {
                   "and Gita Press chapter summaries left out. The Gita Press Hindi translation is under copyright and is "
                   "kept out of the app (local copy in reference/durga-saptashati/, not in the repo).",
         "checked_by": None,
-        "status": "draft",
+        # Published 23 Dec 2026 on Akhil Anand's decision, before checking (migration 0019).
         "sort_order": 6,
         "chapters": "from_file",  # 39 sections; chapter titles cut at ' — ' (the Gita Press summary)
         "kinds": "shloka",
