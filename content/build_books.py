@@ -93,6 +93,18 @@ BOOKS = {
         ],
         "kinds": ["shloka", "prose", "shloka", "shloka", "shloka", "shloka"],
     },
+    "sundarkand": {
+        "title": {"mai": "श्री सुन्दरकाण्ड", "hi": "श्री सुन्दरकाण्ड", "en": "Shri Sundarkand"},
+        "source": "Goswami Tulsidas, Ramcharitmanas (public domain). Text and Hindi translation converted from the Gita Press "
+                  "Sundarkand PDF (code 1349) supplied by Akhil Anand, 22 Dec 2026; cover, price, publisher details, preface "
+                  "and the Hanuman Chalisa (a separate book) removed. Original verses only: the Gita Press Hindi translation is "
+                  "under copyright and is kept out of the app (local copy in reference/sundarkand/, not in the repo).",
+        "checked_by": None,
+        "status": "draft",
+        "sort_order": 5,
+        "chapters": "from_file",  # 69 sections: aarti, vidhi, Kishkindha doha 29-30, mangalacharan, doha 1-60, ...
+        "kinds": "verse",          # every verse carries its own @kind tag
+    },
 }
 
 # ── Simple Devanagari → plain Roman letters, for search ("jay hanuman gyan gun sagar") ──
@@ -237,6 +249,15 @@ def main():
     book_id, number = sys.argv[1], sys.argv[2]
     meta = BOOKS[book_id]
     chapters = parse(ROOT / "books" / f"{book_id}.txt")
+    if meta["chapters"] == "from_file":  # section titles as written in the text file, same in every language
+        nums = str.maketrans("०१२३४५६७८९", "0123456789")
+        meta["chapters"] = [
+            {"mai": t, "hi": t, "en": t.replace("दोहा", "Doha").replace("सोरठा", "Sortha").translate(nums)
+             if t.split()[0] in ("दोहा", "सोरठा") else t}
+            for t, _ in blocks(ROOT / "books" / f"{book_id}.txt")
+        ]
+    if isinstance(meta["kinds"], str):
+        meta["kinds"] = [meta["kinds"]] * len(chapters)
     assert len(chapters) == len(meta["chapters"]), "chapter count does not match BOOKS entry"
     meanings = translations(book_id, chapters)
     about = {}
