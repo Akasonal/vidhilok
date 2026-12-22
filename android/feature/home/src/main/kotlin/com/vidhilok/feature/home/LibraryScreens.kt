@@ -5,11 +5,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,7 +36,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,14 +55,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -486,19 +480,6 @@ private fun Reader(
                 }
             }
         }
-        if (!showAbout && rows.size > 30) {
-            Scrubber(
-                listState = listState,
-                total = rows.size + lead,
-                accent = look.accent,
-                label = { idx ->
-                    val r = rows.getOrNull(idx - lead)
-                    val ch = when (r) { is Row_.Head -> r.ch; is Row_.V -> r.ch; else -> null }
-                    ch?.let { chapterTitle(book, it, lang) }
-                },
-                modifier = Modifier.align(Alignment.CenterEnd),
-            )
-        }
     }
 
     if (malaOpen) {
@@ -753,63 +734,6 @@ private fun EndCard(book: Book, nav: ChapterNav?, accent: Color) {
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
                     modifier = Modifier.clip(CircleShape).background(accent).clickable { nav.onNext(next) }.padding(horizontal = 18.dp, vertical = 11.dp),
-                )
-            }
-        }
-    }
-}
-
-/** A thumb on the right edge: shows where you are, and dragging it moves through the whole book. */
-@Composable
-private fun Scrubber(listState: androidx.compose.foundation.lazy.LazyListState, total: Int, accent: Color, label: (Int) -> String?, modifier: Modifier) {
-    val scope = rememberCoroutineScope()
-    var dragging by remember { mutableStateOf(false) }
-    var dragFraction by remember { mutableFloatStateOf(0f) }
-    val fraction by remember { derivedStateOf { listState.firstVisibleItemIndex.toFloat() / (total - 1).coerceAtLeast(1) } }
-    BoxWithConstraints(modifier.fillMaxHeight().width(64.dp).padding(top = 140.dp, bottom = 40.dp)) {
-        val trackPx = constraints.maxHeight.toFloat()
-        val f = if (dragging) dragFraction else fraction
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .width(28.dp)
-                .align(Alignment.TopEnd)
-                .pointerInput(total) {
-                    detectVerticalDragGestures(
-                        onDragStart = { o -> dragging = true; dragFraction = (o.y / trackPx).coerceIn(0f, 1f) },
-                        onDragEnd = { dragging = false },
-                        onDragCancel = { dragging = false },
-                    ) { change, _ ->
-                        change.consume()
-                        dragFraction = (change.position.y / trackPx).coerceIn(0f, 1f)
-                        scope.launch { listState.scrollToItem((dragFraction * (total - 1)).roundToInt()) }
-                    }
-                },
-        ) {
-            Box(Modifier.align(Alignment.TopCenter).width(3.dp).fillMaxHeight().clip(CircleShape).background(accent.copy(alpha = 0.15f)))
-            Box(
-                Modifier
-                    .offset { IntOffset(0, ((trackPx - 44.dp.toPx()) * f).roundToInt()) }
-                    .align(Alignment.TopCenter)
-                    .size(width = 8.dp, height = 44.dp)
-                    .clip(CircleShape)
-                    .background(accent),
-            )
-        }
-        if (dragging) {
-            val text = label((dragFraction * (total - 1)).roundToInt())
-            if (text != null) {
-                Text(
-                    text,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .offset { IntOffset(-150.dp.roundToPx(), ((trackPx - 44.dp.toPx()) * dragFraction).roundToInt()) }
-                        .width(180.dp)
-                        .clip(CircleShape)
-                        .background(accent)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
         }
