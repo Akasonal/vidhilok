@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon foreground: a diya (lamp) with its flame, inside the adaptive-icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- flame glow -->
+    <path android:fillColor="#55FFE08A" android:pathData="M54,26a14,14 0,1 1,-0.1 0z" />
+    <!-- flame -->
+    <path android:fillColor="#FFF2B10A" android:pathData="M54,28 C60,37 63,45 54,55 C45,45 48,37 54,28 Z" />
+    <path android:fillColor="#FFFFF8EC" android:pathData="M54,38 C57,43 58,47 54,52 C50,47 51,43 54,38 Z" />
+    <!-- diya bowl -->
+    <path android:fillColor="#FFF2B10A" android:pathData="M30,58 L78,58 C76,70 66,77 54,77 C42,77 32,70 30,58 Z" />
+    <!-- rim and wick -->
+    <path android:fillColor="#FFFFF8EC" android:pathData="M30,56 L78,56 L78,59 L30,59 Z" />
+    <path android:fillColor="#FF2B1B12" android:pathData="M52.5,52 L55.5,52 L55.5,57 L52.5,57 Z" />
+    <!-- base -->
+    <path android:fillColor="#FFF2B10A" android:pathData="M46,77 L62,77 L64,82 L44,82 Z" />
+</vector>
