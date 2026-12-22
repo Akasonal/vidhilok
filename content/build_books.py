@@ -105,6 +105,18 @@ BOOKS = {
         "chapters": "from_file",  # 69 sections: aarti, vidhi, Kishkindha doha 29-30, mangalacharan, doha 1-60, ...
         "kinds": "verse",          # every verse carries its own @kind tag
     },
+    "durga-saptashati": {
+        "title": {"mai": "श्री दुर्गा सप्तशती", "hi": "श्री दुर्गा सप्तशती", "en": "Shri Durga Saptashati"},
+        "source": "Markandeya Purana (public domain) with the traditional angas, stotras and aartis. Original text "
+                  "converted from the Gita Press Durga Saptashati PDF supplied by Akhil Anand, 22 Dec 2026; footnotes "
+                  "and Gita Press chapter summaries left out. The Gita Press Hindi translation is under copyright and is "
+                  "kept out of the app (local copy in reference/durga-saptashati/, not in the repo).",
+        "checked_by": None,
+        "status": "draft",
+        "sort_order": 6,
+        "chapters": "from_file",  # 39 sections; chapter titles cut at ' — ' (the Gita Press summary)
+        "kinds": "shloka",
+    },
     # ── Mithila collection: shown in its own section to every user, whatever their language ──
     "jitiya-vrat-katha": {
         "title": {"mai": "जितिया व्रत कथा", "hi": "जितिया (जीवित्पुत्रिका) व्रत कथा", "en": "Jitiya Vrat Katha"},
@@ -300,7 +312,7 @@ def main():
         meta["chapters"] = [
             {"mai": t, "hi": t, "en": t.replace("दोहा", "Doha").replace("सोरठा", "Sortha").translate(nums)
              if t.split()[0] in ("दोहा", "सोरठा") else t}
-            for t, _ in blocks(ROOT / "books" / f"{book_id}.txt")
+            for t in (t.split(" — ")[0] for t, _ in blocks(ROOT / "books" / f"{book_id}.txt"))
         ]
     if isinstance(meta["kinds"], str):
         meta["kinds"] = [meta["kinds"]] * len(chapters)
