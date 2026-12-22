@@ -82,6 +82,7 @@ private val LOOKS = mapOf(
     "satyanarayan-katha" to BookLook(Emblem.LOTUS, Color(0xFFF2C35E), Color(0xFFD79A2B), Color(0xFFC98B1E), 4),
     "sama-chakeva" to BookLook(Emblem.BIRDS, Color(0xFFF08A7E), Color(0xFFB8322A), Color(0xFFB8322A), 4),
     "jitiya-vrat-katha" to BookLook(Emblem.SUN, Color(0xFF8CC79A), Color(0xFF3E7D4F), Color(0xFF3E7D4F), 4),
+    "madhushravani" to BookLook(Emblem.NAG, Color(0xFFE79BC0), Color(0xFFA8457A), Color(0xFFA8457A), 4),
 )
 
 private val DEFAULT_LOOK = BookLook(Emblem.BOOK, Color(0xFFB8A6D9), Color(0xFF6E5A9E), Color(0xFF6E5A9E), 2)
@@ -234,7 +235,7 @@ val MONTHS = listOf(
     )),
     Month(L("अखाढ़", "आषाढ़", "Ashadh"), 1, emptyList()),
     Month(L("साओन", "श्रावण", "Shravan"), 2, listOf(
-        Festival(L("मधुश्रावणी", "मधुश्रावणी", "Madhushravani"), L("नव विवाहिताक पावनि आ कथा", "नव-विवाहिताओं का पर्व और कथा", "Festival and katha of the newly-wed"), L("साओन", "श्रावण", "Shravan"), Emblem.NAG),
+        Festival(L("मधुश्रावणी", "मधुश्रावणी", "Madhushravani"), L("नव विवाहिताक पावनि आ कथा", "नव-विवाहिताओं का पर्व और कथा", "Festival and katha of the newly-wed"), L("साओन", "श्रावण", "Shravan"), Emblem.NAG, book = "madhushravani"),
     )),
     Month(L("भादव", "भाद्रपद", "Bhadra"), 2, listOf(
         Festival(L("चौरचन", "चौरचन", "Chaurchan"), L("चौठचन्द्र पूजा", "चौठचन्द्र पूजा", "Moon worship (Chauthchandra)"), L("भादव शुक्ल चतुर्थी", "भाद्रपद शुक्ल चतुर्थी", "Bhadra Shukla Chaturthi"), Emblem.MOON),

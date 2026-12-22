@@ -215,6 +215,30 @@ BOOKS = {
         ],
         "kinds": ["prose"] * 5,
     },
+    "madhushravani": {
+        "title": {"mai": "मधुश्रावणी व्रत कथा", "hi": "मधुश्रावणी व्रत कथा", "en": "Madhushravani Vrat Katha"},
+        "source": "Written by Vidhilok (23 Dec 2026) in its own words from the common Mithila folk tradition of the "
+                  "festival (Vishahara, Bihula–Bala Lakhandar, Gauri–Shankar). Nothing taken from Shailendra Mohan Jha's "
+                  "novel 'मधुश्रावणी' (copyrighted; local reference only). Published on Akhil Anand's request; "
+                  "to be checked by a Maithili reader.",
+        "checked_by": None,
+        "collection": "mithila",
+        "sort_order": 103,
+        "credit": {
+            "mai": "लेखन: विधिलोक, मिथिलाक लोक-परम्पराक आधार पर · जाँच बाँकी",
+            "hi": "लेखन: विधिलोक, मिथिला की लोक-परंपरा के आधार पर · जाँच बाकी",
+            "en": "Written by Vidhilok from Mithila folk tradition · not yet checked",
+        },
+        "chapters": [
+            {"mai": "परिचय", "hi": "परिचय", "en": "Introduction"},
+            {"mai": "पूजाक विधि", "hi": "पूजा की विधि", "en": "How the puja is done"},
+            {"mai": "विषहराक कथा", "hi": "विषहरा की कथा", "en": "The story of Vishahara"},
+            {"mai": "बिहुला आ बाला लखन्दरक कथा", "hi": "बिहुला और बाला लखन्दर की कथा", "en": "Bihula and Bala Lakhandar"},
+            {"mai": "गौरी आ शंकरक कथा", "hi": "गौरी और शंकर की कथा", "en": "Gauri and Shankar"},
+            {"mai": "समापन", "hi": "समापन", "en": "Closing"},
+        ],
+        "kinds": ["prose"] * 6,
+    },
 }
 
 # ── Simple Devanagari → plain Roman letters, for search ("jay hanuman gyan gun sagar") ──
