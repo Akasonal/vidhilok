@@ -82,6 +82,7 @@
     <string name="library_intro">Sacred texts in the original, to read anywhere, even offline.</string>
     <string name="verse_count">%1$d verses</string>
     <string name="reader_text">Text</string>
+    <string name="reader_meaning">Meaning</string>
     <string name="reader_about">About</string>
     <string name="text_not_checked">This text is yet to be checked by a Panditji. If you find a mistake, please tell us.</string>
     <string name="section_read">Read</string>

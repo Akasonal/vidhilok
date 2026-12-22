@@ -106,7 +106,13 @@ data class BookSummaryDto(
 data class BooksResponse(val books: List<BookSummaryDto>)
 
 @Serializable
-data class VerseDto(val id: String, val n: Int, val kind: String, val original: String)
+data class VerseDto(
+    val id: String,
+    val n: Int,
+    val kind: String,
+    val original: String,
+    val meaning: LangText? = null,
+)
 
 @Serializable
 data class ChapterDto(val id: String, val n: Int, val title: LangText, val verses: List<VerseDto>)

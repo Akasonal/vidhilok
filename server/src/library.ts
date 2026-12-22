@@ -30,12 +30,13 @@ library.get('/v1/books/:id', async (c) => {
   if (!book) return c.json({ error: 'not_found' }, 404);
   const [chapters, verses] = await db.batch([
     db.prepare('SELECT id, n, title FROM chapters WHERE book_id = ? ORDER BY n').bind(id),
-    db.prepare('SELECT id, chapter_id, n, kind, original FROM verses WHERE book_id = ? ORDER BY chapter_id, n').bind(id),
+    db.prepare('SELECT id, chapter_id, n, kind, original, meaning FROM verses WHERE book_id = ? ORDER BY chapter_id, n').bind(id),
   ]);
   const byChapter = new Map<string, unknown[]>();
-  for (const v of (verses?.results ?? []) as { chapter_id: string }[]) {
-    const { chapter_id, ...rest } = v;
-    byChapter.set(chapter_id, [...(byChapter.get(chapter_id) ?? []), rest]);
+  for (const v of (verses?.results ?? []) as { chapter_id: string; meaning: string | null }[]) {
+    const { chapter_id, meaning, ...rest } = v;
+    const verse = meaning ? { ...rest, meaning: parse(meaning) } : rest; // {hi, mai, en}; left out when there is none
+    byChapter.set(chapter_id, [...(byChapter.get(chapter_id) ?? []), verse]);
   }
   c.header('Cache-Control', 'public, max-age=3600');
   return c.json({

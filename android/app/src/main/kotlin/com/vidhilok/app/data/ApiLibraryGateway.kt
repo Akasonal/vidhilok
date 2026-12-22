@@ -67,7 +67,7 @@ class ApiLibraryGateway(private val api: VidhilokApi, context: Context) : Librar
         about = book.about?.toLocalized(),
         checked = book.checkedBy != null,
         chapters = chapters.map { ch ->
-            Chapter(ch.n, ch.title.toLocalized(), ch.verses.map { Verse(it.id, it.n, it.kind, it.original) })
+            Chapter(ch.n, ch.title.toLocalized(), ch.verses.map { Verse(it.id, it.n, it.kind, it.original, it.meaning?.toLocalized()) })
         },
     )
 }

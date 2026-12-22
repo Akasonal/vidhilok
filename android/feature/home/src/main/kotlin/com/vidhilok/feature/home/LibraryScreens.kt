@@ -108,6 +108,7 @@ fun BookScreen(state: Load<Book>, onRetry: () -> Unit, onBack: () -> Unit) {
     val language = appLanguage()
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
+    var showMeaning by rememberSaveable { mutableStateOf(true) }
     val book = (state as? Load.Ready)?.value
 
     LazyColumn(
@@ -141,6 +142,9 @@ fun BookScreen(state: Load<Book>, onRetry: () -> Unit, onBack: () -> Unit) {
                         if (book.about != null) Pill(stringResource(R.string.reader_about), showAbout) { showAbout = true }
                         Spacer(Modifier.weight(1f))
                         if (!showAbout) {
+                            if (book.chapters.any { ch -> ch.verses.any { it.meaning != null } }) {
+                                Pill(stringResource(R.string.reader_meaning), showMeaning) { showMeaning = !showMeaning }
+                            }
                             Pill("A−", false) { scale = (scale - 0.15f).coerceAtLeast(0.85f) }
                             Pill("A+", false) { scale = (scale + 0.15f).coerceAtMost(1.9f) }
                         }
@@ -172,7 +176,12 @@ fun BookScreen(state: Load<Book>, onRetry: () -> Unit, onBack: () -> Unit) {
                             }
                         }
                         items(ch.verses, key = { it.id }) { v ->
-                            VerseBlock(v, showNumber = ch.verses.size > 1, scale = scale)
+                            VerseBlock(
+                                v,
+                                showNumber = ch.verses.size > 1,
+                                scale = scale,
+                                meaning = if (showMeaning) v.meaning?.pick(language) else null,
+                            )
                         }
                     }
                 }
@@ -182,7 +191,7 @@ fun BookScreen(state: Load<Book>, onRetry: () -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-private fun VerseBlock(v: Verse, showNumber: Boolean, scale: Float) {
+private fun VerseBlock(v: Verse, showNumber: Boolean, scale: Float, meaning: String?) {
     val p = Vidhilok.palette
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
@@ -198,6 +207,16 @@ private fun VerseBlock(v: Verse, showNumber: Boolean, scale: Float) {
         )
         if (showNumber) {
             Text("${v.n}", style = MaterialTheme.typography.labelSmall, color = p.gold, modifier = Modifier.padding(top = 2.dp))
+        }
+        if (meaning != null) {
+            Text(
+                meaning,
+                fontSize = (15 * scale).sp,
+                lineHeight = (24 * scale).sp,
+                color = p.akash.deep,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
     }
 }

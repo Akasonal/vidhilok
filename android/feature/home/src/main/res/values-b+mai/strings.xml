@@ -82,6 +82,7 @@
     <string name="library_intro">मूल पाठमे धर्मग्रंथ — कतहु पढ़ू, बिना इंटरनेटो।</string>
     <string name="verse_count">%1$d छंद</string>
     <string name="reader_text">पाठ</string>
+    <string name="reader_meaning">अर्थ</string>
     <string name="reader_about">परिचय</string>
     <string name="text_not_checked">एहि पाठक पंडितजी द्वारा जाँच एखन बाँकी अछि। कोनो भूल देखी तँ हमरा सभकेँ कहू।</string>
     <string name="section_read">पढ़ू</string>

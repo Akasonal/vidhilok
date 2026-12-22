@@ -15,7 +15,8 @@ data class Localized(val mai: String?, val hi: String?, val en: String?) {
 
 data class BookSummary(val id: String, val title: Localized, val verseCount: Int)
 
-data class Verse(val id: String, val n: Int, val kind: String, val text: String)
+/** [meaning] is the verse's translation or explanation, when the book has one. */
+data class Verse(val id: String, val n: Int, val kind: String, val text: String, val meaning: Localized? = null)
 
 data class Chapter(val n: Int, val title: Localized, val verses: List<Verse>)
 

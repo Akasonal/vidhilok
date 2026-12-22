@@ -4,10 +4,19 @@ Usage:  python content/build_books.py hanuman-chalisa 0003
 Writes: server/migrations/content/<NNNN>_book_<id>.sql
 Also reads books/<id>.about.<lang>.md (mai, hi, en) if present.
 
-File format (see books/hanuman-chalisa.txt):
+Verse file books/<id>.txt (see books/hanuman-chalisa.txt):
   '# ...'        comment lines (title, source)
   '## <title>'   starts a chapter (section)
   blank line     separates verses; a verse is one or more lines
+  '@<kind>'      optional first line of a verse: doha, chaupai, shloka, sortha, prose, verse
+                 (chhand -> verse). Without it the chapter's kind from BOOKS is used.
+
+Translation file books/<id>.<lang>-translation.txt, lang = hi, mai or en (optional):
+  the same '## ' sections, same order, as the verse file. Each block starts with a marker line:
+  '[N]'          meaning of verse N of that section (N counts the section's verses from 1)
+  '[N-M]'        one meaning for verses N to M together; stored on verse M (the last one)
+  '[-]'          note with no verse (e.g. a vidhi instruction); skipped
+  Stored as JSON in verses.meaning, e.g. {"hi": "..."}.
 """
 import json
 import pathlib
@@ -128,28 +137,89 @@ def sql(v) -> str:
     return "'" + str(v).replace("'", "''") + "'"
 
 
-def parse(path: pathlib.Path):
-    chapters, verse = [], []
+KINDS = {"doha", "chaupai", "shloka", "sortha", "prose", "verse"}
+ALIAS = {"chhand": "verse", "chhanda": "verse", "mantra": "shloka", "stuti": "verse", "aarti": "verse"}
+
+
+def blocks(path: pathlib.Path):
+    """Sections of a text file: [(title, [block lines, ...]), ...]."""
+    sections, block = [], []
     for line in path.read_text(encoding="utf-8").splitlines() + [""]:
         line = line.strip()
         if line.startswith("## "):
-            chapters.append([])
+            if block:
+                sections[-1][1].append(block)
+                block = []
+            sections.append((line[3:].strip(), []))
         elif line.startswith("#"):
             continue
         elif not line:
-            if verse:
-                chapters[-1].append("\n".join(verse))
-                verse = []
+            if block:
+                sections[-1][1].append(block)
+                block = []
         else:
-            verse.append(line)
+            block.append(line)
+    return sections
+
+
+def parse(path: pathlib.Path):
+    """Chapters as lists of (kind or None, text)."""
+    chapters = []
+    for title, bl in blocks(path):
+        verses = []
+        for b in bl:
+            kind = None
+            if b[0].startswith("@"):
+                tag = b[0][1:].strip().lower()
+                kind = ALIAS.get(tag, tag)
+                assert kind in KINDS, f"{path.name} [{title}]: unknown kind tag @{tag}"
+                b = b[1:]
+            assert b, f"{path.name} [{title}]: empty verse after a kind tag"
+            verses.append((kind, "\n".join(b)))
+        chapters.append(verses)
     return chapters
 
 
+MARK = re.compile(r"^\[(-|\d+(?:-\d+)?)\]$")
+
+
+def translations(book_id: str, chapters):
+    """{(chapter index, verse index): {lang: text}} from books/<id>.<lang>-translation.txt."""
+    out = {}
+    for lang in ("hi", "mai", "en"):
+        path = ROOT / "books" / f"{book_id}.{lang}-translation.txt"
+        if not path.exists():
+            continue
+        sections = blocks(path)
+        assert len(sections) == len(chapters), (
+            f"{path.name}: {len(sections)} sections, verse file has {len(chapters)}")
+        for ci, (title, bl) in enumerate(sections):
+            seen = set()
+            for b in bl:
+                m = MARK.match(b[0])
+                assert m, f"{path.name} [{title}]: block must start with [N], [N-M] or [-], got {b[0]!r}"
+                if m.group(1) == "-":
+                    continue
+                a, _, z = m.group(1).partition("-")
+                a, z = int(a), int(z or a)
+                n = len(chapters[ci])
+                assert 1 <= a <= z <= n, f"{path.name} [{title}]: [{m.group(1)}] outside 1..{n}"
+                assert not seen & set(range(a, z + 1)), f"{path.name} [{title}]: verse {a}-{z} translated twice"
+                seen |= set(range(a, z + 1))
+                text = "\n".join(b[1:]).strip()
+                assert text, f"{path.name} [{title}]: [{m.group(1)}] has no text"
+                out.setdefault((ci, z - 1), {})[lang] = text
+            print(f"  {lang} [{title}]: {len(seen)}/{len(chapters[ci])} verses have a meaning")
+    return out
+
+
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     book_id, number = sys.argv[1], sys.argv[2]
     meta = BOOKS[book_id]
     chapters = parse(ROOT / "books" / f"{book_id}.txt")
     assert len(chapters) == len(meta["chapters"]), "chapter count does not match BOOKS entry"
+    meanings = translations(book_id, chapters)
     about = {}
     for lang in ("mai", "hi", "en"):
         f = ROOT / "books" / f"{book_id}.about.{lang}.md"
@@ -173,11 +243,13 @@ def main():
             "INSERT INTO chapters (id, book_id, n, title) VALUES "
             f"({sql(cid)}, {sql(book_id)}, {ci}, {sql(json.dumps(meta['chapters'][ci - 1], ensure_ascii=False))});"
         )
-        for vi, text in enumerate(verses, start=1):
+        for vi, (kind, text) in enumerate(verses, start=1):
             vid = f"{cid}.{vi:03d}"
+            meaning = meanings.get((ci - 1, vi - 1))
             lines.append(
-                "INSERT INTO verses (id, book_id, chapter_id, n, kind, original, roman) VALUES "
-                f"({sql(vid)}, {sql(book_id)}, {sql(cid)}, {vi}, {sql(meta['kinds'][ci - 1])}, {sql(text)}, {sql(roman(text))});"
+                "INSERT INTO verses (id, book_id, chapter_id, n, kind, original, roman, meaning) VALUES "
+                f"({sql(vid)}, {sql(book_id)}, {sql(cid)}, {vi}, {sql(kind or meta['kinds'][ci - 1])}, {sql(text)}, "
+                f"{sql(roman(text))}, {sql(json.dumps(meaning, ensure_ascii=False) if meaning else None)});"
             )
             total += 1
     out = SERVER / f"{number}_book_{book_id.replace('-', '_')}.sql"
