@@ -2,16 +2,18 @@
 
 | | |
 |---|---|
-| Version | **0.2 (draft for review)** |
+| Version | **1.0 (approved baseline for the build)** |
 | Date | 22 Dec 2026 |
 | Owner | Akhil Anand |
-| Status | Draft. Becomes **v1.0** when the open questions in section 16 are answered. |
+| Status | Approved by Akhil on 22 Dec 2026. Changes from here are new versions with a change-log entry. |
 | Related | [Technical plan](TECHNICAL_PLAN.md) |
 
 **Tagline**
 - Maithili: **विधि सँ, श्रद्धा सँ**
 - Hindi: **विधि से, श्रद्धा से**
 - English: **Rooted in ritual, guided by faith**
+
+**Promise line (in-app and listing):** **Sahi Daam, Bharosemand Panditji** — fair price, trusted Panditji.
 
 **How to read this document:** each feature has an ID (F1, F2 …), user stories, numbered rules (R-…) and acceptance criteria ("done when …"). Section 15 records every decision made so far; section 16 lists what is still open.
 
@@ -50,10 +52,10 @@ Maithil and Bihari families, in Mithila and across India, want to do their pujas
 
 | Persona | Who | Needs | Typical phone |
 |---|---|---|---|
-| **P1 Pravasi family** (primary) | Maithil/Bihari family living in Delhi or another city | Mithila panchang, a trusted Panditji nearby, clear price, festival reminders | Mid-range Android, good network |
+| **P1 Pravasi family** (primary) | Maithil/Bihari family living in Delhi NCR or another city | Mithila panchang, a trusted Panditji nearby, clear price, festival reminders | Mid-range Android, good network |
 | **P2 Bihar family** | Family in Darbhanga, Madhubani, Patna, Muzaffarpur, Bhagalpur… | Panchang and vidhi in Maithili/Hindi, quick consultation, booking in town | Low-end Android, patchy network |
 | **P3 Elder** | Parent or grandparent of P1/P2 | Large text, Maithili, simple navigation, reading texts | Low-end Android, shared phone |
-| **P4 Panditji** | Pandit in Bihar or Delhi serving Maithil/Bihari families | More families, guaranteed pay, simple schedule, respect | Low-end/mid Android |
+| **P4 Panditji** | Pandit in Bihar or Delhi NCR serving Maithil/Bihari families | More families, guaranteed pay, simple schedule, respect | Low-end/mid Android |
 | **P5 Admin** | Akhil and, later, a small ops team (including the platform's **lead Panditji**) | Verify Panditji, assign bookings, watch money, switch services, answer complaints | Laptop and phone |
 
 **Roles in the app:** Devotee (P1–P3), Panditji (P4), Admin (P5, web panel only).
@@ -66,7 +68,7 @@ Maithil and Bihari families, in Mithila and across India, want to do their pujas
 | Release | Audience | What ships |
 |---|---|---|
 | **R1-α (APK test)** | 15–25 family and friends + your 5–10 Panditji | All R1 features **plus Brahman Bhoj visible**; payments by UPI to Vidhilok's UPI, confirmed by admin |
-| **R1 (Play Store launch)** | Public, all of India; bookings in Bihar and Delhi | R1-α minus Brahman Bhoj (hidden by switch) + fixes from testing; after the 14-day closed test |
+| **R1 (Play Store launch)** | Public, all of India; bookings in Bihar and Delhi NCR | R1-α minus Brahman Bhoj (hidden by switch) + fixes from testing; after the 14-day closed test |
 | **R2** | Public | Premium, meanings/translations, tradition-wise vidhi, Sahayak (AI from texts), Mithila Swar audio, more books, payment gateway (if volume needs it) |
 | **Later** | — | Users outside India, video calls, WhatsApp login, prasad, Chhath features |
 
@@ -220,14 +222,14 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 - R-PAY-5 **Reschedule:** one free reschedule per booking.
 - R-PAY-6 **Cancellation by Panditji:** admin assigns another; if none, full refund. Repeated cancellations lead to suspension.
 - R-PAY-7 **Refunds** in **5–7 working days** to the UPI it came from. Admin can approve emergency refunds (death in family, medical) at any time.
-- R-PAY-8 **Family doesn't pay before the puja:** see open question Q4 (section 16).
+- R-PAY-8 **Family doesn't pay before the puja:** the Panditji taps **"Payment not received"**, which alerts the admin at once. If the balance is still unpaid **30 minutes** after that alert, the Panditji may leave; he **keeps the token** as compensation, the booking is marked "Cancelled — unpaid", the family loses Vishwasniya status and must pay the token again for the next booking.
 - R-PAY-9 **Panditji payouts:** within **1–3 days of "Puja complete"**, by UPI/bank transfer, with a statement in the Panditji app. **Vidhilok guarantees the Panditji's pay** for every completed puja.
 
 ### F12. Profession (data only)
 - The family may give its profession (optional, list + "Other"). The purpose shown: "to understand our users and improve services".
 - R-PROF-1: Profession **never changes price, token, concession or any payment rule.** There are no segments and **no concessions** in R1.
 - R-PROF-2: Profession is used only for aggregated analytics; it is not shown to Panditji.
-- *(Vishwasniya Parivar: see open question Q2.)*
+- R-TRUST-1 **Vishwasniya Parivar:** after **2 bookings paid on time**, any family books with **no token**. Lost after one unpaid booking (R-PAY-8). This is based only on payment history, never on profession.
 
 ### F13. Aapki Raay (feedback and ratings)
 - After each consultation/booking: 1–5 stars for the Panditji and for Vidhilok, optional tags and comment. App feedback form in Settings.
@@ -257,7 +259,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 1. Language → **Join as Panditji** → consent → Google sign-in.
 2. Profile: name, **profile photo (mandatory, clear face)**, date of birth, languages, traditions, pujas performed, experience, home city and areas served, short intro (text or 60-second voice).
 3. **Aadhaar (mandatory):** verified through Aadhaar offline verification (scan of the QR on the Aadhaar card / paperless offline e-KYC, or DigiLocker), with the Panditji's consent. Rules in R-PAN-ID-5.
-4. **Knowledge check:** the admin schedules a call with the platform's **lead Panditji**, who checks basic knowledge of vidhi and the pujas the Panditji listed, and records pass/fail with notes.
+4. **Knowledge check:** the admin decides which senior Panditji acts as **lead Panditji** for each check and schedules the call with them; who checks basic knowledge of vidhi and the pujas the Panditji listed, and records pass/fail with notes.
 5. Bank/UPI details for payouts.
 6. Status: **Pending → Verified** (or **Rejected** with reason). Target: within **24–48 hours** of completing steps 1–5.
 
@@ -359,7 +361,7 @@ R-NOTIF-1: No marketing push without opt-in; at most **1 non-transactional push 
 
 **These are placeholder prices** based on public listings of booking platforms (Delhi Satyanarayan from about ₹4,100 with samagri, Griha Pravesh from about ₹5,100–6,500, Patna Vivah from about ₹5,100) and adjusted down for Bihar. Admin edits them anytime. Prices **include Vidhilok's margin** (₹500 Small, ₹1,000 Large) and **exclude the kit**.
 
-| # | Puja | Usual time | Size | Delhi | Patna | Other Bihar cities |
+| # | Puja | Usual time | Size | Delhi NCR | Patna | Other Bihar cities |
 |---|---|---|---|---|---|---|
 | 1 | Satyanarayan Katha | 2 h | Small | ₹3,100 | ₹2,100 | ₹1,800 |
 | 2 | Griha Pravesh | 3–4 h | Large | ₹6,100 | ₹4,500 | ₹3,500 |
@@ -418,7 +420,7 @@ Brahman Bhoj: Vidhilok's margin is ₹1,000 per booking, inside the per-Brahman 
 | D-13 | Profession | Collected as data only; no effect on payments |
 | D-14 | Concession | None |
 | D-15 | Panditji ID | Aadhaar at signup + knowledge check call with the lead Panditji |
-| D-16 | Booking cities in V1 | All cities of Bihar and Delhi |
+| D-16 | Booking cities in V1 | All cities of Bihar and Delhi NCR (Delhi, Noida, Gurugram, Ghaziabad, Faridabad) |
 | D-17 | Prices | Placeholder list in section 13, edited later |
 | D-18 | Vidhilok margin | ₹500 per Small puja; up to ₹1,000 per Large puja |
 | D-19 | Maithili text review | Admin |
@@ -430,22 +432,24 @@ Brahman Bhoj: Vidhilok's margin is ₹1,000 per booking, inside the per-Brahman 
 
 ---
 
-## 16. Open questions
+## 16. Questions answered for v1.0
 
-| # | Question | Suggested answer |
+| # | Question | Answer (22 Dec 2026) |
 |---|---|---|
-| Q1 | The old motto "Pehle Puja, Phir Dakshina" (puja first, payment after) no longer fits, since the balance is now paid **before** the puja starts. Keep it, or replace it? | Replace with "Sahi Daam, Bharosemand Panditji" (fair price, trusted Panditji) |
-| Q2 | Keep **Vishwasniya Parivar** (after 2 bookings paid on time, a family books with no token)? It has nothing to do with profession. | Keep |
-| Q3 | Under-18s: parent consent and adults-only bookings (R-AGE-1) — this is a legal requirement; is the flow acceptable? | Yes |
-| Q4 | If the family doesn't pay the balance when the Panditji arrives: should the Panditji wait for admin, or leave with the token as compensation? | Panditji calls admin from the app; if not paid within 30 min, Panditji may leave and keeps the token |
-| Q5 | "Delhi" means Delhi only, or Delhi NCR (Noida, Gurugram, Ghaziabad, Faridabad)? | Delhi NCR |
-| Q6 | Who is the platform's lead Panditji for knowledge checks? | You name one of your 5–10 Panditji |
+| Q1 | Motto in place of "Pehle Puja, Phir Dakshina" | **Sahi Daam, Bharosemand Panditji** |
+| Q2 | Keep Vishwasniya Parivar? | Yes (R-TRUST-1) |
+| Q3 | Under-18 flow (parent consent, adults book) | Yes (R-AGE-1) |
+| Q4 | Family doesn't pay when the Panditji arrives | Panditji alerts admin; if unpaid 30 min later, he may leave and keeps the token (R-PAY-8) |
+| Q5 | Delhi or Delhi NCR? | Delhi NCR |
+| Q6 | Lead Panditji for knowledge checks | Admin decides for each check and connects them |
+
+No open questions remain. New questions found during the build are added here as Q7 onwards.
 
 ---
-
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 21 Dec 2026 | First draft from brainstorm, brief v4 and build decisions |
 | 0.2 | 22 Dec 2026 | Akhil's answers: no age limit (parent consent), price list added, Aadhaar + photo + lead-Panditji check for Panditji, Brahman Bhoj visible in testing, payouts 1–3 days, profession as data only (no segments or concessions), SOS removed, daily quote removed, admin assigns Panditji, balance paid before the puja via Vidhilok QR, UPI only, margins ₹500/₹1,000, all Bihar + Delhi, no consultation fee or time limit |
+| 1.0 | 22 Dec 2026 | Open questions answered: motto 'Sahi Daam, Bharosemand Panditji', Vishwasniya Parivar kept, under-18 flow, unpaid-balance rule (30 min, token kept), Delhi NCR, lead Panditji chosen by admin. Approved as the build baseline. |
