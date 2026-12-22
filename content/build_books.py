@@ -145,6 +145,16 @@ BOOKS = {
         ],
         "kinds": ["shloka", "shloka", "shloka"],
     },
+    "shiv-stuti": {
+        "title": {"mai": "श्री शिव स्तुति", "hi": "श्री शिव स्तुति", "en": "Shri Shiv Stuti"},
+        "source": "Popular Hindi bhajan 'Ashutosh Shashank Shekhar' (author not known). Typed from a PDF page (India TV) "
+                  "supplied by Akhil Anand, 22 Dec 2026; branding removed, one typo fixed. Added on Akhil Anand's "
+                  "decision that copyright is not a concern. Hindi meaning written by Vidhilok, to be checked.",
+        "checked_by": None,
+        "sort_order": 9,
+        "chapters": [{"mai": "स्तुति", "hi": "स्तुति", "en": "Stuti"}],
+        "kinds": ["verse"],
+    },
     # ── Mithila collection: shown in its own section to every user, whatever their language ──
     "jitiya-vrat-katha": {
         "title": {"mai": "जितिया व्रत कथा", "hi": "जितिया (जीवित्पुत्रिका) व्रत कथा", "en": "Jitiya Vrat Katha"},
