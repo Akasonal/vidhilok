@@ -74,6 +74,25 @@ BOOKS = {
         ],
         "kinds": ["prose", "prose", "prose", "prose", "prose", "verse"],
     },
+    "vishnu-sahasranama": {
+        "title": {"mai": "श्री विष्णु सहस्रनाम", "hi": "श्री विष्णु सहस्रनाम स्तोत्र", "en": "Shri Vishnu Sahasranama"},
+        "source": "Mahabharata, Anushasana Parva 149 (Maharshi Vyasa; public domain). Devanagari text from "
+                  "sanskritdocuments.org 'vsahasranew' (PDF supplied by Akhil Anand, 22 Dec 2026); variant-reading notes, "
+                  "site notes and a repeated shloka removed. Hindi meaning written by Vidhilok, to be checked. "
+                  "sanskritdocuments.org asks not to repost its files: confirm before publishing.",
+        "checked_by": None,
+        "status": "draft",
+        "sort_order": 4,
+        "chapters": [
+            {"mai": "पूर्वपीठिका", "hi": "पूर्वपीठिका", "en": "Introduction"},
+            {"mai": "पूर्वन्यास", "hi": "पूर्वन्यास", "en": "Nyasa"},
+            {"mai": "ध्यानम्", "hi": "ध्यानम्", "en": "Dhyanam"},
+            {"mai": "स्तोत्रम्", "hi": "स्तोत्रम्", "en": "The thousand names"},
+            {"mai": "फलश्रुति", "hi": "फलश्रुति", "en": "Phalashruti"},
+            {"mai": "समापन श्लोक", "hi": "समापन श्लोक", "en": "Closing shlokas"},
+        ],
+        "kinds": ["shloka", "prose", "shloka", "shloka", "shloka", "shloka"],
+    },
 }
 
 # ── Simple Devanagari → plain Roman letters, for search ("jay hanuman gyan gun sagar") ──
