@@ -1,6 +1,21 @@
 # Vidhilok — Granth Sangrah (Scriptures) Design Concepts
 
-**Version 0.2 — second round, 22 Dec 2026.** Interactive prototype: `design/granth-concepts-v2.html` (open in a browser; every phone is live). Version 0.1 prototype: `design/granth-concepts.html`.
+**Version 0.3 — third round, 22 Dec 2026.** Current prototype: `design/granth-concepts-v3.html` (open in a browser; every phone is live). Earlier rounds: `granth-concepts.html` (v0.1), `granth-concepts-v2.html` (v0.2).
+
+## 0. Version 0.3 — what is current
+
+Decisions from review of v0.2 (Akhil, 22 Dec 2026): no auto-flow and no Next button; reading is a scroll with a drag bar; meaning shown the v0.1 way; Mithila Pothi small and at the bottom but in its own look; more colour and better polish, not loud.
+
+| Part | v0.3 design |
+|---|---|
+| Home (ग्रंथ संग्रह / Scriptures) | Title + date; **continue card** (book emblem, verse, progress, ▶) → **today chips** (weekday paath, ekadashi) → **all books** as 2-column colour tiles with in-place filters (सब · चालीसा · स्तोत्र · पाठ · कथा) → **Mithila Pothi** as one slim card at the bottom (khari paper, four-colour Madhubani edge, fish emblem) |
+| Reader | Verse card: number circle in the book's colour, verse in deep indigo Tiro; **meaning band** in sky blue (#EEF6FC, text #24506E) labelled अर्थ; switch मूल + अर्थ · मूल · अर्थ; section headings with aripan dots; tap a verse → Save · Share as image · Copy; **scroll bar on the right edge** in the book's colour, drag to move through the book, bubble shows "चौपाई 7", ticks mark sections; text size; night switch; "पाठ पूर्ण" at the end |
+| Mithila Pothi page | Calm list on khari paper with a four-colour line under the title; each book: emblem, one line, month tag. Reader: section switch, large first letter, songs (गीत) in their own cards, same scroll bar in kusum red, credit at the end |
+| Colour | Each book has one soft colour used for its tile, verse numbers and scroll bar: Hanuman Chalisa saffron (#F4A261→#E0652A), Bajrang Baan earth (#D7A56E→#A86B35), Vishnu Sahasranama blue (#7B9BE0→#3D5DB0), Sundarkand teal (#5BC0B4→#2A8A85), Durga Saptashati rose (#EE8A98→#C24660), Satyanarayan gold (#F2C35E→#D79A2B). Meaning band is the same sky blue in every book |
+| Icons | Line icons for navigation and actions; a white line emblem per book (gada, arrow, chakra, waves, trishul, lotus); Mithila: fish, bird, sun |
+
+Sections 1–8 below record the v0.2 round; where they differ from this table, this table wins (auto-flow, festival wheel and picture stories are dropped).
+
 After the decisions in section 8 this becomes version 1.0 and is folded into the [Design System](DESIGN.md).
 
 ---
@@ -89,3 +104,4 @@ Zero-tap starts: (1) Android app-icon shortcut "हनुमान चाली�
 |---|---|---|
 | 0.1 | 22 Dec 2026 | First concepts: naming, two home layouts, three reading modes, Mithila look |
 | 0.2 | 22 Dec 2026 | After review: translated name (ग्रंथ संग्रह / Scriptures), layout B in two versions, auto-flow paath with dawn/sunset/night light, Mithila rebuilt as festival wheel + picture stories, zero-tap starts |
+| 0.3 | 22 Dec 2026 | After review: auto-flow removed; scroll reader with drag bar and v0.1 meaning band; Mithila Pothi as a slim card at the bottom with its own calm page; per-book colours, line icons and emblems |
