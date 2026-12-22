@@ -1,0 +1,23 @@
+{
+  "name": "vidhilok-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vidhilok API on Cloudflare Workers with D1",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply vidhilok-core --local && wrangler d1 migrations apply vidhilok-content --local && wrangler d1 migrations apply vidhilok-logs --local",
+    "db:migrate:remote": "wrangler d1 migrations apply vidhilok-core --remote && wrangler d1 migrations apply vidhilok-content --remote && wrangler d1 migrations apply vidhilok-logs --remote"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.2"
+  },
+  "dependencies": {
+    "hono": "^5.0.5"
+  }
+}

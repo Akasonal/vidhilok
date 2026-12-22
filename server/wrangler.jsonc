@@ -1,0 +1,43 @@
+// Vidhilok API — Cloudflare Worker configuration.
+// The IDs below identify our databases and cache; they are not secrets.
+// Secrets (encryption keys, etc.) are added with `wrangler secret put`, never written here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vidhilok-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "d1_databases": [
+    {
+      // Users, Panditji, consultations, bookings, payments, payouts, feedback, compliance
+      "binding": "DB_CORE",
+      "database_name": "vidhilok-core",
+      "database_id": "521bc999-5d46-4c56-a247-262e00597887",
+      "migrations_dir": "migrations/core"
+    },
+    {
+      // Books, verses, festivals, services and prices, card templates, FAQs
+      "binding": "DB_CONTENT",
+      "database_name": "vidhilok-content",
+      "database_id": "062ba97c-4ef4-4727-b3ad-ae9a824dc643",
+      "migrations_dir": "migrations/content"
+    },
+    {
+      // Audit log, notification log, daily metrics
+      "binding": "DB_LOGS",
+      "database_name": "vidhilok-logs",
+      "database_id": "c704e229-b3fa-4164-8aca-d371e80d0a87",
+      "migrations_dir": "migrations/logs"
+    }
+  ],
+
+  "kv_namespaces": [
+    {
+      // Cache for panchang rules, prices and service switches
+      "binding": "CACHE",
+      "id": "2dec0ce58f6044deacebc23ea5aff717"
+    }
+  ]
+}

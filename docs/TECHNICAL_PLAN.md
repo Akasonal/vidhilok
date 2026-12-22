@@ -1,4 +1,6 @@
-﻿# Vidhilok: technical plan, version 1 (India, Android)
+# Vidhilok: technical plan, version 1 (India, Android)
+
+**Database: Cloudflare D1** (decided 22 Dec 2026, replacing MongoDB Atlas).
 
 **Rule: no credit card anywhere.** Every service below must work on a free plan that needs no card. Cloudflare R2 and Firebase Storage need a card, so we do not use them.
 
@@ -39,7 +41,7 @@ Profession segments, token rules and the "pay after puja" trust rules are built 
                       (TypeScript, Hono)
         ┌───────────────┼────────────────┬──────────────────┬───────────────┐
         ▼               ▼                ▼                  ▼               ▼
-  MongoDB Atlas M0   Cloudflare KV     Google Drive      Durable Objects    Workers AI / Groq
+  Cloudflare D1      Cloudflare KV     Google Drive      Durable Objects    Workers AI / Groq
   (all records,      (switches, cache) (private docs,    (call signalling,  (LLM, next version)
    small photos)                        backups)          live counters)
         │
@@ -58,7 +60,7 @@ Why this shape:
 | Service | Free limit | Our expected use | Watch at |
 |---|---|---|---|
 | Workers | 100,000 requests/day | ~30–50k/day with caching | 70% |
-| MongoDB Atlas M0 | 512 MB storage, shared CPU, **no automatic backup** | < 150 MB (no media in DB) | 350 MB |
+| Cloudflare D1 | 500 MB per database, 10 databases (5 GB), 5M rows read + 100k rows written per day, Time Travel 7 days | core ~150 MB, content ~50 MB, logs ~100 MB | 350 MB per database; 70% of daily reads/writes |
 | KV | 100k reads/day, 1k writes/day | reads cached in app | 70% |
 | Cloudflare Pages (static files) | free; 20,000 files, 25 MB each | app images, festival art | 70% of file count |
 | Google Drive (your personal account) | 15 GB shared with Gmail | encrypted backups (keep last 30) + Panditji documents < 3 GB | 10 GB |
@@ -87,7 +89,7 @@ A daily scheduled Worker checks these numbers and sends a Telegram alert at the 
 - **Pattern:** Unidirectional data flow (screen state → ViewModel → repository → network/cache). Hilt for dependency injection, Kotlin Coroutines + Flow.
 - **Offline first:** Room database caches panchang, texts, bookings and profile. WorkManager syncs when the network returns. DataStore for settings.
 - **Network:** Retrofit + OkHttp + kotlinx.serialization, with retries and a small HTTP cache.
-- **Images:** Coil. App and festival images are served from Cloudflare Pages in WebP at phone-sized sizes. Profile photos are compressed to ~30 KB WebP and stored in MongoDB (2,000 Panditji × 30 KB ≈ 60 MB).
+- **Images:** Coil. App and festival images are served from Cloudflare Pages in WebP at phone-sized sizes. Profile photos are compressed to ~30 KB WebP and stored in D1 (2,000 Panditji × 30 KB ≈ 60 MB).
 - **Languages:** Android per-app language setting. Locales: `mai` (Maithili), `hi`, `en`. All text lives in string resources, never in code. Content (texts, festival names) carries its own per-language fields from the server.
 - **Size target:** about 10 MB download. R8 shrinking, vector graphics (the splash art is a vector animation, not a video), no heavy SDKs, Baseline Profiles for fast startup on low-end phones.
 - **Audio calls:** WebRTC (audio only, Opus codec, low bitrate for weak networks), signalling through a Durable Object, TURN for networks that block direct calls.
@@ -106,12 +108,12 @@ A daily scheduled Worker checks these numbers and sends a Telegram alert at the 
 - TypeScript, Hono router, Zod schemas shared with the admin panel.
 - **Auth:** verify the Firebase ID token in the Worker (Google public keys, cached). Roles and status come from our database, not from the app.
 - **Rate limits** per user and per IP; Play Integrity check on sensitive actions (booking, payment confirmation, Panditji signup).
-- **MongoDB:** the official Node driver with one connection pool reused across requests; indexes defined in code and created by a migration script.
+- **Cloudflare D1** (SQLite at the edge, reached only through the Worker binding; no public address, no password). Three databases: `vidhilok-core` (users, Panditji, bookings, payments, payouts), `vidhilok-content` (books, verses, festivals, templates), `vidhilok-logs` (audit, notifications, analytics summaries). Flexible data (profiles, settings, content) stored as JSON columns with indexed generated columns; money and bookings in strict tables with constraints. Multi-step money changes use `batch()` (all or nothing). Schema changes as numbered migration files (`wrangler d1 migrations`). Primary location hint: Asia-Pacific.
 - **Feature switches** live in KV (`flags:{service}:{city}`) and are sent to the app with a short cache time.
 - **Scheduled jobs (cron):** booking reminders, unpaid-puja follow-ups, backup trigger (the backup itself runs in GitHub Actions, see section 10), free-tier usage alerts, account deletions due.
 - **Logs:** structured logs; an audit log collection for every admin action and every money-related change.
 
-### Main collections (MongoDB)
+### Main tables (D1)
 
 | Collection | Holds |
 |---|---|
@@ -222,7 +224,7 @@ Rules from brief v4: token ₹251 / ₹1,001, the balance after "Puja complete",
 - Secrets only in Cloudflare secrets, never in the app or the repository.
 - TLS everywhere; sensitive fields encrypted with a key held in Cloudflare secrets.
 - Admin panel: Google login with an allow-list of admin emails, plus a second factor.
-- **Nightly backup without any card:** a scheduled GitHub Actions job (private repo) runs `mongodump` on Atlas, encrypts the file with `age`, and uploads it to a private folder in your Google Drive; the last 30 are kept. One tested restore before launch. The encryption key lives only in your password manager and GitHub secrets.
+- **Nightly backup without any card:** a scheduled GitHub Actions job (private repo) exports each D1 database (`wrangler d1 export`), compresses and encrypts it with `age`, and uploads it to a private Google Drive folder (preferably a separate backup Google account), keeping 7 daily, 4 weekly and 12 monthly copies (~1.2 GB). Layer 1 is D1 Time Travel (restore to any minute in the last 7 days); layer 3 is a monthly copy to Akhil's laptop or external drive. One tested restore before launch. The encryption key lives only in your password manager and GitHub secrets.
 - Audit log for every admin action and money change.
 
 ---
@@ -269,7 +271,7 @@ Version numbers: `MAJOR.MINOR.PATCH` with a build number from CI; release notes 
 
 | Step | What gets done | You can see |
 |---|---|---|
-| 0 | Accounts (Firebase, Cloudflare, MongoDB, private GitHub repo), upload key, project skeleton, CI | App with splash screen and language choice installs on your phone |
+| 0 | Accounts (Firebase, Cloudflare + D1, private GitHub repo), upload key, project skeleton, CI | App with splash screen and language choice installs on your phone |
 | 1 | Login, roles, profile, consent screens, account deletion | Sign in as Devotee or Panditji |
 | 2 | Panchang, festivals, daily quote, Shubhkamna card | Home screen works offline |
 | 3 | Library (3 texts) | Read Hanuman Chalisa in-app |
