@@ -226,7 +226,15 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
             val id = entry.arguments?.getString("id").orEmpty()
             val book by libraryVm.book.collectAsStateWithLifecycle()
             LaunchedEffect(id) { libraryVm.openBook(id) }
-            BookScreen(state = book, onRetry = { libraryVm.openBook(id) }, onBack = { nav.popBackStack() })
+            // The meaning choice is shared by every book and kept for next time.
+            var showMeaning by remember { mutableStateOf(container.showMeaning) }
+            BookScreen(
+                state = book,
+                onRetry = { libraryVm.openBook(id) },
+                onBack = { nav.popBackStack() },
+                showMeaning = showMeaning,
+                onShowMeaningChange = { showMeaning = it; container.showMeaning = it },
+            )
         }
         composable(Routes.LANGUAGE_CHANGE) {
             LanguageScreen(currentTag = currentLanguageTag()) { tag ->

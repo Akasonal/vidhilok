@@ -39,6 +39,11 @@ class AppContainer(context: Context) {
     var openingSeen: Boolean
         get() = uiFlags.getBoolean("opening_seen", false)
         set(value) { uiFlags.edit().putBoolean("opening_seen", value).apply() }
+
+    /** Show verse meanings in the reader. One choice for every book and page; remembered on the phone. */
+    var showMeaning: Boolean
+        get() = uiFlags.getBoolean("show_meaning", true)
+        set(value) { uiFlags.edit().putBoolean("show_meaning", value).apply() }
 }
 
 val Context.appContainer: AppContainer

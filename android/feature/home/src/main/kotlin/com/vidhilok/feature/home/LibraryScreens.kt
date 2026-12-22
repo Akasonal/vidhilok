@@ -124,14 +124,22 @@ private fun BookRow(b: BookSummary, language: String, tattva: Tattva, onOpen: (S
 
 // ───────────────────────── Reader ─────────────────────────
 
-/** Reader: the text (Devanagari, in the classical heading font) and an "About" page, with text size. */
+/**
+ * Reader: the text (Devanagari, in the classical heading font) and an "About" page, with text size.
+ * [showMeaning] is one app-wide choice: the caller keeps it, so it holds for every book and page.
+ */
 @Composable
-fun BookScreen(state: Load<Book>, onRetry: () -> Unit, onBack: () -> Unit) {
+fun BookScreen(
+    state: Load<Book>,
+    onRetry: () -> Unit,
+    onBack: () -> Unit,
+    showMeaning: Boolean = true,
+    onShowMeaningChange: (Boolean) -> Unit = {},
+) {
     val p = Vidhilok.palette
     val language = appLanguage()
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
-    var showMeaning by rememberSaveable { mutableStateOf(true) }
     val book = (state as? Load.Ready)?.value
 
     LazyColumn(
@@ -166,7 +174,7 @@ fun BookScreen(state: Load<Book>, onRetry: () -> Unit, onBack: () -> Unit) {
                         Spacer(Modifier.weight(1f))
                         if (!showAbout) {
                             if (book.chapters.any { ch -> ch.verses.any { it.meaning != null } }) {
-                                Pill(stringResource(R.string.reader_meaning), showMeaning) { showMeaning = !showMeaning }
+                                Pill(stringResource(R.string.reader_meaning), showMeaning) { onShowMeaningChange(!showMeaning) }
                             }
                             Pill("A−", false) { scale = (scale - 0.15f).coerceAtLeast(0.85f) }
                             Pill("A+", false) { scale = (scale + 0.15f).coerceAtMost(1.9f) }

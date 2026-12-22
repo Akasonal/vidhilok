@@ -155,6 +155,10 @@
   .geet .lb{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#9A6A08;background:#FDF0D2;border-radius:99px;padding:2px 10px}
   .geet .gl{font-family:var(--serif);font-size:18px;line-height:1.9;color:#5B1F14;margin-top:4px}
   .credit{margin:4px 0 24px;padding-top:12px;border-top:1px dashed #DCC7A2;font-size:12px;color:#7A6550;text-align:center}
+  .mt{display:flex;align-items:center;gap:10px;margin:0 14px 8px;flex:none}
+  .mt>span{font-size:13px;font-weight:600;color:var(--rmeanl)}
+  .mt .seg{flex:1;margin:0}
+  .vc .peek{display:inline-flex;align-items:center;gap:4px;margin:0 15px 10px;border:0;background:var(--rmeanbg);color:var(--rmeanl);border-radius:99px;padding:3px 11px;font-size:12px}
   .mr .seg{background:rgba(184,50,42,.08)}
   .mr .seg button.on{color:var(--kusum)}
 
@@ -178,7 +182,8 @@
 <h2>What changed from v2</h2>
 <ul class="chg">
   <li><b>No auto-flow, no Next button.</b> Reading is a natural scroll. A <b>scroll bar on the right edge</b> lets you drag through the whole book; a bubble shows where you are ("चौपाई 7").</li>
-  <li><b>Meaning is back to the v1 style:</b> the verse in deep indigo on a white card, the meaning just below it in a sky-blue band, with मूल + अर्थ · मूल · अर्थ switch.</li>
+  <li><b>Meaning is back to the v1 style:</b> the verse in deep indigo on a white card, the meaning just below it in a sky-blue band.</li>
+  <li><b>One meaning switch for the whole app</b> (अर्थ: दिखाएँ · छुपाएँ). Show it once and every page of every book shows meanings; hide it once and they stay hidden everywhere, and the app remembers it next time. The switch is on every reader page, so it can be changed anytime. While hidden, "अर्थ देखें" under a verse opens just that one meaning. <i>Try it: change it in the Reader phone, then open any book in the Home phone.</i></li>
   <li><b>Mithila Pothi is now small and at the bottom</b> of the page — one slim card, but in its own Madhubani look so it still feels special. Its own page is calm: a short list and a clean reader.</li>
   <li><b>Colour and polish:</b> every book has its own soft colour and a line emblem (gada, chakra, trishul, lotus…), real line icons instead of symbols, consistent spacing and gentle shadows. Colourful, but not loud.</li>
 </ul>
@@ -322,7 +327,7 @@ function scrubber(wrap, sc, acc, labelOf){
 
 /* ---------------- HOME ---------------- */
 function home(el, lg='hi', cat=0){
-  el.className='scr'; el.style.background='';
+  el._rr=null; el.className='scr'; el.style.background='';
   const T=L[lg], nm=b=>lg==='en'?b.en:b.hi, mt=b=>lg==='en'?b.meta.en:b.meta.hi, B=BOOKS[0], v=V[11];
   el.innerHTML = status() + `<div class="scroll">
    <div class="hero"><div class="hrow"><h5>${T.t}</h5><div class="langs">${[['mai','मै'],['hi','हि'],['en','En']].map(([k,l])=>`<button data-lg="${k}" class="${k===lg?'on':''}">${l}</button>`).join('')}</div><button class="ib" data-a="search">${ic('search')}</button></div>
@@ -350,31 +355,40 @@ function home(el, lg='hi', cat=0){
   };
 }
 
-/* ---------------- READER ---------------- */
-function reader(el, id, back, at=0, night=false, mode='both'){
+/* ---------------- READER JS ---------------- */
+/* One meaning setting for the whole app: show or hide applies to every book and every page,
+   is remembered for next time, and can be changed from any page. */
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let MEANING = store.get('vidhilok.meaning') !== 'off';
+function setMeaning(on){ MEANING=on; store.set('vidhilok.meaning', on?'on':'off');
+  document.querySelectorAll('.scr.rd').forEach(r=>r._rr&&r._rr()); }
+function reader(el, id, back, at=0, night=false){
   const B=BOOKS.find(b=>b.id===id)||BOOKS[0];
   el.className='scr rd'+(night?' night':''); el.style.background='';
   el.innerHTML = status() + `
    <div class="rtop"><button class="ib" data-a="back">${ic('back')}</button><div class="tt"><b>${B.hi}</b><small>${B.meta.hi}${id!=='chalisa'?' · नमूना: चालीसा का पाठ':''}</small></div>
      <button class="ib" data-a="size">${ic('aa')}</button><button class="ib" data-a="night">${ic(night?'sun':'moon')}</button></div>
-   <div class="seg">${[['both','मूल + अर्थ'],['mool','मूल'],['arth','अर्थ']].map(([k,l])=>`<button data-m="${k}" class="${k===mode?'on':''}">${l}</button>`).join('')}</div>
+   <div class="mt"><span>अर्थ</span><div class="seg"><button data-m="on" class="${MEANING?'on':''}">दिखाएँ</button><button data-m="off" class="${MEANING?'':'on'}">छुपाएँ</button></div></div>
    <div class="rwrap"><div class="scroll"></div></div>`;
   el.style.setProperty('--acc',B.acc);
   const sc=el.querySelector('.scroll'); let size=19, last='';
   sc.innerHTML = V.map((v,i)=>{let h='';if(v.s!==last){h+=`<div class="shead" data-sec="1">${v.s}</div>`;last=v.s}
-     return h+`<div class="vc" data-i="${i}" data-lbl="${v.s} ${v.n}">${mode!=='arth'?`<div class="o"><div class="k"><i>${v.n}</i>${v.s}</div>${br(v.t)}</div>`:`<div class="o" style="padding-bottom:4px"><div class="k"><i>${v.n}</i>${v.s}</div></div>`}
-       ${mode!=='mool'?`<div class="m"><b>अर्थ</b>${v.m}</div>`:''}
+     return h+`<div class="vc" data-i="${i}" data-lbl="${v.s} ${v.n}"><div class="o"><div class="k"><i>${v.n}</i>${v.s}</div>${br(v.t)}</div>
+       ${MEANING?`<div class="m"><b>अर्थ</b>${v.m}</div>`:`<button class="peek" data-p="${i}">अर्थ देखें ▾</button>`}
        <div class="acts"><button data-x="save">${ic('save')}सहेजें</button><button data-x="share">${ic('share')}चित्र साझा</button><button data-x="copy">${ic('copy')}कॉपी</button></div></div>`}).join('')
      + `<div class="fin"><b>पाठ पूर्ण 🙏</b><small>आज 1 बार · अगली बार यहीं से शुरू होगा</small><br><button data-a="top">फिर से पाठ</button></div>`;
   scrubber(el.querySelector('.rwrap'), sc, B.acc);
   if(at){ requestAnimationFrame(()=>{const c=sc.querySelector(`[data-i="${at}"]`); if(c){sc.scrollTop=c.offsetTop-8; c.classList.add('on')}}) }
-  el.onclick=e=>{const t=e.target.closest('[data-a],[data-m],[data-x],.vc'); if(!t) return;
+  el._rr=()=>{const k=curIndex(); reader(el,id,back,k,night); el.querySelectorAll('.vc.on').forEach(x=>x.classList.remove('on'))};
+  el.onclick=e=>{const t=e.target.closest('[data-a],[data-m],[data-x],[data-p],.vc'); if(!t) return;
     const a=t.dataset.a;
     if(a==='back') return back?back():toast(el,'वापस');
-    if(a==='night') return reader(el,id,back,curIndex(),!night,mode);
+    if(a==='night') return reader(el,id,back,curIndex(),!night);
     if(a==='size'){size=size>=23?17:size+2; sc.querySelectorAll('.vc .o').forEach(o=>o.style.fontSize=size+'px'); return toast(el,'अक्षर: '+(size<19?'छोटे':size<23?'बड़े':'सबसे बड़े'))}
     if(a==='top') return sc.scrollTo({top:0,behavior:'smooth'});
-    if(t.dataset.m) return reader(el,id,back,curIndex(),night,t.dataset.m);
+    if(t.dataset.m){const on=t.dataset.m==='on'; if(on===MEANING) return; setMeaning(on);
+      return toast(el,on?'अर्थ अब हर ग्रंथ में दिखेगा':'अर्थ अब हर ग्रंथ में छुपा रहेगा')}
+    if(t.dataset.p){const m=document.createElement('div');m.className='m';m.innerHTML='<b>अर्थ</b>'+V[+t.dataset.p].m;t.replaceWith(m);return}
     if(t.dataset.x) return toast(el,{save:'सहेजा गया — "मेरा" में',share:'सुंदर चित्र-कार्ड · WhatsApp',copy:'पद कॉपी हुआ'}[t.dataset.x]);
     if(t.classList.contains('vc')){const on=t.classList.contains('on');sc.querySelectorAll('.vc.on').forEach(x=>x.classList.remove('on'));if(!on)t.classList.add('on')}
   };
@@ -383,7 +397,7 @@ function reader(el, id, back, at=0, night=false, mode='both'){
 
 /* ---------------- MITHILA ---------------- */
 function mithila(el, back){
-  el.className='scr mp'; el.style.background='';
+  el._rr=null; el.className='scr mp'; el.style.background='';
   el.innerHTML = status() + `<div class="mphead"><div class="hrow">${back?`<button class="ib" data-a="back">${ic('back')}</button>`:''}<h5>मिथिला पोथी</h5></div>
      <p>मैथिलीमे मिथिलाक कथा आ गीत</p></div>
    <div class="scroll">${MB.map(b=>`<div class="mb" data-mb="${b.id}"><div class="in"><div class="mo" style="background:${b.bg}">${em(b.e,b.col,36)}</div>
