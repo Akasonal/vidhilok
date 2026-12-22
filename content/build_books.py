@@ -47,6 +47,24 @@ BOOKS = {
         ],
         "kinds": ["doha", "chaupai", "doha"],
     },
+    "satyanarayan-katha": {
+        "title": {"mai": "श्री सत्यनारायण व्रत कथा", "hi": "श्री सत्यनारायण व्रत कथा", "en": "Shri Satyanarayan Vrat Katha"},
+        "source": "Skanda Purana, Reva Khanda (story is traditional). Hindi wording and aarti typed from the page images "
+                  "of a PDF from ishwarpooja.com supplied by Akhil Anand on 22 Dec 2026; spelling slips fixed, "
+                  "website header/footer removed. Wording rights to be confirmed before publishing.",
+        "checked_by": None,
+        "status": "draft",  # not shown in the app until the wording is cleared and checked
+        "sort_order": 3,
+        "chapters": [
+            {"mai": "प्रथम अध्याय", "hi": "प्रथम अध्याय", "en": "Chapter 1"},
+            {"mai": "द्वितीय अध्याय", "hi": "द्वितीय अध्याय", "en": "Chapter 2"},
+            {"mai": "तृतीय अध्याय", "hi": "तृतीय अध्याय", "en": "Chapter 3"},
+            {"mai": "चतुर्थ अध्याय", "hi": "चतुर्थ अध्याय", "en": "Chapter 4"},
+            {"mai": "पंचम अध्याय", "hi": "पंचम अध्याय", "en": "Chapter 5"},
+            {"mai": "आरती", "hi": "श्री सत्यनारायण जी की आरती", "en": "Aarti"},
+        ],
+        "kinds": ["prose", "prose", "prose", "prose", "prose", "verse"],
+    },
 }
 
 # ── Simple Devanagari → plain Roman letters, for search ("jay hanuman gyan gun sagar") ──
@@ -145,7 +163,7 @@ def main():
         f"DELETE FROM books WHERE id = {sql(book_id)};",
         "INSERT INTO books (id, title, source, checked_by, status, sort_order, updated_at, about) VALUES "
         f"({sql(book_id)}, {sql(json.dumps(meta['title'], ensure_ascii=False))}, {sql(meta['source'])}, "
-        f"{sql(meta['checked_by'])}, 'published', {meta['sort_order']}, {now}, "
+        f"{sql(meta['checked_by'])}, {sql(meta.get('status', 'published'))}, {meta['sort_order']}, {now}, "
         f"{sql(json.dumps(about, ensure_ascii=False) if about else None)});",
     ]
     total = 0
