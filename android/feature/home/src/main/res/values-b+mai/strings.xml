@@ -79,6 +79,9 @@
     <string name="cancel_large">3 दिन पहिने धरि</string>
     <string name="request_soon">बुकिंग जल्दी खुजत</string>
     <string name="request_soon_note">अगिला अपडेटमे अहाँ एतहिसँ अनुरोध पठा सकब।</string>
+    <string name="library_mithila">मिथिला विशेष</string>
+    <string name="library_mithila_note">विधिलोकक अपन मिथिला संग्रह</string>
+    <string name="library_general">सब ग्रंथ</string>
     <string name="library_intro">मूल पाठमे धर्मग्रंथ — कतहु पढ़ू, बिना इंटरनेटो।</string>
     <string name="verse_count">%1$d छंद</string>
     <string name="reader_text">पाठ</string>

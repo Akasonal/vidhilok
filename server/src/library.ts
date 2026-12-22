@@ -7,10 +7,10 @@ export const library = new Hono<{ Bindings: Bindings }>();
 
 const parse = (v: unknown) => (typeof v === 'string' ? JSON.parse(v) : null);
 
-/** Book list with how many verses each has. */
+/** Book list with how many verses each has. collection: 'general' or 'mithila' (shown to everyone, any language). */
 library.get('/v1/books', async (c) => {
   const { results } = await c.env.DB_CONTENT.prepare(
-    `SELECT b.id, b.title, b.updated_at,
+    `SELECT b.id, b.title, b.collection, b.updated_at,
             (SELECT count(*) FROM verses v WHERE v.book_id = b.id) AS verses
        FROM books b WHERE b.status = 'published'
       ORDER BY b.sort_order, b.id`,
@@ -24,7 +24,7 @@ library.get('/v1/books/:id', async (c) => {
   const id = c.req.param('id');
   const db = c.env.DB_CONTENT;
   const book = await db
-    .prepare(`SELECT id, title, about, source, checked_by, updated_at FROM books WHERE id = ? AND status = 'published'`)
+    .prepare(`SELECT id, title, collection, about, credit, source, checked_by, updated_at FROM books WHERE id = ? AND status = 'published'`)
     .bind(id)
     .first();
   if (!book) return c.json({ error: 'not_found' }, 404);
@@ -40,7 +40,7 @@ library.get('/v1/books/:id', async (c) => {
   }
   c.header('Cache-Control', 'public, max-age=3600');
   return c.json({
-    book: { ...book, title: parse(book.title), about: parse(book.about) },
+    book: { ...book, title: parse(book.title), about: parse(book.about), credit: parse(book.credit) },
     chapters: ((chapters?.results ?? []) as { id: string; n: number; title: string }[]).map((ch) => ({
       ...ch,
       title: parse(ch.title),

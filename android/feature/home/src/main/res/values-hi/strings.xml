@@ -79,6 +79,9 @@
     <string name="cancel_large">3 दिन पहले तक</string>
     <string name="request_soon">बुकिंग जल्द खुलेगी</string>
     <string name="request_soon_note">अगले अपडेट में आप यहीं से अनुरोध भेज सकेंगे।</string>
+    <string name="library_mithila">मिथिला विशेष</string>
+    <string name="library_mithila_note">विधिलोक का अपना मिथिला संग्रह</string>
+    <string name="library_general">सभी ग्रंथ</string>
     <string name="library_intro">मूल पाठ में धर्मग्रंथ — कहीं भी पढ़ें, बिना इंटरनेट भी।</string>
     <string name="verse_count">%1$d छंद</string>
     <string name="reader_text">पाठ</string>

@@ -105,6 +105,52 @@ BOOKS = {
         "chapters": "from_file",  # 69 sections: aarti, vidhi, Kishkindha doha 29-30, mangalacharan, doha 1-60, ...
         "kinds": "verse",          # every verse carries its own @kind tag
     },
+    # ── Mithila collection: shown in its own section to every user, whatever their language ──
+    "jitiya-vrat-katha": {
+        "title": {"mai": "जितिया व्रत कथा", "hi": "जितिया (जीवित्पुत्रिका) व्रत कथा", "en": "Jitiya Vrat Katha"},
+        "source": "Traditional katha. Maithili text from ilovemithila.com/jitiya-brat-katha (fetched 22 Dec 2026); "
+                  "Hindi translation by Pt. Ramtej Pandey, Maithili translation by Narayan Madhushala, as credited there. "
+                  "Site blocks removed, four spelling slips fixed. Published with credit on Akhil Anand's decision "
+                  "(22 Dec 2026); permission request to the site/translators recommended.",
+        "checked_by": None,
+        "credit": {
+            "mai": "मैथिली अनुवाद: नारायण मधुशाला · हिन्दी अनुवाद: पं. श्री रामतेज पाण्डेय · साभार: ilovemithila.com",
+            "hi": "मैथिली अनुवाद: नारायण मधुशाला · हिन्दी अनुवाद: पं. श्री रामतेज पाण्डेय · साभार: ilovemithila.com",
+            "en": "Maithili translation: Narayan Madhushala · Hindi translation: Pt. Shri Ramtej Pandey · Courtesy: ilovemithila.com",
+        },
+        "collection": "mithila",
+        "sort_order": 101,
+        "chapters": [
+            {"mai": "कथाक आरम्भ", "hi": "कथा का आरंभ", "en": "Beginning"},
+            {"mai": "जीमूतवाहनक कथा", "hi": "जीमूतवाहन की कथा", "en": "The story of Jimutavahana"},
+            {"mai": "चील्ह आ सियारिनक कथा", "hi": "चील और सियारिन की कथा", "en": "The kite and the vixen"},
+            {"mai": "कथाक फल", "hi": "कथा का फल", "en": "Blessing of the katha"},
+        ],
+        "kinds": ["prose", "prose", "prose", "prose"],
+    },
+    "sama-chakeva": {
+        "title": {"mai": "सामा–चकेवा", "hi": "सामा–चकेवा", "en": "Sama Chakeva"},
+        "source": "Article 'सामा–चकेवा' from ilovemithila.com/sama-chakewa-background (edited by Narayan Madhushala, "
+                  "26 Nov 2023; sources Kunal, Khushilal Yadav, Anita Devi Yadav), fetched 22 Dec 2026. Site blocks and "
+                  "discussion questions removed, seven spelling slips fixed. Published with credit on Akhil Anand's "
+                  "decision (22 Dec 2026); permission request to the site recommended.",
+        "checked_by": None,
+        "collection": "mithila",
+        "sort_order": 102,
+        "credit": {
+            "mai": "सम्पादन: नारायण मधुशाला · स्रोत: कुनाल, खुशीलाल यादव, अनिता देवी यादव · साभार: ilovemithila.com",
+            "hi": "सम्पादन: नारायण मधुशाला · स्रोत: कुनाल, खुशीलाल यादव, अनिता देवी यादव · साभार: ilovemithila.com",
+            "en": "Edited by Narayan Madhushala · Sources: Kunal, Khushilal Yadav, Anita Devi Yadav · Courtesy: ilovemithila.com",
+        },
+        "chapters": [
+            {"mai": "परिचय", "hi": "परिचय", "en": "Introduction"},
+            {"mai": "पहिल कथा", "hi": "पहली कथा", "en": "The first story"},
+            {"mai": "दोसर कथा", "hi": "दूसरी कथा", "en": "The second story"},
+            {"mai": "सामा–खेल: परम्परा आ विधान", "hi": "सामा–खेल: परंपरा और विधि", "en": "The Sama game: custom and ritual"},
+            {"mai": "निष्कर्ष", "hi": "निष्कर्ष", "en": "Conclusion"},
+        ],
+        "kinds": ["prose"] * 5,
+    },
 }
 
 # ── Simple Devanagari → plain Roman letters, for search ("jay hanuman gyan gun sagar") ──
@@ -271,10 +317,11 @@ def main():
         f"DELETE FROM verses WHERE book_id = {sql(book_id)};",
         f"DELETE FROM chapters WHERE book_id = {sql(book_id)};",
         f"DELETE FROM books WHERE id = {sql(book_id)};",
-        "INSERT INTO books (id, title, source, checked_by, status, sort_order, updated_at, about) VALUES "
+        "INSERT INTO books (id, title, source, checked_by, status, sort_order, updated_at, about, collection, credit) VALUES "
         f"({sql(book_id)}, {sql(json.dumps(meta['title'], ensure_ascii=False))}, {sql(meta['source'])}, "
         f"{sql(meta['checked_by'])}, {sql(meta.get('status', 'published'))}, {meta['sort_order']}, {now}, "
-        f"{sql(json.dumps(about, ensure_ascii=False) if about else None)});",
+        f"{sql(json.dumps(about, ensure_ascii=False) if about else None)}, {sql(meta.get('collection', 'general'))}, "
+        f"{sql(json.dumps(meta['credit'], ensure_ascii=False) if meta.get('credit') else None)});",
     ]
     total = 0
     for ci, verses in enumerate(chapters, start=1):

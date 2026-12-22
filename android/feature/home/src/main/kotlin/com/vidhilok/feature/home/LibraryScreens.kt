@@ -77,7 +77,33 @@ fun LibraryTab(state: Load<List<BookSummary>>, onLoad: () -> Unit, onOpen: (Stri
                     SecondaryButton(stringResource(R.string.retry), onClick = onLoad)
                 }
             }
-            is Load.Ready -> items(state.value, key = { it.id }) { b ->
+            is Load.Ready -> {
+                val (mithila, general) = state.value.partition { it.mithila }
+                if (mithila.isNotEmpty()) {
+                    item { SectionTitle(stringResource(R.string.library_mithila), stringResource(R.string.library_mithila_note)) }
+                    items(mithila, key = { it.id }) { b -> BookRow(b, language, Tattva.PRITHVI, onOpen) }
+                }
+                if (general.isNotEmpty()) {
+                    if (mithila.isNotEmpty()) item { SectionTitle(stringResource(R.string.library_general), null) }
+                    items(general, key = { it.id }) { b -> BookRow(b, language, Tattva.AKASH, onOpen) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String, note: String?) {
+    val p = Vidhilok.palette
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = p.akash.deep)
+        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = p.muted)
+    }
+}
+
+@Composable
+private fun BookRow(b: BookSummary, language: String, tattva: Tattva, onOpen: (String) -> Unit) {
+    val p = Vidhilok.palette
                 Surface(
                     Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { onOpen(b.id) },
                     shape = MaterialTheme.shapes.large,
@@ -85,7 +111,7 @@ fun LibraryTab(state: Load<List<BookSummary>>, onLoad: () -> Unit, onOpen: (Stri
                     border = BorderStroke(1.dp, p.line),
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TattvaBadge(Tattva.AKASH, size = 52)
+                        TattvaBadge(tattva, size = 52)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(b.title.pick(language), style = MaterialTheme.typography.titleLarge, color = p.ink)
@@ -94,9 +120,6 @@ fun LibraryTab(state: Load<List<BookSummary>>, onLoad: () -> Unit, onOpen: (Stri
                         Text("›", style = MaterialTheme.typography.titleLarge, color = p.muted)
                     }
                 }
-            }
-        }
-    }
 }
 
 // ───────────────────────── Reader ─────────────────────────
@@ -181,6 +204,23 @@ fun BookScreen(state: Load<Book>, onRetry: () -> Unit, onBack: () -> Unit) {
                                 showNumber = ch.verses.size > 1,
                                 scale = scale,
                                 meaning = if (showMeaning) v.meaning?.pick(language) else null,
+                            )
+                        }
+                    }
+                }
+                book.credit?.let { credit ->
+                    item(key = "credit") {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            AripanRule(color = p.gold)
+                            Text(
+                                credit.pick(language),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = p.muted,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(top = 10.dp),
                             )
                         }
                     }

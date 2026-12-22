@@ -25,7 +25,7 @@ class ApiLibraryGateway(private val api: VidhilokApi, context: Context) : Librar
     private val dir = File(context.applicationContext.filesDir, "books").apply { mkdirs() }
 
     override suspend fun books(): Load<List<BookSummary>> = try {
-        Load.Ready(api.books().books.map { BookSummary(it.id, it.title.toLocalized(), it.verses) })
+        Load.Ready(api.books().books.map { BookSummary(it.id, it.title.toLocalized(), it.verses, it.collection == "mithila") })
     } catch (e: ApiException) {
         offlineList() ?: Load.Error
     } catch (e: IOException) {
@@ -53,7 +53,7 @@ class ApiLibraryGateway(private val api: VidhilokApi, context: Context) : Librar
     private suspend fun offlineList(): Load<List<BookSummary>>? = withContext(Dispatchers.IO) {
         val saved = dir.listFiles { f -> f.extension == "json" }.orEmpty().mapNotNull { f ->
             runCatching { api.parseBook(f.readText()) }.getOrNull()?.let { r ->
-                BookSummary(r.book.id, r.book.title.toLocalized(), r.chapters.sumOf { it.verses.size })
+                BookSummary(r.book.id, r.book.title.toLocalized(), r.chapters.sumOf { it.verses.size }, r.book.collection == "mithila")
             }
         }
         if (saved.isEmpty()) null else Load.Ready(saved)
@@ -65,6 +65,7 @@ class ApiLibraryGateway(private val api: VidhilokApi, context: Context) : Librar
         id = book.id,
         title = book.title.toLocalized(),
         about = book.about?.toLocalized(),
+        credit = book.credit?.toLocalized(),
         checked = book.checkedBy != null,
         chapters = chapters.map { ch ->
             Chapter(ch.n, ch.title.toLocalized(), ch.verses.map { Verse(it.id, it.n, it.kind, it.original, it.meaning?.toLocalized()) })

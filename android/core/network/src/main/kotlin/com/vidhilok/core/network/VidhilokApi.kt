@@ -98,6 +98,7 @@ data class LangText(val mai: String? = null, val hi: String? = null, val en: Str
 data class BookSummaryDto(
     val id: String,
     val title: LangText,
+    val collection: String = "general",
     val verses: Int,
     @SerialName("updated_at") val updatedAt: Long,
 )
@@ -122,6 +123,8 @@ data class BookDto(
     val id: String,
     val title: LangText,
     val about: LangText? = null,
+    val credit: LangText? = null,
+    val collection: String = "general",
     val source: String,
     @SerialName("checked_by") val checkedBy: String? = null,
     @SerialName("updated_at") val updatedAt: Long,

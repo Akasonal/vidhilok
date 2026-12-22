@@ -13,7 +13,8 @@ data class Localized(val mai: String?, val hi: String?, val en: String?) {
         when (language) { "mai" -> mai; "hi" -> hi; else -> en } ?: hi ?: en ?: mai.orEmpty()
 }
 
-data class BookSummary(val id: String, val title: Localized, val verseCount: Int)
+/** [mithila]: part of Vidhilok's own Mithila collection, listed in its own section for every language. */
+data class BookSummary(val id: String, val title: Localized, val verseCount: Int, val mithila: Boolean = false)
 
 /** [meaning] is the verse's translation or explanation, when the book has one. */
 data class Verse(val id: String, val n: Int, val kind: String, val text: String, val meaning: Localized? = null)
@@ -24,6 +25,8 @@ data class Book(
     val id: String,
     val title: Localized,
     val about: Localized?,
+    /** Acknowledgement of translators/publishers, shown at the end of the text and the About page. */
+    val credit: Localized? = null,
     /** False until a Panditji has checked the text (PRD R-LIB-2); the reader says so. */
     val checked: Boolean,
     val chapters: List<Chapter>,
