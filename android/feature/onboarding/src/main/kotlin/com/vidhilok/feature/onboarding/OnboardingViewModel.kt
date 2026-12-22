@@ -4,10 +4,8 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface SignInUiState {
@@ -36,16 +34,12 @@ sealed interface SaveUiState {
 }
 
 class OnboardingViewModel(
-    private val store: OnboardingStore,
     private val auth: AuthService,
     private val gateway: AccountGateway,
 ) : ViewModel() {
 
-    /** null until the saved progress has been read from disk. */
-    val prefs: StateFlow<OnboardingPrefs?> =
-        store.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
     val isSignedIn: Boolean get() = auth.isSignedIn
+    val googleEmail: String? get() = auth.email
 
     private val _signIn = MutableStateFlow<SignInUiState>(SignInUiState.Idle)
     val signIn: StateFlow<SignInUiState> = _signIn.asStateFlow()
@@ -58,14 +52,6 @@ class OnboardingViewModel(
 
     private val _save = MutableStateFlow<SaveUiState>(SaveUiState.Idle)
     val save: StateFlow<SaveUiState> = _save.asStateFlow()
-
-    fun chooseRole(role: Role) {
-        viewModelScope.launch { store.setRole(role) }
-    }
-
-    fun acceptConsent(consent: ConsentChoices) {
-        viewModelScope.launch { store.setConsent(consent) }
-    }
 
     /** [activityContext] is used only for this call (Google's account picker needs an Activity). */
     fun signInWithGoogle(activityContext: Context) {
@@ -112,18 +98,15 @@ class OnboardingViewModel(
         }
     }
 
-    /** Creates the account (first time) or saves changes (edit). */
-    fun saveProfile(profile: ProfileInput, appLanguage: String, isEdit: Boolean) {
+    /** Creates the account (first time, with [role] and [consent]) or saves changes (when both are null). */
+    fun saveProfile(profile: ProfileInput, appLanguage: String, role: Role? = null, consent: ConsentChoices? = null) {
         if (_save.value == SaveUiState.Saving) return
-        val prefs = prefs.value
-        val role = prefs?.role
-        val consent = prefs?.consent
         _save.value = SaveUiState.Saving
         viewModelScope.launch {
-            val result = when {
-                isEdit -> gateway.update(profile = profile)
-                role != null && consent != null -> gateway.register(role, appLanguage, consent, profile)
-                else -> SaveResult.Failed("onboarding_incomplete")
+            val result = if (role != null && consent != null) {
+                gateway.register(role, appLanguage, consent, profile)
+            } else {
+                gateway.update(profile = profile)
             }
             _save.value = if (result is SaveResult.Saved) {
                 _welcome.value = WelcomeUiState.Ready(auth.displayName, AccountStatus.Registered(result.account))
@@ -143,6 +126,7 @@ class OnboardingViewModel(
             auth.signOut()
             _signIn.value = SignInUiState.Idle
             _welcome.value = WelcomeUiState.Loading
+            _save.value = SaveUiState.Idle
             onDone()
         }
     }

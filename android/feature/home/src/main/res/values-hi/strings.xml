@@ -26,7 +26,6 @@
     <string name="coming_title">पंचांग और त्योहार</string>
     <string name="coming_body">सावधानी से तैयार हो रहे हैं, विश्वविद्यालय पंचांग से मिलाकर। जल्द यहीं दिखेंगे।</string>
     <string name="panchang_soon">आपके शहर के लिए तिथि, सूर्योदय, सूर्यास्त और त्योहार तैयार हो रहे हैं।</string>
-    <string name="library_soon">धर्मग्रंथ, कथा और मंत्र आपकी भाषा में अर्थ के साथ तैयार हो रहे हैं।</string>
     <string name="see_pujas">पूजाएँ और दाम देखें</string>
     <string name="bookings_empty_title">अभी कोई बुकिंग नहीं</string>
     <string name="bookings_empty_body">बुकिंग अगले अपडेट में खुलेगी। अभी आप हर पूजा और उसका पूरा दाम देख सकते हैं।</string>
@@ -79,13 +78,8 @@
     <string name="cancel_large">3 दिन पहले तक</string>
     <string name="request_soon">बुकिंग जल्द खुलेगी</string>
     <string name="request_soon_note">अगले अपडेट में आप यहीं से अनुरोध भेज सकेंगे।</string>
-    <string name="library_mithila">मिथिला विशेष</string>
-    <string name="library_mithila_note">विधिलोक का अपना मिथिला संग्रह</string>
-    <string name="library_general">सभी ग्रंथ</string>
-    <string name="library_intro">मूल पाठ में धर्मग्रंथ — कहीं भी पढ़ें, बिना इंटरनेट भी।</string>
     <string name="verse_count">%1$d छंद</string>
     <string name="reader_text">पाठ</string>
-    <string name="reader_meaning">अर्थ</string>
     <string name="reader_about">परिचय</string>
     <string name="text_not_checked">इस पाठ की पंडितजी द्वारा जाँच अभी बाकी है। कोई भूल दिखे तो हमें बताएँ।</string>
     <string name="section_read">पढ़ें</string>
@@ -112,4 +106,13 @@
         <item>नवंबर</item>
         <item>दिसंबर</item>
     </string-array>
+    <string name="info_phone">मोबाइल</string>
+    <string name="info_city">अभी रहते हैं</string>
+    <string name="info_native">मूल निवास</string>
+    <string name="info_gender">लिंग</string>
+    <string name="info_birth_year">जन्म वर्ष</string>
+    <string name="info_gotra">गोत्र</string>
+    <string name="gender_female">महिला</string>
+    <string name="gender_male">पुरुष</string>
+    <string name="gender_other">अन्य</string>
 </resources>

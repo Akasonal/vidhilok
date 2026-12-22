@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="brand_name">Vidhilok</string>
-    <string name="splash_skip_hint">Tap to skip</string>
     <string name="tagline">Rooted in ritual, guided by faith</string>
     <string name="promise_line">Fair price, trusted Panditji</string>
     <string name="splash_scene_description">An aripan is drawn on the floor, the five elements appear around it and a diya is lit</string>
@@ -12,34 +11,23 @@
     <string name="role_panditji">Join as Panditji</string>
     <string name="role_panditji_desc">Receive bookings from families, with fair pay within 1–3 days</string>
     <string name="role_one_per_account">One account has one role. To change it later, contact us.</string>
-    <string name="action_continue">Continue</string>
 
     <string name="consent_title">Your consent</string>
     <string name="consent_intro">We collect only what we need. You can change the optional choices anytime in Settings.</string>
-    <string name="consent_required">Needed to use Vidhilok</string>
     <string name="consent_account">Account: your name, email and city</string>
     <string name="consent_bookings">Bookings and payments: address and phone number, shared with no one except as needed for your booking</string>
     <string name="consent_aadhaar">Aadhaar verification: to confirm your identity. We keep only the last 4 digits.</string>
-    <string name="consent_optional">Optional</string>
     <string name="consent_reminders">Festival and follow-up reminders</string>
-    <string name="consent_profession">My profession, to help Vidhilok understand its users</string>
     <string name="consent_analytics">App usage statistics, without personal details</string>
-    <string name="age_question">Are you 18 years or older?</string>
-    <string name="yes">Yes</string>
-    <string name="no">No</string>
     <string name="age_minor_note">A parent or guardian will be asked to approve your account. Paid bookings are made by an adult.</string>
     <string name="consent_agree">Agree and continue</string>
 
-    <string name="signin_title">Sign in</string>
-    <string name="signin_body">Use your Google account. No new password needed.</string>
+    <string name="signin_body">Sign in with your Google account (email). No new password needed.</string>
     <string name="signin_google">Continue with Google</string>
     <string name="signin_cancelled">Sign-in was cancelled. Please try again.</string>
     <string name="signin_not_configured">Google sign-in is not set up yet for this version of the app.</string>
     <string name="signin_no_account">No Google account found on this phone. Add one in phone Settings and try again.</string>
 
-    <string name="welcome">Pranam!</string>
-    <string name="welcome_named">Pranam, %1$s!</string>
-    <string name="sign_out">Sign out</string>
     <string name="loading">Please wait…</string>
 
     <string name="error_no_network">No internet connection. Please try again.</string>
@@ -49,7 +37,7 @@
     <string name="profile_title">Your profile</string>
     <string name="profile_name">Your name</string>
     <string name="profile_name_error">Please enter your name (at least 2 letters).</string>
-    <string name="profile_city">Your city or district</string>
+    <string name="profile_city">City you live in now</string>
     <string name="profile_city_choose">Choose city</string>
     <string name="profile_city_search">Search</string>
     <string name="profile_cities_error">Could not load the city list. Check your internet and try again.</string>
@@ -62,16 +50,32 @@
     <string name="profession_homemaker">Homemaker</string>
     <string name="profession_retired">Retired</string>
     <string name="profession_other">Other</string>
-    <string name="profile_save">Save and continue</string>
     <string name="profile_save_edit">Save changes</string>
     <string name="city_group_bihar">Bihar</string>
     <string name="city_group_delhi_ncr">Delhi NCR</string>
     <string name="city_group_other">Elsewhere</string>
     <string name="retry">Try again</string>
-    <string name="edit_profile">Edit profile</string>
-    <string name="home_city">City: %1$s</string>
-    <string name="home_role_devotee">Devotee account</string>
-    <string name="home_role_panditji">Panditji account</string>
-    <string name="home_panditji_pending">Your Panditji account is waiting for verification: photo, Aadhaar and a short knowledge call. Our team will contact you.</string>
-    <string name="home_coming_soon">Panchang, sacred texts and puja booking are coming in the next updates.</string>
+    <string name="back">Back</string>
+    <string name="profile_email_line">Signed in with Google · %1$s</string>
+    <string name="profile_complete_note">A few details are missing. Please complete your profile to continue.</string>
+    <string name="profile_section_about">About you</string>
+    <string name="profile_section_place">Your place</string>
+    <string name="profile_section_optional">More (optional)</string>
+    <string name="profile_phone">Mobile number</string>
+    <string name="profile_phone_error">Enter a 10-digit mobile number.</string>
+    <string name="profile_phone_note">Kept encrypted. Never shown to a Panditji or anyone else.</string>
+    <string name="profile_gender">Gender</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_other">Other</string>
+    <string name="profile_gender_error">Please choose one.</string>
+    <string name="profile_birth_year">Year of birth</string>
+    <string name="profile_birth_year_error">Enter your year of birth, like 1985.</string>
+    <string name="profile_native">Native place (village or town)</string>
+    <string name="profile_native_hint">Where your family comes from, with district — e.g. Sarisab, Madhubani</string>
+    <string name="profile_native_error">Please write your native place.</string>
+    <string name="profile_gotra">Gotra</string>
+    <string name="profile_gotra_hint">Helps the Panditji with the sankalp</string>
+    <string name="profile_gotra_error">Write at least 2 letters, or leave it empty.</string>
+    <string name="profile_fill_all">Please fill the fields marked in red.</string>
 </resources>

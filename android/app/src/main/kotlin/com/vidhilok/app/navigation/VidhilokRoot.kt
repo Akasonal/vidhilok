@@ -2,18 +2,13 @@ package com.vidhilok.app.navigation
 
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,37 +21,30 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.vidhilok.app.AppContainer
 import com.vidhilok.app.BuildConfig
+import com.vidhilok.feature.home.BookScreen
 import com.vidhilok.feature.home.HomeError
 import com.vidhilok.feature.home.HomeLoading
-import com.vidhilok.feature.home.BookScreen
 import com.vidhilok.feature.home.HomeUser
 import com.vidhilok.feature.home.LibraryViewModel
 import com.vidhilok.feature.home.MainScreen
+import com.vidhilok.feature.home.MithilaScreen
 import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
 import com.vidhilok.feature.home.ServicesViewModel
 import com.vidhilok.feature.onboarding.Account
-import com.vidhilok.feature.onboarding.CitiesUiState
 import com.vidhilok.feature.onboarding.AccountStatus
-import com.vidhilok.feature.onboarding.ConsentScreen
+import com.vidhilok.feature.onboarding.CitiesUiState
 import com.vidhilok.feature.onboarding.LanguageScreen
-import com.vidhilok.feature.onboarding.OnboardingPrefs
 import com.vidhilok.feature.onboarding.OnboardingViewModel
-import com.vidhilok.feature.onboarding.ProfileInput
 import com.vidhilok.feature.onboarding.ProfileScreen
-import com.vidhilok.feature.onboarding.Role
-import com.vidhilok.feature.onboarding.RoleScreen
-import com.vidhilok.feature.onboarding.SignInScreen
-import com.vidhilok.feature.onboarding.SplashScreen
+import com.vidhilok.feature.onboarding.WelcomeScreen
 import com.vidhilok.feature.onboarding.WelcomeUiState
 
 private object Routes {
-    const val LANGUAGE = "language"
-    const val ROLE = "role"
-    const val CONSENT = "consent"
-    const val SIGN_IN = "sign_in"
+    const val WELCOME = "welcome"
     const val HOME = "home"
     const val PROFILE_NEW = "profile_new"
+    const val PROFILE_COMPLETE = "profile_complete"
     const val PROFILE_EDIT = "profile_edit"
     const val LANGUAGE_CHANGE = "language_change"
     const val PUJAS = "pujas"
@@ -64,49 +52,24 @@ private object Routes {
     fun puja(id: String) = "puja/$id"
     const val BOOK = "book/{id}"
     fun book(id: String) = "book/$id"
+    const val MITHILA = "mithila"
 }
 
 /** Current per-app language tag ("mai", "hi", "en"), or null if never chosen. */
 private fun currentLanguageTag(): String? =
     AppCompatDelegate.getApplicationLocales().takeIf { !it.isEmpty }?.get(0)?.language
 
-/** Where to resume, based on what is already saved. Signed-in people go Home, which sends
- *  them to the profile screen if their account does not exist yet. */
-private fun startRoute(prefs: OnboardingPrefs, signedIn: Boolean): String = when {
-    currentLanguageTag() == null -> Routes.LANGUAGE
-    prefs.role == null -> Routes.ROLE
-    prefs.consent == null -> Routes.CONSENT
-    !signedIn -> Routes.SIGN_IN
-    else -> Routes.HOME
-}
-
+/**
+ * Two ways in, no extra pages: signed-out people see the Welcome page (aripan, language,
+ * "Continue with Google"); signed-in people go straight Home. Home sends a new or incomplete
+ * account to the profile page first. Android's own launch splash covers app start.
+ */
 @Composable
 fun VidhilokRoot(container: AppContainer) {
     val vm: OnboardingViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer { OnboardingViewModel(container.onboardingStore, container.authService, container.accountGateway) }
-        },
+        factory = viewModelFactory { initializer { OnboardingViewModel(container.authService, container.accountGateway) } },
     )
-    // Survives the activity restart that happens when the language changes.
-    var splashDone by rememberSaveable { mutableStateOf(false) }
-    val prefs by vm.prefs.collectAsStateWithLifecycle()
-
-    val context = LocalContext.current
-    // The full opening plays on the very first open only; later opens use the short one.
-    val fullOpening = remember { !container.openingSeen }
-    val reduceMotion = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-
-    when {
-        !splashDone -> SplashScreen(
-            onFinished = { container.openingSeen = true; splashDone = true },
-            full = fullOpening,
-            reduceMotion = reduceMotion,
-        )
-        prefs == null -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
-        else -> AppNavHost(container, vm, prefs!!)
-    }
+    AppNavHost(container, vm)
 }
 
 /** City name in the app's language ("hi"/"mai" use the Hindi name). */
@@ -121,10 +84,16 @@ private fun Account.toHomeUser(cities: CitiesUiState) = HomeUser(
     pendingVerification = status == "pending",
     cityName = cityName(cities, cityId),
     cityTier = cityTier,
+    email = email,
+    phone = phone,
+    gender = gender,
+    birthYear = birthYear,
+    nativePlace = nativePlace,
+    gotra = gotra,
 )
 
 @Composable
-private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: OnboardingPrefs) {
+private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
     val nav = rememberNavController()
     val servicesVm: ServicesViewModel = viewModel(
         factory = viewModelFactory { initializer { ServicesViewModel(container.servicesGateway) } },
@@ -132,65 +101,62 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
     val libraryVm: LibraryViewModel = viewModel(
         factory = viewModelFactory { initializer { LibraryViewModel(container.libraryGateway) } },
     )
+    val context = LocalContext.current
+    val reduceMotion = remember {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
     // Decide the first screen once; later steps navigate explicitly.
-    val start = remember { startRoute(prefs, vm.isSignedIn) }
-    val latestPrefs by vm.prefs.collectAsStateWithLifecycle()
+    val start = remember { if (vm.isSignedIn) Routes.HOME else Routes.WELCOME }
+    val registered = { (vm.welcome.value as? WelcomeUiState.Ready)?.account as? AccountStatus.Registered }
 
     NavHost(navController = nav, startDestination = start) {
-        composable(Routes.LANGUAGE) {
-            LanguageScreen(currentTag = currentLanguageTag()) { tag ->
-                // Move on first, then switch the language. Switching restarts the screen, and the
-                // restart restores the screens in place at that moment: if the language screen were
-                // still on top, the person would land back on it and have to choose again.
-                nav.next(Routes.ROLE)
-                applyLanguage(tag)
-            }
-        }
-        composable(Routes.ROLE) {
-            RoleScreen(initial = latestPrefs?.role) { role ->
-                vm.chooseRole(role)
-                nav.next(Routes.CONSENT)
-            }
-        }
-        composable(Routes.CONSENT) {
-            ConsentScreen(role = latestPrefs?.role ?: Role.DEVOTEE) { consent ->
-                vm.acceptConsent(consent)
-                if (vm.isSignedIn) nav.navigate(Routes.HOME) { popUpTo(0) } else nav.next(Routes.SIGN_IN)
-            }
-        }
-        composable(Routes.SIGN_IN) {
+        composable(Routes.WELCOME) {
             val state by vm.signIn.collectAsStateWithLifecycle()
-            SignInScreen(
+            val systemLang = LocalConfiguration.current.locales[0].language
+            WelcomeScreen(
+                currentTag = currentLanguageTag() ?: systemLang.takeIf { it == "hi" || it == "mai" } ?: "en",
+                // Switching restarts the screen in the new language; the Welcome page stays where it is.
+                onLanguage = ::applyLanguage,
                 state = state,
                 onSignIn = vm::signInWithGoogle,
                 onDone = {
                     vm.consumeSignInDone()
                     nav.navigate(Routes.HOME) { popUpTo(0) }
                 },
+                reduceMotion = reduceMotion,
             )
         }
         composable(Routes.HOME) {
             val state by vm.welcome.collectAsStateWithLifecycle()
             val cities by vm.cities.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { vm.loadWelcome(currentLanguageTag()); vm.loadCities() }
-            val ready = state as? WelcomeUiState.Ready
-            LaunchedEffect(ready) {
-                if (ready?.account is AccountStatus.NotRegistered) nav.navigate(Routes.PROFILE_NEW) { popUpTo(0) }
+            val account = (state as? WelcomeUiState.Ready)?.account
+            LaunchedEffect(account) {
+                when {
+                    account is AccountStatus.NotRegistered -> nav.navigate(Routes.PROFILE_NEW) { popUpTo(0) }
+                    account is AccountStatus.Registered && !account.account.complete ->
+                        nav.navigate(Routes.PROFILE_COMPLETE) { popUpTo(0) }
+                }
             }
-            val signOut = { vm.signOut { nav.navigate(Routes.SIGN_IN) { popUpTo(0) } } }
-            when (val account = ready?.account) {
+            val signOut = { vm.signOut { nav.navigate(Routes.WELCOME) { popUpTo(0) } } }
+            when (account) {
                 null, is AccountStatus.NotRegistered -> HomeLoading()
-                is AccountStatus.Registered -> MainScreen(
-                    library = libraryVm.books.collectAsStateWithLifecycle().value,
-                    onLoadLibrary = { libraryVm.loadBooks() },
-                    onOpenBook = { nav.next(Routes.book(it)) },
-                    user = account.account.toHomeUser(cities),
-                    onOpenPujas = { nav.next(Routes.PUJAS) },
-                    onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
-                    onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
-                    onSignOut = signOut,
-                    appVersion = BuildConfig.VERSION_NAME,
-                )
+                is AccountStatus.Registered -> if (!account.account.complete) {
+                    HomeLoading()
+                } else {
+                    MainScreen(
+                        library = libraryVm.books.collectAsStateWithLifecycle().value,
+                        onLoadLibrary = { libraryVm.loadBooks() },
+                        onOpenBook = { nav.next(Routes.book(it)) },
+                        onOpenMithila = { nav.next(Routes.MITHILA) },
+                        user = account.account.toHomeUser(cities),
+                        onOpenPujas = { nav.next(Routes.PUJAS) },
+                        onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
+                        onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
+                        onSignOut = signOut,
+                        appVersion = BuildConfig.VERSION_NAME,
+                    )
+                }
                 else -> HomeError(
                     noNetwork = account == AccountStatus.NoNetwork,
                     onRetry = { vm.loadWelcome(currentLanguageTag()) },
@@ -199,9 +165,8 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
             }
         }
         composable(Routes.PUJAS) {
-            val welcome by vm.welcome.collectAsStateWithLifecycle()
             val cities by vm.cities.collectAsStateWithLifecycle()
-            val account = ((welcome as? WelcomeUiState.Ready)?.account as? AccountStatus.Registered)?.account
+            val account = registered()?.account
             val services by servicesVm.state.collectAsStateWithLifecycle()
             PujaListScreen(
                 state = services,
@@ -213,12 +178,10 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
         }
         composable(Routes.PUJA) { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
-            val welcome by vm.welcome.collectAsStateWithLifecycle()
             val cities by vm.cities.collectAsStateWithLifecycle()
-            val account = ((welcome as? WelcomeUiState.Ready)?.account as? AccountStatus.Registered)?.account
             PujaDetailScreen(
                 service = servicesVm.find(id),
-                cityName = cityName(cities, account?.cityId),
+                cityName = cityName(cities, registered()?.account?.cityId),
                 onBack = { nav.popBackStack() },
             )
         }
@@ -234,15 +197,24 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
                 onBack = { nav.popBackStack() },
                 showMeaning = showMeaning,
                 onShowMeaningChange = { showMeaning = it; container.showMeaning = it },
+                lastChapter = container.lastChapter(id),
+                onChapterOpened = { container.setLastChapter(id, it) },
+            )
+        }
+        composable(Routes.MITHILA) {
+            val books by libraryVm.books.collectAsStateWithLifecycle()
+            MithilaScreen(
+                library = books,
+                onLoadLibrary = { libraryVm.loadBooks() },
+                onOpenBook = { nav.next(Routes.book(it)) },
+                onBack = { nav.popBackStack() },
             )
         }
         composable(Routes.LANGUAGE_CHANGE) {
             LanguageScreen(currentTag = currentLanguageTag()) { tag ->
                 // Leave this screen first, so the app reopens on Home in the new language.
                 nav.popBackStack()
-                if (tag != currentLanguageTag()) {
-                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                }
+                applyLanguage(tag)
             }
         }
         composable(Routes.PROFILE_NEW) {
@@ -251,46 +223,58 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
             val welcome by vm.welcome.collectAsStateWithLifecycle()
             val googleName = ((welcome as? WelcomeUiState.Ready)?.account as? AccountStatus.NotRegistered)?.googleName
                 ?: (welcome as? WelcomeUiState.Ready)?.googleName
-            val consent = latestPrefs?.consent
             ProfileScreen(
                 initial = null,
+                isNew = true,
+                isDevotee = true,
                 suggestedName = googleName,
-                askProfession = latestPrefs?.role == Role.DEVOTEE && consent?.professionAnalytics == true,
+                email = vm.googleEmail,
                 cities = cities,
                 save = save,
                 onLoadCities = vm::loadCities,
-                onSave = { vm.saveProfile(it, currentLanguageTag() ?: "mai", isEdit = false) },
+                onSave = { input, role, consent -> vm.saveProfile(input, currentLanguageTag() ?: "mai", role, consent) },
                 onSaved = {
                     vm.consumeSaved()
                     nav.navigate(Routes.HOME) { popUpTo(0) }
                 },
             )
         }
+        // Accounts made before the profile had phone, native place etc.: filled once, then Home.
+        composable(Routes.PROFILE_COMPLETE) {
+            ProfileEditRoute(vm, nav, complete = true)
+        }
         composable(Routes.PROFILE_EDIT) {
-            val cities by vm.cities.collectAsStateWithLifecycle()
-            val save by vm.save.collectAsStateWithLifecycle()
-            val welcome by vm.welcome.collectAsStateWithLifecycle()
-            val account = ((welcome as? WelcomeUiState.Ready)?.account as? AccountStatus.Registered)?.account
-            if (account == null) {
-                LaunchedEffect(Unit) { nav.popBackStack() }
-            } else {
-                ProfileScreen(
-                    initial = ProfileInput(account.name.orEmpty(), account.cityId.orEmpty(), account.profession),
-                    suggestedName = null,
-                    askProfession = account.role == "devotee" &&
-                        (account.profession != null || latestPrefs?.consent?.professionAnalytics == true),
-                    cities = cities,
-                    save = save,
-                    onLoadCities = vm::loadCities,
-                    onSave = { vm.saveProfile(it, currentLanguageTag() ?: "mai", isEdit = true) },
-                    onSaved = {
-                        vm.consumeSaved()
-                        nav.popBackStack()
-                    },
-                )
-            }
+            ProfileEditRoute(vm, nav, complete = false)
         }
     }
+}
+
+@Composable
+private fun ProfileEditRoute(vm: OnboardingViewModel, nav: NavHostController, complete: Boolean) {
+    val cities by vm.cities.collectAsStateWithLifecycle()
+    val save by vm.save.collectAsStateWithLifecycle()
+    val welcome by vm.welcome.collectAsStateWithLifecycle()
+    val account = ((welcome as? WelcomeUiState.Ready)?.account as? AccountStatus.Registered)?.account
+    if (account == null) {
+        LaunchedEffect(Unit) { nav.navigate(Routes.HOME) { popUpTo(0) } }
+        return
+    }
+    ProfileScreen(
+        initial = account.toProfileInput(),
+        isNew = false,
+        isDevotee = account.role == "devotee",
+        suggestedName = null,
+        email = account.email ?: vm.googleEmail,
+        cities = cities,
+        save = save,
+        onLoadCities = vm::loadCities,
+        onSave = { input, _, _ -> vm.saveProfile(input, currentLanguageTag() ?: "mai") },
+        onSaved = {
+            vm.consumeSaved()
+            if (complete) nav.navigate(Routes.HOME) { popUpTo(0) } else nav.popBackStack()
+        },
+        onBack = if (complete) null else ({ nav.popBackStack() }),
+    )
 }
 
 /** Sets the language for the whole app, whatever the phone's own language is. Android

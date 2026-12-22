@@ -61,8 +61,12 @@ class ApiAccountGateway(
             language = language,
             name = profile.name,
             city = profile.cityId,
+            phone = profile.phone,
+            gender = profile.gender.orEmpty(),
+            birthYear = profile.birthYear ?: 0,
+            nativePlace = profile.nativePlace,
+            gotra = profile.gotra.ifBlank { null },
             profession = profile.profession,
-            isAdult = consent.isAdult,
             consent = ConsentDto(
                 reminders = consent.reminders,
                 professionAnalytics = consent.professionAnalytics,
@@ -88,6 +92,12 @@ class ApiAccountGateway(
                     city = profile?.cityId,
                     profession = profile?.profession,
                     language = language,
+                    phone = profile?.phone,
+                    gender = profile?.gender,
+                    birthYear = profile?.birthYear,
+                    nativePlace = profile?.nativePlace,
+                    // Sent as "" to clear it; the server stores no gotra then.
+                    gotra = profile?.gotra,
                 ),
             )
         }
@@ -125,5 +135,12 @@ class ApiAccountGateway(
         cityId = city,
         cityTier = cityTier,
         profession = profession,
+        phone = phone,
+        email = email,
+        gender = gender,
+        birthYear = birthYear,
+        nativePlace = nativePlace,
+        gotra = gotra,
+        complete = complete,
     )
 }

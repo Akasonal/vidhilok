@@ -15,6 +15,13 @@ data class HomeUser(
     val cityName: String?,
     /** "patna", "bihar_other", "delhi_ncr" or "other" (no bookings yet). */
     val cityTier: String?,
+    val email: String? = null,
+    val phone: String? = null,
+    /** "female", "male" or "other". */
+    val gender: String? = null,
+    val birthYear: Int? = null,
+    val nativePlace: String? = null,
+    val gotra: String? = null,
 )
 
 /** One service from the price list, with its full price for the person's city. */

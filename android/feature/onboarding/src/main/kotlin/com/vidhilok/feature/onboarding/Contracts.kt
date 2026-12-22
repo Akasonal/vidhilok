@@ -1,33 +1,18 @@
 package com.vidhilok.feature.onboarding
 
 import android.content.Context
-import kotlinx.coroutines.flow.Flow
 
 /** The two roles a person can join as. One role per account (PRD R-ROLE-1). */
 enum class Role { DEVOTEE, PANDITJI }
 
-/** What the person agreed to on the consent screen (PRD R-CONSENT-1, R-AGE-1). */
+/** What the person agreed to on the profile screen (PRD R-CONSENT-1). Age comes from the birth year. */
 data class ConsentChoices(
     val reminders: Boolean,
     val professionAnalytics: Boolean,
     val appAnalytics: Boolean,
-    val isAdult: Boolean,
     val noticeVersion: String,
     val acceptedAtMillis: Long,
 )
-
-data class OnboardingPrefs(
-    val role: Role?,
-    val consent: ConsentChoices?,
-)
-
-/** Saves onboarding progress on the phone. Implemented in :app with DataStore. */
-interface OnboardingStore {
-    val prefs: Flow<OnboardingPrefs>
-    suspend fun setRole(role: Role)
-    suspend fun setConsent(consent: ConsentChoices)
-    suspend fun clear()
-}
 
 sealed interface SignInResult {
     data object Success : SignInResult
@@ -42,6 +27,7 @@ sealed interface SignInResult {
 interface AuthService {
     val isSignedIn: Boolean
     val displayName: String?
+    val email: String?
     suspend fun signInWithGoogle(activityContext: Context): SignInResult
     suspend fun idToken(forceRefresh: Boolean = false): String?
     suspend fun signOut()
@@ -57,7 +43,28 @@ data class Account(
     /** Price tier of the city: "patna", "bihar_other", "delhi_ncr" or "other". */
     val cityTier: String?,
     val profession: String?,
-)
+    val phone: String?,
+    val email: String?,
+    /** "female", "male" or "other". */
+    val gender: String?,
+    val birthYear: Int?,
+    /** Where the family comes from (village or town, district), as the person wrote it. */
+    val nativePlace: String?,
+    val gotra: String?,
+    /** False until every required field is filled; the app then asks for the rest. */
+    val complete: Boolean,
+) {
+    fun toProfileInput() = ProfileInput(
+        name = name.orEmpty(),
+        cityId = cityId.orEmpty(),
+        profession = profession,
+        phone = phone.orEmpty(),
+        gender = gender,
+        birthYear = birthYear,
+        nativePlace = nativePlace.orEmpty(),
+        gotra = gotra.orEmpty(),
+    )
+}
 
 sealed interface AccountStatus {
     data class Registered(val account: Account) : AccountStatus
@@ -69,16 +76,28 @@ sealed interface AccountStatus {
 /** A city from the server's list. [group] is "bihar", "delhi_ncr" or "other". */
 data class City(val id: String, val group: String, val nameEn: String, val nameHi: String)
 
-/** What the person fills in on the profile screen. */
-data class ProfileInput(val name: String, val cityId: String, val profession: String?)
+/** What the person fills in on the profile screen. Gotra and profession are optional. */
+data class ProfileInput(
+    val name: String,
+    val cityId: String,
+    val profession: String?,
+    val phone: String,
+    val gender: String?,
+    val birthYear: Int?,
+    val nativePlace: String,
+    val gotra: String,
+)
 
 /** Professions offered (analytics only, PRD R-PROF-1). Ids match the server. */
 val Professions = listOf("job", "business", "farming", "student", "homemaker", "retired", "other")
 
+/** Genders offered. Ids match the server. */
+val Genders = listOf("female", "male", "other")
+
 sealed interface SaveResult {
     data class Saved(val account: Account) : SaveResult
     data object NoNetwork : SaveResult
-    /** The server refused the input; [code] such as "invalid_name". */
+    /** The server refused the input; [code] such as "invalid_phone". */
     data class Rejected(val code: String) : SaveResult
     data class Failed(val reason: String) : SaveResult
 }

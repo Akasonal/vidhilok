@@ -2,7 +2,6 @@
 <!-- Maithili. To be reviewed by the admin before release (PRD D-19). -->
 <resources>
     <string name="brand_name">विधिलोक</string>
-    <string name="splash_skip_hint">छोड़बाक लेल छुबू</string>
     <string name="tagline">विधि सँ, श्रद्धा सँ</string>
     <string name="promise_line">सही दाम, भरोसेमंद पंडितजी</string>
     <string name="splash_scene_description">धरती पर अरिपन बनैत अछि, ओकर चारूकात पाँच तत्व अबैत अछि आ दीप जरैत अछि</string>
@@ -13,34 +12,23 @@
     <string name="role_panditji">पंडितजीक रूपमे जुड़ू</string>
     <string name="role_panditji_desc">परिवार सभसँ बुकिंग पाउ, 1–3 दिनमे उचित भुगतानक संग</string>
     <string name="role_one_per_account">एक खातामे एकेटा भूमिका होइत अछि। बादमे बदलबाक लेल हमरासँ संपर्क करू।</string>
-    <string name="action_continue">आगाँ बढ़ू</string>
 
     <string name="consent_title">अहाँक सहमति</string>
     <string name="consent_intro">हम मात्र आवश्यक जानकारी लैत छी। वैकल्पिक विकल्प अहाँ कहियो सेटिंग्समे बदलि सकैत छी।</string>
-    <string name="consent_required">विधिलोकक उपयोगक लेल आवश्यक</string>
     <string name="consent_account">खाता: अहाँक नाम, ईमेल आ शहर</string>
     <string name="consent_bookings">बुकिंग आ भुगतान: पता आ फोन नंबर, मात्र अहाँक बुकिंगक लेल जतबे आवश्यक ततबे साझा</string>
     <string name="consent_aadhaar">आधार सत्यापन: अहाँक पहिचानक पुष्टिक लेल। हम मात्र अंतिम 4 अंक रखैत छी।</string>
-    <string name="consent_optional">वैकल्पिक</string>
     <string name="consent_reminders">पाबनि-तिहार आ फॉलो-अप रिमाइंडर</string>
-    <string name="consent_profession">हमर पेशा, जाहिसँ विधिलोक अपन उपयोगकर्ताकेँ बुझि सकय</string>
     <string name="consent_analytics">ऐप उपयोगक आँकड़ा, बिना निजी जानकारीक</string>
-    <string name="age_question">की अहाँक उमेर 18 वर्ष वा ओहिसँ बेसी अछि?</string>
-    <string name="yes">हँ</string>
-    <string name="no">नहि</string>
     <string name="age_minor_note">अहाँक खाताक लेल माता-पिता वा अभिभावकक अनुमति लेल जाएत। भुगतान बला बुकिंग कोनो वयस्क करताह।</string>
     <string name="consent_agree">सहमत छी, आगाँ बढ़ू</string>
 
-    <string name="signin_title">साइन इन करू</string>
-    <string name="signin_body">अपन Google खाताक उपयोग करू। कोनो नव पासवर्डक आवश्यकता नहि।</string>
+    <string name="signin_body">अपन Google खाता (ईमेल) सँ साइन इन करू। कोनो नव पासवर्डक आवश्यकता नहि।</string>
     <string name="signin_google">Google सँ आगाँ बढ़ू</string>
     <string name="signin_cancelled">साइन इन रद्द भऽ गेल। कृपया फेर प्रयास करू।</string>
     <string name="signin_not_configured">ऐपक एहि संस्करणमे Google साइन इन एखन तैयार नहि अछि।</string>
     <string name="signin_no_account">एहि फोनमे कोनो Google खाता नहि भेटल। फोनक सेटिंग्समे खाता जोड़ि फेर प्रयास करू।</string>
 
-    <string name="welcome">प्रणाम!</string>
-    <string name="welcome_named">प्रणाम, %1$s!</string>
-    <string name="sign_out">साइन आउट</string>
     <string name="loading">कृपया प्रतीक्षा करू…</string>
 
     <string name="error_no_network">इंटरनेट कनेक्शन नहि अछि। कृपया फेर प्रयास करू।</string>
@@ -50,7 +38,7 @@
     <string name="profile_title">अहाँक प्रोफाइल</string>
     <string name="profile_name">अहाँक नाम</string>
     <string name="profile_name_error">कृपया अपन नाम लिखू (कम सँ कम 2 अक्षर)।</string>
-    <string name="profile_city">अहाँक शहर वा जिला</string>
+    <string name="profile_city">एखन कोन शहरमे रहैत छी</string>
     <string name="profile_city_choose">शहर चुनू</string>
     <string name="profile_city_search">खोजू</string>
     <string name="profile_cities_error">शहरक सूची नहि खुजि सकल। इंटरनेट देखि फेर प्रयास करू।</string>
@@ -63,16 +51,32 @@
     <string name="profession_homemaker">गृहस्थी</string>
     <string name="profession_retired">सेवानिवृत्त</string>
     <string name="profession_other">आन</string>
-    <string name="profile_save">सहेजू आ आगाँ बढ़ू</string>
     <string name="profile_save_edit">बदलाव सहेजू</string>
     <string name="city_group_bihar">बिहार</string>
     <string name="city_group_delhi_ncr">दिल्ली एनसीआर</string>
     <string name="city_group_other">आन ठाम</string>
     <string name="retry">फेर प्रयास करू</string>
-    <string name="edit_profile">प्रोफाइल बदलू</string>
-    <string name="home_city">शहर: %1$s</string>
-    <string name="home_role_devotee">भक्त खाता</string>
-    <string name="home_role_panditji">पंडितजी खाता</string>
-    <string name="home_panditji_pending">अहाँक पंडितजी खाता सत्यापनक प्रतीक्षामे अछि: फोटो, आधार आ एकटा छोट ज्ञान-जाँच कॉल। हमर टीम अहाँसँ संपर्क करत।</string>
-    <string name="home_coming_soon">पंचांग, धार्मिक ग्रंथ आ पूजा बुकिंग अगिला अपडेटमे आबि रहल अछि।</string>
+    <string name="back">पाछाँ</string>
+    <string name="profile_email_line">Google सँ साइन इन · %1$s</string>
+    <string name="profile_complete_note">किछु जानकारी बाँकी अछि। आगाँ बढ़बाक लेल प्रोफाइल पूरा करू।</string>
+    <string name="profile_section_about">अहाँक बारेमे</string>
+    <string name="profile_section_place">अहाँक स्थान</string>
+    <string name="profile_section_optional">आर जानकारी (वैकल्पिक)</string>
+    <string name="profile_phone">मोबाइल नम्बर</string>
+    <string name="profile_phone_error">10 अंकक मोबाइल नम्बर लिखू।</string>
+    <string name="profile_phone_note">सुरक्षित (एन्क्रिप्टेड) राखल जाइत अछि। पंडित जी वा आन ककरो नहि देखाओल जाइत अछि।</string>
+    <string name="profile_gender">लिंग</string>
+    <string name="gender_female">महिला</string>
+    <string name="gender_male">पुरुष</string>
+    <string name="gender_other">आन</string>
+    <string name="profile_gender_error">कृपया एकटा चुनू।</string>
+    <string name="profile_birth_year">जन्म वर्ष</string>
+    <string name="profile_birth_year_error">जन्म वर्ष लिखू, जेना 1985।</string>
+    <string name="profile_native">मूल गाम (गाम वा शहर)</string>
+    <string name="profile_native_hint">जतयसँ अहाँक परिवार अछि, जिला सहित — जेना सरिसब, मधुबनी</string>
+    <string name="profile_native_error">कृपया मूल गाम लिखू।</string>
+    <string name="profile_gotra">गोत्र</string>
+    <string name="profile_gotra_hint">संकल्पक समय पंडित जीक काज अबैत अछि</string>
+    <string name="profile_gotra_error">कमसँ कम 2 अक्षर लिखू, वा खाली छोड़ि दिअ।</string>
+    <string name="profile_fill_all">लाल रंगबला खाना भरू।</string>
 </resources>

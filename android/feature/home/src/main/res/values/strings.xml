@@ -26,7 +26,6 @@
     <string name="coming_title">Panchang and festivals</string>
     <string name="coming_body">Being prepared with care, matched to the Vishwavidyalaya Panchang. They will appear here.</string>
     <string name="panchang_soon">Tithi, sunrise, sunset and festivals for your city are being prepared.</string>
-    <string name="library_soon">Sacred texts, katha and mantras are being prepared, with meaning in your language.</string>
     <string name="see_pujas">See pujas and prices</string>
     <string name="bookings_empty_title">No bookings yet</string>
     <string name="bookings_empty_body">Booking opens in a coming update. You can already see every puja and its full price.</string>
@@ -79,13 +78,8 @@
     <string name="cancel_large">until 3 days before</string>
     <string name="request_soon">Booking opens soon</string>
     <string name="request_soon_note">You will be able to send a request here in a coming update.</string>
-    <string name="library_mithila">Mithila collection</string>
-    <string name="library_mithila_note">Vidhilok\'s own Mithila texts</string>
-    <string name="library_general">All books</string>
-    <string name="library_intro">Sacred texts in the original, to read anywhere, even offline.</string>
     <string name="verse_count">%1$d verses</string>
     <string name="reader_text">Text</string>
-    <string name="reader_meaning">Meaning</string>
     <string name="reader_about">About</string>
     <string name="text_not_checked">This text is yet to be checked by a Panditji. If you find a mistake, please tell us.</string>
     <string name="section_read">Read</string>
@@ -112,4 +106,13 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <string name="info_phone">Mobile</string>
+    <string name="info_city">Lives in</string>
+    <string name="info_native">Native place</string>
+    <string name="info_gender">Gender</string>
+    <string name="info_birth_year">Year of birth</string>
+    <string name="info_gotra">Gotra</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_other">Other</string>
 </resources>

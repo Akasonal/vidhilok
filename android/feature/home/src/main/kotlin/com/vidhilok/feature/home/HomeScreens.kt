@@ -83,6 +83,7 @@ fun MainScreen(
     library: Load<List<BookSummary>>,
     onLoadLibrary: () -> Unit,
     onOpenBook: (String) -> Unit,
+    onOpenMithila: () -> Unit,
     initialTab: MainTab = MainTab.HOME,
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
@@ -94,10 +95,10 @@ fun MainScreen(
     Column(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                MainTab.HOME -> HomeTab(user, onOpenPujas, showSoon, library, onLoadLibrary, onOpenBook)
+                MainTab.HOME -> HomeTab(user, onOpenPujas, showSoon, library, onLoadLibrary, onOpenBook, onOpenMithila)
                 MainTab.PANCHANG -> ComingSoonTab(Tattva.AKASH, R.string.tab_panchang, R.string.panchang_soon, onOpenPujas.takeIf { !user.isPanditji })
                 MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
-                MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, onOpenBook)
+                MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, onOpenBook, onOpenMithila)
                 MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(12.dp))
@@ -152,6 +153,7 @@ private fun HomeTab(
     library: Load<List<BookSummary>>,
     onLoadLibrary: () -> Unit,
     onOpenBook: (String) -> Unit,
+    onOpenMithila: () -> Unit,
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
     val language = appLanguage()
@@ -235,22 +237,8 @@ private fun HomeTab(
         val books = (library as? Load.Ready)?.value.orEmpty()
         if (books.isNotEmpty()) {
             item { SectionHeader(stringResource(R.string.section_read), Modifier.padding(horizontal = 20.dp)) }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(books.size) { i ->
-                        val b = books[i]
-                        ServiceTile(
-                            title = b.title.pick(language),
-                            line = stringResource(R.string.verse_count, b.verseCount),
-                            tattva = Tattva.AKASH,
-                            onClick = { onOpenBook(b.id) },
-                        )
-                    }
-                }
-            }
+            item { TodayPaath(books, onOpenBook, dial = false) }
+            item { MithilaEntry(onOpenMithila, Modifier.padding(horizontal = 20.dp)) }
         }
 
         item {
@@ -387,40 +375,78 @@ private fun ProfileTab(
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(20.dp),
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(stringResource(R.string.tab_profile), style = MaterialTheme.typography.headlineMedium, color = p.ink)
-        AripanRule()
-        PaperCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TattvaBadge(if (user.isPanditji) Tattva.AGNI else Tattva.JAL, size = 52)
-                Spacer(Modifier.width(14.dp))
+        // Header: initial, name, role, Google email.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .background(Brush.verticalGradient(p.sky)),
+        ) {
+            Row(
+                Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 26.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.size(64.dp).clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFFF4A261), p.agni.deep))),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(user.name?.trim()?.firstOrNull()?.uppercase() ?: "॰", style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White)
+                }
+                Spacer(Modifier.width(16.dp))
                 Column {
-                    Text(user.name ?: "—", style = MaterialTheme.typography.titleLarge, color = p.ink)
+                    Text(user.name ?: "—", style = MaterialTheme.typography.titleLarge, color = HeaderText)
                     Text(
                         stringResource(if (user.isPanditji) R.string.role_panditji else R.string.role_devotee),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = p.muted,
+                        color = HeaderText.copy(alpha = 0.85f),
                     )
-                    if (user.cityName != null) Text(user.cityName, style = MaterialTheme.typography.bodyMedium, color = p.muted)
+                    if (user.email != null) Text(user.email, style = MaterialTheme.typography.bodySmall, color = HeaderText.copy(alpha = 0.75f))
                 }
             }
         }
-        ProfileRow(stringResource(R.string.edit_profile), onEditProfile)
-        ProfileRow(stringResource(R.string.change_language), onChangeLanguage)
-        Spacer(Modifier.height(8.dp))
-        SecondaryButton(stringResource(R.string.sign_out), onClick = onSignOut)
-        Text(
-            stringResource(R.string.app_version, appVersion),
-            style = MaterialTheme.typography.bodySmall,
-            color = p.muted,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
-        )
+        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PaperCard {
+                InfoLine(stringResource(R.string.info_phone), user.phone?.let { "+91 $it" })
+                InfoLine(stringResource(R.string.info_city), user.cityName)
+                InfoLine(stringResource(R.string.info_native), user.nativePlace)
+                InfoLine(stringResource(R.string.info_gender), user.gender?.let { stringResource(genderText(it)) })
+                InfoLine(stringResource(R.string.info_birth_year), user.birthYear?.toString())
+                InfoLine(stringResource(R.string.info_gotra), user.gotra, last = true)
+            }
+            ProfileRow(stringResource(R.string.edit_profile), onEditProfile)
+            ProfileRow(stringResource(R.string.change_language), onChangeLanguage)
+            Spacer(Modifier.height(8.dp))
+            SecondaryButton(stringResource(R.string.sign_out), onClick = onSignOut)
+            Text(
+                stringResource(R.string.app_version, appVersion),
+                style = MaterialTheme.typography.bodySmall,
+                color = p.muted,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
+                textAlign = TextAlign.Center,
+            )
+        }
     }
+}
+
+private fun genderText(id: String) = when (id) {
+    "female" -> R.string.gender_female
+    "male" -> R.string.gender_male
+    else -> R.string.gender_other
+}
+
+/** One "label — value" line of the profile card; a missing value shows a dash. */
+@Composable
+private fun InfoLine(label: String, value: String?, last: Boolean = false) {
+    val p = Vidhilok.palette
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = p.muted, modifier = Modifier.width(120.dp))
+        Text(value?.ifBlank { null } ?: "—", style = MaterialTheme.typography.bodyLarge, color = p.ink, modifier = Modifier.weight(1f))
+    }
+    if (!last) HorizontalDivider(color = p.line)
 }
 
 @Composable

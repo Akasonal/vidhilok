@@ -27,6 +27,16 @@ data class MeUser(
     @SerialName("city_tier") val cityTier: String? = null,
     val profession: String? = null,
     @SerialName("is_minor") val isMinor: Int = 0,
+    /** Decrypted by the server for its owner only. */
+    val phone: String? = null,
+    /** The Google account's email, from the login token (not stored by the server). */
+    val email: String? = null,
+    val gender: String? = null,
+    @SerialName("birth_year") val birthYear: Int? = null,
+    @SerialName("native_place") val nativePlace: String? = null,
+    val gotra: String? = null,
+    /** False until every required profile field is filled. */
+    val complete: Boolean = false,
 )
 
 @Serializable
@@ -34,6 +44,7 @@ data class MeResponse(
     val registered: Boolean,
     val user: MeUser? = null,
     @SerialName("google_name") val googleName: String? = null,
+    val email: String? = null,
 )
 
 @Serializable
@@ -60,18 +71,27 @@ data class RegisterRequest(
     val language: String,
     val name: String,
     val city: String,
+    val phone: String,
+    val gender: String,
+    @SerialName("birth_year") val birthYear: Int,
+    @SerialName("native_place") val nativePlace: String,
+    val gotra: String? = null,
     val profession: String? = null,
-    @SerialName("is_adult") val isAdult: Boolean,
     val consent: ConsentDto,
 )
 
-/** Only the fields that are set (non-null) are sent and changed. */
+/** Only the fields that are set (non-null) are sent and changed. An empty [gotra] clears it. */
 @Serializable
 data class UpdateMeRequest(
     val name: String? = null,
     val city: String? = null,
     val language: String? = null,
     val profession: String? = null,
+    val phone: String? = null,
+    val gender: String? = null,
+    @SerialName("birth_year") val birthYear: Int? = null,
+    @SerialName("native_place") val nativePlace: String? = null,
+    val gotra: String? = null,
 )
 
 @Serializable

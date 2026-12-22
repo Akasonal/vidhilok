@@ -18,18 +18,20 @@ import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
 import com.vidhilok.feature.home.ServicesState
 import com.vidhilok.feature.home.ServicesViewModel
-import com.vidhilok.feature.onboarding.ConsentScreen
+import com.vidhilok.feature.home.MithilaScreen
+import com.vidhilok.feature.onboarding.CitiesUiState
 import com.vidhilok.feature.onboarding.LanguageScreen
-import com.vidhilok.feature.onboarding.Role
-import com.vidhilok.feature.onboarding.RoleScreen
-import com.vidhilok.feature.onboarding.SplashContent
+import com.vidhilok.feature.onboarding.ProfileScreen
+import com.vidhilok.feature.onboarding.SaveUiState
+import com.vidhilok.feature.onboarding.SignInUiState
+import com.vidhilok.feature.onboarding.WelcomeScreen
 
 /**
  * Debug only. Shows one screen with sample data so designs can be checked on an emulator
  * without signing in. Prices come from the live public price list.
  *
  *   adb shell am start -n com.vidhilok.app/.DesignPreviewActivity --es screen home
- *   screens: home, panchang, bookings, library, profile, pujas, puja, book:<id>, opening:<seconds>, language, role, consent
+ *   screens: welcome, signup, home, panchang, bookings, library, profile, mithila, pujas, puja, book:<id>, language
  */
 class DesignPreviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,10 +44,16 @@ class DesignPreviewActivity : AppCompatActivity() {
         setContent {
             VidhilokTheme {
                 when {
-                    screen.startsWith("opening") -> SplashContent(t = screen.substringAfter(":", "9").toFloat(), showSkipHint = true)
+                    screen == "welcome" -> WelcomeScreen("mai", {}, SignInUiState.Idle, {}, {}, reduceMotion = false)
+                    screen == "signup" -> ProfileScreen(
+                        initial = null, isNew = true, isDevotee = true, suggestedName = "Akhil", email = "name@example.com",
+                        cities = CitiesUiState.Loading, save = SaveUiState.Idle, onLoadCities = {}, onSave = { _, _, _ -> }, onSaved = {},
+                    )
                     screen == "language" -> LanguageScreen(currentTag = "mai") {}
-                    screen == "role" -> RoleScreen(initial = Role.DEVOTEE) {}
-                    screen == "consent" -> ConsentScreen(role = Role.DEVOTEE) {}
+                    screen == "mithila" -> {
+                        val books by lib.books.collectAsStateWithLifecycle()
+                        MithilaScreen(books, onLoadLibrary = { lib.loadBooks() }, onOpenBook = {}, onBack = {})
+                    }
                     screen.startsWith("book") -> {
                         val book by lib.book.collectAsStateWithLifecycle()
                         LaunchedEffect(Unit) { lib.openBook(screen.substringAfter(":", "hanuman-chalisa")) }
@@ -66,7 +74,7 @@ class DesignPreviewActivity : AppCompatActivity() {
                         MainScreen(
                             user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {},
                             appVersion = BuildConfig.VERSION_NAME, library = books, onLoadLibrary = { lib.loadBooks() },
-                            onOpenBook = {}, initialTab = tab,
+                            onOpenBook = {}, onOpenMithila = {}, initialTab = tab,
                         )
                     }
                 }

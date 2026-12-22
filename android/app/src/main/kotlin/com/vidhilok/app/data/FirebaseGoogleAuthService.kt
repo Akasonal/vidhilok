@@ -33,6 +33,7 @@ class FirebaseGoogleAuthService(private val appContext: Context) : AuthService {
 
     override val isSignedIn: Boolean get() = auth.currentUser != null
     override val displayName: String? get() = auth.currentUser?.displayName
+    override val email: String? get() = auth.currentUser?.email
 
     override suspend fun signInWithGoogle(activityContext: Context): SignInResult {
         val webClientId = webClientId() ?: return SignInResult.NotConfigured

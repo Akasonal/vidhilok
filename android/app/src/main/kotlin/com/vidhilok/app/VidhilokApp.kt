@@ -5,14 +5,12 @@ import android.content.Context
 import com.vidhilok.app.data.ApiAccountGateway
 import com.vidhilok.app.data.ApiLibraryGateway
 import com.vidhilok.app.data.ApiServicesGateway
-import com.vidhilok.app.data.DataStoreOnboardingStore
 import com.vidhilok.app.data.FirebaseGoogleAuthService
 import com.vidhilok.core.network.VidhilokApi
 import com.vidhilok.feature.home.LibraryGateway
 import com.vidhilok.feature.home.ServicesGateway
 import com.vidhilok.feature.onboarding.AccountGateway
 import com.vidhilok.feature.onboarding.AuthService
-import com.vidhilok.feature.onboarding.OnboardingStore
 
 class VidhilokApp : Application() {
     val container: AppContainer by lazy { AppContainer(this) }
@@ -26,7 +24,6 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
     val api: VidhilokApi by lazy { VidhilokApi(BuildConfig.API_BASE_URL) }
-    val onboardingStore: OnboardingStore by lazy { DataStoreOnboardingStore(appContext) }
     val authService: AuthService by lazy { FirebaseGoogleAuthService(appContext) }
     val accountGateway: AccountGateway by lazy { ApiAccountGateway(api, authService) }
     val servicesGateway: ServicesGateway by lazy { ApiServicesGateway(api) }
@@ -35,15 +32,14 @@ class AppContainer(context: Context) {
     /** Small on-phone flags for the interface (not account data). */
     private val uiFlags by lazy { appContext.getSharedPreferences("vidhilok_ui", Context.MODE_PRIVATE) }
 
-    /** True once the full opening has been shown; later opens use the short version. */
-    var openingSeen: Boolean
-        get() = uiFlags.getBoolean("opening_seen", false)
-        set(value) { uiFlags.edit().putBoolean("opening_seen", value).apply() }
-
     /** Show verse meanings in the reader. One choice for every book and page; remembered on the phone. */
     var showMeaning: Boolean
         get() = uiFlags.getBoolean("show_meaning", true)
         set(value) { uiFlags.edit().putBoolean("show_meaning", value).apply() }
+
+    /** Last chapter opened per book (chapter-wise books such as Durga Saptashati), to continue from there. */
+    fun lastChapter(bookId: String): Int = uiFlags.getInt("last_ch_$bookId", -1)
+    fun setLastChapter(bookId: String, chapter: Int) { uiFlags.edit().putInt("last_ch_$bookId", chapter).apply() }
 }
 
 val Context.appContainer: AppContainer
