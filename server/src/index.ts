@@ -9,6 +9,8 @@ type Bindings = {
   DB_LOGS: D1Database;
   CACHE: KVNamespace;
   FIREBASE_PROJECT_ID: string;
+  /** Phone encryption key (secret, set with `wrangler secret put PHONE_KEY`). */
+  PHONE_KEY?: string;
 };
 
 const app = new Hono<{ Bindings: Bindings; Variables: { user: FirebaseUser } }>();

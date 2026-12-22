@@ -2,10 +2,12 @@ import { Hono } from 'hono';
 import { requireLogin, type FirebaseUser } from './auth';
 import { CITIES, findCity } from './cities';
 
-type Bindings = { DB_CORE: D1Database; FIREBASE_PROJECT_ID: string };
+/** PHONE_KEY: 32 random bytes in base64, set with `wrangler secret put PHONE_KEY` (never in the repo). */
+type Bindings = { DB_CORE: D1Database; FIREBASE_PROJECT_ID: string; PHONE_KEY?: string };
 type Env = { Bindings: Bindings; Variables: { user: FirebaseUser } };
 
 export const PROFESSIONS = ['job', 'business', 'farming', 'student', 'homemaker', 'retired', 'other'] as const;
+export const GENDERS = ['female', 'male', 'other'] as const;
 const LANGUAGES = ['mai', 'hi', 'en'] as const;
 const ROLES = ['devotee', 'panditji'] as const;
 
@@ -19,22 +21,128 @@ export function newId(): string {
 const oneOf = <T extends readonly string[]>(list: T, v: unknown): v is T[number] =>
   typeof v === 'string' && (list as readonly string[]).includes(v);
 
-/** Trims and checks a display name: 2–60 characters, no control characters. */
-function cleanName(v: unknown): string | null {
+/** Trims and checks free text such as a name or a place: [min]–[max] characters, no control characters. */
+function cleanText(v: unknown, min: number, max: number): string | null {
   if (typeof v !== 'string') return null;
-  const name = v.replace(/\s+/g, ' ').trim();
-  if (name.length < 2 || name.length > 60 || /[\u0000-\u001f<>]/.test(name)) return null;
-  return name;
+  const text = v.replace(/\s+/g, ' ').trim();
+  if (text.length < min || text.length > max || /[\u0000-\u001f<>]/.test(text)) return null;
+  return text;
 }
 
-const USER_COLUMNS = `id, role, status, language, city, city_tier, profession, is_minor,
-  json_extract(profile, '$.name') AS name`;
+/** Indian mobile number: accepts "+91 98765 43210", "098765-43210" and so on; returns the 10 digits. */
+function cleanPhone(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  let digits = v.replace(/[\s\-()]/g, '');
+  if (digits.startsWith('+91')) digits = digits.slice(3);
+  else if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+}
 
-async function loadUser(db: D1Database, uid: string) {
+/** Birth year from 1920 up to 10 years ago (young devotees join with a parent's approval). */
+function cleanBirthYear(v: unknown): number | null {
+  const year = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+  const now = new Date().getUTCFullYear();
+  return Number.isInteger(year) && year >= 1920 && year <= now - 10 ? year : null;
+}
+
+/** Counted the careful way: someone born in [birthYear] may not have had this year's birthday yet. */
+const isMinor = (birthYear: number) => new Date().getUTCFullYear() - birthYear <= 18;
+
+// ───────── phone encryption (AES-GCM; the key lives only in the Worker secret) ─────────
+
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+const unb64 = (text: string) => Uint8Array.from(atob(text), (ch) => ch.charCodeAt(0));
+
+async function phoneKey(secret: string | undefined): Promise<CryptoKey | null> {
+  if (!secret) return null;
+  const raw = unb64(secret.trim());
+  if (raw.length !== 32) return null;
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+
+/** "v1:" + base64(12-byte iv + ciphertext). */
+async function encryptPhone(key: CryptoKey, phone: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(phone)));
+  const out = new Uint8Array(iv.length + sealed.length);
+  out.set(iv);
+  out.set(sealed, iv.length);
+  return 'v1:' + b64(out);
+}
+
+async function decryptPhone(key: CryptoKey | null, enc: unknown): Promise<string | null> {
+  if (!key || typeof enc !== 'string' || !enc.startsWith('v1:')) return null;
+  try {
+    const all = unb64(enc.slice(3));
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12));
+    return new TextDecoder().decode(plain);
+  } catch {
+    return null;
+  }
+}
+
+// ───────── reading the account ─────────
+
+const USER_COLUMNS = `id, role, status, language, city, city_tier, profession, is_minor, birth_year, phone_enc,
+  json_extract(profile, '$.name') AS name,
+  json_extract(profile, '$.gender') AS gender,
+  json_extract(profile, '$.native_place') AS native_place,
+  json_extract(profile, '$.gotra') AS gotra`;
+
+type UserRow = Record<string, unknown> & { phone_enc: string | null };
+
+async function loadRow(db: D1Database, uid: string) {
   return db
     .prepare(`SELECT ${USER_COLUMNS} FROM users WHERE firebase_uid = ? AND deleted_at IS NULL`)
     .bind(uid)
-    .first();
+    .first<UserRow>();
+}
+
+/**
+ * The account as the app sees it: the phone decrypted (only ever sent to its owner), the Google email
+ * from the login token (not stored by us), and `complete`: false until every required field is filled.
+ */
+async function publicUser(row: UserRow, fb: FirebaseUser, key: CryptoKey | null) {
+  const { phone_enc, ...rest } = row;
+  const complete = Boolean(rest.name && rest.city && phone_enc && rest.gender && rest.birth_year && rest.native_place);
+  return { ...rest, phone: await decryptPhone(key, phone_enc), email: fb.email ?? null, complete };
+}
+
+type Extras = { phone?: string; gender?: string; birthYear?: number; nativePlace?: string; gotra?: string | null };
+
+/** The newer profile fields, each only if present in [body]. Returns an error code or the cleaned values. */
+function readExtras(body: Record<string, unknown>): { error: string } | { values: Extras } {
+  const out: Extras = {};
+  if ('phone' in body) {
+    const phone = cleanPhone(body.phone);
+    if (!phone) return { error: 'invalid_phone' };
+    out.phone = phone;
+  }
+  if ('gender' in body) {
+    if (!oneOf(GENDERS, body.gender)) return { error: 'invalid_gender' };
+    out.gender = body.gender;
+  }
+  if ('birth_year' in body) {
+    const year = cleanBirthYear(body.birth_year);
+    if (!year) return { error: 'invalid_birth_year' };
+    out.birthYear = year;
+  }
+  if ('native_place' in body) {
+    const place = cleanText(body.native_place, 2, 80);
+    if (!place) return { error: 'invalid_native_place' };
+    out.nativePlace = place;
+  }
+  if ('gotra' in body) {
+    if (body.gotra === null || body.gotra === '') {
+      out.gotra = null;
+    } else {
+      const gotra = cleanText(body.gotra, 2, 40);
+      if (!gotra) return { error: 'invalid_gotra' };
+      out.gotra = gotra;
+    }
+  }
+  return { values: out };
 }
 
 export const account = new Hono<Env>();
@@ -45,16 +153,16 @@ account.get('/v1/cities', (c) => {
   return c.json({ cities: CITIES.map(({ id, group, name }) => ({ id, group, name })) });
 });
 
-/** Who am I? `registered: false` tells the app to show the profile screen. */
+/** Who am I? `registered: false` → the app shows the profile screen; `complete: false` → it asks for the missing fields. */
 account.get('/v1/me', requireLogin, async (c) => {
   const fb = c.get('user');
-  const row = await loadUser(c.env.DB_CORE, fb.uid);
-  if (!row) return c.json({ registered: false, google_name: fb.name ?? null });
-  return c.json({ registered: true, user: row });
+  const row = await loadRow(c.env.DB_CORE, fb.uid);
+  if (!row) return c.json({ registered: false, google_name: fb.name ?? null, email: fb.email ?? null });
+  return c.json({ registered: true, user: await publicUser(row, fb, await phoneKey(c.env.PHONE_KEY)) });
 });
 
 /**
- * Create the Vidhilok account after onboarding (role, consent, profile).
+ * Create the Vidhilok account in one step: role, consent and the full profile.
  * The user row and every consent record are written together or not at all.
  */
 account.post('/v1/register', requireLogin, async (c) => {
@@ -62,11 +170,10 @@ account.post('/v1/register', requireLogin, async (c) => {
   const body = await c.req.json<Record<string, unknown>>().catch(() => null);
   if (!body) return c.json({ error: 'invalid_body' }, 400);
 
-  const name = cleanName(body.name);
+  const name = cleanText(body.name, 2, 60);
   const city = findCity(body.city);
   const role = body.role;
   const language = body.language;
-  const isAdult = body.is_adult === true;
   const consent = (body.consent ?? {}) as Record<string, unknown>;
   const noticeVersion = typeof consent.notice_version === 'string' ? consent.notice_version.slice(0, 20) : '';
 
@@ -75,13 +182,25 @@ account.post('/v1/register', requireLogin, async (c) => {
   if (!oneOf(ROLES, role)) return c.json({ error: 'invalid_role' }, 400);
   if (!oneOf(LANGUAGES, language)) return c.json({ error: 'invalid_language' }, 400);
   if (!noticeVersion) return c.json({ error: 'consent_required' }, 400);
-  if (role === 'panditji' && !isAdult) return c.json({ error: 'panditji_must_be_adult' }, 400);
+
+  const extras = readExtras(body);
+  if ('error' in extras) return c.json({ error: extras.error }, 400);
+  const { phone, gender, birthYear, nativePlace, gotra } = extras.values;
+  if (!phone) return c.json({ error: 'invalid_phone' }, 400);
+  if (!gender) return c.json({ error: 'invalid_gender' }, 400);
+  if (!birthYear) return c.json({ error: 'invalid_birth_year' }, 400);
+  if (!nativePlace) return c.json({ error: 'invalid_native_place' }, 400);
+  const minor = isMinor(birthYear);
+  if (role === 'panditji' && minor) return c.json({ error: 'panditji_must_be_adult' }, 400);
+
+  const key = await phoneKey(c.env.PHONE_KEY);
+  if (!key) return c.json({ error: 'phone_key_missing' }, 503);
 
   const professionConsent = role === 'devotee' && consent.profession_analytics === true;
   const profession = professionConsent && oneOf(PROFESSIONS, body.profession) ? body.profession : null;
 
   const db = c.env.DB_CORE;
-  if (await loadUser(db, fb.uid)) return c.json({ error: 'already_registered' }, 409);
+  if (await loadRow(db, fb.uid)) return c.json({ error: 'already_registered' }, 409);
 
   const now = Date.now();
   const userId = newId();
@@ -99,14 +218,20 @@ account.post('/v1/register', requireLogin, async (c) => {
   const consentInsert = db.prepare(
     'INSERT INTO consents (id, user_id, purpose, granted, notice_version, at) VALUES (?, ?, ?, ?, ?, ?)',
   );
+  const phoneEnc = await encryptPhone(key, phone);
   try {
     await db.batch([
       db
         .prepare(
-          `INSERT INTO users (id, firebase_uid, role, status, language, city, city_tier, is_minor, profession, profile, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, json_object('name', ?), ?, ?)`,
+          `INSERT INTO users (id, firebase_uid, role, status, language, city, city_tier, phone_enc, birth_year, is_minor,
+                              profession, profile, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                   json_object('name', ?, 'gender', ?, 'native_place', ?, 'gotra', ?), ?, ?)`,
         )
-        .bind(userId, fb.uid, role, status, language, city.id, city.tier, isAdult ? 0 : 1, profession, name, now, now),
+        .bind(
+          userId, fb.uid, role, status, language, city.id, city.tier, phoneEnc, birthYear, minor ? 1 : 0,
+          profession, name, gender, nativePlace, gotra ?? null, now, now,
+        ),
       ...purposes.map(([purpose, granted]) =>
         consentInsert.bind(newId(), userId, purpose, granted ? 1 : 0, noticeVersion, now),
       ),
@@ -116,10 +241,11 @@ account.post('/v1/register', requireLogin, async (c) => {
     if (String(err).includes('UNIQUE')) return c.json({ error: 'already_registered' }, 409);
     throw err;
   }
-  return c.json({ registered: true, user: await loadUser(db, fb.uid) }, 201);
+  const row = await loadRow(db, fb.uid);
+  return c.json({ registered: true, user: row && (await publicUser(row, fb, key)) }, 201);
 });
 
-/** Update my profile from the app: name, city, language, profession (any subset). */
+/** Update my profile: any of name, city, language, profession, phone, gender, birth_year, native_place, gotra. */
 account.patch('/v1/me', requireLogin, async (c) => {
   const fb = c.get('user');
   const body = await c.req.json<Record<string, unknown>>().catch(() => null);
@@ -132,13 +258,21 @@ account.patch('/v1/me', requireLogin, async (c) => {
     .first<{ id: string; role: string }>();
   if (!current) return c.json({ error: 'not_registered' }, 404);
 
+  const extras = readExtras(body);
+  if ('error' in extras) return c.json({ error: extras.error }, 400);
+  const { phone, gender, birthYear, nativePlace, gotra } = extras.values;
+  const key = await phoneKey(c.env.PHONE_KEY);
+  if (phone && !key) return c.json({ error: 'phone_key_missing' }, 503);
+
   const sets: string[] = [];
   const values: unknown[] = [];
+  // Profile JSON changes are collected and written with one json_set, so they cannot overwrite each other.
+  const profile: [string, unknown][] = [];
+
   if ('name' in body) {
-    const name = cleanName(body.name);
+    const name = cleanText(body.name, 2, 60);
     if (!name) return c.json({ error: 'invalid_name' }, 400);
-    sets.push("profile = json_set(profile, '$.name', ?)");
-    values.push(name);
+    profile.push(['name', name]);
   }
   if ('city' in body) {
     const city = findCity(body.city);
@@ -156,10 +290,28 @@ account.patch('/v1/me', requireLogin, async (c) => {
     sets.push('profession = ?');
     values.push(body.profession);
   }
+  if (birthYear) {
+    if (current.role === 'panditji' && isMinor(birthYear)) return c.json({ error: 'panditji_must_be_adult' }, 400);
+    sets.push('birth_year = ?', 'is_minor = ?');
+    values.push(birthYear, isMinor(birthYear) ? 1 : 0);
+  }
+  if (phone && key) {
+    sets.push('phone_enc = ?');
+    values.push(await encryptPhone(key, phone));
+  }
+  if (gender) profile.push(['gender', gender]);
+  if (nativePlace) profile.push(['native_place', nativePlace]);
+  if (gotra !== undefined) profile.push(['gotra', gotra]);
+
+  if (profile.length > 0) {
+    sets.push(`profile = json_set(profile, ${profile.map(([k]) => `'$.${k}', ?`).join(', ')})`);
+    values.push(...profile.map(([, v]) => v));
+  }
   if (sets.length > 0) {
     sets.push('updated_at = ?');
     values.push(Date.now());
     await db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...values, current.id).run();
   }
-  return c.json({ registered: true, user: await loadUser(db, fb.uid) });
+  const row = await loadRow(db, fb.uid);
+  return c.json({ registered: true, user: row && (await publicUser(row, fb, key)) });
 });

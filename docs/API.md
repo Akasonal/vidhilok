@@ -99,15 +99,19 @@ Who am I? Tells the app whether to show the profile screen.
 
 Not registered yet:
 ```json
-{ "registered": false, "google_name": "Akhil Anand" }
+{ "registered": false, "google_name": "Akhil Anand", "email": "…@gmail.com" }
 ```
 Registered:
 ```json
 { "registered": true,
   "user": { "id": "mjh3k2x0a…", "role": "devotee", "status": "active", "language": "mai",
             "city": "darbhanga", "city_tier": "bihar_other", "profession": "job",
-            "is_minor": 0, "name": "Akhil Anand" } }
+            "is_minor": 0, "birth_year": 1990, "name": "Akhil Anand", "gender": "male",
+            "native_place": "Sarisab, Madhubani", "gotra": "Kashyap",
+            "phone": "98XXXXXXXX", "email": "…@gmail.com", "complete": true } }
 ```
+`phone` is decrypted for its owner only. `email` comes from the login token (not stored). `complete: false`
+means a required field is missing (accounts made before v0.5): the app asks for it before Home.
 Errors: `401 login_required`, `401 invalid_login`.
 
 ### 3.6 `POST /v1/register` — Signed in · PRD F1, R-CONSENT-1, R-AGE-1, R-ROLE-2
@@ -120,8 +124,12 @@ Request:
   "language": "mai",
   "name": "Akhil Anand",
   "city": "darbhanga",
+  "phone": "98XXXXXXXX",
+  "gender": "male",
+  "birth_year": 1990,
+  "native_place": "Sarisab, Madhubani",
+  "gotra": "Kashyap",
   "profession": "job",
-  "is_adult": true,
   "consent": {
     "reminders": true,
     "profession_analytics": true,
@@ -134,17 +142,23 @@ Request:
 
 Rules:
 
-- Name: 2–60 characters, trimmed. City: an id from `/v1/cities`.
+- Name: 2–60 characters, trimmed. City (where the person lives now): an id from `/v1/cities`.
+- Required since v0.5: `phone` (Indian mobile, 10 digits; +91 / leading 0 accepted), `gender` (`female|male|other`),
+  `birth_year` (1920 to 10 years ago), `native_place` (2–80 characters). Optional: `gotra` (2–40).
+- Phone is encrypted with AES-GCM before storing (`users.phone_enc`, `v1:` + base64(iv‖ciphertext)); the key is the
+  Worker secret `PHONE_KEY` (32 random bytes, base64). Without the secret the call returns `503 phone_key_missing`.
+- Age comes from the birth year (`is_adult` is no longer sent): under 18 this year → `is_minor = 1`.
 - Devotee → status `active`. Panditji → status `pending` (verification needed), and must be adult.
 - Profession is saved only for a devotee who agreed to `profession_analytics`; otherwise ignored.
 - Consent rows written: `account` and `bookings_payments` (yes), `reminders`, `app_analytics`, plus `profession_analytics` (devotee) or `aadhaar_verification` (Panditji).
-- Under 18 → `is_minor = 1`; parent consent follows (section 4.1).
+- Minor → parent consent follows (section 4.1).
 
 Response `201`: same shape as `GET /v1/me` (registered).
-Errors: `400 invalid_body | invalid_name | invalid_city | invalid_role | invalid_language | consent_required | panditji_must_be_adult`, `409 already_registered` (the app then loads `/v1/me`).
+Errors: `400 invalid_body | invalid_name | invalid_city | invalid_role | invalid_language | consent_required | invalid_phone | invalid_gender | invalid_birth_year | invalid_native_place | invalid_gotra | panditji_must_be_adult`, `409 already_registered` (the app then loads `/v1/me`), `503 phone_key_missing`.
 
 ### 3.7 `PATCH /v1/me` — Registered user · PRD F14, R-LANG-1
-Updates any of: `name`, `city`, `language`, `profession` (devotees only; `null` clears it). Only the fields sent are changed.
+Updates any of: `name`, `city`, `language`, `profession` (devotees only; `null` clears it), `phone`, `gender`,
+`birth_year`, `native_place`, `gotra` (`""` or `null` clears it). Only the fields sent are changed.
 ```json
 { "city": "patna", "name": "Akhil Kumar Anand" }
 ```
@@ -161,7 +175,6 @@ Errors: `400 invalid_*`, `404 not_registered`.
 |---|---|---|---|
 | `GET /v1/config` | Public | Service switches for the user's city, minimum app version ("please update"), support contacts | E-P7, F2 |
 | `POST /v1/devices` | Registered | Saves the phone's push token and app version | Section 10 |
-| `POST /v1/me/phone` | Registered | Saves phone number (encrypted); asked before the first booking | F1 |
 | `POST /v1/me/consents` | Registered | Turns an optional consent on/off (new consent row) | R-CONSENT-1 |
 | `POST /v1/parent-consent/request` | Minor | Creates a one-time approval link for a parent | R-AGE-1 |
 | `POST /v1/parent-consent/{code}/approve` | Signed in (parent) | Parent approves from their own Google account | R-AGE-1 |

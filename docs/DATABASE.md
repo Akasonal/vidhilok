@@ -88,12 +88,12 @@ Each database can grow to 500 MB on the free plan. Location: Asia-Pacific. Only 
 | `language` | text | `mai`, `hi`, `en` |
 | `city` | text | City id from the API's city list (e.g. `darbhanga`, `noida`, `other`) |
 | `city_tier` | text | `delhi_ncr`, `patna`, `bihar_other`, `other` — decides prices |
-| `phone_enc` | text | Encrypted; asked before the first booking |
+| `phone_enc` | text | Encrypted (AES-GCM, Worker secret `PHONE_KEY`); required in the profile since v0.5 |
 | `birth_year` | integer | 1900–2100 |
 | `is_minor` | 0/1 | 1 if the user said they are under 18 |
 | `parent_consent_at` | time | When a parent approved (R-AGE-1) |
 | `profession` | text | Optional, analytics only (R-PROF-1) |
-| `profile` | JSON | `name`, later gotra, family members, addresses (encrypted inside) |
+| `profile` | JSON | `name`, `gender`, `native_place`, `gotra`; later family members, addresses (encrypted inside) |
 | `on_time_bookings` | integer | Counts towards Vishwasniya Parivar |
 | `vishwasniya` | 0/1 | 1 after 2 bookings paid on time (R-TRUST-1) |
 | `created_at`, `updated_at` | time | |
