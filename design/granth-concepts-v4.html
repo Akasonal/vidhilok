@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Granth Sangrah design v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1F2433; --ink2:#4B5266; --muted:#7A8094; --line:#ECE6DC; --bg:#FBF8F3; --card:#FFFFFF;
+    --indigo:#22305A; --saffron:#E8762B; --saffron-t:#FFF1E4;
+    --sky:#2E6E9E; --sky-t:#EEF6FC; --sky-l:#D4E6F4; --mean:#24506E;
+    --kusum:#B8322A; --haldi:#E0A526; --patta:#3E7D4F; --neel:#27408B; --khari:#FBF4E4;
+    --serif:'Tiro Devanagari Hindi',serif; --body:'Mukta',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:#EFEBE4}
+  .wrap{max-width:1460px;margin:auto;padding:0 40px 70px}
+  header.top{background:linear-gradient(180deg,#FFF3E6,#F7F9FC);padding:36px 0 26px;border-bottom:1px solid var(--line)}
+  header.top h1{font-family:var(--serif);font-weight:400;font-size:36px;margin:0;color:var(--indigo)}
+  header.top p{font-size:16.5px;max-width:1000px;margin:8px 0 0;color:var(--ink2)}
+  h2{font-family:var(--serif);font-weight:400;font-size:28px;color:#9E3B24;margin:46px 0 4px}
+  .lead{color:var(--ink2);font-size:16px;max-width:1040px;margin:0 0 18px}
+  .chg{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 22px;max-width:1100px;font-size:15px}
+  .chg li{margin:5px 0}
+  .row{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+  .pw{text-align:center}
+  .pw>h3{font-family:var(--serif);font-weight:400;font-size:21px;margin:12px 0 2px}
+  .pw>p{margin:0 auto;color:var(--muted);font-size:14.5px;max-width:340px}
+  .phone{width:350px;height:720px;border-radius:48px;background:#15151A;padding:10px;box-shadow:0 24px 54px rgba(30,30,60,.22)}
+  .scr{width:100%;height:100%;border-radius:39px;overflow:hidden;position:relative;text-align:left;background:var(--bg);display:flex;flex-direction:column}
+  .scr *{-webkit-tap-highlight-color:transparent}
+  .scroll{flex:1;overflow-y:auto;scrollbar-width:none;position:relative}
+  .scroll::-webkit-scrollbar{display:none}
+  .status{height:30px;flex:none;font-size:12px;display:flex;justify-content:space-between;padding:9px 26px 0;color:var(--ink);opacity:.7}
+  button{font-family:var(--body);cursor:pointer}
+  .reset{margin-top:10px;font:14px var(--body);border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 16px}
+  svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .ib{width:38px;height:38px;border-radius:12px;border:0;background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(31,36,51,.08);flex:none}
+  .toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%) translateY(14px);background:rgba(31,36,51,.92);color:#fff;padding:8px 16px;border-radius:99px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* bottom nav */
+  .navb{height:64px;flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:4px}
+  .navb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;color:var(--muted);gap:3px}
+  .navb div.on{color:var(--saffron);font-weight:600}
+  .navb div.on svg{stroke-width:2.2}
+
+  /* ---------------- HOME ---------------- */
+  .hero{background:linear-gradient(180deg,#FFF1E2 0%,#FFF7EE 55%,var(--bg) 100%);padding:2px 18px 6px}
+  .hrow{display:flex;align-items:center;gap:8px}
+  .hrow h5{font-family:var(--serif);font-weight:400;font-size:27px;margin:0;color:var(--indigo);flex:1}
+  .date{font-size:13px;color:#9A6B43;margin-top:-2px}
+  .langs{display:flex;background:rgba(31,36,51,.06);border-radius:99px;padding:2px}
+  .langs button{border:0;background:none;border-radius:99px;padding:3px 8px;font-size:11.5px;color:var(--muted)}
+  .langs button.on{background:#fff;color:var(--ink);font-weight:600}
+  .cont{margin:14px 0 4px;background:#fff;border-radius:22px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(232,118,43,.12);cursor:pointer}
+  .cont .em{width:64px;height:76px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center}
+  .cont .tx{flex:1;min-width:0}
+  .cont small{font-size:11.5px;font-weight:700;color:var(--saffron);letter-spacing:.04em}
+  .cont b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;color:var(--ink);margin-top:1px}
+  .cont .sn{font-family:var(--serif);font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{height:5px;border-radius:5px;background:#F4E8DC;margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F4A261,#E8762B)}
+  .playc{width:46px;height:46px;border-radius:50%;border:0;background:var(--saffron);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px rgba(232,118,43,.35)}
+  .playc svg{fill:#fff;stroke:none;width:18px;height:18px;margin-left:2px}
+  .today{display:flex;gap:8px;padding:12px 18px 2px;overflow-x:auto;scrollbar-width:none}
+  .today::-webkit-scrollbar{display:none}
+  .tchip{flex:none;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 12px 7px 8px;cursor:pointer}
+  .tchip .d{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+  .tchip b{display:block;font-weight:600;font-size:13.5px;line-height:1.2}
+  .tchip small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
+  .sech{display:flex;align-items:baseline;justify-content:space-between;padding:18px 18px 8px}
+  .sech b{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--ink)}
+  .cats{display:flex;gap:6px;padding:0 18px 12px;overflow-x:auto;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cats button{flex:none;border:0;background:rgba(31,36,51,.05);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--ink2)}
+  .cats button.on{background:var(--indigo);color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px}
+  .tile{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 10px rgba(31,36,51,.06);cursor:pointer;transition:transform .15s}
+  .tile:active{transform:scale(.98)}
+  .tile .art{height:92px;position:relative;display:flex;align-items:center;justify-content:center}
+  .tile .art::after{content:"";position:absolute;left:10px;right:10px;bottom:8px;height:6px;background:radial-gradient(circle,rgba(255,255,255,.55) 1.4px,transparent 1.8px) 0 50%/9px 6px repeat-x}
+  .tile .meta{padding:9px 11px 11px}
+  .tile b{display:block;font-family:var(--serif);font-weight:400;font-size:16px;line-height:1.3}
+  .tile small{font-size:11.5px;color:var(--muted)}
+  .tile .bar{height:4px;margin-top:6px}
+  .mithila-entry{margin:20px 18px 18px;display:flex;align-items:center;gap:12px;background:var(--khari);border-radius:18px;padding:10px 12px;cursor:pointer;position:relative;overflow:hidden;border:1px solid #EEDFC2}
+  .mithila-entry::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--kusum) 0 25%,var(--haldi) 25% 50%,var(--patta) 50% 75%,var(--neel) 75% 100%)}
+  .mithila-entry .mi{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--kusum);display:flex;align-items:center;justify-content:center;margin-left:4px;flex:none}
+  .mithila-entry b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;color:var(--kusum)}
+  .mithila-entry small{font-size:12px;color:#7A6550}
+  .mithila-entry .ch{margin-left:auto;color:var(--kusum)}
+
+  /* ---------------- READER ---------------- */
+  .rd{--rbg:var(--bg);--rcard:#fff;--rtext:var(--indigo);--rmeanbg:var(--sky-t);--rmean:var(--mean);--rmeanl:var(--sky);--rline:var(--line);--rhead:#9E3B24;background:var(--rbg);transition:background .3s}
+  .rd.night{--rbg:#161B2E;--rcard:#1F2640;--rtext:#F3E9D6;--rmeanbg:#24304F;--rmean:#C9DDF0;--rmeanl:#8FB8DE;--rline:#2C3557;--rhead:#F2B45C}
+  .rd .status{color:var(--rtext)}
+  .rtop{display:flex;align-items:center;gap:8px;padding:2px 14px 8px;flex:none}
+  .rtop .tt{flex:1;min-width:0}
+  .rtop .tt b{display:block;font-family:var(--serif);font-weight:400;font-size:18px;color:var(--rtext);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rtop .tt small{font-size:11.5px;color:var(--muted)}
+  .rd .ib{background:var(--rcard);color:var(--rtext)}
+  .seg{display:flex;background:rgba(127,127,140,.12);border-radius:14px;padding:3px;margin:0 14px 8px;flex:none}
+  .seg button{flex:1;border:0;background:none;border-radius:11px;padding:7px 0;font-size:13px;color:var(--muted)}
+  .seg button.on{background:var(--rcard);color:var(--rtext);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .rd .scroll{padding:0 28px 0 12px}
+  .shead{text-align:center;font-family:var(--serif);font-size:17px;color:var(--rhead);margin:14px 0 8px}
+  .shead::after{content:"";display:block;width:70px;height:6px;margin:3px auto 0;background:radial-gradient(circle,currentColor 1.5px,transparent 1.9px) 0 50%/10px 6px repeat-x;opacity:.6}
+  .vc{background:var(--rcard);border-radius:18px;margin-bottom:12px;overflow:hidden;border:1px solid var(--rline);transition:box-shadow .2s}
+  .vc.on{box-shadow:0 0 0 2px var(--acc),0 8px 20px rgba(31,36,51,.12)}
+  .vc .o{padding:12px 15px 12px;font-family:var(--serif);font-size:19px;line-height:1.75;color:var(--rtext)}
+  .vc .k{display:flex;align-items:center;gap:7px;font:600 11.5px var(--body);color:var(--muted);margin-bottom:3px;letter-spacing:.03em}
+  .vc .k i{font-style:normal;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:var(--acc);font-size:11.5px}
+  .vc .m{background:var(--rmeanbg);padding:10px 15px 12px;font-size:15.5px;line-height:1.62;color:var(--rmean);border-top:1px solid rgba(46,110,158,.12)}
+  .vc .m b{display:block;font-size:11px;letter-spacing:.08em;color:var(--rmeanl);margin-bottom:2px}
+  .vc .acts{display:none;gap:8px;padding:8px 12px 10px;border-top:1px solid var(--rline)}
+  .vc.on .acts{display:flex}
+  .vc .acts button{display:flex;align-items:center;gap:5px;border:0;background:rgba(127,127,140,.1);color:var(--rtext);border-radius:99px;padding:5px 11px;font-size:12.5px}
+  .vc .acts svg{width:15px;height:15px}
+  .fin{margin:6px 0 24px;border-radius:20px;padding:18px;text-align:center;background:linear-gradient(135deg,#FFF1E2,#EEF6FC)}
+  .rd.night .fin{background:linear-gradient(135deg,#2A2F4F,#1F2E45)}
+  .fin b{display:block;font-family:var(--serif);font-weight:400;font-size:21px;color:var(--rtext)}
+  .fin small{color:var(--muted);font-size:13px}
+  .fin button{margin-top:10px;border:0;border-radius:99px;padding:8px 16px;background:var(--saffron);color:#fff;font-size:13.5px}
+  /* scrubber */
+  .rail{position:absolute;right:6px;top:0;bottom:0;width:22px;z-index:3;touch-action:none;cursor:pointer}
+  .rail .trk{position:absolute;left:10px;top:10px;bottom:10px;width:3px;border-radius:3px;background:rgba(127,127,140,.18)}
+  .rail .fill{position:absolute;left:0;top:0;width:3px;border-radius:3px;background:var(--acc)}
+  .rail .tick{position:absolute;left:-3px;width:9px;height:2px;background:rgba(127,127,140,.45);border-radius:2px}
+  .rail .th{position:absolute;left:4px;width:15px;height:38px;border-radius:99px;background:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.2);transform:translateY(-50%)}
+  .rail .th::after{content:"";position:absolute;left:5px;right:5px;top:13px;bottom:13px;border-top:1.5px solid rgba(255,255,255,.8);border-bottom:1.5px solid rgba(255,255,255,.8)}
+  .bub{position:absolute;right:30px;transform:translateY(-50%);background:var(--indigo);color:#fff;font-size:13px;padding:6px 12px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
+  .bub.show{opacity:1}
+  .rwrap{flex:1;position:relative;display:flex;min-height:0}
+
+  /* ---------------- MITHILA ---------------- */
+  .mp{background:var(--khari)}
+  .mphead{padding:2px 16px 14px;position:relative}
+  .mphead::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,var(--kusum) 0 10px,var(--haldi) 10px 20px,var(--patta) 20px 30px,var(--neel) 30px 40px)}
+  .mphead .hrow h5{color:var(--kusum)}
+  .mphead p{margin:2px 0 0;font-size:13px;color:#7A6550}
+  .mb{margin:14px 16px 0;background:#fff;border-radius:20px;padding:4px;cursor:pointer;box-shadow:0 2px 10px rgba(120,80,30,.08)}
+  .mb .in{border:1.5px solid #E9D3AE;border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center}
+  .mb .mo{width:58px;height:58px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center}
+  .mb b{display:block;font-family:var(--serif);font-weight:400;font-size:18px;color:var(--ink)}
+  .mb small{font-size:12px;color:#7A6550}
+  .mb .fest{display:inline-block;margin-top:4px;font-size:11px;font-weight:600;border-radius:99px;padding:1px 9px}
+  .mnote{margin:16px 18px;font-size:12.5px;color:#8A7560;text-align:center}
+  .mr .scroll{padding:0 28px 0 14px}
+  .mr .para{font-size:16.5px;line-height:1.78;color:#2B2119;margin:0 0 14px}
+  .mr .para.first::first-letter{font-family:var(--serif);font-size:42px;float:left;line-height:.95;margin:6px 8px 0 0;color:var(--kusum)}
+  .geet{margin:2px 0 16px;background:#fff;border-radius:18px;padding:12px 16px;border:1.5px solid #F0DDB5;position:relative}
+  .geet .lb{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#9A6A08;background:#FDF0D2;border-radius:99px;padding:2px 10px}
+  .geet .gl{font-family:var(--serif);font-size:18px;line-height:1.9;color:#5B1F14;margin-top:4px}
+  .credit{margin:4px 0 24px;padding-top:12px;border-top:1px dashed #DCC7A2;font-size:12px;color:#7A6550;text-align:center}
+  .mt{display:flex;align-items:center;gap:10px;margin:0 14px 8px;flex:none}
+  .mt>span{font-size:13px;font-weight:600;color:var(--rmeanl)}
+  .mt .seg{flex:1;margin:0}
+  .vc .peek{display:inline-flex;align-items:center;gap:4px;margin:0 15px 10px;border:0;background:var(--rmeanbg);color:var(--rmeanl);border-radius:99px;padding:3px 11px;font-size:12px}
+  .mr .seg{background:rgba(184,50,42,.08)}
+  .mr .seg button.on{color:var(--kusum)}
+
+  /* ---------- पावनि-चक्र (festival wheel) ---------- */
+  .pw-wrap{position:relative;width:300px;height:300px;margin:30px auto 0;touch-action:none;user-select:none;cursor:grab}
+  .pw-wrap:active{cursor:grabbing}
+  .pw-wrap svg.wh{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 18px rgba(120,60,20,.18))}
+  .pw-wrap .rot{transform-origin:160px 160px;transition:transform .9s cubic-bezier(.25,1.35,.45,1)}
+  .pw-wrap .seg-m{transition:transform .35s}
+  .pw-wrap .ptr{position:absolute;left:50%;top:-20px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+  .pw-ctr{position:absolute;left:50%;top:50%;width:112px;height:112px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff 0 60%,#FFF6E3 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--kusum),0 6px 14px rgba(0,0,0,.15);pointer-events:none;transition:transform .15s}
+  .pw-ctr.tick{transform:translate(-50%,-50%) scale(1.06)}
+  .pw-ctr svg.ring{position:absolute;inset:-1px;width:114px;height:114px;transform:rotate(-90deg)}
+  .pw-ctr small{font-size:10.5px;color:#8A6E50;line-height:1.2}
+  .pw-ctr b{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--kusum);line-height:1.15;margin:1px 0}
+  .pw-ctr span{font-size:11.5px;color:#5B3A1F;font-weight:600}
+  .pw-hint{text-align:center;font-size:11.5px;color:#9A8468;margin:4px 0 2px}
+  .mhd{display:flex;align-items:center;gap:8px;padding:10px 16px 8px}
+  .mhd b{font-family:var(--serif);font-weight:400;font-size:21px;color:#3B2414}
+  .mhd .ritu{font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 10px}
+  .mhd .now{font-size:11px;font-weight:700;background:var(--kusum);color:#fff;border-radius:99px;padding:2px 9px}
+  .mhd .sp{flex:1}
+  .mhd .nb{width:32px;height:32px;border-radius:50%;border:1px solid #E6D3B0;background:#fff;color:#7A5A3A;display:flex;align-items:center;justify-content:center}
+  .mhd .nb svg{width:16px;height:16px}
+  .fc{margin:0 16px 10px;background:#fff;border-radius:18px;display:flex;align-items:stretch;overflow:hidden;box-shadow:0 2px 10px rgba(120,80,30,.08);border:1px solid #F0E2C6}
+  .fc .cv{width:78px;flex:none;display:flex;align-items:center;justify-content:center;position:relative}
+  .fc .cv::after{content:"";position:absolute;left:6px;right:6px;bottom:6px;height:5px;background:radial-gradient(circle,rgba(255,255,255,.7) 1.3px,transparent 1.7px) 0 50%/8px 5px repeat-x}
+  .fc .bd{flex:1;padding:10px 12px;min-width:0}
+  .fc .bd b{display:block;font-family:var(--serif);font-weight:400;font-size:17.5px;color:#2B1A0E}
+  .fc .bd small{display:block;font-size:12px;color:#7A6550}
+  .fc .bd .w{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#9A6A08;margin-top:3px}
+  .fc .bd .w svg{width:13px;height:13px}
+  .fc .go{align-self:center;margin-right:12px;border:0;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;color:#fff;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .fc .go svg{width:12px;height:12px;fill:#fff;stroke:none}
+  .fc.soon{background:#FFFCF5;border-style:dashed}
+  .fc.soon .cv{width:64px}
+  .fc .bell{align-self:center;margin-right:12px;border:1px solid #E6D3B0;background:#fff;color:#7A5A3A;border-radius:99px;padding:6px 11px;font-size:12px;white-space:nowrap}
+  .fc .bell.on{background:#FDF0D2;border-color:var(--haldi);color:#7A5208}
+  .empty{margin:0 16px 10px;border-radius:18px;padding:16px;text-align:center;background:#FFFCF5;border:1px dashed #E6D3B0;color:#7A6550;font-size:13.5px}
+  .empty button{margin-top:8px;border:0;background:var(--kusum);color:#fff;border-radius:99px;padding:7px 14px;font-size:13px}
+  .allp{display:flex;gap:8px;padding:4px 16px 18px}
+  .allp div{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px;font-family:var(--serif);font-size:14.5px;cursor:pointer;border:1px solid #F0E2C6}
+  .allp i{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+  .msec{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#9A8468;padding:8px 18px 6px}
+  /* ---------- वार-चक्र (weekday dial on home) ---------- */
+  .vch{position:relative;height:206px;margin:0 8px;overflow:hidden;touch-action:pan-y;user-select:none}
+  .vch svg.arc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  .vch .dm{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;border:2px solid var(--dc);color:var(--dc);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(31,36,51,.1)}
+  .vch.anim .dm{transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1),transform .45s,opacity .45s,background .3s,color .3s}
+  .vch .dm.sel{background:var(--dc);color:#fff;box-shadow:0 6px 16px rgba(31,36,51,.22)}
+  .vch .dm em{position:absolute;bottom:-17px;font-style:normal;font-size:10px;font-weight:700;background:var(--saffron);color:#fff;border-radius:99px;padding:0 6px;line-height:15px}
+  .vch .info{position:absolute;left:58px;right:58px;top:88px;text-align:center}
+  .vch .info b{display:block;font-family:var(--serif);font-weight:400;font-size:16px;color:var(--ink)}
+  .vch .info small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  .vch .info .bk{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:99px;padding:5px 11px;margin:2px;font-size:12.5px;color:#fff;cursor:pointer}
+  .vch .info .bk svg{width:11px;height:11px;fill:#fff;stroke:none}
+  .vch .info .bk.soon{background:#F1ECE4;color:var(--muted)}
+  .mithila-entry .mw{width:46px;height:46px;flex:none;margin-left:4px}
+  /* swatches */
+  .sw{display:flex;gap:12px;flex-wrap:wrap;max-width:1200px}
+  .swc{width:170px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(31,36,51,.06)}
+  .swc .a{height:84px;display:flex;align-items:center;justify-content:center}
+  .swc div.t{padding:8px 12px;font-size:13px}
+  .swc code{font-size:11.5px;color:var(--muted)}
+  .q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 22px;max-width:1100px}
+  .q li{margin:6px 0}
+
+  /* ================= v4 additions ================= */
+  .pglang{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px;margin:0 0 16px}
+  .pglang button{border:0;background:none;border-radius:99px;padding:6px 16px;font-size:14px;color:var(--muted)}
+  .pglang button.on{background:var(--indigo);color:#fff;font-weight:600}
+  .pglang span{align-self:center;font-size:13px;color:var(--muted);padding:0 8px 0 12px}
+
+  /* verse styles by kind */
+  .vc.dh{background:linear-gradient(180deg,#FFFAEE,#FFF3D6);border-color:#F0DBA4}
+  .vc.dh .o{text-align:center}
+  .vc.dh .k{justify-content:center;color:#A87C0E}
+  .vc.dh .k i{background:#E0A526}
+  .rd.night .vc.dh{background:linear-gradient(180deg,#2B2A3C,#302C3A);border-color:#4D4458}
+  .vc.so .k{color:#8A6A2E}
+  .vc.cc{border:1.5px dashed #D9C6A6;background:var(--rcard)}
+  .vc.cc .o{font-size:17.5px}
+  .vc.sl{border-left:4px solid var(--acc)}
+  .vc.sl .o{font-size:17.5px;line-height:1.85}
+  .vc .k .kn{font-style:normal}
+  .spk{text-align:center;margin:12px 0 8px}
+  .spk span{display:inline-block;background:var(--saffron-t);color:#B5541A;border-radius:99px;padding:3px 16px;font:16px var(--serif)}
+  .rd.night .spk span{background:#3A2E2A;color:#F2B45C}
+  .rub{text-align:center;font-family:var(--serif);color:var(--rhead);font-size:15.5px;margin:14px 0 6px;opacity:.9}
+  .rub::before,.rub::after{content:"❖";font-size:9px;vertical-align:middle;margin:0 8px;opacity:.6}
+  .pr{font-family:var(--serif);font-size:17.5px;line-height:1.85;color:var(--rtext);margin:0 0 12px;padding:0 4px}
+  .pr.first::first-letter{font-size:40px;float:left;line-height:.95;margin:6px 8px 0 0;color:var(--acc)}
+  .prw{margin-bottom:12px}
+  .prw .m{border-radius:14px;margin:-4px 0 0}
+  .vc .m .nm{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:2px}
+  .vc .m .nm b{display:inline;font:16px var(--serif);letter-spacing:0;color:var(--rtext);margin:0}
+  .vc .m .nm span{font-size:14.5px}
+  .vc .m .nm-h{font-size:12px;color:var(--rmeanl);margin-bottom:4px}
+  .nomean{margin:0 14px 8px;font-size:12px;color:var(--muted);background:rgba(127,127,140,.08);border-radius:10px;padding:5px 10px;flex:none}
+
+  /* map sheet (पाठ-माला) */
+  .scrim{position:absolute;inset:0;background:rgba(20,22,40,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:7}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;height:560px;background:var(--rbg);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .35s cubic-bezier(.3,1.1,.5,1);z-index:8;box-shadow:0 -10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .sheet.open{transform:none}
+  .sheet .grab{width:44px;height:5px;border-radius:5px;background:rgba(127,127,140,.35);margin:9px auto 4px}
+  .sheet .sh{display:flex;align-items:center;padding:0 16px}
+  .sheet .sh b{flex:1;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--rtext)}
+  .sheet .sh small{font-size:12px;color:var(--muted)}
+  .rp-wrap{position:relative;width:270px;height:270px;margin:4px auto 0;touch-action:none;user-select:none;cursor:grab;flex:none}
+  .rp-wrap svg{width:100%;height:100%;overflow:visible}
+  .rp-ctr{position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:10px}
+  .rp-ctr small{font-size:10.5px;color:var(--muted);line-height:1.2}
+  .rp-ctr b{font-family:var(--serif);font-weight:400;font-size:18px;line-height:1.2;color:var(--rtext);margin:2px 0}
+  .rp-ctr span{font-size:11.5px;color:var(--muted)}
+  .rp-ctr button{pointer-events:auto;margin-top:6px;border:0;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;color:#fff;background:var(--acc);box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .rp-hint{text-align:center;font-size:11.5px;color:var(--muted);margin:2px 0 6px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 14px}
+  .legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--rtext);background:var(--rcard);border:1px solid var(--rline);border-radius:99px;padding:2px 10px}
+  .legend i{width:9px;height:9px;border-radius:50%}
+  .jump{display:flex;gap:8px;margin:12px 16px 0;align-items:center}
+  .jump input{flex:1;min-width:0;border:1px solid var(--rline);background:var(--rcard);color:var(--rtext);border-radius:12px;padding:8px 12px;font:15px var(--body)}
+  .jump button{border:0;border-radius:12px;padding:9px 16px;background:var(--indigo);color:#fff;font-size:14px}
+  /* chapter mode */
+  .chbar{display:flex;align-items:center;gap:8px;margin:0 14px 8px;flex:none}
+  .chbar .nb{width:34px;height:34px;border-radius:50%;border:1px solid var(--rline);background:var(--rcard);color:var(--rtext);display:flex;align-items:center;justify-content:center}
+  .chbar .nb:disabled{opacity:.35}
+  .chbar .nb svg{width:16px;height:16px}
+  .chbar .cn{flex:1;text-align:center}
+  .chbar .cn b{display:block;font-family:var(--serif);font-weight:400;font-size:16px;color:var(--rtext);line-height:1.2}
+  .chbar .cn small{font-size:11.5px;color:var(--muted)}
+  .chbar .pb{height:4px;border-radius:4px;background:rgba(127,127,140,.15);margin-top:4px;overflow:hidden}
+  .chbar .pb i{display:block;height:100%;background:var(--acc)}
+  .nextc{margin:6px 0 24px;border-radius:20px;padding:16px;background:var(--rcard);border:1px solid var(--rline);text-align:center}
+  .nextc small{display:block;color:var(--muted);font-size:12.5px}
+  .nextc b{display:block;font-family:var(--serif);font-weight:400;font-size:19px;color:var(--rtext);margin:2px 0 10px}
+  .nextc button{border:0;border-radius:99px;padding:8px 16px;font-size:13.5px;margin:0 3px}
+  .nextc .go{background:var(--acc);color:#fff}
+  .nextc .ls{background:rgba(127,127,140,.12);color:var(--rtext)}
+
+  /* Durga book home */
+  .bh{background:var(--bg)}
+  .bh .rtop .tt b{color:var(--indigo)}
+  .bh .hero2{margin:0 14px;border-radius:24px;background:linear-gradient(160deg,#FDEBEE,#FFF6F0);padding:4px 0 10px;position:relative}
+  .daychips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 14px 4px}
+  .daychips::-webkit-scrollbar{display:none}
+  .daychips button{flex:none;border:1px solid #F0D3D9;background:#fff;border-radius:14px;padding:5px 10px;font-size:12.5px;color:var(--ink2);line-height:1.15;text-align:center}
+  .daychips button small{display:block;font-size:10.5px;color:var(--muted)}
+  .daychips button.on{background:#C94C64;border-color:#C94C64;color:#fff}
+  .daychips button.on small{color:#FFE3E8}
+  .plan{margin:8px 14px 0;background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(194,70,96,.08)}
+  .plan .tx{flex:1}
+  .plan b{display:block;font-family:var(--serif);font-weight:400;font-size:17px}
+  .plan small{font-size:12px;color:var(--muted)}
+  .plan button{border:0;border-radius:99px;background:#C94C64;color:#fff;padding:8px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px}
+  .plan button svg{width:12px;height:12px;fill:#fff;stroke:none}
+  .plan-note{margin:6px 16px 0;font-size:11.5px;color:#9A6B73}
+  .chl{margin:4px 14px 0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(31,36,51,.05)}
+  .chl .r{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer}
+  .chl .r:first-child{border-top:0}
+  .chl .r i{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;border:2px solid #C94C64;color:#C94C64}
+  .chl .r.dn i{background:#C94C64;color:#fff}
+  .chl .r .tx{flex:1;min-width:0}
+  .chl .r b{display:block;font-family:var(--serif);font-weight:400;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chl .r small{font-size:11.5px;color:var(--muted)}
+  .chl .r .tag{font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 8px;flex:none}
+  .chips2{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 0}
+  .chips2 button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 11px;font:13px var(--serif);color:var(--ink2)}
+
+  /* gallery */
+  .gal{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .gcol{width:340px;border-radius:24px;padding:12px 12px 4px;background:var(--rbg);border:1px solid var(--line);box-shadow:0 6px 20px rgba(31,36,51,.06)}
+  .gcol .gh{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
+  .gcol .gh .em{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .gcol .gh b{font-family:var(--serif);font-weight:400;font-size:18px;display:block;line-height:1.2}
+  .gcol .gh small{font-size:12px;color:var(--muted)}
+  .gcap{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin:2px 4px 5px}
+  .gcap::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* notifications */
+  .ntf-row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .lock{width:350px;border-radius:36px;padding:26px 14px 18px;background:linear-gradient(170deg,#2B2F55,#5A3B5E 60%,#B9634A);box-shadow:0 20px 44px rgba(30,30,60,.25)}
+  .lock .clk{color:#fff;text-align:center;font-size:52px;font-weight:300;line-height:1}
+  .lock .dt{color:#F4E5DA;text-align:center;font-size:14px;margin:4px 0 18px}
+  .ntf{background:rgba(255,255,255,.93);border-radius:20px;padding:10px 12px;margin-bottom:10px}
+  .ntf .ap{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#6A6F80}
+  .ntf .ap i{width:18px;height:18px;border-radius:6px;background:linear-gradient(135deg,#F4A261,#E0652A);display:inline-block}
+  .ntf b{display:block;font-size:14.5px;margin-top:3px;color:#1F2433}
+  .ntf p{margin:1px 0 0;font-size:13px;color:#4B5266}
+  .ntf .ac{display:flex;gap:14px;margin-top:6px}
+  .ntf .ac span{font-size:13px;font-weight:600;color:#C2541E}
+  .rules{flex:1;min-width:320px;max-width:640px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 22px;font-size:15px}
+  .rules li{margin:5px 0}
+  .fc .rec{align-self:center;margin-right:12px;border:0;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600;color:#fff;background:#D9443A;white-space:nowrap;display:flex;align-items:center;gap:4px}
+  .fc .rec svg{width:11px;height:11px;fill:#fff;stroke:none}
+  .fc .btns{display:flex;flex-direction:column;gap:5px;align-self:center;margin-right:10px}
+  .fc .btns .bell,.fc .btns .rec{margin:0}
+  .mchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 14px 8px;flex:none}
+  .mchips::-webkit-scrollbar{display:none}
+  .mchips button{flex:none;border:0;background:rgba(184,50,42,.08);border-radius:99px;padding:6px 12px;font:13px var(--serif);color:#7A4A3A}
+  .mchips button.on{background:var(--kusum);color:#fff}
+
+  .row{gap:26px}
+  .prw .m{background:var(--rmeanbg);padding:10px 15px 12px;font-size:15.5px;line-height:1.62;color:var(--rmean);border-radius:14px}
+  .prw .m b{display:block;font-size:11px;letter-spacing:.08em;color:var(--rmeanl);margin-bottom:2px}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>ग्रंथ संग्रह — design v4</h1>
+  <p>Fourth round (22 Dec 2026). Every phone is live and shows the <b>real text</b> of all 11 books, from the same files the app uses. Earlier rounds: <code>granth-concepts.html</code> (v1), <code>-v2.html</code>, <code>-v3.html</code>.</p>
+</div></header>
+<div class="wrap">
+
+<h2>What changed from v3</h2>
+<ul class="chg">
+  <li><b>Everything follows the language.</b> Pick मैथिली, हिन्दी or English once (on the home screen or with the switch below) and every word changes on every screen: days (मंगल → Tuesday), the meaning switch (अर्थ: दिखाएँ · छुपाएँ → Meaning: Show · Hide; मैथिलीमे देखाउ · नुकाउ), verse labels (चौपाई → Chaupai), months, seasons and festivals on the wheel, buttons and messages. The app remembers the choice. The holy text itself always stays in its own script, and Mithila stories stay in Maithili. When a meaning exists only in Hindi, an English or Maithili reader sees it with a small "in Hindi" label.</li>
+  <li><b>Long books don't need endless scrolling.</b> Each book gets the reading style that fits its size (table below). Sundarkand and Vishnu Sahasranama get a <b>पाठ-माला</b>: a ring of beads, one bead per part. Turn it with a finger and the centre shows where you will land, then tap "read from here", or type a doha or shloka number. Durga Saptashati gets its own <b>book page</b>: 13 chapters on a ring grouped into the three charitras, a 7-day Navratri plan, then one chapter at a time with ‹ › and "next chapter".</li>
+  <li><b>Every kind of verse has its own look</b>, so you know what you are reading at a glance: chaupai, doha, sortha, chhand, shloka, prose, speaker lines (मार्कण्डेय उवाच) and headings. See "Every verse, every book" below; it shows a real sample from each book.</li>
+  <li><b>Festival reminders become real phone notifications</b>, built from the same पावनि-चक्र data (see the lock screen below). Chhath and Tila Sakrait now also suggest the Aditya Hridayam.</li>
+  <li><b>New books in the design:</b> Ganesh Stuti, Shiv Chalisa, Shiv Stuti and Aditya Hridayam, all with Hindi meanings. The weekday dial now has a paath for every day (Monday → Shiv Chalisa and Shiv Stuti, Wednesday → Ganesh Stuti, Sunday → Aditya Hridayam).</li>
+</ul>
+
+<h2>The app — four screens</h2>
+<div class="pglang"><span>Phone language</span><button data-pl="mai">मैथिली</button><button data-pl="hi">हिन्दी</button><button data-pl="en">English</button></div>
+<p class="lead">Change the language here or on any phone, and all four phones and this page switch together. Things to try: open Sundarkand and tap the <b>mala</b> button (top right); in Durga Saptashati, tap "Day 2", then turn the ring; spin the Mithila wheel to कातिक.</p>
+<div class="row">
+  <div class="pw"><div class="phone"><div class="scr" id="s1"></div></div>
+    <h3>Home</h3><p>Weekday dial, all 9 books, Mithila card. Tap any book.</p>
+    <button class="reset" onclick="home(document.getElementById('s1'))">↺ reset</button></div>
+  <div class="pw"><div class="phone"><div class="scr rd" id="s2"></div></div>
+    <h3>Long book: Sundarkand</h3><p>446 verses in one page. The mala button opens the पाठ-माला to jump anywhere.</p>
+    <button class="reset" onclick="reader(document.getElementById('s2'),'sundarkand',()=>home(document.getElementById('s2')),{at:65})">↺ reset</button></div>
+  <div class="pw"><div class="phone"><div class="scr" id="s3"></div></div>
+    <h3>Multi-day book: Durga Saptashati</h3><p>Book page: chapter ring, Navratri plan, chapter list. Opens one chapter at a time.</p>
+    <button class="reset" onclick="bookHome(document.getElementById('s3'),'durga-saptashati',()=>home(document.getElementById('s3')))">↺ reset</button></div>
+  <div class="pw"><div class="phone"><div class="scr mp" id="s4"></div></div>
+    <h3>मिथिला पोथी</h3><p>The festival wheel, now in every language. Sama Chakeva and Jitiya open the real text.</p>
+    <button class="reset" onclick="mithila(document.getElementById('s4'))">↺ reset</button></div>
+</div>
+
+<h2>Long books — three ways to read</h2>
+<p class="lead">The app picks the reading style from the book's size, so a short Chalisa stays as simple as it is today.</p>
+<div class="chg" style="max-width:1100px">
+<table style="width:100%;border-collapse:collapse;font-size:15px">
+ <tr style="text-align:left;color:var(--muted)"><th style="padding:6px">Style</th><th>Books</th><th>How it works</th></tr>
+ <tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px"><b>One page</b><br><small>up to ~80 verses</small></td><td>Hanuman Chalisa, Bajrang Baan, Ganesh Stuti, Shiv Chalisa, Shiv Stuti, Aditya Hridayam, Satyanarayan Katha</td><td>One scroll, drag bar on the right with "चौपाई 7" bubble. Read in one sitting.</td></tr>
+ <tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px"><b>Page + पाठ-माला</b><br><small>long, one sitting</small></td><td>Sundarkand (446), Vishnu Sahasranama (209)</td><td>Same page, plus a ring of beads (one per doha / every 10 shlokas). Turn the mala, see the part in the centre, "read from here". Number box: "doha 32" / "shloka 50". The orange dot = where you stopped last time.</td></tr>
+ <tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px"><b>Chapter by chapter</b><br><small>read over several days</small></td><td>Durga Saptashati (13 chapters, 700 shlokas)</td><td>Book page with a chapter ring (big numbered beads, coloured by charitra; read chapters filled in), Navratri 7-day plan (Day 1: ch 1 · Day 2: ch 2–3 · Day 3: ch 4 · Day 4: ch 5–8 · Day 5: ch 9–10 · Day 6: ch 11 · Day 7: ch 12–13) with shloka count and minutes, then a chapter reader with ‹ › and a "next chapter" card. The app remembers each chapter as read.</td></tr>
+</table></div>
+
+<h2>Every verse, every book</h2>
+<p class="lead">A real sample of each kind of verse, in each book, as the reader will show it (meaning switch and language apply here too). The meaning band is always the same sky blue; Vishnu Sahasranama shows its meanings as name → meaning rows.</p>
+<div class="gal" id="gal"></div>
+
+<h2>Festival reminders — phone notifications</h2>
+<p class="lead">You liked the 🔔 on the festival wheel. In the app it becomes a real notification, in the app language, and one tap opens the right book.</p>
+<div class="ntf-row"><div class="lock" id="ntf"></div>
+<ul class="rules">
+  <li><b>Off by default:</b> nothing is sent until the user taps 🔔 on a festival (or turns on "weekly paath" in settings). Android asks for notification permission at that moment, not when the app opens.</li>
+  <li><b>When:</b> the evening before (7 pm) and the morning of the festival (6 am). Weekly paath: the morning of that weekday.</li>
+  <li><b>What:</b> the festival, a one-line note, and a button: पढ़ू / Read / Start paath, which opens the book at the right place (where you stopped).</li>
+  <li><b>Where the dates come from:</b> the same Maithili-year data as the पावनि-चक्र. Dates are filled in from our Panchang for each year and checked by a Panditji.</li>
+  <li><b>Free and private:</b> scheduled on the phone itself (Android WorkManager), with no server and no extra cost. Nothing about the user leaves the phone.</li>
+</ul></div>
+
+<h2>Book colours</h2>
+<p class="lead">Each book keeps one soft colour everywhere: tile, verse-number circles, the shloka edge and the scroll bar.</p>
+<div class="sw" id="sw"></div>
+
+<h2>Your call</h2>
+<div class="q"><ol>
+  <li>Language: is anything still showing in the wrong language when you switch? Should Maithili readers see meanings in Hindi until we have Maithili meanings (as now)?</li>
+  <li>Long books: do the पाठ-माला (Sundarkand, Vishnu) and the Durga book page solve the scrolling problem? Should Sundarkand also get a chapter-style book page?</li>
+  <li>Verse styles: happy with how each kind looks, especially doha (warm card) and shloka (coloured edge)?</li>
+  <li>Reminders: off by default, evening before + morning of. OK?</li>
+  <li>Still open from v3: night mode with ☾ button, or follow the phone's dark mode? Which meanings to write next: Sundarkand or Durga Saptashati?</li>
+</ol></div>
+</div>
+
+<script src="granth-v4-data.js"></script>
+<script>
+/* ================= Vidhilok · Granth Sangrah · design v4 =================
+   Real book text comes from granth-v4-data.js (DATA), built from content/books/.
+   One app language (LANG) and one meaning switch (MEANING) for every screen, both remembered. */
+
+/* ---------------- icons ---------------- */
+const IC = {
+ home:'<path d="M3 11 12 4l9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',
+ diya:'<path d="M3 13c2 5 16 5 18 0z"/><path d="M12 3c2.2 2.6 2.2 4.8 0 7-2.2-2.2-2.2-4.4 0-7z"/>',
+ book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/><path d="M9 8h7"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.6-6 8-6s6.8 2 8 6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ back:'<path d="m15 5-7 7 7 7"/>',
+ chev:'<path d="m9 5 7 7-7 7"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ aa:'<path d="M3 19 8 6l5 13M4.8 14h6.4"/><path d="M14 19l3.5-8 3.5 8M15.2 16.5h4.6"/>',
+ save:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+ play:'<path d="M7 4.5v15l13-7.5z"/>',
+ mala:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="17.7" cy="6.3" r="1.2"/><circle cx="6.3" cy="17.7" r="1.2"/><circle cx="17.7" cy="17.7" r="1.2"/><circle cx="6.3" cy="6.3" r="1.2"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+};
+const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
+
+/* ---------------- emblems (line art) ---------------- */
+const EM = {
+ gada:'<circle cx="24" cy="15" r="9"/><path d="M17 11h14M16.5 16h15M18 20.5h12"/><path d="M24 24v17M20 41h8"/>',
+ arrow:'<path d="M10 38 37 11"/><path d="M37 11h-9M37 11v9"/><path d="M10 38l2-7M10 38l7-2M14 34l2-7M14 34l7-2"/>',
+ chakra:'<circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="4"/><path d="M24 10v10M24 28v10M10 24h10M28 24h10M14 14l7 7M27 27l7 7M34 14l-7 7M21 27l-7 7"/>',
+ waves:'<path d="M8 30c3-3 6-3 8 0s5 3 8 0 5-3 8 0 5 3 8 0"/><path d="M8 37c3-3 6-3 8 0s5 3 8 0 5-3 8 0 5 3 8 0"/><path d="M12 26 21 12l5 7 4-5 7 12"/>',
+ trishul:'<path d="M24 8v34"/><path d="M14 12c0 8 4 12 10 12s10-4 10-12"/><path d="M14 12l-2 4M34 12l2 4M24 8l-3 5M24 8l3 5"/><path d="M20 30h8"/>',
+ lotus:'<path d="M24 36c-6-5-6-14 0-22 6 8 6 17 0 22z"/><path d="M24 36c-8 0-14-6-15-14 7 0 12 4 15 9"/><path d="M24 36c8 0 14-6 15-14-7 0-12 4-15 9"/><path d="M12 40h24"/>',
+ fish:'<path d="M8 18c6-7 16-7 22 0-6 7-16 7-22 0z"/><path d="M30 18l8-6v12z"/><path d="M8 32c6-7 16-7 22 0-6 7-16 7-22 0z"/><path d="M30 32l8-6v12z"/><circle cx="13" cy="17" r="1.2"/><circle cx="13" cy="31" r="1.2"/>',
+ sunm:'<circle cx="24" cy="24" r="9"/><path d="M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M36 12l-4 4M16 32l-4 4"/>',
+ birds:'<path d="M9 30c4-10 15-14 25-9l7-2-3 6c0 8-8 14-18 13-5 0-8-3-11-8z"/><path d="M17 27c5-2 9-1 12 3"/><circle cx="33" cy="23" r="1.3"/><path d="M9 30 4 25M9 30l-5 3"/><path d="M19 36l-1 6M25 36v6"/>',
+ modak:'<path d="M12 36c0-9 5-19 12-25 7 6 12 16 12 25z"/><path d="M18 36c0-8 2-15 6-21M30 36c0-8-2-15-6-21"/><path d="M10 36h28v3a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z"/>',
+ damru:'<path d="M14 10h20L26 24l8 14H14l8-14z"/><path d="M22 24h4"/><path d="M14 10c-3 2-5 5-6 8M34 38c3-2 5-5 6-8"/><circle cx="8" cy="20" r="2"/><circle cx="40" cy="28" r="2"/>',
+ kalash:'<path d="M15 23c-4 5-3 12 3 16h12c6-4 7-11 3-16z"/><path d="M17 23h14M20 19h8l-1 4h-6z"/><path d="M24 19c-4-4-2-9 0-12 2 3 4 8 0 12"/>',
+ tree:'<circle cx="24" cy="16" r="10"/><path d="M24 42V24M24 30l-6-5M24 28l6-4M17 34v8M31 34v8M13 42h22"/>',
+ nag:'<path d="M12 40c11 0 15-5 11-10s-11-6-7-12 13-4 13-10"/><circle cx="31" cy="8" r="3.5"/><path d="M34 9l4 1"/>',
+ moon:'<path d="M30 7a16 16 0 1 0 11 27A13 13 0 0 1 30 7z"/>',
+ leaf:'<path d="M24 41C9 31 9 16 17 10c3 3 7 3 7 3s4 0 7-3c8 6 8 21-7 31z"/><path d="M24 13v28"/>',
+ chhath:'<path d="M12 30a12 12 0 0 1 24 0"/><path d="M24 10v4M13 16l3 3M35 16l-3 3"/><path d="M6 35c3-2 6-2 9 0s6 2 9 0 6-2 9 0 6 2 9 0M10 41c3-2 6-2 9 0s6 2 9 0 6-2 9 0"/>',
+ kite:'<path d="M24 6l12 14-12 14-12-14z"/><path d="M24 6v28M12 20h24M24 34c-2 4 2 6 0 9"/>',
+ veena:'<circle cx="14" cy="34" r="7"/><path d="M19 29 38 10"/><circle cx="38" cy="10" r="3"/><path d="M23 29l2 2M27 25l2 2M31 21l2 2"/>',
+ drops:'<path d="M16 25c-4 5-4 10 0 12s8-1 6-6-6-6-6-6zM31 9c-4 5-4 10 0 12s8-1 6-6-6-6-6-6zM34 29c-3 4-3 7 0 8s6-1 4-4-4-4-4-4z"/>',
+};
+const em=(n,col='#fff',sz=44)=>`<svg viewBox="0 0 48 48" width="${sz}" height="${sz}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${EM[n]}</svg>`;
+
+/* ---------------- app-wide settings ---------------- */
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let LANG = ['mai','hi','en'].includes(store.get('vidhilok.lang')) ? store.get('vidhilok.lang') : 'hi';
+let MEANING = store.get('vidhilok.meaning') !== 'off';
+const rerenderAll=()=>{ document.querySelectorAll('.scr').forEach(s=>s._re&&s._re()); paintPage(); };
+function setLang(l){ LANG=l; store.set('vidhilok.lang',l); rerenderAll(); }
+function setMeaning(on){ MEANING=on; store.set('vidhilok.meaning',on?'on':'off'); rerenderAll(); }
+
+/* ---------------- every word on screen, in three languages ---------------- */
+const S = {
+ mai:{t:'ग्रन्थ संग्रह',d:'मंगल दिन · पूस कृष्ण तृतीया',c:'जारी राखू',today:'आइ लेल',swipe:'दिन घुमाउ',all:'सब ग्रन्थ',
+  cats:['सब','चालीसा','स्तोत्र','पाठ','कथा'],nav:['मुख्य','पूजा','ग्रन्थ','पंचांग','हम'],
+  mi:'मिथिला पोथी',nextF:'अगिला पावनि',dayU:'दिन',search:'खोजू — लिखि कऽ वा बाजि कऽ 🎙',
+  mean:'अर्थ',show:'देखाउ',hide:'नुकाउ',peek:'अर्थ देखू ▾',meanHi:'अर्थ · हिन्दीमे',mOn:'आब सब ग्रन्थमे अर्थ देखाएत',mOff:'आब सब ग्रन्थमे अर्थ नुकाएल रहत',
+  noMean:'एहि ग्रन्थक अर्थ जल्दिए आओत — मूल पाठ तैयार अछि',
+  save:'राखू',share:'चित्र पठाउ',copy:'कॉपी',saved:'राखल गेल — "हम" मे',shared:'सुन्दर चित्र-कार्ड · WhatsApp',copied:'पद कॉपी भेल',
+  fin:'पाठ पूर्ण 🙏',finS:'आइ 1 बेर · अगिला बेर एतहिसँ शुरू',again:'फेरसँ पाठ',letters:'अक्षर',sizes:['छोट','पैघ','सबसँ पैघ'],
+  verses:'पद',shlokas:'श्लोक',chap:'अध्याय',withM:'अर्थ सहित',
+  map:'पाठ-माला',mapH:'माला घुमाउ वा मनका छुबू',readHere:'एतहिसँ पढ़ू',openB:'खोलू',you:'अहाँ एतऽ छी',go:'जाउ',
+  dohaN:'दोहा संख्या (1–60)',shlokaN:'श्लोक संख्या (1–108)',notFound:'ई संख्या नहि भेटल',
+  part:'भाग',nextCh:'अगिला',list:'अध्याय-सूची',chDone:'अध्याय पूरा 🙏',
+  plan:'नवरात्रि पाठ-क्रम',day:'दिन',full:'पूरा पाठ',start:'शुरू करू',min:'मिनट',daily:'सब दिन पहिने: कवच · अर्गला · कीलक',
+  before:'पाठसँ पहिने',after:'पाठक बाद',adhy:'13 अध्याय',done:'पढ़ल',cont:'आगाँ पढ़ू',
+  char:['प्रथम चरित्र','मध्यम चरित्र','उत्तम चरित्र'],grpA:'आरम्भ',grpZ:'समापन',
+  todayP:'आजुक पाठ',dayP:'एहि दिनक पाठ',soon:'जल्दी अबैत अछि',coming:'जल्दी विधिलोकमे',
+  kinds:{chaupai:'चौपाई',doha:'दोहा',sortha:'सोरठा',shloka:'श्लोक',verse:'छन्द',prose:'गद्य',spk:'वक्ता',rub:'शीर्षक'},
+  days:['सोम','मंगल','बुध','बृहस्पति','शुक्र','शनि','रवि'],daysF:['सोम दिन','मंगल दिन','बुध दिन','बृहस्पति दिन','शुक्र दिन','शनि दिन','रवि दिन'],
+  gods:['महादेव','हनुमान जी','गणेश जी','विष्णु भगवान','माँ दुर्गा','हनुमान जी','सूर्य देव'],
+  /* Mithila */
+  wheel:'पावनि-चक्र',mpSub:'पावनि-चक्र घुमाउ — जे मासक पावनि, तकर पोथी',hint:'चक्र घुमाउ वा मास छुबू',now:'आब',left:'दिन बाँकी',quiet:'शान्त मास',
+  fests:'पावनि',books:'पोथी',read:'पढ़ू',bell:'🔔 मोन पाड़ू',bellOn:'✓ मोन पाड़ब',bellT:f=>`${f}सँ पहिने मोन पाड़ब`,bellOff:'ठीक, नहि पाड़ब',
+  bookSoon:'पोथी जल्दी',empty:m=>`${m}मे कोनो पैघ पावनि नहि।`,nextTo:'अगिला पावनि →',allB:'सब पोथी',more:'आर पोथी जल्दिए जुड़त',ritu:r=>`${r} ऋतु`,
+  sample:'नमूना: सामा–चकेवा वा जितिया खोलू',rec:'पढ़ू'},
+ hi:{t:'ग्रंथ संग्रह',d:'मंगलवार · पौष कृष्ण तृतीया',c:'जारी रखें',today:'आज के लिए',swipe:'दिन घुमाएँ',all:'सब ग्रंथ',
+  cats:['सब','चालीसा','स्तोत्र','पाठ','कथा'],nav:['मुख्य','पूजा','ग्रंथ','पंचांग','मेरा'],
+  mi:'मिथिला पोथी',nextF:'अगला पर्व',dayU:'दिन',search:'खोजें — लिखकर या बोलकर 🎙',
+  mean:'अर्थ',show:'दिखाएँ',hide:'छुपाएँ',peek:'अर्थ देखें ▾',meanHi:'अर्थ',mOn:'अर्थ अब हर ग्रंथ में दिखेगा',mOff:'अर्थ अब हर ग्रंथ में छुपा रहेगा',
+  noMean:'इस ग्रंथ का अर्थ जल्द आएगा — मूल पाठ तैयार है',
+  save:'सहेजें',share:'चित्र साझा',copy:'कॉपी',saved:'सहेजा गया — "मेरा" में',shared:'सुंदर चित्र-कार्ड · WhatsApp',copied:'पद कॉपी हुआ',
+  fin:'पाठ पूर्ण 🙏',finS:'आज 1 बार · अगली बार यहीं से शुरू होगा',again:'फिर से पाठ',letters:'अक्षर',sizes:['छोटे','बड़े','सबसे बड़े'],
+  verses:'पद',shlokas:'श्लोक',chap:'अध्याय',withM:'अर्थ सहित',
+  map:'पाठ-माला',mapH:'माला घुमाएँ या मनका छुएँ',readHere:'यहाँ से पढ़ें',openB:'खोलें',you:'आप यहाँ हैं',go:'जाएँ',
+  dohaN:'दोहा संख्या (1–60)',shlokaN:'श्लोक संख्या (1–108)',notFound:'यह संख्या नहीं मिली',
+  part:'भाग',nextCh:'अगला',list:'अध्याय-सूची',chDone:'अध्याय पूर्ण 🙏',
+  plan:'नवरात्रि पाठ-क्रम',day:'दिन',full:'पूरा पाठ',start:'शुरू करें',min:'मिनट',daily:'हर दिन पहले: कवच · अर्गला · कीलक',
+  before:'पाठ से पहले',after:'पाठ के बाद',adhy:'13 अध्याय',done:'पढ़ा',cont:'आगे पढ़ें',
+  char:['प्रथम चरित्र','मध्यम चरित्र','उत्तम चरित्र'],grpA:'आरंभ',grpZ:'समापन',
+  todayP:'आज का पाठ',dayP:'इस दिन का पाठ',soon:'जल्द आ रहा',coming:'जल्द ही विधिलोक में',
+  kinds:{chaupai:'चौपाई',doha:'दोहा',sortha:'सोरठा',shloka:'श्लोक',verse:'छंद',prose:'गद्य',spk:'वक्ता',rub:'शीर्षक'},
+  days:['सोम','मंगल','बुध','गुरु','शुक्र','शनि','रवि'],daysF:['सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार'],
+  gods:['शिव जी','हनुमान जी','गणेश जी','विष्णु भगवान','माँ दुर्गा','हनुमान जी','सूर्य देव'],
+  wheel:'पर्व-चक्र',mpSub:'पर्व-चक्र घुमाएँ — जिस माह का पर्व, उसकी पोथी',hint:'चक्र घुमाएँ या माह छुएँ',now:'अभी',left:'दिन बाकी',quiet:'शांत माह',
+  fests:'पर्व',books:'पोथी',read:'पढ़ें',bell:'🔔 याद दिलाएँ',bellOn:'✓ याद दिलाएँगे',bellT:f=>`${f} से पहले याद दिलाएँगे`,bellOff:'ठीक है, नहीं दिलाएँगे',
+  bookSoon:'पोथी जल्द',empty:m=>`${m} में कोई बड़ा पर्व नहीं।`,nextTo:'अगला पर्व →',allB:'सब पोथियाँ',more:'और पोथियाँ जल्द जुड़ेंगी',ritu:r=>`${r} ऋतु`,
+  sample:'नमूना: सामा–चकेवा या जितिया खोलें',rec:'पढ़ें'},
+ en:{t:'Scriptures',d:'Tuesday · Paush Krishna Tritiya',c:'Continue',today:'For today',swipe:'swipe the days',all:'All scriptures',
+  cats:['All','Chalisa','Stotra','Paath','Katha'],nav:['Home','Puja','Scriptures','Panchang','Me'],
+  mi:'Mithila Pothi',nextF:'Next festival',dayU:'days',search:'Search — type or speak 🎙',
+  mean:'Meaning',show:'Show',hide:'Hide',peek:'Show meaning ▾',meanHi:'Meaning · in Hindi',mOn:'Meanings now show in every book',mOff:'Meanings now hidden in every book',
+  noMean:'Meanings for this book are coming soon — the text is ready',
+  save:'Save',share:'Share image',copy:'Copy',saved:'Saved — in "Me"',shared:'Image card · WhatsApp',copied:'Verse copied',
+  fin:'Paath complete 🙏',finS:'1 time today · next time starts here',again:'Read again',letters:'Text',sizes:['small','large','largest'],
+  verses:'verses',shlokas:'shlokas',chap:'Chapter',withM:'with meaning',
+  map:'Paath-mala',mapH:'Turn the mala or tap a bead',readHere:'Read from here',openB:'Open',you:'You are here',go:'Go',
+  dohaN:'Doha number (1–60)',shlokaN:'Shloka number (1–108)',notFound:'Number not found',
+  part:'Part',nextCh:'Next',list:'Chapters',chDone:'Chapter complete 🙏',
+  plan:'Navratri reading plan',day:'Day',full:'Full paath',start:'Start',min:'min',daily:'Every day first: Kavach · Argala · Kilak',
+  before:'Before the paath',after:'After the paath',adhy:'13 chapters',done:'read',cont:'Continue',
+  char:['First episode','Middle episode','Final episode'],grpA:'Opening',grpZ:'Closing',
+  todayP:"Today's paath",dayP:'Paath for this day',soon:'coming soon',coming:'Coming soon to Vidhilok',
+  kinds:{chaupai:'Chaupai',doha:'Doha',sortha:'Sortha',shloka:'Shloka',verse:'Verse',prose:'Prose',spk:'Speaker',rub:'Heading'},
+  days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],daysF:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+  gods:['Lord Shiva','Hanuman ji','Ganesh ji','Lord Vishnu','Maa Durga','Hanuman ji','Surya Dev'],
+  wheel:'Festival wheel',mpSub:'Spin the festival wheel — each month, its festival, its book',hint:'drag the wheel or tap a month',now:'Now',left:'days left',quiet:'Quiet month',
+  fests:'festivals',books:'books',read:'Read',bell:'🔔 Remind me',bellOn:'✓ Reminder on',bellT:f=>`We'll remind you before ${f}`,bellOff:'OK, no reminder',
+  bookSoon:'book soon',empty:m=>`No major festival in ${m}.`,nextTo:'Next festival →',allB:'All books',more:'More books coming soon',ritu:r=>r,
+  sample:'Sample: open Sama Chakeva or Jitiya',rec:'Read'},
+};
+const T=()=>S[LANG];
+const dig=n=>LANG==='en'?String(n):String(n).replace(/\d/g,d=>'०१२३४५६७८९'[d]);
+
+/* ---------------- books: look and layout ---------------- */
+const BK = {
+ 'hanuman-chalisa':   {e:'gada',   c1:'#F4A261',c2:'#E0652A',acc:'#E8762B',cat:1,p:.27},
+ 'bajrang-baan':      {e:'arrow',  c1:'#D7A56E',c2:'#A86B35',acc:'#B9763C',cat:2},
+ 'ganesh-stuti':      {e:'modak',  c1:'#8CCB8A',c2:'#3E9467',acc:'#3E9467',cat:2},
+ 'shiv-chalisa':      {e:'damru',  c1:'#A3ACDD',c2:'#5A64A8',acc:'#5A64A8',cat:1},
+ 'shiv-stuti':        {e:'moon',   c1:'#8FB6E8',c2:'#4F7FC4',acc:'#4F7FC4',cat:2},
+ 'aditya-hridayam':   {e:'sunm',   c1:'#F7A072',c2:'#D9443A',acc:'#D9533A',cat:2},
+ 'vishnu-sahasranama':{e:'chakra', c1:'#7B9BE0',c2:'#3D5DB0',acc:'#4A68BC',cat:2},
+ 'sundarkand':        {e:'waves',  c1:'#5BC0B4',c2:'#2A8A85',acc:'#2E9189',cat:3,p:.08},
+ 'durga-saptashati':  {e:'trishul',c1:'#EE8A98',c2:'#C24660',acc:'#C94C64',cat:3},
+ 'satyanarayan-katha':{e:'lotus',  c1:'#F2C35E',c2:'#D79A2B',acc:'#C98B1E',cat:4},
+};
+const ORDER=Object.keys(BK);
+const nverses=id=>DATA[id].s.reduce((a,s)=>a+s.v.length,0);
+const hasMean=id=>DATA[id].s.some(s=>s.v.some(v=>v[2]));
+/* three reading layouts, chosen by size */
+const layoutOf=id=> id==='durga-saptashati' ? 'chapters' : nverses(id)>80 ? 'map' : 'scroll';
+const title=id=>DATA[id].t[LANG];
+const META={ /* tile line, per language */
+ 'durga-saptashati':{mai:'13 अध्याय · 700 श्लोक',hi:'13 अध्याय · 700 श्लोक',en:'13 chapters · 700 shlokas'},
+ 'sundarkand':{mai:'60 दोहा · 446 पद',hi:'60 दोहे · 446 पद',en:'60 dohas · 446 verses'},
+ 'satyanarayan-katha':{mai:'5 अध्याय · आरती',hi:'5 अध्याय · आरती',en:'5 chapters · aarti'},
+};
+const meta=id=>META[id]?META[id][LANG]:`${nverses(id)} ${['vishnu-sahasranama','ganesh-stuti','aditya-hridayam'].includes(id)?T().shlokas:T().verses}${hasMean(id)?' · '+T().withM:''}`;
+
+/* English names for sections whose titles are Sanskrit/Hindi in the book file */
+const EN_T={
+ 'श्रीजानकीनाथजीकी आरती':'Aarti of Shri Janakinath','पारायण-विधि':'How to recite','किष्किन्धाकाण्ड दोहा २९-३०':'Kishkindha Kand · Doha 29–30',
+ 'मंगलाचरण':'Invocation','समापन':'Conclusion','संकटमोचन हनुमानाष्टक':'Sankatmochan Hanumanashtak','श्रीरामायणजीकी आरती':'Aarti of the Ramayan',
+ 'श्रीहनुमान्जीकी आरती':'Aarti of Hanuman ji','श्रीराम-स्तुति':'Shri Ram Stuti',
+};
+const DURGA_EN=['Saptashloki Durga','108 Names of Durga','How to recite','Devi Kavacham','Argala Stotram','Kilakam','Ratri Suktam (Vedic)','Ratri Suktam (Tantric)',
+ 'Devi Atharvashirsham','Navarna Vidhi','Saptashati Nyasa',...Array.from({length:13},(_,k)=>`Chapter ${k+1}`),'Upasamhara','Devi Suktam (Rigveda)','Devi Suktam (Tantric)',
+ 'Pradhanika Rahasyam','Vaikritika Rahasyam','Murti Rahasyam','Prayer for forgiveness','Durga Manas Puja','32 Names of Durga','Aparadha Kshamapana Stotram',
+ 'Siddha Kunjika Stotram','Siddha Samput Mantras','Aarti of Devi ji','Aarti of Amba ji','Devimayi'];
+function secT(id,i){const t=DATA[id].s[i].t; if(LANG!=='en') return t[LANG]||t.hi;
+  if(id==='durga-saptashati') return DURGA_EN[i]; return EN_T[t.hi]||t.en||t.hi}
+
+/* ---------------- verse styles ---------------- */
+function styleOf(v){const [k,tx]=v, one=!tx.includes('\n'), L=tx.length;
+  if(/[ुउ]वाच|ऊचुः/.test(tx)&&L<44) return 'spk';
+  if(one&&/^॥.*॥$/.test(tx.trim())) return 'rub';
+  if(one&&L<34&&!/[॥।]\s*[०-९\d]/.test(tx)&&(k==='prose'||k==='shloka')) return 'rub';
+  return k;}
+const vnum=tx=>{const m=tx.match(/[॥।]{1,2}\s*([०-९\d]+)\s*[॥।]{1,2}\s*$/);return m?+m[1].replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)):null};
+const CLS={doha:'dh',sortha:'dh so',verse:'cc',shloka:'sl',chaupai:''};
+/* one meaning text, in the app language when we have it, else Hindi with a small label */
+function meanHTML(id,m){ if(!m) return ''; const txt=m[LANG]||m.hi, lab=m[LANG]?T().mean:T().meanHi;
+  let body=txt;
+  if(id==='vishnu-sahasranama'&&(txt.match(/ — /g)||[]).length>=2){ /* name → meaning rows */
+    const head=(txt.match(/^\(([^)]*)\)\s*/)||[])[1]; const rows=txt.replace(/^\([^)]*\)\s*/,'').replace(/।$/,'').split(/;\s*/).map(r=>r.split(' — '));
+    body=(head?`<div class="nm-h">${head}</div>`:'')+`<div class="nm">${rows.map(([n,d])=>`<b>${n}</b><span>${d||''}</span>`).join('')}</div>`}
+  return `<div class="m"><b>${lab}</b>${body}</div>`}
+const br=s=>s.replace(/\n/g,'<br>');
+/* a verse card; i = index in the reader, label = scrubber bubble text */
+function vHTML(id,v,i,lbl,cnt,firstProse){ const st=styleOf(v), m=v[2], K=T().kinds;
+  const acts=`<div class="acts"><button data-x="save">${ic('save')}${T().save}</button><button data-x="share">${ic('share')}${T().share}</button><button data-x="copy">${ic('copy')}${T().copy}</button></div>`;
+  const mean = m ? (MEANING? meanHTML(id,m) : `<button class="peek" data-p="${i}">${T().peek}</button>`) : '';
+  if(st==='spk') return `<div class="spk" data-i="${i}" data-lbl="${lbl}"><span>${v[1].replace(/[॥।]+\s*[०-९\d]*\s*[॥।]*\s*$/,'').replace(/[—–-]+\s*$/,'')}</span></div>`+(m&&MEANING?`<div class="prw">${meanHTML(id,m)}</div>`:'');
+  if(st==='rub') return `<div class="rub" data-i="${i}" data-lbl="${lbl}">${v[1]}</div>`;
+  if(st==='prose') return `<div class="prw" data-i="${i}" data-lbl="${lbl}"><p class="pr ${firstProse&&/^[\u0905-\u0939]/.test(v[1])?'first':''}">${br(v[1])}</p>${m?(MEANING?meanHTML(id,m):`<button class="peek" style="margin:0 4px 6px" data-p="${i}">${T().peek}</button>`):''}</div>`;
+  const n=vnum(v[1])??cnt;
+  return `<div class="vc ${CLS[st]||''}" data-i="${i}" data-lbl="${lbl}"><div class="o"><div class="k"><i>${dig(n)}</i><span class="kn">${K[st]||st}</span></div>${br(v[1])}</div>${mean}${acts}</div>`}
+
+/* ---------------- helpers ---------------- */
+const status=()=>`<div class="status"><span>9:41</span><span>●●● ▮</span></div>`;
+function toast(el,msg){let t=el.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';el.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1500)}
+const nav=()=>`<div class="navb">${['home','diya','book','cal','user'].map((n,j)=>`<div class="${j==2?'on':''}">${ic(n)}${T().nav[j]}</div>`).join('')}</div>`;
+const langBtns=()=>`<div class="langs">${[['mai','मै'],['hi','हि'],['en','En']].map(([k,l])=>`<button data-lg="${k}" class="${k===LANG?'on':''}">${l}</button>`).join('')}</div>`;
+const arcP=(cx,cy,r,a0,a1)=>{const p=a=>`${(cx+r*Math.cos(a)).toFixed(2)} ${(cy+r*Math.sin(a)).toFixed(2)}`;return `M${p(a0)} A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${p(a1)}`};
+const ring=(cx,cy,r0,r1,a0,a1)=>{const p=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(2)} ${(cy+r*Math.sin(a)).toFixed(2)}`;const L=(a1-a0)>Math.PI?1:0;
+  return `M${p(r0,a0)} L${p(r1,a0)} A${r1} ${r1} 0 ${L} 1 ${p(r1,a1)} L${p(r0,a1)} A${r0} ${r0} 0 ${L} 0 ${p(r0,a0)}Z`};
+
+/* scroll bar with bubble (from v3) */
+function scrubber(wrap, sc, acc){
+  const rail=document.createElement('div'); rail.className='rail'; rail.style.setProperty('--acc',acc);
+  rail.innerHTML='<div class="trk"><div class="fill"></div></div><div class="th"></div>';
+  const bub=document.createElement('div'); bub.className='bub'; wrap.appendChild(rail); wrap.appendChild(bub);
+  const trk=rail.querySelector('.trk'), th=rail.querySelector('.th'), fill=rail.querySelector('.fill');
+  const H=()=>trk.clientHeight, Tp=()=>trk.offsetTop, max=()=>Math.max(1,sc.scrollHeight-sc.clientHeight);
+  requestAnimationFrame(()=>sc.querySelectorAll('[data-sec]').length<=20&&sc.querySelectorAll('[data-sec]').forEach(s=>{const t=document.createElement('div');t.className='tick';t.style.top=(Math.min(1,s.offsetTop/max())*100)+'%';trk.appendChild(t)}));
+  function label(){let cur='';for(const it of sc.querySelectorAll('[data-lbl]')){if(it.offsetTop<=sc.scrollTop+40)cur=it.dataset.lbl;else break}return cur}
+  function paint(){const f=sc.scrollTop/max();const y=Tp()+f*H();th.style.top=y+'px';fill.style.height=(f*100)+'%';bub.style.top=y+'px';bub.textContent=label()}
+  let drag=false,hideT;
+  const go=e=>{const r=rail.getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientY-r.top-Tp())/H()));sc.scrollTop=f*max();paint()};
+  rail.onpointerdown=e=>{drag=true;rail.setPointerCapture(e.pointerId);bub.classList.add('show');go(e)};
+  rail.onpointermove=e=>{if(drag)go(e)};
+  rail.onpointerup=()=>{drag=false;clearTimeout(hideT);hideT=setTimeout(()=>bub.classList.remove('show'),700)};
+  sc.addEventListener('scroll',()=>{paint();bub.classList.add('show');clearTimeout(hideT);if(!drag)hideT=setTimeout(()=>bub.classList.remove('show'),900)});
+  requestAnimationFrame(paint);
+}
+
+/* ---------------- ring picker: the "wheel" language for long books ----------------
+   items: [{w, big, num, col, grp, fade, done}] placed clockwise from the top by weight.
+   Drag around the ring or tap a bead; centre(i) fills the middle. */
+function ringPicker(box, o){
+  const SZ=270, C=135, R=104, GAP=10*Math.PI/180, A0=-Math.PI/2+GAP/2, SPAN=2*Math.PI-GAP;
+  const W=o.items.reduce((a,x)=>a+x.w,0); let acc=0;
+  const ang=o.items.map(x=>{const a=A0+(acc+x.w/2)/W*SPAN; acc+=x.w; return a});
+  const edge=i=>{let a=0;for(let k=0;k<i;k++)a+=o.items[k].w;return A0+a/W*SPAN};
+  let sel=o.sel;
+  function svg(){ let s='';
+    s+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="${o.track||'rgba(127,127,140,.18)'}" stroke-width="2"/>`;
+    (o.groups||[]).forEach((g,q)=>{const a0=edge(g.from)+.02, a1=edge(g.to+1)-.02; if(a1<=a0) return;
+      s+=`<path d="${arcP(C,C,R+19,a0,a1)}" fill="none" stroke="${g.col}" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+      if(a1-a0>.55&&a1-a0<Math.PI){const mid=(a0+a1)/2, low=Math.sin(mid)>0, pid=`${box.id||'rp'}-g${q}`, r=low?R+33:R+27;
+        s+= low?`<path id="${pid}" d="M${C+r*Math.cos(a1)} ${C+r*Math.sin(a1)} A${r} ${r} 0 0 0 ${C+r*Math.cos(a0)} ${C+r*Math.sin(a0)}" fill="none"/>`:`<path id="${pid}" d="${arcP(C,C,r,a0,a1)}" fill="none"/>`;
+        s+=`<text font-family="Mukta" font-size="10.5" font-weight="700" fill="${g.col}"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${g.name}</textPath></text>`}});
+    o.items.forEach((x,i)=>{const a=ang[i], px=C+R*Math.cos(a), py=C+R*Math.sin(a), on=i===sel, r=x.big?(on?14:11):(on?7.5:3.6);
+      if(on) s+=`<circle cx="${px}" cy="${py}" r="${r+5}" fill="${x.col}" opacity=".18"/>`;
+      s+=`<circle cx="${px}" cy="${py}" r="${r}" fill="${x.done||on?x.col:'#fff'}" stroke="${x.col}" stroke-width="${x.big?2:1.4}" opacity="${x.fade?.28:1}"/>`;
+      if(x.big) s+=`<text x="${px}" y="${py+.5}" text-anchor="middle" dominant-baseline="middle" font-family="Mukta" font-size="${on?12:10.5}" font-weight="700" fill="${x.done||on?'#fff':x.col}" opacity="${x.fade?.4:1}" style="pointer-events:none">${dig(x.num)}</text>`;
+      if(i===o.cur) s+=`<circle cx="${C+(R-17)*Math.cos(a)}" cy="${C+(R-17)*Math.sin(a)}" r="3" fill="${o.curCol||'#E8762B'}"/>`});
+    /* start mark at the top */
+    s+=`<path d="M${C-5} ${C-R-9} l5 8 5-8z" fill="${o.track2||'#B9A58A'}"/>`;
+    return s}
+  box.innerHTML=`<svg viewBox="0 0 ${SZ} ${SZ}">${svg()}</svg><div class="rp-ctr"></div>`;
+  const sv=box.querySelector('svg'), ctr=box.querySelector('.rp-ctr');
+  const paint=()=>{sv.innerHTML=svg(); ctr.innerHTML=o.centre(sel)};
+  paint();
+  const pick=e=>{const r=box.getBoundingClientRect(), x=(e.clientX-r.left)*SZ/r.width-C, y=(e.clientY-r.top)*SZ/r.height-C;
+    if(Math.hypot(x,y)<R-40) return null;
+    let a=Math.atan2(y,x); let best=0,bd=9; ang.forEach((b,i)=>{let d=Math.abs(((a-b)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI); if(d<bd){bd=d;best=i}}); return best};
+  let down=false;
+  box.onpointerdown=e=>{ if(e.target.closest('button')) return; const k=pick(e); if(k===null) return; down=true; box.setPointerCapture(e.pointerId); if(k!==sel){sel=k;paint();o.onSel&&o.onSel(k)} };
+  box.onpointermove=e=>{ if(!down) return; const k=pick(e); if(k!==null&&k!==sel){sel=k;paint();o.onSel&&o.onSel(k)} };
+  box.onpointerup=()=>{down=false};
+  box.onclick=e=>{const b=e.target.closest('button[data-open]'); if(b) o.onOpen(sel)};
+  return {set(k){sel=k;paint()}, get sel(){return sel}};
+}
+
+/* ================= HOME ================= */
+const DAYB=[['shiv-chalisa','shiv-stuti'],['hanuman-chalisa','bajrang-baan'],['ganesh-stuti'],['vishnu-sahasranama','satyanarayan-katha'],['durga-saptashati'],['sundarkand','hanuman-chalisa'],['aditya-hridayam']];
+const DAYC=['#4F7FC4','#E8762B','#3E9467','#C99A12','#C94C64','#4A5285','#D9443A'];
+const TODAY_D=1;
+function home(el, cat=0){
+  el._re=()=>home(el,cat); el.className='scr'; el.style.background='';
+  const L=T(), cid='hanuman-chalisa', B=BK[cid], v=DATA[cid].s[1].v[9];
+  el.innerHTML = status() + `<div class="scroll">
+   <div class="hero"><div class="hrow"><h5>${L.t}</h5>${langBtns()}<button class="ib" data-a="search">${ic('search')}</button></div>
+     <div class="date">${L.d}</div>
+     <div class="cont" data-open="${cid}" data-at="11"><div class="em" style="background:linear-gradient(150deg,${B.c1},${B.c2})">${em(B.e,'#fff',38)}</div>
+       <div class="tx"><small>${L.c}</small><b>${title(cid)} · ${L.kinds.chaupai} ${dig(10)}</b><div class="sn">${v[1].split('\n')[0]}</div><div class="bar"><i style="width:27%"></i></div></div>
+       <button class="playc" data-open="${cid}" data-at="11">${ic('play')}</button></div></div>
+   <div class="sech"><b>${L.today}</b><small style="color:var(--muted);font-size:12px">${L.swipe}</small></div>
+   <div class="vch anim"></div>
+   <div class="sech"><b>${L.all}</b></div>
+   <div class="cats">${L.cats.map((c,j)=>`<button data-cat="${j}" class="${j===cat?'on':''}">${c}</button>`).join('')}</div>
+   <div class="grid">${ORDER.filter(id=>!cat||BK[id].cat===cat).map(id=>{const b=BK[id];return `<div class="tile" data-open="${id}"><div class="art" style="background:linear-gradient(150deg,${b.c1},${b.c2})">${em(b.e,'#fff',44)}</div>
+     <div class="meta"><b>${title(id)}</b><small>${meta(id)}</small>${b.p?`<div class="bar"><i style="width:${b.p*100}%"></i></div>`:''}</div></div>`}).join('')}</div>
+   <div class="mithila-entry" data-a="mithila">${miniWheel()}<div><b>${L.mi}</b><small>${L.nextF}: ${NEXT.t[LANG]} · ${NEXT.days} ${L.dayU}</small></div><span class="ch">${ic('chev')}</span></div>
+  </div>` + nav();
+  const back=()=>home(el,cat);
+  dayDial(el.querySelector('.vch'));
+  el.onclick=e=>{const t=e.target.closest('[data-lg],[data-cat],[data-open],[data-a],[data-soon]'); if(!t) return;
+    if(t.dataset.lg) return setLang(t.dataset.lg);
+    if(t.dataset.cat) return home(el,+t.dataset.cat);
+    if(t.dataset.open) return openBook(el,t.dataset.open,back,+(t.dataset.at||0));
+    if(t.dataset.a==='mithila') return mithila(el,back);
+    if(t.dataset.a==='search') return toast(el,L.search);
+  };
+}
+function openBook(el,id,back,at=0){ return layoutOf(id)==='chapters' ? bookHome(el,id,back) : reader(el,id,back,{at}) }
+
+/* वार-चक्र: weekday dial */
+function dayDial(box, sel=TODAY_D){
+  const L=T(), W=box.clientWidth||314, cx=W/2, cy=196, R=168, STEP=24*Math.PI/180;
+  box.innerHTML=`<svg class="arc" viewBox="0 0 ${W} 178"><path d="${arcP(cx,cy,R,-Math.PI/2-1.45,-Math.PI/2+1.45)}" fill="none" stroke="#E8DCCB" stroke-width="2"/>
+    <path d="${arcP(cx,cy,R-14,-Math.PI/2-1.3,-Math.PI/2+1.3)}" fill="none" stroke="#D9C7AE" stroke-width="3" stroke-dasharray="0 9" stroke-linecap="round"/></svg>`
+    + L.days.map((d,j)=>`<div class="dm" data-day="${j}" style="--dc:${DAYC[j]};font-size:${LANG==='mai'&&j===3?'10px':'12.5px'}">${d}${j===TODAY_D?`<em>${LANG==='en'?'today':LANG==='mai'?'आइ':'आज'}</em>`:''}</div>`).join('') + `<div class="info"></div>`;
+  const dms=[...box.querySelectorAll('.dm')], info=box.querySelector('.info'); let f=sel, shown=-1;
+  function place(fv){ dms.forEach((m,j)=>{let d=((j-fv)%7+7)%7; if(d>3.5)d-=7; const a=d*STEP, ad=Math.abs(d);
+      m.style.left=(cx+R*Math.sin(a))+'px'; m.style.top=(cy-R*Math.cos(a))+'px';
+      m.style.transform=`scale(${Math.max(.7,1.22-ad*.18)})`; m.style.opacity=Math.max(0,1-ad*.28); m.style.zIndex=10-Math.round(ad);
+      m.classList.toggle('sel',ad<.5)});
+    const k=((Math.round(fv)%7)+7)%7; if(k!==shown){shown=k; paintInfo(k)} }
+  function paintInfo(k){
+    info.innerHTML=`<b>${L.daysF[k]} · ${L.gods[k]}</b><small>${k===TODAY_D?L.todayP:L.dayP}</small>`
+      + DAYB[k].map(id=>`<button class="bk" data-open="${id}" style="background:${BK[id].acc}">${ic('play')}${title(id)}</button>`).join('')}
+  place(f);
+  let x0=null, f0=0, moved=false;
+  box.onpointerdown=e=>{ if(e.target.closest('.info')) return; x0=e.clientX; f0=f; moved=false; box.classList.remove('anim'); box.setPointerCapture(e.pointerId)};
+  box.onpointermove=e=>{ if(x0===null) return; const dx=e.clientX-x0; if(Math.abs(dx)>4) moved=true; f=f0-dx/58; place(f)};
+  box.onpointerup=e=>{ if(x0===null) return; x0=null; box.classList.add('anim');
+    if(!moved){const t=document.elementFromPoint(e.clientX,e.clientY); const m=t&&t.closest('.dm'); if(m){let d=((+m.dataset.day-f)%7+7)%7; if(d>3.5)d-=7; f=f+d}}
+    f=Math.round(f); place(f)};
+}
+
+/* ================= READER =================
+   scroll  — small books: one page, drag bar on the right
+   map     — long one-sitting books (Sundarkand, Vishnu): same page + पाठ-माला ring to jump anywhere
+   chapters— multi-day books (Durga): book home + one chapter at a time (opt.sec) */
+function reader(el, id, back, opt={}){
+  const B=BK[id], D=DATA[id], L=T(), lay=layoutOf(id), night=!!opt.night, chap=opt.sec!=null;
+  el._re=()=>reader(el,id,back,{...opt,at:curIndex()}); el.className='scr rd'+(night?' night':''); el.style.background='';
+  el.style.setProperty('--acc',B.acc);
+  const secs=chap?[opt.sec]:D.s.map((_,i)=>i);
+  const nAd=i=>i-10; /* durga: section index → adhyay number */
+  el.innerHTML = status() + `
+   <div class="rtop"><button class="ib" data-a="back">${ic('back')}</button><div class="tt"><b>${title(id)}</b><small>${meta(id)}</small></div>
+     ${lay==='map'?`<button class="ib" data-a="map" title="${L.map}">${ic('mala')}</button>`:''}<button class="ib" data-a="size">${ic('aa')}</button><button class="ib" data-a="night">${ic(night?'sun':'moon')}</button></div>
+   <div class="mt"><span>${L.mean}</span><div class="seg"><button data-m="on" class="${MEANING?'on':''}">${L.show}</button><button data-m="off" class="${MEANING?'':'on'}">${L.hide}</button></div></div>
+   ${hasMean(id)?'':`<div class="nomean">${L.noMean}</div>`}
+   ${chap?chBar(id,opt.sec):''}
+   <div class="rwrap"><div class="scroll"></div></div>`;
+  const sc=el.querySelector('.scroll'); let i=0, size=19, html='';
+  const V=[]; /* flat list for peeks and the map */
+  secs.forEach(si=>{const s=D.s[si], st=secT(id,si); html+=`<div class="shead" data-sec="${si}" id="${el.id}-s${si}">${st}</div>`;
+    const cnt={}; let firstP=true;
+    s.v.forEach(v=>{const k=styleOf(v); cnt[k]=(cnt[k]||0)+1; const n=vnum(v[1])??cnt[k];
+      const lbl= ['spk','rub','prose'].includes(k) ? st : `${st.length>16?st.slice(0,16)+'…':st} · ${L.kinds[k]} ${dig(n)}`;
+      html+=vHTML(id,v,i,lbl,cnt[k],k==='prose'&&firstP); if(k==='prose')firstP=false; V.push({si,v}); i++})});
+  html+= chap ? nextCard(id,opt.sec) : `<div class="fin"><b>${L.fin}</b><small>${L.finS}</small><br><button data-a="top">${L.again}</button></div>`;
+  sc.innerHTML=html;
+  scrubber(el.querySelector('.rwrap'), sc, B.acc);
+  if(opt.at){ requestAnimationFrame(()=>{const c=sc.querySelector(`[data-i="${opt.at}"]`); if(c){sc.scrollTop=c.offsetTop-8; if(c.classList.contains('vc'))c.classList.add('on')}}) }
+  function curIndex(){let k=0;for(const c of sc.querySelectorAll('[data-i]')){if(c.offsetTop<=sc.scrollTop+20)k=+c.dataset.i;else break}return k}
+  el.onclick=e=>{const t=e.target.closest('[data-a],[data-m],[data-x],[data-p],[data-ch],.vc'); if(!t) return;
+    const a=t.dataset.a;
+    if(a==='back') return back();
+    if(a==='night') return reader(el,id,back,{...opt,at:curIndex(),night:!night});
+    if(a==='size'){size=size>=23?17:size+2; sc.querySelectorAll('.vc .o,.pr').forEach(o=>o.style.fontSize=size+'px'); return toast(el,`${L.letters}: ${L.sizes[size<19?0:size<23?1:2]}`)}
+    if(a==='top') return sc.scrollTo({top:0,behavior:'smooth'});
+    if(a==='map') return openMap(el,id,sc,V,curIndex());
+    if(a==='list') return bookHome(el,id,back);
+    if(t.dataset.ch) return reader(el,id,back,{sec:+t.dataset.ch,night});
+    if(t.dataset.m){const on=t.dataset.m==='on'; if(on===MEANING) return; setMeaning(on); return toast(el,on?L.mOn:L.mOff)}
+    if(t.dataset.p){const x=V[+t.dataset.p]; const d=document.createElement('div'); d.innerHTML=meanHTML(id,x.v[2]); t.replaceWith(d.firstChild); return}
+    if(t.dataset.x) return toast(el,{save:L.saved,share:L.shared,copy:L.copied}[t.dataset.x]);
+    if(t.classList.contains('vc')){const on=t.classList.contains('on');sc.querySelectorAll('.vc.on').forEach(x=>x.classList.remove('on'));if(!on)t.classList.add('on')}
+  };
+  /* chapter mode: back goes to the book home */
+  if(chap){ const bk=back; back=()=>bookHome(el,id,bk.__orig||bk); back.__orig=bk.__orig||bk; }
+}
+/* chapter bar + end card (multi-day books) */
+function chBar(id,si){ const L=T(), N=DATA[id].s.length, ad=si>=11&&si<=23;
+  const lab= ad ? `${L.chap} ${dig(si-10)} / ${dig(13)}` : `${L.part} ${dig(si+1)} / ${dig(N)}`;
+  return `<div class="chbar"><button class="nb" data-ch="${si-1}" ${si?'':'disabled'}>${ic('back')}</button>
+    <div class="cn"><b>${secT(id,si)}</b><small>${lab} · ${DATA[id].s[si].v.length} ${L.shlokas}</small><div class="pb"><i style="width:${(si+1)/N*100}%"></i></div></div>
+    <button class="nb" data-ch="${si+1}" ${si<N-1?'':'disabled'}>${ic('chev')}</button></div>`}
+function nextCard(id,si){ const L=T(), N=DATA[id].s.length;
+  return `<div class="nextc"><small>${L.chDone}</small>${si<N-1?`<b>${L.nextCh}: ${secT(id,si+1)}</b>`:'<b>🙏</b>'}
+    ${si<N-1?`<button class="go" data-ch="${si+1}">${L.nextCh} →</button>`:''}<button class="ls" data-a="list">${L.list}</button></div>`}
+
+/* पाठ-माला: the map sheet for long books */
+function mapStops(id){ const D=DATA[id], out=[]; let gi=0;
+  D.s.forEach((s,si)=>{ const n=s.v.length, ch=n>12?Math.ceil(n/10):1, per=Math.ceil(n/ch);
+    for(let c=0;c<ch;c++){const a=c*per, b=Math.min(n,(c+1)*per)-1; out.push({si,a,b,gi:gi+a})} gi+=n });
+  return out }
+function mapGroups(id){ const L=T();
+  if(id==='sundarkand') return [{name:L.grpA,from:0,to:2,col:'#B9A58A'},{name:title(id),from:3,to:63,col:BK[id].acc},{name:L.grpZ,from:64,to:68,col:'#D79A2B'}];
+  const pal=['#9BB0E6','#7B9BE0','#5F7FD0','#3D5DB0','#C99A12','#8A6FC0'];
+  return DATA[id].s.map((s,i)=>({name:secT(id,i),from:i,to:i,col:pal[i%pal.length]}));
+}
+function openMap(el,id,sc,V,curI){
+  const L=T(), stops=mapStops(id), grps=mapGroups(id), D=DATA[id];
+  const secGrp=si=>grps.find(g=>si>=g.from&&si<=g.to);
+  const curStop=stops.reduce((k,s,i)=>s.gi<=curI?i:k,0);
+  const items=stops.map(s=>({w:1,col:secGrp(s.si).col}));
+  /* group arcs must be in stop units */
+  const gStops=grps.map(g=>({...g,from:stops.findIndex(s=>s.si>=g.from),to:stops.length-1-[...stops].reverse().findIndex(s=>s.si<=g.to)}));
+  let sh=el.querySelector('.sheet'); if(sh){sh.remove(); el.querySelector('.scrim').remove()}
+  el.insertAdjacentHTML('beforeend',`<div class="scrim"></div><div class="sheet"><div class="grab"></div>
+    <div class="sh"><b>${L.map}</b><small>${title(id)}</small></div>
+    <div class="rp-wrap" id="${el.id}-rp"></div><div class="rp-hint">${L.mapH}</div>
+    <div class="legend">${grps.length<=6?grps.map(g=>`<span><i style="background:${g.col}"></i>${g.name}</span>`).join(''):''}</div>
+    <div class="jump"><input type="number" inputmode="numeric" placeholder="${id==='sundarkand'?L.dohaN:L.shlokaN}"><button data-a="jump">${L.go}</button></div></div>`);
+  sh=el.querySelector('.sheet'); const scrim=el.querySelector('.scrim');
+  requestAnimationFrame(()=>{sh.classList.add('open'); scrim.classList.add('open')});
+  const close=()=>{sh.classList.remove('open'); scrim.classList.remove('open'); setTimeout(()=>{sh.remove();scrim.remove()},350)};
+  const go=gi=>{close(); const c=sc.querySelector(`[data-i="${gi}"]`); if(c) sc.scrollTo({top:c.offsetTop-8,behavior:'smooth'})};
+  ringPicker(el.querySelector('.rp-wrap'),{items,groups:gStops,sel:curStop,cur:curStop,curCol:'#E8762B',
+    centre:k=>{const s=stops[k], sec=D.s[s.si], whole=s.a===0&&s.b===sec.v.length-1;
+      const f=vnum(sec.v[s.a][1]), t=vnum(sec.v[s.b][1]);
+      const rng= whole ? `${sec.v.length} ${L.verses}` : (f&&t?`${L.shlokas} ${dig(f)}–${dig(t)}`:`${L.verses} ${dig(s.a+1)}–${dig(s.b+1)}`);
+      return `<small>${secGrp(s.si).name}</small><b>${secT(id,s.si)}</b><span>${rng}${k===curStop?` · ${L.you}`:''}</span><button data-open="1">${L.readHere}</button>`},
+    onOpen:k=>go(stops[k].gi)});
+  scrim.onclick=close;
+  sh.querySelector('[data-a="jump"]').onclick=e=>{e.stopPropagation(); const n=+sh.querySelector('input').value; let gi=null;
+    if(id==='sundarkand'){const si=D.s.findIndex(s=>s.t.hi==='दोहा '+String(n).replace(/\d/g,d=>'०१२३४५६७८९'[d])); if(si>=0) gi=stops.find(s=>s.si===si).gi}
+    else { let g=0; D.s.forEach((s,si)=>{ if(si===3&&gi===null){const k=s.v.findIndex(v=>vnum(v[1])===n); if(k>=0) gi=g+k} g+=s.v.length }) }
+    if(gi===null) return toast(el,L.notFound); go(gi)};
+}
+
+/* ================= BOOK HOME for multi-day books (Durga Saptashati) ================= */
+const NAV_PLAN=[[1],[2,3],[4],[5,6,7,8],[9,10],[11],[12,13]];
+const DONE_UPTO=3; /* prototype: chapters 1–3 already read */
+function bookHome(el,id,back,day=null,sel=null){
+  el._re=()=>bookHome(el,id,back,day,sel); el.className='scr bh'; el.style.background=''; el.style.setProperty('--acc',BK[id].acc);
+  const L=T(), D=DATA[id], B=BK[id], N=D.s.length;
+  const isAd=i=>i>=11&&i<=23, ad=i=>i-10, idxOf=n=>n+10;
+  const daySet= day===null?null: new Set(day===7?D.s.map((_,i)=>i):NAV_PLAN[day].map(idxOf));
+  const charCol=['#E0A526','#C94C64','#7B4BB0'];
+  const charOf=n=>n===1?0:n<=4?1:2;
+  const items=D.s.map((s,i)=>({w:isAd(i)?2.4:1,big:isAd(i),num:isAd(i)?ad(i):0,col:isAd(i)?charCol[charOf(ad(i))]:(i<11?'#C9A9B0':'#C7B08A'),
+     done:isAd(i)&&ad(i)<=DONE_UPTO, fade:daySet&&!daySet.has(i)}));
+  const groups=[{name:L.grpA,from:0,to:10,col:'#C9A9B0'},{name:L.char[0].split(' ')[0],from:11,to:11,col:charCol[0]},{name:L.char[1],from:12,to:14,col:charCol[1]},{name:L.char[2],from:15,to:23,col:charCol[2]},{name:L.grpZ,from:24,to:N-1,col:'#C7B08A'}];
+  const curCh=idxOf(DONE_UPTO+1);
+  if(sel===null) sel= day!==null&&day<7 ? idxOf(NAV_PLAN[day][0]) : curCh;
+  const mins=n=>Math.max(5,Math.round(n/4));
+  const planBox=()=>{ if(day===null) return `<div class="plan"><div class="tx"><b>${L.cont}: ${secT(id,curCh)}</b><small>${L.chap} ${dig(DONE_UPTO+1)} / ${dig(13)} · ${D.s[curCh].v.length} ${L.shlokas} · ~${dig(mins(D.s[curCh].v.length))} ${L.min}</small></div><button data-ch="${curCh}">${ic('play')}${L.start}</button></div>`;
+    const chs= day===7 ? Array.from({length:13},(_,k)=>k+1) : NAV_PLAN[day], cnt=chs.reduce((a,n)=>a+D.s[idxOf(n)].v.length,0);
+    return `<div class="plan"><div class="tx"><b>${day===7?L.full:`${L.day} ${dig(day+1)}`} · ${L.chap} ${chs.length>1?`${dig(chs[0])}–${dig(chs[chs.length-1])}`:dig(chs[0])}</b><small>${dig(cnt)} ${L.shlokas} · ~${dig(mins(cnt))} ${L.min}</small></div><button data-ch="${idxOf(chs[0])}">${ic('play')}${L.start}</button></div>`};
+  el.innerHTML = status() + `<div class="rtop"><button class="ib" data-a="back">${ic('back')}</button><div class="tt"><b>${title(id)}</b><small>${meta(id)}</small></div></div>
+   <div class="scroll">
+    <div class="hero2"><div class="rp-wrap" id="${el.id}-dr" style="margin-top:8px"></div>
+      <div class="legend" style="margin-top:2px">${groups.slice(1,4).map(g=>`<span><i style="background:${g.col}"></i>${g.name==='प्रथम'||g.name==='First'?L.char[0]:g.name}</span>`).join('')}</div></div>
+    <div class="sech" style="padding-top:14px"><b>${L.plan}</b></div>
+    <div class="daychips">${NAV_PLAN.map((p,k)=>`<button data-day="${k}" class="${day===k?'on':''}">${L.day} ${dig(k+1)}<small>${L.chap} ${p.length>1?dig(p[0])+'–'+dig(p[p.length-1]):dig(p[0])}</small></button>`).join('')}<button data-day="7" class="${day===7?'on':''}">${L.full}<small>1–13</small></button></div>
+    ${planBox()}
+    ${day!==null?`<div class="plan-note">${L.daily}</div>`:''}
+    <div class="sech"><b>${L.adhy}</b></div>
+    <div class="chl">${Array.from({length:13},(_,k)=>{const i=idxOf(k+1), c=charOf(k+1);return `<div class="r ${k+1<=DONE_UPTO?'dn':''}" data-ch="${i}"><i style="border-color:${charCol[c]};${k+1<=DONE_UPTO?`background:${charCol[c]}`:`color:${charCol[c]}`}">${dig(k+1)}</i>
+      <div class="tx"><b>${secT(id,i)}</b><small>${D.s[i].v.length} ${L.shlokas}${k+1<=DONE_UPTO?` · ✓ ${L.done}`:''}</small></div><span class="tag" style="background:${charCol[c]}22;color:${charCol[c]}">${L.char[c]}</span></div>`}).join('')}</div>
+    <div class="sech"><b>${L.before}</b></div>
+    <div class="chips2">${D.s.slice(0,11).map((s,i)=>`<button data-ch="${i}">${secT(id,i)}</button>`).join('')}</div>
+    <div class="sech"><b>${L.after}</b></div>
+    <div class="chips2" style="padding-bottom:22px">${D.s.slice(24).map((s,k)=>`<button data-ch="${k+24}">${secT(id,k+24)}</button>`).join('')}</div>
+   </div>`;
+  const rp=ringPicker(el.querySelector('.rp-wrap'),{items,groups,sel,cur:curCh,curCol:'#1F2433',track:'#F0D3D9',track2:'#C94C64',
+    centre:k=>{const s=D.s[k], g=isAd(k)?L.char[charOf(ad(k))]:(k<11?L.before:L.after);
+      return `<small>${g}</small><b>${secT(id,k)}</b><span>${s.v.length} ${L.shlokas}${k===curCh?` · ${L.you}`:''}</span><button data-open="1">${L.openB}</button>`},
+    onSel:k=>{sel=k}, onOpen:k=>reader(el,id,back,{sec:k})});
+  el.onclick=e=>{const t=e.target.closest('[data-a],[data-day],[data-ch]'); if(!t) return;
+    if(t.dataset.a==='back') return back();
+    if(t.dataset.day){const d=+t.dataset.day; return bookHome(el,id,back,d===day?null:d,null)}
+    if(t.dataset.ch) return reader(el,id,back,{sec:+t.dataset.ch});
+  };
+}
+
+/* ================= MITHILA ================= */
+const RITU=[{n:{mai:'वसंत',hi:'वसंत',en:'Spring'},t:'#F7D3DB',s:'#C24660'},{n:{mai:'ग्रीष्म',hi:'ग्रीष्म',en:'Summer'},t:'#FCE0BC',s:'#D9622A'},
+ {n:{mai:'वर्षा',hi:'वर्षा',en:'Monsoon'},t:'#D3E7F6',s:'#2E6E9E'},{n:{mai:'शरद',hi:'शरद',en:'Autumn'},t:'#DCEFDC',s:'#3E7D4F'},
+ {n:{mai:'हेमंत',hi:'हेमंत',en:'Pre-winter'},t:'#F5E6BC',s:'#A87C0E'},{n:{mai:'शिशिर',hi:'शिशिर',en:'Winter'},t:'#DFE0F5',s:'#3A4E9A'}];
+const F=(mai,hi,en)=>({mai,hi,en});
+const MONTHS=[
+ {m:F('चैत','चैत्र','Chaitra'),r:0,f:[]},
+ {m:F('बैसाख','वैशाख','Vaishakh'),r:0,f:[{t:F('जुड़-शीतल','जुड़-शीतल','Jur Sital'),d:F('मैथिल नव वर्ष · जल आ बासि भात','मैथिल नव वर्ष · जल और बासी भात','Maithil New Year · water and stale rice'),w:F('बैसाख १','वैशाख 1','Vaishakh 1'),e:'kalash'}]},
+ {m:F('जेठ','ज्येष्ठ','Jyeshtha'),r:1,f:[{t:F('बरसाइत','बरसाइत','Barsait'),d:F('वट सावित्री · सोहागक पावनि','वट सावित्री · सुहाग का पर्व','Vat Savitri · for married women'),w:F('जेठ अमावस्या','ज्येष्ठ अमावस्या','Jyeshtha Amavasya'),e:'tree'}]},
+ {m:F('अखाढ़','आषाढ़','Ashadh'),r:1,f:[]},
+ {m:F('साओन','श्रावण','Shravan'),r:2,f:[{t:F('मधुश्रावणी','मधुश्रावणी','Madhushravani'),d:F('नव विवाहिताक पावनि आ कथा','नव-विवाहिताओं का पर्व और कथा','Festival and katha of the newly-wed'),w:F('साओन','श्रावण','Shravan'),e:'nag'}]},
+ {m:F('भादव','भाद्रपद','Bhadra'),r:2,f:[{t:F('चौरचन','चौरचन','Chaurchan'),d:F('चौठचन्द्र पूजा','चौठचन्द्र पूजा','Moon worship (Chauthchandra)'),w:F('भादव शुक्ल चतुर्थी','भाद्रपद शुक्ल चतुर्थी','Bhadra Shukla Chaturthi'),e:'moon'}]},
+ {m:F('आसिन','आश्विन','Ashwin'),r:3,f:[{t:F('जितिया','जितिया','Jitiya'),d:F('संतानक मंगल लेल व्रत','संतान के मंगल के लिए व्रत','Fast for the children’s wellbeing'),w:F('आसिन कृष्ण अष्टमी','आश्विन कृष्ण अष्टमी','Ashwin Krishna Ashtami'),e:'sunm',id:'jitiya-vrat-katha'},
+   {t:F('कोजागरा','कोजागरा','Kojagara'),d:F('नव वरक पावनि · मखान आ पान','नव-वर का पर्व · मखाना और पान','Festival of the new groom · makhana and paan'),w:F('आसिन पूर्णिमा','आश्विन पूर्णिमा','Ashwin Purnima'),e:'leaf'}]},
+ {m:F('कातिक','कार्तिक','Kartik'),r:3,f:[{t:F('सामा–चकेवा','सामा–चकेवा','Sama Chakeva'),d:F('भाइ–बहिनक पावनि · कथा आ गीत','भाई-बहन का पर्व · कथा और गीत','Brother–sister festival · story and songs'),w:F('कातिक शुक्ल द्वितीया–पूर्णिमा','कार्तिक शुक्ल द्वितीया–पूर्णिमा','Kartik Shukla 2 – Purnima'),e:'birds',id:'sama-chakeva'},
+   {t:F('छठि','छठ','Chhath'),d:F('सूर्य उपासना','सूर्य उपासना','Worship of the Sun'),w:F('कातिक शुक्ल षष्ठी','कार्तिक शुक्ल षष्ठी','Kartik Shukla Shashthi'),e:'chhath',rec:'aditya-hridayam'}]},
+ {m:F('अगहन','अगहन','Agahan'),r:4,f:[]},
+ {m:F('पूस','पौष','Paush'),r:4,f:[]},
+ {m:F('माघ','माघ','Magh'),r:5,f:[{t:F('तिला सकराइत','तिला संक्रांति','Tila Sakrait'),d:F('तिल, चूड़ा–दही','तिल, चूड़ा-दही','Sesame, chura and curd'),w:F('माघ संक्रान्ति','मकर संक्रांति','Makar Sankranti'),e:'kite',rec:'aditya-hridayam'},
+   {t:F('सरस्वती पूजा','सरस्वती पूजा','Saraswati Puja'),d:F('वसन्त पंचमी','वसंत पंचमी','Vasant Panchami'),w:F('माघ शुक्ल पंचमी','माघ शुक्ल पंचमी','Magh Shukla Panchami'),e:'veena'}]},
+ {m:F('फागुन','फाल्गुन','Phalgun'),r:5,f:[{t:F('फगुआ','फगुआ (होली)','Phagua (Holi)'),d:F('रंग आ जोगीरा','रंग और जोगीरा','Colours and jogira songs'),w:F('फागुन पूर्णिमा','फाल्गुन पूर्णिमा','Phalgun Purnima'),e:'drops'}]},
+];
+const NOW_M=9, NEXT={t:MONTHS[10].f[0].t,days:23,of:30};   /* prototype date: 22 Dec 2026 = पूस */
+const MB={'sama-chakeva':{e:'birds',bg:'#FCE4DF',col:'#B8322A',mo:7},'jitiya-vrat-katha':{e:'sunm',bg:'#E3F0E6',col:'#3E7D4F',mo:6}};
+function miniWheel(){let s='';const c=23;for(let j=0;j<12;j++){const a0=(j-NOW_M)*Math.PI/6-Math.PI/2-Math.PI/12,a1=a0+Math.PI/6,R=RITU[MONTHS[j].r];
+  s+=`<path d="${ring(c,c,8,j===NOW_M?23:20,a0,a1)}" fill="${j===NOW_M?R.s:R.t}" stroke="#fff" stroke-width="1.2"/>`}
+  return `<svg class="mw" viewBox="0 0 46 46">${s}<circle cx="23" cy="23" r="7" fill="#fff" stroke="#B8322A" stroke-width="1.5"/><circle cx="23" cy="23" r="2.2" fill="#B8322A"/></svg>`}
+
+function mithila(el, back, sel=NOW_M){
+  el._re=()=>mithila(el,back,sel); el.className='scr mp'; el.style.background='';
+  const L=T(), C=160, cols=['#B8322A','#E0A526','#3E7D4F','#27408B'], en=LANG==='en';
+  const near=(target,from)=>target+360*Math.round((from-target)/360);
+  const prev=el._wrot, rot=near(-sel*30, prev ?? -sel*30);
+  function wheel(){
+    let s=`<defs><filter id="${el.id}-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".28"/></filter>
+      <radialGradient id="${el.id}-khg" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="#FFFDF7"/><stop offset="100%" stop-color="#FBEFD6"/></radialGradient></defs>`;
+    for(let k=0;k<48;k++){const a0=k*Math.PI/24-Math.PI/2, a1=a0+Math.PI/24-.02; s+=`<path d="${ring(C,C,150,158,a0,a1)}" fill="${cols[k%4]}"/>`}
+    for(let k=0;k<96;k++){const a=k*Math.PI/48; s+=`<circle cx="${C+146*Math.cos(a)}" cy="${C+146*Math.sin(a)}" r="1.3" fill="#7A5A3A" opacity=".55"/>`}
+    s+=`<circle cx="${C}" cy="${C}" r="144" fill="url(#${el.id}-khg)"/>`;
+    RITU.forEach((r,q)=>{const a0=((q*2)*30-90-15)*Math.PI/180, a1=a0+Math.PI/3;
+      s+=`<path d="${ring(C,C,127,143,a0+.01,a1-.01)}" fill="${r.t}"/>`;
+      const eff=((((q*2+.5)-sel)*30)%360+360)%360, up=(eff<=90||eff>=270), pid=`${el.id}-rt${q}`;
+      s+= up? `<path id="${pid}" d="${arcP(C,C,131.5,a0,a1)}" fill="none"/>`
+             : `<path id="${pid}" d="M${C+138.5*Math.cos(a1)} ${C+138.5*Math.sin(a1)} A138.5 138.5 0 0 0 ${C+138.5*Math.cos(a0)} ${C+138.5*Math.sin(a0)}" fill="none"/>`;
+      s+=`<text font-family="Mukta" font-size="10.5" font-weight="700" letter-spacing="${en?.4:1}" fill="${r.s}"><textPath href="#${pid}" startOffset="50%" text-anchor="middle">${r.n[LANG]}</textPath></text>`});
+    MONTHS.forEach((mo,j)=>{const R=RITU[mo.r], a0=(j*30-90-15)*Math.PI/180, a1=a0+Math.PI/6, am=(j*30-90)*Math.PI/180, on=j===sel;
+      const dx=on?7*Math.cos(am):0, dy=on?7*Math.sin(am):0, nm=mo.m[LANG];
+      s+=`<g class="seg-m" data-mo="${j}" style="transform:translate(${dx}px,${dy}px);cursor:pointer" ${on?`filter="url(#${el.id}-lift)"`:''}>
+        <path d="${ring(C,C,66,124,a0+.012,a1-.012)}" fill="${on?R.s:R.t}" stroke="#fff" stroke-width="2.5"/>`;
+      const tx=C+111*Math.cos(am), ty=C+111*Math.sin(am), eff=(((j-sel)*30)%360+360)%360, flip=(eff>90&&eff<270)?180:0;
+      s+=`<text x="${tx}" y="${ty}" transform="rotate(${j*30+flip} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-family="Mukta" font-size="${nm.length>7?10:en?11:12.5}" font-weight="700" fill="${on?'#fff':R.s}" style="pointer-events:none">${nm}</text>`;
+      mo.f.forEach((fe,q)=>{const aa=am+(q-(mo.f.length-1)/2)*.2, ix=C+86*Math.cos(aa), iy=C+86*Math.sin(aa);
+        s+=`<g style="pointer-events:none" transform="rotate(${-(rot)} ${ix} ${iy})"><circle cx="${ix}" cy="${iy}" r="11.5" fill="#fff" stroke="${fe.id?'#E0A526':(on?'#fff':R.s)}" stroke-width="${fe.id?2.4:1}" stroke-opacity="${fe.id?1:.5}"/>
+          <svg x="${ix-8}" y="${iy-8}" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="${R.s}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${EM[fe.e]}</svg>
+          ${fe.id?`<circle cx="${ix+8.5}" cy="${iy-8.5}" r="3.6" fill="#E0A526" stroke="#fff" stroke-width="1.2"/>`:''}</g>`});
+      if(j===NOW_M){const nx=C+154*Math.cos(am), ny=C+154*Math.sin(am), w=en?34:30;
+        s+=`<g transform="rotate(${j*30+flip} ${nx} ${ny})" style="pointer-events:none"><rect x="${nx-w/2}" y="${ny-8}" width="${w}" height="16" rx="8" fill="#fff" stroke="#B8322A" stroke-width="1.5"/><text x="${nx}" y="${ny+.5}" text-anchor="middle" dominant-baseline="middle" font-family="Mukta" font-size="10" font-weight="700" fill="#B8322A">${L.now}</text></g>`}
+      s+='</g>'});
+    s+=`<circle cx="${C}" cy="${C}" r="64" fill="#fff"/>`;
+    for(let k=0;k<36;k++){const a=k*Math.PI/18; s+=`<circle cx="${C+60*Math.cos(a)}" cy="${C+60*Math.sin(a)}" r="${k%3?1.3:2.2}" fill="${cols[(k/3|0)%4]}"/>`}
+    return s;
+  }
+  const M=MONTHS[sel], R=RITU[M.r], isNow=sel===NOW_M;
+  const ctr=j=>{const m=MONTHS[j], n=m.f.length, bk=m.f.filter(x=>x.id).length;
+    return j===NOW_M ? `<svg class="ring" viewBox="0 0 114 114"><circle cx="57" cy="57" r="53" fill="none" stroke="#F3E6CC" stroke-width="4"/><circle cx="57" cy="57" r="53" fill="none" stroke="#E0A526" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(1-NEXT.days/NEXT.of)*333} 333"/></svg>
+        <small>${L.nextF}</small><b style="font-size:${en?16:19}px">${NEXT.t[LANG]}</b><span>${NEXT.days} ${L.left}</span>`
+      : `<small>${L.ritu(RITU[m.r].n[LANG])}</small><b>${m.m[LANG]}</b><span>${n?`${n} ${L.fests}${bk?` · ${bk} ${L.books}`:''}`:L.quiet}</span>`};
+  const nextFest=()=>{for(let k=1;k<=12;k++){const j=(sel+k)%12; if(MONTHS[j].f.length) return j}};
+  const card=fe=>{ if(fe.id){const b=MB[fe.id];
+      return `<div class="fc" data-id="${fe.id}"><div class="cv" style="background:linear-gradient(150deg,${b.col}cc,${b.col})">${em(b.e,'#fff',40)}</div>
+        <div class="bd"><b>${fe.t[LANG]}</b><small>${fe.d[LANG]}</small><span class="w">${ic('cal')}${fe.w[LANG]}</span></div><button class="go" data-id="${fe.id}" style="background:${b.col}">${ic('play')}${L.read}</button></div>`}
+    const recB=fe.rec?`<button class="rec" data-rec="${fe.rec}">${ic('play')}${title(fe.rec)}</button>`:'';
+    return `<div class="fc soon"><div class="cv" style="background:${R.t}">${em(fe.e,R.s,30)}</div>
+      <div class="bd"><b>${fe.t[LANG]}</b><small>${fe.d[LANG]} · ${L.bookSoon}</small><span class="w">${ic('cal')}${fe.w[LANG]}</span></div><div class="btns">${recB}<button class="bell" data-bell="${fe.t[LANG]}">${L.bell}</button></div></div>`};
+  el.innerHTML = status() + `<div class="mphead"><div class="hrow">${back?`<button class="ib" data-a="back">${ic('back')}</button>`:''}<h5>${L.mi}</h5>${back?'':langBtns()}</div>
+     <p>${L.mpSub}</p></div>
+   <div class="scroll">
+     <div class="pw-wrap"><svg class="ptr" width="30" height="34" viewBox="0 0 30 34"><path d="M15 33c-7-6-7-17 0-23 7 6 7 17 0 23z" fill="#B8322A"/><path d="M15 10 9 2h12z" fill="#B8322A"/><circle cx="15" cy="25" r="1.8" fill="#fff"/></svg>
+       <svg class="wh" viewBox="0 0 320 320"><g class="rot" style="transform:rotate(${prev ?? rot}deg)">${wheel()}</g></svg>
+       <div class="pw-ctr">${ctr(sel)}</div></div>
+     <div class="pw-hint">${L.hint}</div>
+     <div class="mhd"><b>${M.m[LANG]}</b><span class="ritu" style="background:${R.t};color:${R.s}">${RITU[M.r].n[LANG]}</span>${isNow?`<span class="now">${L.now}</span>`:''}<span class="sp"></span>
+       <button class="nb" data-step="-1">${ic('back')}</button><button class="nb" data-step="1">${ic('chev')}</button></div>
+     ${M.f.length? M.f.map(card).join('') : `<div class="empty">${L.empty(M.m[LANG])}<br><button data-go="${nextFest()}">${L.nextTo} ${MONTHS[nextFest()].m[LANG]}</button></div>`}
+     <div class="msec">${L.allB}</div>
+     <div class="allp">${Object.keys(MB).map(id=>`<div data-id="${id}"><i style="background:${MB[id].bg}">${em(MB[id].e,MB[id].col,22)}</i>${title(id)}</div>`).join('')}</div>
+     <div class="mnote" style="margin-top:0">${L.more}</div>
+   </div>`;
+  const wrap=el.querySelector('.pw-wrap'), g=el.querySelector('.rot'), cbox=el.querySelector('.pw-ctr');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`rotate(${rot}deg)`; el._wrot=rot}));
+  let st=null;
+  const ang=e=>{const r=wrap.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+  wrap.onpointerdown=e=>{st={a:ang(e),acc:0,r0:rot,last:sel}; g.style.transition='none'; wrap.setPointerCapture(e.pointerId)};
+  wrap.onpointermove=e=>{ if(!st) return; const a=ang(e); let d=a-st.a; if(d>180)d-=360; if(d<-180)d+=360; st.acc+=d; st.a=a;
+    const cur=st.r0+st.acc; g.style.transform=`rotate(${cur}deg)`; el._wrot=cur;
+    const k=((Math.round(-cur/30)%12)+12)%12; if(k!==st.last){st.last=k; cbox.innerHTML=ctr(k); cbox.classList.add('tick'); setTimeout(()=>cbox.classList.remove('tick'),120)} };
+  wrap.onpointerup=e=>{ if(!st) return; const s0=st; st=null; g.style.transition='';
+    if(Math.abs(s0.acc)<4){ el._wrot=rot; g.style.transform=`rotate(${rot}deg)`;
+      const t=document.elementFromPoint(e.clientX,e.clientY), m=t&&t.closest('[data-mo]'); if(m&&+m.dataset.mo!==sel) return mithila(el,back,+m.dataset.mo); return }
+    mithila(el,back,s0.last)};
+  const self=()=>mithila(el,back,sel);
+  el.onclick=e=>{const t=e.target.closest('[data-a],[data-id],[data-step],[data-go],[data-bell],[data-rec],[data-lg]'); if(!t) return;
+    if(t.dataset.lg) return setLang(t.dataset.lg);
+    if(t.dataset.a==='back'){ el._wrot=undefined; return back() }
+    if(t.dataset.step) return mithila(el,back,(sel+(+t.dataset.step)+12)%12);
+    if(t.dataset.go) return mithila(el,back,+t.dataset.go);
+    if(t.dataset.rec) return reader(el,t.dataset.rec,self);
+    if(t.dataset.bell){ t.classList.toggle('on'); t.textContent=t.classList.contains('on')?L.bellOn:L.bell;
+      return toast(el,t.classList.contains('on')?L.bellT(t.dataset.bell):L.bellOff) }
+    if(t.dataset.id) return mreader(el,t.dataset.id,self);
+  };
+}
+/* Mithila reader: real text from the book file; the story stays in Maithili, the frame follows LANG */
+function mreader(el, id, back, at=0){
+  el._re=()=>mreader(el,id,back); el.className='scr mp mr'; el.style.background='';
+  const D=DATA[id], b=MB[id], L=T();
+  el.innerHTML = status() + `<div class="rtop"><button class="ib" data-a="back">${ic('back')}</button><div class="tt"><b style="color:var(--kusum)">${title(id)}</b><small>${MONTHS[b.mo].m[LANG]} · ${D.s.length} ${LANG==='en'?'parts':'भाग'}</small></div><button class="ib" data-a="size">${ic('aa')}</button></div>
+    <div class="mchips">${D.s.map((s,j)=>`<button data-go="${j}" class="${j?'':'on'}">${s.t[LANG]}</button>`).join('')}</div>
+    <div class="rwrap"><div class="scroll"></div></div>`;
+  const sc=el.querySelector('.scroll');
+  sc.innerHTML = D.s.map((s,j)=>{let first=true; return `<div class="shead" data-sec="${j}" data-lbl="${s.t[LANG]}" id="${el.id}-m${j}" style="color:var(--kusum)">${s.t[LANG]}</div>`
+    + s.v.map(v=>{ if(v[0]==='verse') return `<div class="geet" data-lbl="${s.t[LANG]}"><span class="lb">${em(b.e,'#9A6A08',16)} ${LANG==='en'?'Song':'गीत'}</span><div class="gl">${br(v[1])}</div></div>`;
+      const h=`<p class="para ${first?'first':''}" data-lbl="${s.t[LANG]}">${br(v[1])}</p>`; first=false; return h}).join('')}).join('')
+    + (D.cr?`<div class="credit">${D.cr[LANG]}</div>`:'');
+  scrubber(el.querySelector('.rwrap'), sc, '#B8322A');
+  sc.addEventListener('scroll',()=>{let cur=0;sc.querySelectorAll('.shead').forEach(h=>{if(h.offsetTop<=sc.scrollTop+30)cur=+h.dataset.sec});el.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('on',+x.dataset.go===cur))});
+  let size=16.5;
+  el.onclick=e=>{const t=e.target.closest('[data-a],[data-go]'); if(!t) return;
+    if(t.dataset.a==='back') return back();
+    if(t.dataset.a==='size'){size=size>=20?15:size+1.5; sc.querySelectorAll('.para').forEach(p=>p.style.fontSize=size+'px'); return}
+    if(t.dataset.go){const h=document.getElementById(el.id+'-m'+t.dataset.go); if(h) sc.scrollTo({top:h.offsetTop-6,behavior:'smooth'})}
+  };
+}
+
+/* ================= page parts that follow the language too ================= */
+const GAL_ORDER=['chaupai','doha','sortha','verse','shloka','spk','rub','prose'];
+const GAL_NOTE={en:{chaupai:'white card · number circle',doha:'warm haldi card, centred',sortha:'like doha, centred',verse:'dashed card',shloka:'Sanskrit · book-colour edge',spk:'in a saffron pill',rub:'small centred heading',prose:'flowing text · drop cap'},
+ hi:{chaupai:'सफ़ेद कार्ड · संख्या का गोला',doha:'हल्दी रंग का कार्ड, बीच में',sortha:'दोहे जैसा, बीच में',verse:'बिंदीदार किनारा',shloka:'संस्कृत · ग्रंथ के रंग की धार',spk:'केसरिया पट्टी में',rub:'छोटा शीर्षक, बीच में',prose:'बहता गद्य · बड़ा पहला अक्षर'},
+ mai:{chaupai:'उज्जर कार्ड · संख्याक गोल',doha:'हरदि रंगक कार्ड, बीचमे',sortha:'दोहे जकाँ, बीचमे',verse:'बिन्दुदार किनार',shloka:'संस्कृत · ग्रन्थक रंगक धार',spk:'केसरिया पट्टीमे',rub:'छोट शीर्षक, बीचमे',prose:'बहैत गद्य · पैघ पहिल अक्षर'}};
+function gallery(){
+  const box=document.getElementById('gal'); if(!box) return;
+  box.innerHTML=ORDER.map(id=>{const D=DATA[id], B=BK[id], seen={}; let out='';
+    const start= id==='sundarkand'?3 : 0;
+    for(let si=start; si<D.s.length; si++){ D.s[si].v.forEach((v,vi)=>{const st=styleOf(v); if(seen[st]) return;
+      /* prefer a sample with a meaning, and a full Durga shloka over a short rubric line */
+      seen[st]={si,v,vi} }) }
+    GAL_ORDER.filter(k=>seen[k]).forEach(k=>{const x=seen[k]; out+=`<div class="gcap">${T().kinds[k]} — ${GAL_NOTE[LANG][k]}</div>`+vHTML(id,x.v,0,'',x.vi+1,true).replace(/<div class="acts">[\s\S]*?<\/div><\/div>$/,'</div>')});
+    return `<div class="gcol rd" style="--acc:${B.acc}"><div class="gh"><div class="em" style="background:linear-gradient(150deg,${B.c1},${B.c2})">${em(B.e,'#fff',28)}</div><div><b>${title(id)}</b><small>${meta(id)} · ${({scroll:{mai:'एक पन्ना',hi:'एक पन्ना',en:'one page'},map:{mai:'पन्ना + पाठ-माला',hi:'पन्ना + पाठ-माला',en:'page + paath-mala'},chapters:{mai:'अध्याय-दर-अध्याय',hi:'अध्याय-दर-अध्याय',en:'chapter by chapter'}})[layoutOf(id)][LANG]}</small></div></div>${out}</div>`}).join('');
+}
+function notifs(){
+  const box=document.getElementById('ntf'); if(!box) return; const en=LANG==='en', mai=LANG==='mai';
+  const N=[
+   {t:en?'Tomorrow: Tila Sakrait 🪁':mai?'काल्हि तिला सकराइत 🪁':'कल तिला संक्रांति 🪁',p:en?'Sesame, chura and curd. Read the Aditya Hridayam at sunrise.':mai?'तिल, चूड़ा–दही। भोरमे आदित्यहृदय पढ़ू।':'तिल, चूड़ा-दही। सूर्योदय पर आदित्यहृदय पढ़ें।',a:[en?'Read':mai?'पढ़ू':'पढ़ें',en?'Later':mai?'बादमे':'बाद में'],w:'7:00 pm'},
+   {t:en?'Today: Sama Chakeva':mai?'आइ सामा–चकेवा':'आज सामा–चकेवा',p:en?'The story and songs are ready in Mithila Pothi.':mai?'कथा आ गीत मिथिला पोथीमे तैयार अछि।':'कथा और गीत मिथिला पोथी में तैयार हैं।',a:[en?'Open':mai?'खोलू':'खोलें'],w:'6:00 am'},
+   {t:en?'Tuesday · Hanuman Chalisa':mai?'मंगल दिन · हनुमान चालीसा':'मंगलवार · हनुमान चालीसा',p:en?'Continue from Chaupai 10.':mai?'चौपाई १० सँ आगाँ पढ़ू।':'चौपाई 10 से आगे पढ़ें।',a:[en?'Start paath':mai?'पाठ शुरू करू':'पाठ शुरू करें'],w:'6:30 am'}];
+  box.innerHTML=`<div class="clk">6:30</div><div class="dt">${en?'Tuesday, 22 December':mai?'मंगल दिन, २२ दिसम्बर':'मंगलवार, 22 दिसंबर'}</div>`+N.map(n=>`<div class="ntf"><div class="ap"><i></i>Vidhilok · ${n.w}</div><b>${n.t}</b><p>${n.p}</p><div class="ac">${n.a.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+}
+function paintPage(){
+  document.querySelectorAll('.pglang button').forEach(b=>b.classList.toggle('on',b.dataset.pl===LANG));
+  gallery(); notifs();
+  const sw=document.getElementById('sw'); if(sw) sw.innerHTML = ORDER.map(id=>{const b=BK[id];return `<div class="swc"><div class="a" style="background:linear-gradient(150deg,${b.c1},${b.c2})">${em(b.e,'#fff',40)}</div><div class="t"><b style="font-family:var(--serif);font-weight:400;font-size:15px">${title(id)}</b><br><code>${b.c1} → ${b.c2}</code></div></div>`}).join('');
+}
+
+/* ---------------- mount ---------------- */
+document.querySelectorAll('.pglang button').forEach(b=>b.onclick=()=>setLang(b.dataset.pl));
+home(document.getElementById('s1'));
+reader(document.getElementById('s2'),'sundarkand',()=>home(document.getElementById('s2')),{at:65});
+bookHome(document.getElementById('s3'),'durga-saptashati',()=>home(document.getElementById('s3')));
+mithila(document.getElementById('s4'));
+paintPage();
+</script>
+</body>
+</html>

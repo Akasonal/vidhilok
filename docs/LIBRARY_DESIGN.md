@@ -1,8 +1,21 @@
 # Vidhilok — Granth Sangrah (Scriptures) Design Concepts
 
-**Version 0.3 — third round, 22 Dec 2026.** Current prototype: `design/granth-concepts-v3.html` (open in a browser; every phone is live). Earlier rounds: `granth-concepts.html` (v0.1), `granth-concepts-v2.html` (v0.2).
+**Version 0.4 — fourth round, 22 Dec 2026.** Current prototype: `design/granth-concepts-v4.html` with real book text from `design/granth-v4-data.js` (rebuild with `python -I design/tools/proto_data.py`). Earlier rounds: `granth-concepts.html` (v0.1), `-v2.html` (v0.2), `-v3.html` (v0.3).
 
-## 0. Version 0.3 — what is current
+## 0. Version 0.4 — what is current
+
+Decisions from review of v0.3 (Akhil, 22 Dec 2026): v0.3 direction approved ("looks really great"; the wheels and the festival reminder liked). Asked for: every word to follow the app language (English showed मंगल instead of Tuesday; the meaning switch must change too); an alternative to scrolling for large books; a clear way to show each kind of verse in every book; festival reminders.
+
+| Part | v0.4 design |
+|---|---|
+| Language | One app language (मैथिली · हिन्दी · English), chosen on home, remembered, applied to **every word on every screen**: days (मंगल → Tuesday; Maithili मंगल दिन), meaning switch (अर्थ: दिखाएँ · छुपाएँ / Meaning: Show · Hide / अर्थ: देखाउ · नुकाउ), verse labels (चौपाई → Chaupai), section names (Durga and Sundarkand sections get English names), months, seasons and festivals on the wheel, buttons, messages, notifications. Holy text stays in its script; Mithila stories stay in Maithili. If a meaning exists only in Hindi, it is shown with a small "in Hindi" label |
+| Reading styles by size | **One page** (up to ~80 verses: Chalisas, Bajrang Baan, Ganesh/Shiv Stuti, Aditya Hridayam, Satyanarayan) — scroll + drag bar. **Page + पाठ-माला** (long, one sitting: Sundarkand 446, Vishnu Sahasranama 209) — a mala button opens a sheet with a ring of beads (one per doha/section, every 10 shlokas for long sections), coloured by part (opening · main · closing); turn it with a finger, the centre shows the part and range, "read from here" jumps there; an orange dot marks where the reader stopped; a number box jumps to "doha 32" / "shloka 50". **Chapter by chapter** (multi-day: Durga Saptashati) — a book page with a chapter ring (13 big numbered beads coloured by प्रथम/मध्यम/उत्तम चरित्र, read chapters filled, angas and closing parts as small beads), the 7-day Navratri plan (1 · 2–3 · 4 · 5–8 · 9–10 · 11 · 12–13; tapping a day lights its beads and shows shlokas and minutes; "every day first: Kavach · Argala · Kilak"), a chapter list and chips for the parts before/after; then one chapter at a time with ‹ › , progress bar and a "next chapter" card |
+| Verse styles | chaupai: white card + number circle · doha/sortha: warm haldi card, centred · chhand: dashed card · shloka: Sanskrit card with an edge in the book colour · prose: flowing text with a drop cap · speaker lines (मार्कण्डेय उवाच, देवा ऊचुः): saffron pill · headings/colophons (विनियोगः, ॥ इति … ॥): small centred line · Vishnu Sahasranama meanings: name → meaning rows. The meaning band stays sky blue everywhere |
+| Festival reminders | Real notifications, built from the पावनि-चक्र data: off until the user taps 🔔 (permission asked then); evening before (7 pm) and morning of (6 am); optional weekly paath reminder; in the app language; one tap opens the book where the reader stopped; scheduled on the phone (WorkManager), no server, no cost. Festivals without a Mithila book can suggest a general one (Chhath, Tila Sakrait → Aditya Hridayam) |
+| Weekday dial | Every day now has a paath: सोम → शिव चालीसा, शिव स्तुति · मंगल → हनुमान चालीसा, बजरंग बाण · बुध → गणेश स्तुति · गुरु → विष्णु सहस्रनाम, सत्यनारायण · शुक्र → दुर्गा सप्तशती · शनि → सुन्दरकाण्ड, हनुमान चालीसा · रवि → आदित्यहृदय |
+| New book colours | Ganesh Stuti green (#8CCB8A→#3E9467, modak), Shiv Chalisa indigo (#A3ACDD→#5A64A8, damru), Shiv Stuti sky (#8FB6E8→#4F7FC4, moon), Aditya Hridayam sunrise (#F7A072→#D9443A, sun) |
+
+## 0b. Version 0.3 (kept where not changed above)
 
 Decisions from review of v0.2 (Akhil, 22 Dec 2026): no auto-flow and no Next button; reading is a scroll with a drag bar; meaning shown the v0.1 way; Mithila Pothi small and at the bottom but in its own look; more colour and better polish, not loud.
 
@@ -106,3 +119,4 @@ Zero-tap starts: (1) Android app-icon shortcut "हनुमान चाली�
 | 0.1 | 22 Dec 2026 | First concepts: naming, two home layouts, three reading modes, Mithila look |
 | 0.2 | 22 Dec 2026 | After review: translated name (ग्रंथ संग्रह / Scriptures), layout B in two versions, auto-flow paath with dawn/sunset/night light, Mithila rebuilt as festival wheel + picture stories, zero-tap starts |
 | 0.3 | 22 Dec 2026 | Festival wheel (पावनि-चक्र) back in Mithila Pothi with richer graphics; weekday dial (वार-चक्र) on home. Meaning show/hide is one app-wide, remembered choice (also live in the app, build 0.4.0); auto-flow removed; scroll reader with drag bar and v0.1 meaning band; Mithila Pothi as a slim card at the bottom with its own calm page; per-book colours, line icons and emblems |
+| 0.4 | 22 Dec 2026 | Everything follows the app language; three reading styles by book size (one page · page + पाठ-माला ring · chapter-by-chapter book page with Navratri plan for Durga Saptashati); a look for every verse kind; festival reminders as phone notifications; new books Ganesh Stuti, Shiv Chalisa, Shiv Stuti, Aditya Hridayam in the design; prototype reads real text |
