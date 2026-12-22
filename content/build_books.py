@@ -117,6 +117,34 @@ BOOKS = {
         "chapters": "from_file",  # 39 sections; chapter titles cut at ' — ' (the Gita Press summary)
         "kinds": "shloka",
     },
+    "ganesh-stuti": {
+        "title": {"mai": "श्री गणेश स्तुति", "hi": "श्री गणेश स्तुति", "en": "Shri Ganesh Stuti"},
+        "source": "Brahma Purana, the gods' hymn to Ganesh (public domain). Typed copy supplied by Akhil Anand, "
+                  "22 Dec 2026; web introduction removed, line-break sandhi joined. The Hindi translation in that copy "
+                  "(Gita Press-style wording) is kept out of the app (local copy in reference/ganesh-stuti/); "
+                  "Hindi meaning written by Vidhilok, to be checked.",
+        "checked_by": None,
+        "sort_order": 7,
+        "chapters": [
+            {"mai": "देवकृत स्तुति", "hi": "देवकृत स्तुति", "en": "The gods' hymn"},
+            {"mai": "फलश्रुति", "hi": "फलश्रुति", "en": "Phalashruti"},
+        ],
+        "kinds": ["shloka", "shloka"],
+    },
+    "aditya-hridayam": {
+        "title": {"mai": "आदित्यहृदय स्तोत्र", "hi": "आदित्यहृदय स्तोत्र", "en": "Aditya Hridayam"},
+        "source": "Valmiki Ramayana, Yuddha Kanda 105 (107 in some editions; public domain). Typed copy supplied by "
+                  "Akhil Anand, 22 Dec 2026; typing slips fixed to the standard reading (listed in the text file). "
+                  "Hindi meaning written by Vidhilok, to be checked.",
+        "checked_by": None,
+        "sort_order": 8,
+        "chapters": [
+            {"mai": "प्रसंग", "hi": "प्रसंग", "en": "The setting"},
+            {"mai": "स्तुति", "hi": "स्तुति", "en": "The hymn"},
+            {"mai": "फलश्रुति आ विजय", "hi": "फलश्रुति और विजय", "en": "Blessings and victory"},
+        ],
+        "kinds": ["shloka", "shloka", "shloka"],
+    },
     # ── Mithila collection: shown in its own section to every user, whatever their language ──
     "jitiya-vrat-katha": {
         "title": {"mai": "जितिया व्रत कथा", "hi": "जितिया (जीवित्पुत्रिका) व्रत कथा", "en": "Jitiya Vrat Katha"},

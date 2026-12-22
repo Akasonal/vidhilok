@@ -30,3 +30,6 @@ backup-key*.txt
 
 # Firebase config (contains API key; kept out of the repo, re-download from Firebase console)
 google-services.json
+
+# Copyrighted source copies (Gita Press translations, novels): local only, never in the repo
+reference/
