@@ -6,7 +6,7 @@
 | Date | 22 Dec 2026 |
 | Owner | Akhil Anand |
 | Status | Approved by Akhil on 22 Dec 2026. Changes from here are new versions with a change-log entry. |
-| Related | [Technical plan](TECHNICAL_PLAN.md) |
+| Related | [Engineering Requirements](ENGINEERING.md) · [Database Design](DATABASE.md) · [API Design](API.md) |
 
 **Tagline**
 - Maithili: **विधि सँ, श्रद्धा सँ**
