@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import com.vidhilok.core.designsystem.ArghyaScene
 import com.vidhilok.core.designsystem.ChoiceCard
 import com.vidhilok.core.designsystem.PrimaryButton
-import com.vidhilok.core.designsystem.SecondaryButton
 import com.vidhilok.core.designsystem.VidhilokColors
 import kotlinx.coroutines.delay
 
@@ -197,7 +196,7 @@ fun ConsentScreen(role: Role, onAccept: (ConsentChoices) -> Unit) {
         bottom = {
             PrimaryButton(
                 text = stringResource(R.string.consent_agree),
-                enabled = isAdult != null,
+                enabled = isAdult == true || (isAdult == false && role == Role.DEVOTEE),
                 onClick = {
                     onAccept(
                         ConsentChoices(
@@ -234,7 +233,7 @@ fun ConsentScreen(role: Role, onAccept: (ConsentChoices) -> Unit) {
         }
         if (isAdult == false) {
             Text(
-                stringResource(R.string.age_minor_note),
+                stringResource(if (role == Role.PANDITJI) R.string.age_panditji_adult else R.string.age_minor_note),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -294,29 +293,5 @@ fun SignInScreen(state: SignInUiState, onSignIn: (android.content.Context) -> Un
                 color = MaterialTheme.colorScheme.error,
             )
         }
-    }
-}
-
-// ───────────────────────── Welcome (temporary end of onboarding) ─────────────────────────
-
-@Composable
-fun WelcomeScreen(state: WelcomeUiState, onLoad: () -> Unit, onSignOut: () -> Unit) {
-    LaunchedEffect(Unit) { onLoad() }
-    val name = (state as? WelcomeUiState.Ready)?.name
-    OnboardingScaffold(
-        title = if (name != null) stringResource(R.string.welcome_named, name) else stringResource(R.string.welcome),
-        subtitle = stringResource(R.string.tagline),
-        bottom = { SecondaryButton(stringResource(R.string.sign_out), onClick = onSignOut) },
-    ) {
-        val text = when (state) {
-            WelcomeUiState.Loading -> stringResource(R.string.loading)
-            is WelcomeUiState.Ready -> when (val a = state.account) {
-                is AccountStatus.Registered -> stringResource(R.string.welcome_registered, a.role, a.status)
-                is AccountStatus.NotRegistered -> stringResource(R.string.welcome_new_account)
-                AccountStatus.NoNetwork -> stringResource(R.string.error_no_network)
-                is AccountStatus.Error -> stringResource(R.string.error_generic)
-            }
-        }
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
     }
 }

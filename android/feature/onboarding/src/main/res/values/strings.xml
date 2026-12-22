@@ -37,11 +37,39 @@
 
     <string name="welcome">Pranam!</string>
     <string name="welcome_named">Pranam, %1$s!</string>
-    <string name="welcome_new_account">You are signed in. Next, we will set up your profile.</string>
-    <string name="welcome_registered">Your account: %1$s (%2$s)</string>
     <string name="sign_out">Sign out</string>
     <string name="loading">Please wait…</string>
 
     <string name="error_no_network">No internet connection. Please try again.</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
+
+    <string name="age_panditji_adult">A Panditji account needs you to be 18 or older.</string>
+    <string name="profile_title">Your profile</string>
+    <string name="profile_name">Your name</string>
+    <string name="profile_name_error">Please enter your name (at least 2 letters).</string>
+    <string name="profile_city">Your city or district</string>
+    <string name="profile_city_choose">Choose city</string>
+    <string name="profile_city_search">Search</string>
+    <string name="profile_cities_error">Could not load the city list. Check your internet and try again.</string>
+    <string name="profile_other_city_note">Puja bookings are available in Bihar and Delhi NCR for now. Panchang and sacred texts work everywhere.</string>
+    <string name="profile_profession">Your profession (optional)</string>
+    <string name="profession_job">Job / Service</string>
+    <string name="profession_business">Business</string>
+    <string name="profession_farming">Farming</string>
+    <string name="profession_student">Student</string>
+    <string name="profession_homemaker">Homemaker</string>
+    <string name="profession_retired">Retired</string>
+    <string name="profession_other">Other</string>
+    <string name="profile_save">Save and continue</string>
+    <string name="profile_save_edit">Save changes</string>
+    <string name="city_group_bihar">Bihar</string>
+    <string name="city_group_delhi_ncr">Delhi NCR</string>
+    <string name="city_group_other">Elsewhere</string>
+    <string name="retry">Try again</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="home_city">City: %1$s</string>
+    <string name="home_role_devotee">Devotee account</string>
+    <string name="home_role_panditji">Panditji account</string>
+    <string name="home_panditji_pending">Your Panditji account is waiting for verification: photo, Aadhaar and a short knowledge call. Our team will contact you.</string>
+    <string name="home_coming_soon">Panchang, sacred texts and puja booking are coming in the next updates.</string>
 </resources>

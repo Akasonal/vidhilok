@@ -19,13 +19,26 @@ sealed interface SignInUiState {
 
 sealed interface WelcomeUiState {
     data object Loading : WelcomeUiState
-    data class Ready(val name: String?, val account: AccountStatus) : WelcomeUiState
+    data class Ready(val googleName: String?, val account: AccountStatus) : WelcomeUiState
+}
+
+sealed interface CitiesUiState {
+    data object Loading : CitiesUiState
+    data class Ready(val cities: List<City>) : CitiesUiState
+    data object Error : CitiesUiState
+}
+
+sealed interface SaveUiState {
+    data object Idle : SaveUiState
+    data object Saving : SaveUiState
+    data object Saved : SaveUiState
+    data class Error(val result: SaveResult) : SaveUiState
 }
 
 class OnboardingViewModel(
     private val store: OnboardingStore,
     private val auth: AuthService,
-    private val account: AccountGateway,
+    private val gateway: AccountGateway,
 ) : ViewModel() {
 
     /** null until the saved progress has been read from disk. */
@@ -39,6 +52,12 @@ class OnboardingViewModel(
 
     private val _welcome = MutableStateFlow<WelcomeUiState>(WelcomeUiState.Loading)
     val welcome: StateFlow<WelcomeUiState> = _welcome.asStateFlow()
+
+    private val _cities = MutableStateFlow<CitiesUiState>(CitiesUiState.Loading)
+    val cities: StateFlow<CitiesUiState> = _cities.asStateFlow()
+
+    private val _save = MutableStateFlow<SaveUiState>(SaveUiState.Idle)
+    val save: StateFlow<SaveUiState> = _save.asStateFlow()
 
     fun chooseRole(role: Role) {
         viewModelScope.launch { store.setRole(role) }
@@ -64,17 +83,61 @@ class OnboardingViewModel(
         if (_signIn.value == SignInUiState.Done) _signIn.value = SignInUiState.Idle
     }
 
-    fun loadWelcome() {
+    /**
+     * Loads the account from the server. If the app language was changed on this phone,
+     * the server is told quietly so messages and reminders use the same language.
+     */
+    fun loadWelcome(appLanguage: String?) {
         _welcome.value = WelcomeUiState.Loading
         viewModelScope.launch {
-            _welcome.value = WelcomeUiState.Ready(auth.displayName, account.me())
+            var status = gateway.me()
+            if (status is AccountStatus.Registered && appLanguage != null && status.account.language != appLanguage) {
+                val result = gateway.update(language = appLanguage)
+                if (result is SaveResult.Saved) status = AccountStatus.Registered(result.account)
+            }
+            _welcome.value = WelcomeUiState.Ready(auth.displayName, status)
         }
+    }
+
+    fun loadCities() {
+        if (_cities.value is CitiesUiState.Ready) return
+        _cities.value = CitiesUiState.Loading
+        viewModelScope.launch {
+            _cities.value = gateway.cities()?.let { CitiesUiState.Ready(it) } ?: CitiesUiState.Error
+        }
+    }
+
+    /** Creates the account (first time) or saves changes (edit). */
+    fun saveProfile(profile: ProfileInput, appLanguage: String, isEdit: Boolean) {
+        if (_save.value == SaveUiState.Saving) return
+        val prefs = prefs.value
+        val role = prefs?.role
+        val consent = prefs?.consent
+        _save.value = SaveUiState.Saving
+        viewModelScope.launch {
+            val result = when {
+                isEdit -> gateway.update(profile = profile)
+                role != null && consent != null -> gateway.register(role, appLanguage, consent, profile)
+                else -> SaveResult.Failed("onboarding_incomplete")
+            }
+            _save.value = if (result is SaveResult.Saved) {
+                _welcome.value = WelcomeUiState.Ready(auth.displayName, AccountStatus.Registered(result.account))
+                SaveUiState.Saved
+            } else {
+                SaveUiState.Error(result)
+            }
+        }
+    }
+
+    fun consumeSaved() {
+        if (_save.value == SaveUiState.Saved) _save.value = SaveUiState.Idle
     }
 
     fun signOut(onDone: () -> Unit) {
         viewModelScope.launch {
             auth.signOut()
             _signIn.value = SignInUiState.Idle
+            _welcome.value = WelcomeUiState.Loading
             onDone()
         }
     }

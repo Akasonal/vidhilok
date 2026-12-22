@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
-import { requireLogin, type FirebaseUser } from './auth';
+import { type FirebaseUser } from './auth';
+import { account } from './account';
 
 type Bindings = {
   DB_CORE: D1Database;
@@ -55,21 +56,7 @@ app.get('/v1/services', async (c) => {
   return c.json({ tier, services });
 });
 
-/**
- * Who am I? Needs a valid Firebase login.
- * Returns the Vidhilok account if onboarding is done, otherwise `registered: false`
- * so the app knows to show language → role → consent → profile.
- */
-app.get('/v1/me', requireLogin, async (c) => {
-  const fb = c.get('user');
-  const row = await c.env.DB_CORE.prepare(
-    'SELECT id, role, status, language, city, city_tier FROM users WHERE firebase_uid = ? AND deleted_at IS NULL',
-  )
-    .bind(fb.uid)
-    .first();
-  if (!row) return c.json({ registered: false, google_name: fb.name ?? null });
-  return c.json({ registered: true, user: row });
-});
+app.route('/', account);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 app.onError((err, c) => {

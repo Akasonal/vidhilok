@@ -38,11 +38,39 @@
 
     <string name="welcome">प्रणाम!</string>
     <string name="welcome_named">प्रणाम, %1$s!</string>
-    <string name="welcome_new_account">अहाँ साइन इन भऽ गेलहुँ। आब अहाँक प्रोफाइल बनाएब।</string>
-    <string name="welcome_registered">अहाँक खाता: %1$s (%2$s)</string>
     <string name="sign_out">साइन आउट</string>
     <string name="loading">कृपया प्रतीक्षा करू…</string>
 
     <string name="error_no_network">इंटरनेट कनेक्शन नहि अछि। कृपया फेर प्रयास करू।</string>
     <string name="error_generic">किछु गड़बड़ भऽ गेल। कृपया फेर प्रयास करू।</string>
+
+    <string name="age_panditji_adult">पंडितजी खाताक लेल उमेर 18 वर्ष वा ओहिसँ बेसी होएबाक चाही।</string>
+    <string name="profile_title">अहाँक प्रोफाइल</string>
+    <string name="profile_name">अहाँक नाम</string>
+    <string name="profile_name_error">कृपया अपन नाम लिखू (कम सँ कम 2 अक्षर)।</string>
+    <string name="profile_city">अहाँक शहर वा जिला</string>
+    <string name="profile_city_choose">शहर चुनू</string>
+    <string name="profile_city_search">खोजू</string>
+    <string name="profile_cities_error">शहरक सूची नहि खुजि सकल। इंटरनेट देखि फेर प्रयास करू।</string>
+    <string name="profile_other_city_note">एखन पूजा बुकिंग बिहार आ दिल्ली एनसीआरमे उपलब्ध अछि। पंचांग आ धार्मिक ग्रंथ सभ ठाम चलैत अछि।</string>
+    <string name="profile_profession">अहाँक पेशा (वैकल्पिक)</string>
+    <string name="profession_job">नोकरी</string>
+    <string name="profession_business">व्यवसाय</string>
+    <string name="profession_farming">खेती</string>
+    <string name="profession_student">विद्यार्थी</string>
+    <string name="profession_homemaker">गृहस्थी</string>
+    <string name="profession_retired">सेवानिवृत्त</string>
+    <string name="profession_other">आन</string>
+    <string name="profile_save">सहेजू आ आगाँ बढ़ू</string>
+    <string name="profile_save_edit">बदलाव सहेजू</string>
+    <string name="city_group_bihar">बिहार</string>
+    <string name="city_group_delhi_ncr">दिल्ली एनसीआर</string>
+    <string name="city_group_other">आन ठाम</string>
+    <string name="retry">फेर प्रयास करू</string>
+    <string name="edit_profile">प्रोफाइल बदलू</string>
+    <string name="home_city">शहर: %1$s</string>
+    <string name="home_role_devotee">भक्त खाता</string>
+    <string name="home_role_panditji">पंडितजी खाता</string>
+    <string name="home_panditji_pending">अहाँक पंडितजी खाता सत्यापनक प्रतीक्षामे अछि: फोटो, आधार आ एकटा छोट ज्ञान-जाँच कॉल। हमर टीम अहाँसँ संपर्क करत।</string>
+    <string name="home_coming_soon">पंचांग, धार्मिक ग्रंथ आ पूजा बुकिंग अगिला अपडेटमे आबि रहल अछि।</string>
 </resources>

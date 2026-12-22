@@ -37,11 +37,39 @@
 
     <string name="welcome">प्रणाम!</string>
     <string name="welcome_named">प्रणाम, %1$s!</string>
-    <string name="welcome_new_account">आप साइन इन हो गए हैं। अब आपकी प्रोफ़ाइल बनाएँगे।</string>
-    <string name="welcome_registered">आपका खाता: %1$s (%2$s)</string>
     <string name="sign_out">साइन आउट</string>
     <string name="loading">कृपया प्रतीक्षा करें…</string>
 
     <string name="error_no_network">इंटरनेट कनेक्शन नहीं है। कृपया फिर से कोशिश करें।</string>
     <string name="error_generic">कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।</string>
+
+    <string name="age_panditji_adult">पंडितजी खाते के लिए उम्र 18 वर्ष या अधिक होनी चाहिए।</string>
+    <string name="profile_title">आपकी प्रोफ़ाइल</string>
+    <string name="profile_name">आपका नाम</string>
+    <string name="profile_name_error">कृपया अपना नाम लिखें (कम से कम 2 अक्षर)।</string>
+    <string name="profile_city">आपका शहर या ज़िला</string>
+    <string name="profile_city_choose">शहर चुनें</string>
+    <string name="profile_city_search">खोजें</string>
+    <string name="profile_cities_error">शहरों की सूची नहीं खुल सकी। इंटरनेट देखकर फिर से कोशिश करें।</string>
+    <string name="profile_other_city_note">अभी पूजा बुकिंग बिहार और दिल्ली एनसीआर में उपलब्ध है। पंचांग और धार्मिक ग्रंथ हर जगह चलते हैं।</string>
+    <string name="profile_profession">आपका पेशा (वैकल्पिक)</string>
+    <string name="profession_job">नौकरी</string>
+    <string name="profession_business">व्यवसाय</string>
+    <string name="profession_farming">खेती</string>
+    <string name="profession_student">विद्यार्थी</string>
+    <string name="profession_homemaker">गृहस्थी</string>
+    <string name="profession_retired">सेवानिवृत्त</string>
+    <string name="profession_other">अन्य</string>
+    <string name="profile_save">सहेजें और आगे बढ़ें</string>
+    <string name="profile_save_edit">बदलाव सहेजें</string>
+    <string name="city_group_bihar">बिहार</string>
+    <string name="city_group_delhi_ncr">दिल्ली एनसीआर</string>
+    <string name="city_group_other">अन्य जगह</string>
+    <string name="retry">फिर से कोशिश करें</string>
+    <string name="edit_profile">प्रोफ़ाइल बदलें</string>
+    <string name="home_city">शहर: %1$s</string>
+    <string name="home_role_devotee">भक्त खाता</string>
+    <string name="home_role_panditji">पंडितजी खाता</string>
+    <string name="home_panditji_pending">आपका पंडितजी खाता सत्यापन की प्रतीक्षा में है: फ़ोटो, आधार और एक छोटी ज्ञान-जाँच कॉल। हमारी टीम आपसे संपर्क करेगी।</string>
+    <string name="home_coming_soon">पंचांग, धार्मिक ग्रंथ और पूजा बुकिंग अगले अपडेट में आ रहे हैं।</string>
 </resources>

@@ -1,38 +1,128 @@
 package com.vidhilok.app.data
 
 import com.vidhilok.core.network.ApiException
+import com.vidhilok.core.network.ConsentDto
+import com.vidhilok.core.network.MeResponse
+import com.vidhilok.core.network.MeUser
+import com.vidhilok.core.network.RegisterRequest
+import com.vidhilok.core.network.UpdateMeRequest
 import com.vidhilok.core.network.VidhilokApi
+import com.vidhilok.feature.onboarding.Account
 import com.vidhilok.feature.onboarding.AccountGateway
 import com.vidhilok.feature.onboarding.AccountStatus
 import com.vidhilok.feature.onboarding.AuthService
+import com.vidhilok.feature.onboarding.City
+import com.vidhilok.feature.onboarding.ConsentChoices
+import com.vidhilok.feature.onboarding.ProfileInput
+import com.vidhilok.feature.onboarding.Role
+import com.vidhilok.feature.onboarding.SaveResult
 import java.io.IOException
 
-/** Asks the Vidhilok server "who am I?" using the Firebase login token. */
+/** Talks to the Vidhilok server about the signed-in person, using the Firebase login token. */
 class ApiAccountGateway(
     private val api: VidhilokApi,
     private val auth: AuthService,
 ) : AccountGateway {
 
-    override suspend fun me(): AccountStatus {
-        val token = auth.idToken() ?: return AccountStatus.Error("not_signed_in")
+    @Volatile private var cachedCities: List<City>? = null
+
+    override suspend fun me(): AccountStatus = try {
+        val me = withToken { api.me(it) }
+        val user = me.user
+        if (me.registered && user != null) AccountStatus.Registered(user.toAccount())
+        else AccountStatus.NotRegistered(me.googleName)
+    } catch (e: ApiException) {
+        AccountStatus.Error(e.code ?: "http_${e.status}")
+    } catch (e: NotSignedIn) {
+        AccountStatus.Error("not_signed_in")
+    } catch (e: IOException) {
+        AccountStatus.NoNetwork
+    }
+
+    override suspend fun cities(): List<City>? {
+        cachedCities?.let { return it }
         return try {
-            val me = try {
-                api.me(token)
-            } catch (e: ApiException) {
-                // Token may have just expired: refresh once and retry.
-                if (e.status != 401) throw e
-                api.me(auth.idToken(forceRefresh = true) ?: throw e)
-            }
-            val user = me.user
-            if (me.registered && user != null) {
-                AccountStatus.Registered(role = user.role, status = user.status)
-            } else {
-                AccountStatus.NotRegistered(me.googleName)
-            }
-        } catch (e: ApiException) {
-            AccountStatus.Error(e.code ?: "http_${e.status}")
+            api.cities().cities
+                .map { City(id = it.id, group = it.group, nameEn = it.name.en, nameHi = it.name.hi) }
+                .also { cachedCities = it }
         } catch (e: IOException) {
-            AccountStatus.NoNetwork
+            null
         }
     }
+
+    override suspend fun register(
+        role: Role,
+        language: String,
+        consent: ConsentChoices,
+        profile: ProfileInput,
+    ): SaveResult = save {
+        val request = RegisterRequest(
+            role = role.name.lowercase(),
+            language = language,
+            name = profile.name,
+            city = profile.cityId,
+            profession = profile.profession,
+            isAdult = consent.isAdult,
+            consent = ConsentDto(
+                reminders = consent.reminders,
+                professionAnalytics = consent.professionAnalytics,
+                appAnalytics = consent.appAnalytics,
+                noticeVersion = consent.noticeVersion,
+                acceptedAt = consent.acceptedAtMillis,
+            ),
+        )
+        try {
+            withToken { api.register(it, request) }
+        } catch (e: ApiException) {
+            // Already registered (e.g. app reinstalled): treat as success and load the account.
+            if (e.code == "already_registered") withToken { api.me(it) } else throw e
+        }
+    }
+
+    override suspend fun update(profile: ProfileInput?, language: String?): SaveResult = save {
+        withToken {
+            api.updateMe(
+                it,
+                UpdateMeRequest(
+                    name = profile?.name,
+                    city = profile?.cityId,
+                    profession = profile?.profession,
+                    language = language,
+                ),
+            )
+        }
+    }
+
+    private suspend fun save(block: suspend () -> MeResponse): SaveResult = try {
+        val user = block().user
+        if (user != null) SaveResult.Saved(user.toAccount()) else SaveResult.Failed("no_user")
+    } catch (e: ApiException) {
+        if (e.status == 400) SaveResult.Rejected(e.code ?: "invalid") else SaveResult.Failed(e.code ?: "http_${e.status}")
+    } catch (e: NotSignedIn) {
+        SaveResult.Failed("not_signed_in")
+    } catch (e: IOException) {
+        SaveResult.NoNetwork
+    }
+
+    /** Runs [call] with the login token; if the token just expired, refreshes it once and retries. */
+    private suspend fun <T> withToken(call: suspend (String) -> T): T {
+        val token = auth.idToken() ?: throw NotSignedIn()
+        return try {
+            call(token)
+        } catch (e: ApiException) {
+            if (e.status != 401) throw e
+            call(auth.idToken(forceRefresh = true) ?: throw NotSignedIn())
+        }
+    }
+
+    private class NotSignedIn : Exception()
+
+    private fun MeUser.toAccount() = Account(
+        role = role,
+        status = status,
+        language = language,
+        name = name,
+        cityId = city,
+        profession = profession,
+    )
 }

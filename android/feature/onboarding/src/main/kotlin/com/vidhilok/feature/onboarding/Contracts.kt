@@ -47,14 +47,46 @@ interface AuthService {
     suspend fun signOut()
 }
 
+/** A Vidhilok account as the server knows it. */
+data class Account(
+    val role: String,
+    val status: String,
+    val language: String,
+    val name: String?,
+    val cityId: String?,
+    val profession: String?,
+)
+
 sealed interface AccountStatus {
-    data class Registered(val role: String, val status: String) : AccountStatus
+    data class Registered(val account: Account) : AccountStatus
     data class NotRegistered(val googleName: String?) : AccountStatus
     data object NoNetwork : AccountStatus
     data class Error(val reason: String) : AccountStatus
 }
 
-/** Asks our server who the signed-in person is. Implemented in :app with :core:network. */
+/** A city from the server's list. [group] is "bihar", "delhi_ncr" or "other". */
+data class City(val id: String, val group: String, val nameEn: String, val nameHi: String)
+
+/** What the person fills in on the profile screen. */
+data class ProfileInput(val name: String, val cityId: String, val profession: String?)
+
+/** Professions offered (analytics only, PRD R-PROF-1). Ids match the server. */
+val Professions = listOf("job", "business", "farming", "student", "homemaker", "retired", "other")
+
+sealed interface SaveResult {
+    data class Saved(val account: Account) : SaveResult
+    data object NoNetwork : SaveResult
+    /** The server refused the input; [code] such as "invalid_name". */
+    data class Rejected(val code: String) : SaveResult
+    data class Failed(val reason: String) : SaveResult
+}
+
+/** Talks to our server about the signed-in person. Implemented in :app with :core:network. */
 interface AccountGateway {
     suspend fun me(): AccountStatus
+    /** null if the list could not be loaded. */
+    suspend fun cities(): List<City>?
+    suspend fun register(role: Role, language: String, consent: ConsentChoices, profile: ProfileInput): SaveResult
+    /** Changes only what is given: a profile, a language, or both. */
+    suspend fun update(profile: ProfileInput? = null, language: String? = null): SaveResult
 }

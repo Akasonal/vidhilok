@@ -5,8 +5,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -19,8 +22,11 @@ data class MeUser(
     val role: String,
     val status: String,
     val language: String,
+    val name: String? = null,
     val city: String? = null,
     @SerialName("city_tier") val cityTier: String? = null,
+    val profession: String? = null,
+    @SerialName("is_minor") val isMinor: Int = 0,
 )
 
 @Serializable
@@ -28,6 +34,44 @@ data class MeResponse(
     val registered: Boolean,
     val user: MeUser? = null,
     @SerialName("google_name") val googleName: String? = null,
+)
+
+@Serializable
+data class CityName(val en: String, val hi: String)
+
+@Serializable
+data class CityDto(val id: String, val group: String, val name: CityName)
+
+@Serializable
+data class CitiesResponse(val cities: List<CityDto>)
+
+@Serializable
+data class ConsentDto(
+    val reminders: Boolean,
+    @SerialName("profession_analytics") val professionAnalytics: Boolean,
+    @SerialName("app_analytics") val appAnalytics: Boolean,
+    @SerialName("notice_version") val noticeVersion: String,
+    @SerialName("accepted_at") val acceptedAt: Long,
+)
+
+@Serializable
+data class RegisterRequest(
+    val role: String,
+    val language: String,
+    val name: String,
+    val city: String,
+    val profession: String? = null,
+    @SerialName("is_adult") val isAdult: Boolean,
+    val consent: ConsentDto,
+)
+
+/** Only the fields that are set (non-null) are sent and changed. */
+@Serializable
+data class UpdateMeRequest(
+    val name: String? = null,
+    val city: String? = null,
+    val language: String? = null,
+    val profession: String? = null,
 )
 
 @Serializable
@@ -41,23 +85,38 @@ class VidhilokApi(
     private val baseUrl: String,
     private val client: OkHttpClient = defaultClient(),
 ) {
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
+    private val jsonType = "application/json; charset=utf-8".toMediaType()
 
-    suspend fun me(idToken: String): MeResponse = get("/v1/me", idToken)
+    suspend fun me(idToken: String): MeResponse = call("GET", "/v1/me", idToken)
 
-    private suspend inline fun <reified T> get(path: String, idToken: String?): T = withContext(Dispatchers.IO) {
+    suspend fun cities(): CitiesResponse = call("GET", "/v1/cities", null)
+
+    suspend fun register(idToken: String, request: RegisterRequest): MeResponse =
+        call("POST", "/v1/register", idToken, json.encodeToString(RegisterRequest.serializer(), request).toRequestBody(jsonType))
+
+    suspend fun updateMe(idToken: String, request: UpdateMeRequest): MeResponse =
+        call("PATCH", "/v1/me", idToken, json.encodeToString(UpdateMeRequest.serializer(), request).toRequestBody(jsonType))
+
+    private suspend inline fun <reified T> call(
+        method: String,
+        path: String,
+        idToken: String?,
+        body: RequestBody? = null,
+    ): T = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(baseUrl.trimEnd('/') + path)
+            .method(method, body)
             .apply { if (idToken != null) header("Authorization", "Bearer $idToken") }
             .header("Accept", "application/json")
             .build()
         client.newCall(request).execute().use { response ->
-            val body = response.body.string()
+            val text = response.body.string()
             if (!response.isSuccessful) {
-                val code = runCatching { json.decodeFromString<ErrorBody>(body).error }.getOrNull()
+                val code = runCatching { json.decodeFromString<ErrorBody>(text).error }.getOrNull()
                 throw ApiException(response.code, code)
             }
-            json.decodeFromString<T>(body)
+            json.decodeFromString<T>(text)
         }
     }
 
