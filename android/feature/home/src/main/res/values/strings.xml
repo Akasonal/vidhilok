@@ -23,8 +23,8 @@
     <string name="badge_soon">Soon</string>
     <string name="opening_soon_message">This opens in a coming update.</string>
     <string name="not_in_city_short">Puja bookings are in Bihar and Delhi NCR for now.</string>
-    <string name="coming_title">Panchang, festivals and sacred texts</string>
-    <string name="coming_body">Being prepared with care. They will appear here.</string>
+    <string name="coming_title">Panchang and festivals</string>
+    <string name="coming_body">Being prepared with care, matched to the Vishwavidyalaya Panchang. They will appear here.</string>
     <string name="panchang_soon">Tithi, sunrise, sunset and festivals for your city are being prepared.</string>
     <string name="library_soon">Sacred texts, katha and mantras are being prepared, with meaning in your language.</string>
     <string name="see_pujas">See pujas and prices</string>
@@ -79,6 +79,12 @@
     <string name="cancel_large">until 3 days before</string>
     <string name="request_soon">Booking opens soon</string>
     <string name="request_soon_note">You will be able to send a request here in a coming update.</string>
+    <string name="library_intro">Sacred texts in the original, to read anywhere, even offline.</string>
+    <string name="verse_count">%1$d verses</string>
+    <string name="reader_text">Text</string>
+    <string name="reader_about">About</string>
+    <string name="text_not_checked">This text is yet to be checked by a Panditji. If you find a mistake, please tell us.</string>
+    <string name="section_read">Read</string>
     <string-array name="weekday_names">
         <item>Monday</item>
         <item>Tuesday</item>

@@ -28,7 +28,9 @@ import com.vidhilok.app.AppContainer
 import com.vidhilok.app.BuildConfig
 import com.vidhilok.feature.home.HomeError
 import com.vidhilok.feature.home.HomeLoading
+import com.vidhilok.feature.home.BookScreen
 import com.vidhilok.feature.home.HomeUser
+import com.vidhilok.feature.home.LibraryViewModel
 import com.vidhilok.feature.home.MainScreen
 import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
@@ -60,6 +62,8 @@ private object Routes {
     const val PUJAS = "pujas"
     const val PUJA = "puja/{id}"
     fun puja(id: String) = "puja/$id"
+    const val BOOK = "book/{id}"
+    fun book(id: String) = "book/$id"
 }
 
 /** Current per-app language tag ("mai", "hi", "en"), or null if never chosen. */
@@ -125,6 +129,9 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
     val servicesVm: ServicesViewModel = viewModel(
         factory = viewModelFactory { initializer { ServicesViewModel(container.servicesGateway) } },
     )
+    val libraryVm: LibraryViewModel = viewModel(
+        factory = viewModelFactory { initializer { LibraryViewModel(container.libraryGateway) } },
+    )
     // Decide the first screen once; later steps navigate explicitly.
     val start = remember { startRoute(prefs, vm.isSignedIn) }
     val latestPrefs by vm.prefs.collectAsStateWithLifecycle()
@@ -174,6 +181,9 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
             when (val account = ready?.account) {
                 null, is AccountStatus.NotRegistered -> HomeLoading()
                 is AccountStatus.Registered -> MainScreen(
+                    library = libraryVm.books.collectAsStateWithLifecycle().value,
+                    onLoadLibrary = { libraryVm.loadBooks() },
+                    onOpenBook = { nav.next(Routes.book(it)) },
                     user = account.account.toHomeUser(cities),
                     onOpenPujas = { nav.next(Routes.PUJAS) },
                     onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
@@ -211,6 +221,12 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel, prefs: 
                 cityName = cityName(cities, account?.cityId),
                 onBack = { nav.popBackStack() },
             )
+        }
+        composable(Routes.BOOK) { entry ->
+            val id = entry.arguments?.getString("id").orEmpty()
+            val book by libraryVm.book.collectAsStateWithLifecycle()
+            LaunchedEffect(id) { libraryVm.openBook(id) }
+            BookScreen(state = book, onRetry = { libraryVm.openBook(id) }, onBack = { nav.popBackStack() })
         }
         composable(Routes.LANGUAGE_CHANGE) {
             LanguageScreen(currentTag = currentLanguageTag()) { tag ->

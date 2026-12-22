@@ -80,6 +80,9 @@ fun MainScreen(
     onChangeLanguage: () -> Unit,
     onSignOut: () -> Unit,
     appVersion: String,
+    library: Load<List<BookSummary>>,
+    onLoadLibrary: () -> Unit,
+    onOpenBook: (String) -> Unit,
     initialTab: MainTab = MainTab.HOME,
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
@@ -91,10 +94,10 @@ fun MainScreen(
     Column(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                MainTab.HOME -> HomeTab(user, onOpenPujas, showSoon)
+                MainTab.HOME -> HomeTab(user, onOpenPujas, showSoon, library, onLoadLibrary, onOpenBook)
                 MainTab.PANCHANG -> ComingSoonTab(Tattva.AKASH, R.string.tab_panchang, R.string.panchang_soon, onOpenPujas.takeIf { !user.isPanditji })
                 MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
-                MainTab.LIBRARY -> ComingSoonTab(Tattva.AKASH, R.string.tab_library, R.string.library_soon, onOpenPujas.takeIf { !user.isPanditji })
+                MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, onOpenBook)
                 MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(12.dp))
@@ -142,7 +145,16 @@ private fun BottomBar(selected: MainTab, onSelect: (MainTab) -> Unit) {
 // ───────────────────────── Home tab ─────────────────────────
 
 @Composable
-private fun HomeTab(user: HomeUser, onOpenPujas: () -> Unit, showSoon: () -> Unit) {
+private fun HomeTab(
+    user: HomeUser,
+    onOpenPujas: () -> Unit,
+    showSoon: () -> Unit,
+    library: Load<List<BookSummary>>,
+    onLoadLibrary: () -> Unit,
+    onOpenBook: (String) -> Unit,
+) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
+    val language = appLanguage()
     val bookable = user.cityTier != null && user.cityTier != "other"
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -217,6 +229,27 @@ private fun HomeTab(user: HomeUser, onOpenPujas: () -> Unit, showSoon: () -> Uni
                     color = Vidhilok.palette.muted,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
+            }
+        }
+
+        val books = (library as? Load.Ready)?.value.orEmpty()
+        if (books.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.section_read), Modifier.padding(horizontal = 20.dp)) }
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(books.size) { i ->
+                        val b = books[i]
+                        ServiceTile(
+                            title = b.title.pick(language),
+                            line = stringResource(R.string.verse_count, b.verseCount),
+                            tattva = Tattva.AKASH,
+                            onClick = { onOpenBook(b.id) },
+                        )
+                    }
+                }
             }
         }
 

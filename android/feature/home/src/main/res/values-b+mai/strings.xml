@@ -23,8 +23,8 @@
     <string name="badge_soon">जल्दी</string>
     <string name="opening_soon_message">ई अगिला अपडेटमे खुजत।</string>
     <string name="not_in_city_short">पूजा बुकिंग एखन बिहार आ दिल्ली NCR मे अछि।</string>
-    <string name="coming_title">पंचांग, पाबनि-तिहार आ धर्मग्रंथ</string>
-    <string name="coming_body">सावधानीसँ तैयार भऽ रहल अछि। जल्दी एतहि देखाएत।</string>
+    <string name="coming_title">पंचांग आ पाबनि-तिहार</string>
+    <string name="coming_body">सावधानीसँ तैयार भऽ रहल अछि, विश्वविद्यालय पंचांगसँ मिलाकऽ। जल्दी एतहि देखाएत।</string>
     <string name="panchang_soon">अहाँक शहरक लेल तिथि, सूर्योदय, सूर्यास्त आ पाबनि-तिहार तैयार भऽ रहल अछि।</string>
     <string name="library_soon">धर्मग्रंथ, कथा आ मंत्र अहाँक भाषामे अर्थक संग तैयार भऽ रहल अछि।</string>
     <string name="see_pujas">पूजा आ दाम देखू</string>
@@ -79,6 +79,12 @@
     <string name="cancel_large">3 दिन पहिने धरि</string>
     <string name="request_soon">बुकिंग जल्दी खुजत</string>
     <string name="request_soon_note">अगिला अपडेटमे अहाँ एतहिसँ अनुरोध पठा सकब।</string>
+    <string name="library_intro">मूल पाठमे धर्मग्रंथ — कतहु पढ़ू, बिना इंटरनेटो।</string>
+    <string name="verse_count">%1$d छंद</string>
+    <string name="reader_text">पाठ</string>
+    <string name="reader_about">परिचय</string>
+    <string name="text_not_checked">एहि पाठक पंडितजी द्वारा जाँच एखन बाँकी अछि। कोनो भूल देखी तँ हमरा सभकेँ कहू।</string>
+    <string name="section_read">पढ़ू</string>
     <string-array name="weekday_names">
         <item>सोमदिन</item>
         <item>मंगलदिन</item>

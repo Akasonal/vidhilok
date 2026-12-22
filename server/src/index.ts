@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { type FirebaseUser } from './auth';
 import { account } from './account';
+import { library } from './library';
 
 type Bindings = {
   DB_CORE: D1Database;
@@ -57,6 +58,7 @@ app.get('/v1/services', async (c) => {
 });
 
 app.route('/', account);
+app.route('/', library);
 
 app.notFound((c) => c.json({ error: 'not_found' }, 404));
 app.onError((err, c) => {

@@ -92,6 +92,39 @@ data class ServiceDto(
 data class ServicesResponse(val tier: String, val services: List<ServiceDto>)
 
 @Serializable
+data class LangText(val mai: String? = null, val hi: String? = null, val en: String? = null)
+
+@Serializable
+data class BookSummaryDto(
+    val id: String,
+    val title: LangText,
+    val verses: Int,
+    @SerialName("updated_at") val updatedAt: Long,
+)
+
+@Serializable
+data class BooksResponse(val books: List<BookSummaryDto>)
+
+@Serializable
+data class VerseDto(val id: String, val n: Int, val kind: String, val original: String)
+
+@Serializable
+data class ChapterDto(val id: String, val n: Int, val title: LangText, val verses: List<VerseDto>)
+
+@Serializable
+data class BookDto(
+    val id: String,
+    val title: LangText,
+    val about: LangText? = null,
+    val source: String,
+    @SerialName("checked_by") val checkedBy: String? = null,
+    @SerialName("updated_at") val updatedAt: Long,
+)
+
+@Serializable
+data class BookResponse(val book: BookDto, val chapters: List<ChapterDto>)
+
+@Serializable
 private data class ErrorBody(val error: String? = null)
 
 /**
@@ -111,6 +144,14 @@ class VidhilokApi(
 
     /** Price list for a city tier ("patna", "bihar_other", "delhi_ncr"). Public. */
     suspend fun services(tier: String): ServicesResponse = call("GET", "/v1/services?tier=$tier", null)
+
+    /** Published books (public). */
+    suspend fun books(): BooksResponse = call("GET", "/v1/books", null)
+
+    /** One whole book as JSON text, so the app can keep a copy for offline reading. */
+    suspend fun bookJson(id: String): String = callText("GET", "/v1/books/$id")
+
+    fun parseBook(text: String): BookResponse = json.decodeFromString(BookResponse.serializer(), text)
 
     suspend fun register(idToken: String, request: RegisterRequest): MeResponse =
         call("POST", "/v1/register", idToken, json.encodeToString(RegisterRequest.serializer(), request).toRequestBody(jsonType))
@@ -137,6 +178,19 @@ class VidhilokApi(
                 throw ApiException(response.code, code)
             }
             json.decodeFromString<T>(text)
+        }
+    }
+
+    private suspend fun callText(method: String, path: String): String = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url(baseUrl.trimEnd('/') + path).method(method, null)
+            .header("Accept", "application/json").build()
+        client.newCall(request).execute().use { response ->
+            val text = response.body.string()
+            if (!response.isSuccessful) {
+                val code = runCatching { json.decodeFromString<ErrorBody>(text).error }.getOrNull()
+                throw ApiException(response.code, code)
+            }
+            text
         }
     }
 

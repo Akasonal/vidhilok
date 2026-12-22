@@ -9,7 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vidhilok.core.designsystem.VidhilokTheme
+import com.vidhilok.feature.home.BookScreen
 import com.vidhilok.feature.home.HomeUser
+import com.vidhilok.feature.home.LibraryViewModel
 import com.vidhilok.feature.home.MainScreen
 import com.vidhilok.feature.home.MainTab
 import com.vidhilok.feature.home.PujaDetailScreen
@@ -27,7 +29,7 @@ import com.vidhilok.feature.onboarding.SplashContent
  * without signing in. Prices come from the live public price list.
  *
  *   adb shell am start -n com.vidhilok.app/.DesignPreviewActivity --es screen home
- *   screens: home, panchang, bookings, profile, pujas, puja, opening:<seconds>, language, role, consent
+ *   screens: home, panchang, bookings, library, profile, pujas, puja, book:<id>, opening:<seconds>, language, role, consent
  */
 class DesignPreviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +37,7 @@ class DesignPreviewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val screen = intent.getStringExtra("screen") ?: "home"
         val vm = ServicesViewModel(appContainer.servicesGateway)
+        val lib = LibraryViewModel(appContainer.libraryGateway)
         val user = HomeUser(name = "Akhil", isPanditji = false, pendingVerification = false, cityName = "Patna", cityTier = "patna")
         setContent {
             VidhilokTheme {
@@ -43,6 +46,11 @@ class DesignPreviewActivity : AppCompatActivity() {
                     screen == "language" -> LanguageScreen(currentTag = "mai") {}
                     screen == "role" -> RoleScreen(initial = Role.DEVOTEE) {}
                     screen == "consent" -> ConsentScreen(role = Role.DEVOTEE) {}
+                    screen.startsWith("book") -> {
+                        val book by lib.book.collectAsStateWithLifecycle()
+                        LaunchedEffect(Unit) { lib.openBook(screen.substringAfter(":", "hanuman-chalisa")) }
+                        BookScreen(book, onRetry = {}, onBack = {})
+                    }
                     screen == "pujas" || screen == "puja" -> {
                         val state by vm.state.collectAsStateWithLifecycle()
                         LaunchedEffect(Unit) { vm.load("patna") }
@@ -54,7 +62,12 @@ class DesignPreviewActivity : AppCompatActivity() {
                     }
                     else -> {
                         val tab = remember { MainTab.entries.firstOrNull { it.name.equals(screen, true) } ?: MainTab.HOME }
-                        MainScreen(user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = BuildConfig.VERSION_NAME, initialTab = tab)
+                        val books by lib.books.collectAsStateWithLifecycle()
+                        MainScreen(
+                            user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {},
+                            appVersion = BuildConfig.VERSION_NAME, library = books, onLoadLibrary = { lib.loadBooks() },
+                            onOpenBook = {}, initialTab = tab,
+                        )
                     }
                 }
             }
