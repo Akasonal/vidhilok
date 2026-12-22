@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Granth Sangrah design concepts v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --akash:#232B47; --agni:#9E3B24; --prithvi:#7E5734; --jal:#23616A; --gold:#B48A36; --gold-l:#D9BF7E;
+    --ivory:#F8F3EA; --paper:#FFFCF6; --ink:#231C18; --muted:#6B5E55; --line:#E6DAC6;
+    --sky:#2B6A97; --sky-t:#EAF3FA; --sky-l:#CFE3F2; --saffron:#E58A3C; --peach:#FDEBD8;
+    --kusum:#B8322A; --haldi:#E0A526; --patta:#3E7D4F; --neel:#27408B; --kajal:#1E1A17; --khari:#FBF4E4;
+    --serif:'Tiro Devanagari Hindi',serif; --body:'Mukta',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--body);color:var(--ink);background:#ECE6DA}
+  .wrap{max-width:1460px;margin:auto;padding:0 40px 70px}
+  header.top{background:linear-gradient(180deg,#FDEBD8 0%,#FFF6EC 45%,#E4F0FA 100%);padding:38px 0 28px;border-bottom:1px solid var(--line)}
+  header.top h1{font-family:var(--serif);font-weight:400;font-size:38px;margin:0;color:var(--akash)}
+  header.top p{font-size:17px;max-width:1000px;margin:8px 0 0;color:#3D4A5C}
+  h2{font-family:var(--serif);font-weight:400;font-size:29px;color:var(--agni);margin:48px 0 4px}
+  .lead{color:var(--muted);font-size:16.5px;max-width:1020px;margin:0 0 18px}
+  .tag{font:13px var(--body);background:var(--gold-l);color:#4E3A10;padding:2px 10px;border-radius:99px;vertical-align:middle;margin-left:8px}
+  .chg{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 20px;max-width:1100px;font-size:15px}
+  .chg li{margin:5px 0}
+  .row{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-start}
+  .pw{text-align:center}
+  .pw>h3{font-family:var(--serif);font-weight:400;font-size:21px;margin:12px 0 2px}
+  .pw>p{margin:0 auto;color:var(--muted);font-size:14.5px;max-width:340px}
+  .pw ul{text-align:left;max-width:340px;margin:8px auto 0;padding-left:18px;color:#4A403A;font-size:14px}
+  .phone{width:340px;height:700px;border-radius:46px;background:#141110;padding:10px;box-shadow:0 22px 50px rgba(30,30,60,.25)}
+  .scr{width:100%;height:100%;border-radius:37px;overflow:hidden;position:relative;text-align:left;background:var(--ivory);display:flex;flex-direction:column}
+  .scr *{-webkit-tap-highlight-color:transparent}
+  .scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+  .status{height:28px;flex:none;font-size:12px;display:flex;justify-content:space-between;padding:8px 24px 0;opacity:.75}
+  button{font-family:var(--body);cursor:pointer}
+  .reset{margin-top:10px;font:14px var(--body);border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 16px}
+  .toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:rgba(35,43,71,.92);color:#F2EBDD;padding:8px 16px;border-radius:99px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .navb{height:60px;flex:none;display:flex;border-top:1px solid var(--line);background:rgba(255,252,246,.96)}
+  .navb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;color:var(--muted);gap:2px}
+  .navb div.on{color:var(--saffron);font-weight:600}
+  .navb span{font-size:17px;line-height:1}
+  .back{width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.06);font-size:19px;color:inherit;flex:none}
+  .langs{display:flex;background:rgba(0,0,0,.06);border-radius:99px;padding:2px}
+  .langs button{border:0;background:none;border-radius:99px;padding:3px 9px;font-size:12px;color:var(--muted)}
+  .langs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+
+  /* ---------- name demo ---------- */
+  .names{display:flex;gap:18px;flex-wrap:wrap}
+  .nm{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 22px;min-width:230px}
+  .nm small{color:var(--muted);font-size:13px}
+  .nm b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;color:var(--akash);margin-top:2px}
+  .nm i{font-style:normal;font-size:13.5px;color:#4A403A}
+
+  /* ---------- covers ---------- */
+  .cover{position:relative;border-radius:14px;color:#fff;overflow:hidden;flex:none}
+  .cover::before{content:"";position:absolute;inset:5px;border-radius:10px;border:1px dashed rgba(255,255,255,.45)}
+  .cover::after{content:"";position:absolute;left:0;right:0;top:9px;height:8px;background:radial-gradient(circle,rgba(255,255,255,.7) 1.5px,transparent 2px) 0 50%/10px 8px repeat-x;opacity:.7}
+  .cover .g{position:absolute;right:8px;bottom:2px;font-family:var(--serif);font-size:38px;opacity:.5;line-height:1.2}
+
+  /* ---------- HOME B1: आज ---------- */
+  .h1x{background:linear-gradient(180deg,#FDEBD8 0%,#FFF6EC 38%,var(--ivory) 100%)}
+  .hhead{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 0}
+  .hhead h5{font-family:var(--serif);font-weight:400;font-size:27px;margin:0;color:var(--akash)}
+  .greet{padding:0 18px;font-size:13px;color:#7A5A3A}
+  .now{margin:12px 16px 0;border-radius:22px;padding:14px 14px 14px 16px;background:linear-gradient(135deg,#FFFFFF 0%,#FFF1E0 100%);box-shadow:0 10px 26px rgba(229,138,60,.18);display:flex;gap:12px;align-items:center;cursor:pointer;border:1px solid #F6D9B8}
+  .now .txt{flex:1;min-width:0}
+  .now small{font-size:12px;color:var(--saffron);font-weight:700;letter-spacing:.03em}
+  .now .vv{font-family:var(--serif);font-size:16.5px;line-height:1.55;color:#2A4365;margin-top:2px}
+  .now .mini{display:flex;gap:3px;margin-top:7px}
+  .now .mini i{width:7px;height:7px;border-radius:50%;background:#F1D7BD}
+  .now .mini i.d{background:var(--saffron)}
+  .playbig{width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(180deg,#F3A55A,#E07A2E);color:#fff;font-size:22px;box-shadow:0 6px 16px rgba(224,122,46,.4);flex:none;position:relative}
+  .playbig::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(229,138,60,.35);animation:pulse 2s infinite}
+  @keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
+  .sech{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px 8px}
+  .sech b{font-family:var(--serif);font-weight:400;font-size:19px}
+  .sech a{font-size:13px;color:var(--sky);cursor:pointer}
+  .hs{display:flex;gap:10px;overflow-x:auto;padding:0 16px 2px;scrollbar-width:none}
+  .hs::-webkit-scrollbar{display:none}
+  .tcard{flex:none;width:150px;border-radius:18px;padding:12px;cursor:pointer;position:relative;overflow:hidden}
+  .tcard b{display:block;font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.3}
+  .tcard small{font-size:12px;opacity:.85}
+  .tcard .go{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink)}
+  .mstrip{margin:14px 0 0;padding:12px 0 14px;background:var(--khari);position:relative}
+  .mstrip::before,.mstrip::after{content:"";position:absolute;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,var(--kusum) 0 8px,var(--haldi) 8px 16px,var(--patta) 16px 24px,var(--neel) 24px 32px)}
+  .mstrip::before{top:0}.mstrip::after{bottom:0}
+  .mstrip .sech{padding-top:6px}
+  .mstrip .sech b{color:var(--kusum)}
+  .mcard{flex:none;width:200px;height:132px;border-radius:16px;position:relative;overflow:hidden;cursor:pointer;color:#fff}
+  .mcard .art{position:absolute;right:-8px;bottom:-6px;opacity:.95}
+  .mcard b{position:absolute;left:12px;top:10px;font-family:var(--serif);font-weight:400;font-size:19px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .mcard small{position:absolute;left:12px;top:40px;font-size:11.5px;background:rgba(255,255,255,.9);color:var(--kajal);border-radius:99px;padding:1px 8px}
+  .mcard .pl{position:absolute;left:12px;bottom:12px;background:#fff;color:var(--kajal);border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600}
+  .srch{margin:14px 16px 0;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 14px;color:var(--muted);font-size:13.5px}
+  .srch span{flex:1}
+  .srch button{width:34px;height:34px;border-radius:50%;border:0;background:var(--peach);font-size:15px}
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 8px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cats button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;font-size:13.5px}
+  .cats button.on{background:var(--akash);color:#fff;border-color:var(--akash)}
+  .bk{display:flex;gap:12px;align-items:center;margin:0 16px 10px;background:#fff;border-radius:18px;padding:9px;box-shadow:0 2px 8px rgba(60,40,20,.06);cursor:pointer}
+  .bk b{display:block;font-family:var(--serif);font-weight:400;font-size:17px}
+  .bk small{font-size:12px;color:var(--muted)}
+  .bk .pp{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--peach);color:var(--saffron);font-size:13px;flex:none}
+  .bk .ring{margin-left:auto;flex:none}
+
+  /* ---------- HOME B2: मंच (deck) ---------- */
+  .h2x{background:linear-gradient(180deg,#E4F0FA 0%,#F4F8FB 40%,var(--ivory) 100%)}
+  .deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 45px 6px;scrollbar-width:none}
+  .deck::-webkit-scrollbar{display:none}
+  .dcard{flex:none;width:230px;scroll-snap-align:center;border-radius:26px;background:#fff;box-shadow:0 14px 30px rgba(35,43,71,.14);overflow:hidden;cursor:pointer;transition:transform .25s}
+  .dcard .cv{height:230px;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff}
+  .dcard .cv .g{position:absolute;right:16px;top:12px;font-family:var(--serif);font-size:84px;opacity:.28;line-height:1}
+  .dcard .cv b{position:relative;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.2}
+  .dcard .cv .why{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.92);color:var(--ink);font-size:11.5px;border-radius:99px;padding:2px 9px}
+  .dcard .ft{display:flex;align-items:center;gap:10px;padding:12px 14px}
+  .dcard .ft small{flex:1;font-size:12.5px;color:var(--muted)}
+  .dcard .ft button{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(180deg,#F3A55A,#E07A2E);color:#fff;font-size:17px}
+  .ddots{display:flex;justify-content:center;gap:6px;padding:6px 0 0}
+  .ddots i{width:6px;height:6px;border-radius:99px;background:#C9D6E2;transition:.2s}
+  .ddots i.on{width:18px;background:var(--sky)}
+
+  /* ---------- PAATH (auto-flow) ---------- */
+  .paath{color:var(--rd);background:var(--bg);transition:background .6s}
+  .paath.t-dawn{--bg:linear-gradient(180deg,#FFF4E6 0%,#FCE6D0 38%,#E2EFFA 100%);--rd:#24405F;--cur:#C9561B;--curbg:#FFE2BF;--up:#A3B3C5;--mtx:#2B5F86;--mcard:rgba(255,255,255,.72);--pill:rgba(255,255,255,.75);--pilltx:#3C4F66;--bead:#EBD7C3;--beadon:#E58A3C;--sec:#C0692E}
+  .paath.t-dusk{--bg:linear-gradient(180deg,#FDE3C9 0%,#F4BFA2 42%,#BDA6CB 100%);--rd:#4A2342;--cur:#A8321A;--curbg:#FFE7CF;--up:#9C7B93;--mtx:#5A2E55;--mcard:rgba(255,255,255,.6);--pill:rgba(255,255,255,.6);--pilltx:#4A2342;--bead:rgba(255,255,255,.55);--beadon:#B8442A;--sec:#8E3A2A}
+  .paath.t-night{--bg:radial-gradient(ellipse at 50% 115%,#6B4A3A 0%,#3A3352 38%,#232B47 70%,#1A2038 100%);--rd:#FFF1D8;--cur:#FFD08A;--curbg:rgba(242,180,92,.18);--up:#7D82A3;--mtx:#CFE3F2;--mcard:rgba(255,255,255,.07);--pill:rgba(255,255,255,.1);--pilltx:#E8DCC6;--bead:rgba(255,255,255,.16);--beadon:#F2B45C;--sec:#F2B45C}
+  .pbar{display:flex;align-items:center;gap:10px;padding:4px 14px 6px;flex:none}
+  .pbar .tt{flex:1;font-family:var(--serif);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .paath .back{background:var(--pill);color:var(--pilltx)}
+  .pill{border:0;background:var(--pill);color:var(--pilltx);border-radius:99px;padding:6px 12px;font-size:12.5px;white-space:nowrap}
+  .beads{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 18px 4px;flex:none;position:relative}
+  .beads::before{content:"";position:absolute;left:22px;right:22px;top:50%;height:1px;background:var(--bead)}
+  .beads i{position:relative;width:9px;height:9px;border-radius:50%;background:var(--bead);transition:.3s}
+  .beads i.d{background:var(--beadon)}
+  .beads i.c{width:14px;height:14px;background:var(--beadon);box-shadow:0 0 0 4px rgba(229,138,60,.22)}
+  .pround{text-align:center;font-size:12px;opacity:.75;flex:none}
+  .pstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;text-align:center;cursor:pointer;position:relative}
+  .psec{font-size:12.5px;letter-spacing:.08em;color:var(--sec);font-weight:600;margin-bottom:6px}
+  .pverse{font-family:var(--serif);font-size:24px;line-height:1.85;transition:opacity .4s}
+  .w{transition:color .3s,background .3s;border-radius:7px;padding:0 2px}
+  .w.up{color:var(--up)} .w.rd{color:var(--rd)} .w.cur{color:var(--cur);background:var(--curbg)}
+  .pmean{margin-top:16px;background:var(--mcard);border-radius:16px;padding:12px 14px;font-size:15.5px;line-height:1.62;color:var(--mtx);opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s;max-width:290px}
+  .pmean.show{opacity:1;transform:none}
+  .pmean::before{content:"अर्थ";display:block;font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.7;margin-bottom:2px}
+  .paused{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:12px;background:var(--pill);color:var(--pilltx);padding:3px 10px;border-radius:99px;opacity:0;transition:.3s}
+  .paused.show{opacity:1}
+  .pchips{display:flex;gap:8px;justify-content:center;padding:0 14px 10px;flex:none;flex-wrap:wrap}
+  .pctl{display:flex;align-items:center;justify-content:center;gap:26px;padding:2px 0 22px;flex:none}
+  .pctl .sm{width:46px;height:46px;border-radius:50%;border:0;background:var(--pill);color:var(--pilltx);font-size:20px}
+  .pctl .play{width:74px;height:74px;border-radius:50%;border:0;background:linear-gradient(180deg,#F3A55A,#E07A2E);color:#fff;font-size:26px;box-shadow:0 8px 22px rgba(224,122,46,.38)}
+  .pdone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .5s;z-index:4;padding:24px}
+  .pdone.show{opacity:1;pointer-events:auto}
+  .pdone b{font-family:var(--serif);font-weight:400;font-size:28px}
+  .pdone p{margin:6px 0 16px;font-size:14.5px;opacity:.85}
+  .pdone .row2{display:flex;gap:10px}
+  .pdone button{border:0;border-radius:99px;padding:10px 18px;font-size:14px}
+  .diya{width:86px;margin-bottom:8px}
+  .flame{transform-origin:40px 38px;animation:flick 1.6s ease-in-out infinite}
+  @keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07,1.12) rotate(2deg)}}
+
+  /* ---------- MITHILA ---------- */
+  .mh{background:var(--khari)}
+  .mtop{padding:4px 18px 4px;display:flex;align-items:center;gap:10px}
+  .mtop h5{font-family:var(--serif);font-weight:400;font-size:26px;margin:0;color:var(--kusum);flex:1}
+  .msub{padding:0 18px;font-size:13px;color:#6A5440}
+  .wheel{width:300px;height:300px;margin:8px auto 0;position:relative}
+  .wheel svg{width:100%;height:100%}
+  .wheel .rot{transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform-origin:150px 150px}
+  .wheel .ctr{position:absolute;left:50%;top:50%;width:132px;height:132px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:3px double var(--kusum);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px}
+  .wheel .ctr small{font-size:11px;color:#8A6E50}
+  .wheel .ctr b{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--kusum);line-height:1.2;margin:2px 0}
+  .wheel .ctr span{font-size:12px;color:var(--kajal);font-weight:600}
+  .wheel .ptr{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:14px solid var(--kusum)}
+  .mlist{padding:4px 16px 16px}
+  .mlist h6{font-family:var(--serif);font-weight:400;font-size:18px;margin:6px 2px 8px;color:var(--kajal)}
+  .fest{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px;margin-bottom:9px;border:1px solid #EAD9B8;cursor:pointer}
+  .fest .ic{width:52px;height:52px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;border:2px solid rgba(0,0,0,.08)}
+  .fest b{display:block;font-family:var(--serif);font-weight:400;font-size:17px}
+  .fest small{font-size:12px;color:#6A5440}
+  .fest .st{margin-left:auto;font-size:11.5px;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .fest .st.ok{background:var(--kusum);color:#fff}
+  .fest .st.no{background:#F1E6D0;color:#8A6E50}
+
+  .story{background:var(--sbg);transition:background .5s;color:var(--kajal)}
+  .sbars{display:flex;gap:4px;padding:6px 14px 6px;flex:none}
+  .sbars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.45);overflow:hidden;position:relative}
+  .sbars i b{position:absolute;inset:0;width:0;background:#fff}
+  .sbars i.d b{width:100%}
+  .stop{display:flex;align-items:center;gap:10px;padding:2px 14px 6px;flex:none;color:#fff}
+  .stop .tt{flex:1;font-family:var(--serif);font-size:18px}
+  .stop .back{background:rgba(255,255,255,.25);color:#fff}
+  .sframe{flex:1;margin:4px 14px 10px;background:var(--khari);border-radius:22px;position:relative;display:flex;flex-direction:column;align-items:center;padding:14px 18px 16px;overflow:hidden}
+  .sframe::before{content:"";position:absolute;inset:8px;border:2px solid var(--kajal);border-radius:16px;pointer-events:none;opacity:.8}
+  .sframe::after{content:"";position:absolute;inset:13px;border:1px solid var(--kajal);border-radius:12px;pointer-events:none;opacity:.5}
+  .sart{height:220px;display:flex;align-items:center;justify-content:center;margin-top:8px}
+  .stext{font-size:17px;line-height:1.75;text-align:center;margin-top:6px;transition:opacity .4s;color:#2B2119}
+  .sgeet{font-family:var(--serif);font-size:21px;line-height:1.9;text-align:center;color:#5B1F14;margin-top:4px}
+  .sgeet .lbl{display:inline-block;font:700 11.5px var(--body);letter-spacing:.08em;background:var(--haldi);color:#fff;border-radius:99px;padding:2px 10px;margin-bottom:4px}
+  .zones{position:absolute;inset:0;display:flex;z-index:2}
+  .zones div{flex:1}
+  .sctl{display:flex;gap:10px;padding:0 14px 18px;flex:none;align-items:center}
+  .sctl button{border:0;border-radius:99px;padding:10px 14px;font-size:13.5px;background:rgba(255,255,255,.9);color:var(--kajal)}
+  .sctl .grow{flex:1}
+  .send{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--kajal)}
+  .send b{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--kusum)}
+  .send p{font-size:12.5px;color:#6A5440;margin:10px 0 16px}
+  .send button{border:0;border-radius:99px;padding:10px 18px;font-size:14px;margin:4px}
+
+  /* ---------- zero-tap ---------- */
+  .zt{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1200px}
+  .ztc{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .ztc b{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--akash)}
+  .ztc p{font-size:14.5px;margin:6px 0 10px;color:#4A403A}
+  .mock{background:#2B2F3A;border-radius:16px;padding:14px;color:#fff;font-size:13px}
+  .mock .ico{width:46px;height:46px;border-radius:12px;background:linear-gradient(160deg,#9E3B24,#5A2214);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;color:#F7E3B5}
+  .mock .menu{background:#fff;color:var(--ink);border-radius:12px;margin-top:8px;overflow:hidden}
+  .mock .menu div{padding:8px 12px;border-bottom:1px solid #eee}
+  .mock .nt{background:#fff;color:var(--ink);border-radius:14px;padding:10px 12px}
+  .mock .nt small{color:var(--muted)}
+  table{border-collapse:collapse;background:var(--paper);border-radius:14px;overflow:hidden;font-size:15px;max-width:1150px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 14px;text-align:left;vertical-align:top}
+  th{background:#F1E8D8;font-weight:600}
+  .q{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 20px;max-width:1100px}
+  .q li{margin:6px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>ग्रंथ संग्रह — design concepts v2</h1>
+  <p>Second round, after your review (22 Dec 2026). Every phone is live: tap, swipe, press play. Switch language with the small मै / हि / En control on the home screens.
+     Version 1 stays in <code>design/granth-concepts.html</code> for comparison.</p>
+</div></header>
+
+<div class="wrap">
+<h2>What changed from v1</h2>
+<ul class="chg">
+  <li><b>Name:</b> one name that translates — ग्रन्थ संग्रह (Maithili) · ग्रंथ संग्रह (Hindi) · <b>Scriptures</b> (English).</li>
+  <li><b>Home:</b> built on layout B, but nothing hides behind a tab. Your next verse is already on screen; one tap plays it. Mithila sits on the same screen.</li>
+  <li><b>Reading:</b> Paath mode only, now <b>auto-flow</b>: words light up one by one at a calm pace, pause, the meaning fades in, then the next verse comes on its own. No "Next" needed. Friendlier colours: dawn by default, sunset and night as options.</li>
+  <li><b>Mithila:</b> rebuilt. A festival wheel of the Maithili year, and stories told as painted picture-scenes that play like a story, with songs that light up line by line.</li>
+  <li><b>Taps:</b> three ways to start reading with zero taps inside the app (icon shortcut, reminder, Home card).</li>
+</ul>
+
+<!-- ================= NAME ================= -->
+<h2>1 · The name, in every language</h2>
+<p class="lead">The section's name follows the app language, like every other label. The Mithila shelf keeps its Maithili name for everyone (it is the point of it), with a small subtitle in the user's language.</p>
+<div class="names">
+  <div class="nm"><small>मैथिली</small><b>ग्रन्थ संग्रह</b><i>tab: ग्रन्थ</i></div>
+  <div class="nm"><small>हिन्दी</small><b>ग्रंथ संग्रह</b><i>tab: ग्रंथ</i></div>
+  <div class="nm"><small>English</small><b style="font-family:Georgia,serif">Scriptures</b><i>tab: Scriptures — plain English, understood by everyone (not "Library", which sounds like borrowing books)</i></div>
+  <div class="nm"><small>Mithila shelf (all languages)</small><b style="color:var(--kusum)">मिथिला पोथी</b><i>subtitle: "Mithila stories &amp; songs" / "मिथिला की कथाएँ और गीत"</i></div>
+</div>
+
+<!-- ================= HOME ================= -->
+<h2>2 · Home — two versions of layout B <span class="tag">tap ▶, switch language</span></h2>
+<p class="lead">Principle: <b>the screen should already show what you came for.</b> No tabs, no detail pages. The top card is your actual next verse — tap once and the paath plays from there. Filters (चालीसा · स्तोत्र · पाठ · कथा) change the list in place instead of opening new screens. Search takes your voice.</p>
+<div class="row">
+  <div class="pw"><div class="phone"><div class="scr" id="hA"></div></div>
+    <h3>B1 · आज (Today)</h3>
+    <p>One vertical page: your next verse → today's picks → Mithila strip → all books with in-place filters.</p>
+    <ul><li>Continue: <b>1 tap</b> (plays immediately).</li><li>Today's paath / a festival katha: <b>1 tap</b>.</li><li>Any book: <b>1 tap</b> on its ▶.</li></ul>
+    <button class="reset" onclick="homeA(document.getElementById('hA'))">↺ reset</button></div>
+  <div class="pw"><div class="phone"><div class="scr" id="hB"></div></div>
+    <h3>B2 · मंच (Stage)</h3>
+    <p>Big book cards you swipe like a deck, already sorted for today (Tuesday → Hanuman first). Each card has one button: ▶.</p>
+    <ul><li>Fewer decisions; great for elders.</li><li>Mithila cards in their own painted row below.</li><li>Swipe = browse, never a tap.</li></ul>
+    <button class="reset" onclick="homeB(document.getElementById('hB'))">↺ reset</button></div>
+</div>
+
+<!-- ================= PAATH ================= -->
+<h2>3 · Paath mode with auto-flow <span class="tag">press ▶</span></h2>
+<p class="lead">Press ▶ once and the paath flows by itself: each word lights up as you recite, a short pause, the meaning fades in, then the next verse arrives. Tap anywhere to pause, tap again to continue. Choose the pace (धीमा · सामान्य · तेज), meaning on/off, how many times (1 · 3 · 7 · 11), and the light (प्रभात dawn · संध्या sunset · रात्रि night). The mala beads on top fill as you go. When we add recorded voice later, the same word-lighting follows the audio.</p>
+<div class="row">
+  <div class="pw"><div class="phone"><div class="scr paath t-dawn" id="p1"></div></div>
+    <h3>प्रभात · Dawn (default)</h3><p>Warm peach to clear sky. Friendly in daylight.</p>
+    <button class="reset" onclick="paath(document.getElementById('p1'),{theme:'dawn'})">↺ reset</button></div>
+  <div class="pw"><div class="phone"><div class="scr paath t-dusk" id="p2"></div></div>
+    <h3>संध्या · Sunset</h3><p>For the evening aarti and paath.</p>
+    <button class="reset" onclick="paath(document.getElementById('p2'),{theme:'dusk'})">↺ reset</button></div>
+  <div class="pw"><div class="phone"><div class="scr paath t-night" id="p3"></div></div>
+    <h3>रात्रि · Night</h3><p>Soft on the eyes in a dark room. Automatic after sunset if you like.</p>
+    <button class="reset" onclick="paath(document.getElementById('p3'),{theme:'night'})">↺ reset</button></div>
+</div>
+
+<!-- ================= MITHILA ================= -->
+<h2>4 · मिथिला पोथी — rebuilt <span class="tag">tap a month, play a story</span></h2>
+<p class="lead">Mithila's books belong to its festivals, so the shelf is the <b>Maithili year as a painted wheel</b>: twelve months (चैत … फागुन) with their pawni. It opens turned to the current month, and the centre counts down to the next festival. Tap a month and the wheel turns to it. A story then plays as <b>चित्र-कथा</b>: full-screen Madhubani-style scenes with the original Maithili text, moving on by themselves like a story (tap right = next, left = back, hold = pause). Songs light up line by line so the family can sing along. The full text is one tap away at the end.</p>
+<div class="row">
+  <div class="pw"><div class="phone"><div class="scr mh" id="m1"></div></div>
+    <h3>पावनि-चक्र (Festival wheel)</h3><p>Turn to कातिक or आसिन to find Sama-Chakeva and Jitiya.</p>
+    <button class="reset" onclick="mWheel(document.getElementById('m1'))">↺ reset</button></div>
+  <div class="pw"><div class="phone"><div class="scr story" id="m2"></div></div>
+    <h3>चित्र-कथा (Picture story)</h3><p>Sama-Chakeva, first story, in 7 scenes + a song.</p>
+    <button class="reset" onclick="mStory(document.getElementById('m2'))">↺ reset</button></div>
+</div>
+
+<!-- ================= TAPS ================= -->
+<h2>5 · Fewer taps — down to zero</h2>
+<p class="lead">The best tap is the one the user never makes. Three ways to start reading without opening any menu:</p>
+<div class="zt">
+  <div class="ztc"><b>1 · App icon shortcut</b><p>Long-press the Vidhilok icon on the phone's home screen → "हनुमान चालीसा जारी रखें". It opens straight into the playing paath. (Standard Android feature.)</p>
+    <div class="mock"><div style="display:flex;gap:10px;align-items:center"><div class="ico">वि</div>Vidhilok</div><div class="menu"><div>▶ हनुमान चालीसा — जारी रखें</div><div>☀ आज का पाठ</div><div>✦ पूजा बुक करें</div></div></div></div>
+  <div class="ztc"><b>2 · Paath reminder</b><p>At the time the user usually reads (learned, or set once), a gentle notification. One tap and it is already playing.</p>
+    <div class="mock"><div class="nt"><small>विधिलोक · अभी</small><br><b>संध्या पाठ का समय 🪔</b><br>हनुमान चालीसा · चौपाई 11 से जारी</div></div></div>
+  <div class="ztc"><b>3 · Home screen card</b><p>The app's Home tab shows the same "next verse" card as the Granth Sangrah screen, so users never have to switch tabs to continue.</p>
+    <div class="mock" style="background:#FFF6EC;color:var(--ink)"><b style="color:var(--saffron);font-size:12px">जारी रखें</b><div style="font-family:var(--serif);font-size:15px;margin-top:4px">भीम रूप धरि असुर संहारे…</div></div></div>
+</div>
+<br>
+<table>
+  <tr><th>Goal</th><th>v1</th><th>v2</th></tr>
+  <tr><td>Continue my paath</td><td>2 taps + press Next for every verse</td><td><b>0</b> (shortcut / reminder) or <b>1</b>; then it flows by itself</td></tr>
+  <tr><td>Today's paath</td><td>2</td><td><b>1</b> (card on top)</td></tr>
+  <tr><td>Any book</td><td>2 (book → reader)</td><td><b>1</b> (▶ on the book plays it)</td></tr>
+  <tr><td>Filter by type</td><td>—</td><td><b>1</b>, in place</td></tr>
+  <tr><td>Find a book by name</td><td>type</td><td>speak: "सुंदरकांड"</td></tr>
+  <tr><td>A Mithila story</td><td>2</td><td><b>1</b> (strip on Granth Sangrah home) — or turn the wheel</td></tr>
+</table>
+
+<h2>6 · Your call</h2>
+<div class="q"><ol>
+  <li>Home: <b>B1 (Today)</b> or <b>B2 (Stage)</b>?</li>
+  <li>Auto-flow pace feels right at "सामान्य"? Meaning shown after every verse by default, or off by default during paath?</li>
+  <li>Default light: प्रभात (dawn), or follow the time of day automatically (dawn → sunset → night)?</li>
+  <li>Mithila: festival wheel + picture stories — this direction? (Each story needs scene pictures; we can start with simple Madhubani-style drawings like these and later commission a local Madhubani artist.)</li>
+  <li>Zero-tap features: all three (icon shortcut, reminder, Home card)?</li>
+</ol></div>
+</div>
+
+<script>
+/* ===================== data ===================== */
+const V = [
+ {s:'दोहा',n:1,t:'श्रीगुरु चरन सरोज रज, निजमन मुकुरु सुधारि ।\nबरनउं रघुबर बिमल जसु, जो दायक फल चारि ।।',m:'गुरुदेव के कमल जैसे चरणों की धूल से अपने मन रूपी दर्पण को साफ़ करके मैं रघुबर (श्रीराम) के निर्मल यश का वर्णन करता हूँ, जो चारों फल — धर्म, अर्थ, काम और मोक्ष — देने वाला है।'},
+ {s:'दोहा',n:2,t:'बुद्धिहीन तनु जानिके, सुमिरौं पवन-कुमार ।\nबल बुधि बिद्या देहु मोहिं, हरहु कलेस बिकार ।।',m:'अपने को बुद्धि से कमज़ोर जानकर मैं पवन-कुमार हनुमान जी का स्मरण करता हूँ। हे हनुमान जी, मुझे बल, बुद्धि और विद्या दीजिए, और दुख तथा मन के दोष दूर कीजिए।'},
+ {s:'चौपाई',n:1,t:'जय हनुमान ज्ञान गुन सागर ।\nजय कपीस तिहुं लोक उजागर ।।',m:'हे हनुमान जी, आपकी जय हो — आप ज्ञान और गुणों के सागर हैं। हे कपीस, तीनों लोकों में आपकी कीर्ति का प्रकाश फैला है।'},
+ {s:'चौपाई',n:2,t:'राम दूत अतुलित बल धामा ।\nअंजनि-पुत्र पवनसुत नामा ।।',m:'आप श्रीराम के दूत हैं और आपके बल की कोई तुलना नहीं। आप अंजनि-पुत्र और पवनसुत नाम से जाने जाते हैं।'},
+ {s:'चौपाई',n:3,t:'महाबीर बिक्रम बजरंगी ।\nकुमति निवार सुमति के संगी ।।',m:'आप महावीर, पराक्रमी और बजरंगी हैं। आप बुरी बुद्धि को दूर करते हैं और अच्छी बुद्धि वालों के साथी हैं।'},
+ {s:'चौपाई',n:4,t:'कंचन बरन बिराज सुबेसा ।\nकानन कुण्डल कुँचित केसा ।।',m:'आपका रंग सोने जैसा है और आप सुंदर वेश में शोभा पाते हैं। कानों में कुंडल हैं और बाल घुँघराले हैं।'},
+ {s:'चौपाई',n:5,t:'हाथ बज्र औ ध्वजा बिराजे ।\nकांधे मूंज जनेउ साजे ।।',m:'आपके हाथ में वज्र और ध्वजा शोभा देते हैं, और कंधे पर मूँज का जनेऊ सजा है।'},
+ {s:'चौपाई',n:6,t:'शंकर सुवन केसरी नंदन ।\nतेज प्रताप महा जग वंदन ।।',m:'आप शिव के अंश और केसरी के पुत्र हैं। आपके तेज और प्रताप की सारा संसार वंदना करता है।'},
+ {s:'चौपाई',n:7,t:'बिद्यावान गुनी अति चातुर ।\nराम काज करिबे को आतुर ।।',m:'आप विद्वान, गुणवान और बहुत चतुर हैं, और श्रीराम का काम करने को सदा उत्सुक रहते हैं।'},
+ {s:'चौपाई',n:8,t:'प्रभु चरित्र सुनिबे को रसिया ।\nराम लखन सीता मन बसिया ।।',m:'प्रभु श्रीराम की कथा सुनने में आपको आनंद आता है; राम, लक्ष्मण और सीता जी आपके मन में बसते हैं।'},
+ {s:'चौपाई',n:9,t:'सूक्ष्म रूप धरि सियहिं दिखावा ।\nबिकट रूप धरि लंक जरावा ।।',m:'छोटा रूप धरकर आपने सीता जी को दर्शन दिए, और विशाल रूप धरकर लंका जला दी।'},
+ {s:'चौपाई',n:10,t:'भीम रूप धरि असुर संहारे ।\nरामचन्द्र के काज सँवारे ।।',m:'विशाल, बलशाली रूप धरकर आपने राक्षसों का संहार किया और श्रीरामचंद्र जी के काम सँवारे।'},
+];
+const L = {
+ mai:{title:'ग्रन्थ संग्रह',greet:'शुभ प्रभात · मंगल दिन · पूस कृष्ण तृतीया',cont:'ओतहि सँ जारी राखू',today:'आइ लेल',all:'सब ग्रन्थ',mit:'मिथिला पोथी',mitsub:'मिथिलाक कथा आ गीत',search:'ग्रन्थ वा चौपाई खोजू — बाजिकऽ सेहो',nav:['मुख्य','पूजा','ग्रन्थ','पंचांग','हम'],cats:['सब','चालीसा','स्तोत्र','पाठ','कथा'],wheel:'पावनि-चक्र ›',why:'आइ मंगल दिन',play:'सुनू/पढ़ू'},
+ hi:{title:'ग्रंथ संग्रह',greet:'सुप्रभात · मंगलवार · पौष कृष्ण तृतीया',cont:'वहीं से जारी रखें',today:'आज के लिए',all:'सब ग्रंथ',mit:'मिथिला पोथी',mitsub:'मिथिला की कथाएँ और गीत',search:'ग्रंथ या चौपाई खोजें — बोलकर भी',nav:['मुख्य','पूजा','ग्रंथ','पंचांग','मेरा'],cats:['सब','चालीसा','स्तोत्र','पाठ','कथा'],wheel:'पावनि-चक्र ›',why:'आज मंगलवार',play:'देखें'},
+ en:{title:'Scriptures',greet:'Good morning · Tuesday · Paush Krishna Tritiya',cont:'Continue where you left',today:'For today',all:'All scriptures',mit:'मिथिला पोथी',mitsub:'Mithila stories & songs',search:'Search texts or verses — or speak',nav:['Home','Puja','Scriptures','Panchang','Me'],cats:['All','Chalisa','Stotra','Paath','Katha'],wheel:'Festival wheel ›',why:'Today is Tuesday',play:'Play'},
+};
+const GEN = [
+ {id:'chalisa',hi:'हनुमान चालीसा',en:'Hanuman Chalisa',g:'ह',c:'#C2562F',c2:'#7A2A16',n:{hi:'43 पद · अर्थ सहित',en:'43 verses · with meaning'},cat:1,prog:.27},
+ {id:'baan',hi:'बजरंग बाण',en:'Bajrang Baan',g:'ब',c:'#A0703F',c2:'#5E3D1E',n:{hi:'34 पद · अर्थ सहित',en:'34 verses · with meaning'},cat:2},
+ {id:'vishnu',hi:'विष्णु सहस्रनाम',en:'Vishnu Sahasranama',g:'वि',c:'#3A5A9A',c2:'#1D2B52',n:{hi:'209 श्लोक · अर्थ सहित',en:'209 shlokas · with meaning'},cat:2},
+ {id:'sundar',hi:'सुन्दरकाण्ड',en:'Sundarkand',g:'सु',c:'#2F8A86',c2:'#164A4E',n:{hi:'60 दोहे',en:'60 dohas'},cat:3},
+ {id:'durga',hi:'दुर्गा सप्तशती',en:'Durga Saptashati',g:'दु',c:'#B0435A',c2:'#5E1E2E',n:{hi:'700 श्लोक',en:'700 shlokas'},cat:3},
+ {id:'satya',hi:'सत्यनारायण कथा',en:'Satyanarayan Katha',g:'स',c:'#6E9C8F',c2:'#33574E',n:{hi:'5 अध्याय',en:'5 chapters'},cat:4},
+];
+const MB = [
+ {id:'sama',t:'सामा–चकेवा',f:'कातिक',bg:'#B8322A',art:'birds'},
+ {id:'jitiya',t:'जितिया व्रत कथा',f:'आसिन',bg:'#3E7D4F',art:'sun'},
+];
+const MONTHS = [
+ {m:'चैत',f:[]},{m:'बैसाख',f:[{t:'जुड़-शीतल',d:'नव वर्ष, जल आ बासि भात'}]},{m:'जेठ',f:[{t:'बरसाइत',d:'वट सावित्री'}]},{m:'अखाढ़',f:[]},
+ {m:'साओन',f:[{t:'मधुश्रावणी',d:'नव विवाहिताक पावनि आ कथा'}]},{m:'भादव',f:[{t:'चौरचन',d:'चौठचन्द्र पूजा'}]},
+ {m:'आसिन',f:[{t:'जितिया',d:'संतानक मंगल लेल व्रत',id:'jitiya'},{t:'कोजागरा',d:'नव वरक पावनि, मखान आ पान'}]},
+ {m:'कातिक',f:[{t:'सामा–चकेवा',d:'भाइ–बहिनक पावनि, कथा आ गीत',id:'sama'},{t:'छठि',d:'सूर्य उपासना'}]},
+ {m:'अगहन',f:[]},{m:'पूस',f:[]},{m:'माघ',f:[{t:'तिला सकराइत',d:'तिल, चूड़ा–दही'},{t:'सरस्वती पूजा',d:'वसन्त पंचमी'}]},{m:'फागुन',f:[{t:'फगुआ',d:'होली'}]},
+];
+const SCENES = [
+ {bg:'#E0A526',art:'sunbirds',t:'सामा–चकेवा मिथिलामे मनाएल जाएवला भाइ–बहिनक पावनि अछि।'},
+ {bg:'#3E7D4F',art:'fish',t:'जाम्बवतीसँ श्रीकृष्णकें दूगोट सन्तान प्राप्त भेल रहए — सामा (पुत्री) आ साम्ब (पुत्र) । दुनू भाइ–बहिनमे अगाध प्रेम छल ।'},
+ {bg:'#3E7D4F',art:'trees',t:'सामाकें वृंदावनमे घुमनाइ बड़ नीक लगैत छल, कारण एतऽ हुनका ऋषि पुत्र चकेवासँ भेंट–घांट होइत रहैत छल ।'},
+ {bg:'#27408B',art:'bird',t:'चुगलाक बात सुनैत श्रीकृष्ण क्रोधित भऽ जाए छथि … "जो चिड़इ बनि जो ।" सामा चिड़इ बनि जाइए आ वृंदावनमे रहऽ लगैए ।'},
+ {bg:'#B8322A',art:'fire',t:'चुगलाकेँ अतबेमे धरफरी लागि जाइए आ ओ झटपटसँ वृंदावनमे आगि लगा दैए।'},
+ {bg:'#E0A526',art:'sunbirds',t:'सामा–चकेवा चिड़इसँ मनुखक योनिमे आपस आबि गेल । भाइ–बहिनमे मिलान भेल ।'},
+ {bg:'#B8322A',art:'birds',geet:'सामा हे ! चकेबा हे !\nफेरो अबिह हे !\nसाम चके–साम चके अबिह हे\nजोतलाहा खेतमे बसिह हे'},
+];
+const CREDIT='सम्पादन: नारायण मधुशाला · स्रोत: कुनाल, खुशीलाल यादव, अनिता देवी यादव · साभार: ilovemithila.com';
+
+/* ===================== helpers ===================== */
+const status = dark => `<div class="status" style="color:${dark?'#F2EBDD':'#231C18'}"><span>9:41</span><span>▮▮▮ ◔</span></div>`;
+const lines = t => t.replace(/, /g,',\n').split('\n');
+function toast(el,msg){let t=el.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';el.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}
+const cover=(b,w,h)=>`<div class="cover" style="width:${w}px;height:${h}px;background:linear-gradient(160deg,${b.c},${b.c2})"><span class="g">${b.g}</span></div>`;
+const nav=(lg)=>`<div class="navb">${['⌂','✦','❖','◷','☺'].map((i,j)=>`<div class="${j==2?'on':''}"><span>${i}</span>${L[lg].nav[j]}</div>`).join('')}</div>`;
+const langs=lg=>`<div class="langs">${[['mai','मै'],['hi','हि'],['en','En']].map(([k,l])=>`<button data-lg="${k}" class="${k===lg?'on':''}">${l}</button>`).join('')}</div>`;
+const ring=(p)=>{const r=14,c=2*Math.PI*r;return `<svg class="ring" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="${r}" fill="none" stroke="#F3E2CF" stroke-width="4"/><circle cx="18" cy="18" r="${r}" fill="none" stroke="#E58A3C" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 18 18)"/><text x="18" y="22" text-anchor="middle" font-size="10" fill="#C0692E">▶</text></svg>`};
+const stop = el => { if(el._stop) el._stop(); el._stop=null; };
+
+/* ---------- Madhubani-style art (simple SVG) ---------- */
+const K='#1E1A17';
+function bird(x,y,s,col,flip){return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})">
+ <path d="M-34 6 L-58 -8 L-52 6 L-60 18 Z" fill="${col}" stroke="${K}" stroke-width="2"/>
+ <path d="M-40 4 Q-30 -26 6 -20 Q26 -18 30 -4 Q26 16 0 20 Q-30 22 -40 4Z" fill="${col}" stroke="${K}" stroke-width="2.4"/>
+ <path d="M-26 2 Q-10 -14 10 -6 Q-4 6 -26 2Z" fill="#fff" stroke="${K}" stroke-width="1.6"/>
+ <path d="M-20 0 L-16 -6 M-12 -2 L-8 -9 M-4 -3 L0 -10 M4 -3 L8 -8" stroke="${K}" stroke-width="1.4"/>
+ <circle cx="18" cy="-8" r="4" fill="#fff" stroke="${K}" stroke-width="1.6"/><circle cx="18" cy="-8" r="1.6" fill="${K}"/>
+ <path d="M29 -6 L42 -3 L29 2 Z" fill="#E0A526" stroke="${K}" stroke-width="1.6"/>
+ <path d="M-6 20 L-8 32 M6 19 L6 32" stroke="${K}" stroke-width="2"/></g>`}
+function tree(x,y,s,col){let leaves='';for(let a=0;a<12;a++){const r=a/12*Math.PI*2;leaves+=`<ellipse cx="${Math.cos(r)*26}" cy="${-44+Math.sin(r)*26}" rx="9" ry="5" transform="rotate(${a*30} ${Math.cos(r)*26} ${-44+Math.sin(r)*26})" fill="${col}" stroke="${K}" stroke-width="1.4"/>`}
+ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0 L-4 -30 L4 -30 L6 0Z" fill="#8A5A2B" stroke="${K}" stroke-width="2"/><circle cx="0" cy="-44" r="24" fill="#fff" stroke="${K}" stroke-width="2"/>${leaves}<circle cx="0" cy="-44" r="8" fill="#E0A526" stroke="${K}" stroke-width="1.6"/></g>`}
+function sun(x,y,s){let rays='';for(let a=0;a<16;a++){rays+=`<path d="M0 -38 L5 -50 L-5 -50Z" transform="rotate(${a*22.5})" fill="${a%2?'#B8322A':'#E0A526'}" stroke="${K}" stroke-width="1.4"/>`}
+ return `<g transform="translate(${x} ${y}) scale(${s})">${rays}<circle r="36" fill="#E0A526" stroke="${K}" stroke-width="2.4"/><circle r="28" fill="none" stroke="${K}" stroke-width="1.2" stroke-dasharray="3 4"/>
+ <path d="M-15 -6 Q-10 -12 -5 -6 Q-10 -2 -15 -6Z M5 -6 Q10 -12 15 -6 Q10 -2 5 -6Z" fill="#fff" stroke="${K}" stroke-width="1.4"/><circle cx="-10" cy="-6" r="1.8" fill="${K}"/><circle cx="10" cy="-6" r="1.8" fill="${K}"/>
+ <path d="M-10 10 Q0 18 10 10" fill="none" stroke="#B8322A" stroke-width="2.4"/><path d="M0 -2 L-2 5 L2 5" fill="none" stroke="${K}" stroke-width="1.4"/></g>`}
+function fishS(x,y,s,col,flip){return `<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})"><path d="M-40 0 Q-6 -26 26 0 Q-6 26 -40 0Z" fill="${col}" stroke="${K}" stroke-width="2.2"/><path d="M26 0 L44 -14 L44 14Z" fill="${col}" stroke="${K}" stroke-width="2"/>
+ <path d="M-20 -10 V10 M-10 -13 V13 M0 -13 V13 M10 -10 V10" stroke="${K}" stroke-width="1.3"/><circle cx="-30" cy="-2" r="3.4" fill="#fff" stroke="${K}" stroke-width="1.4"/><circle cx="-30" cy="-2" r="1.4" fill="${K}"/></g>`}
+function fire(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
+ <path d="M-40 0 Q-46 -40 -20 -70 Q-18 -40 0 -60 Q2 -96 26 -110 Q20 -70 40 -50 Q50 -26 40 0Z" fill="#B8322A" stroke="${K}" stroke-width="2.4"/>
+ <path d="M-24 0 Q-26 -30 -6 -46 Q-2 -26 10 -40 Q14 -64 24 -72 Q22 -40 30 -24 Q34 -10 26 0Z" fill="#E0A526" stroke="${K}" stroke-width="1.8"/>
+ <path d="M-10 0 Q-8 -18 2 -26 Q6 -12 12 -16 Q16 -6 12 0Z" fill="#fff" stroke="${K}" stroke-width="1.4"/></g>`}
+const ART = {
+ birds:`<svg viewBox="0 0 240 200" width="240">${bird(80,100,1.2,'#B8322A')}${bird(165,108,1.1,'#27408B',1)}<path d="M20 170 Q120 150 220 170" stroke="${K}" stroke-width="2" fill="none"/><path d="M30 182 Q120 162 210 182" stroke="#3E7D4F" stroke-width="3" fill="none" stroke-dasharray="6 5"/></svg>`,
+ bird:`<svg viewBox="0 0 240 200" width="240">${tree(52,180,1,'#3E7D4F')}${bird(150,96,1.5,'#27408B')}</svg>`,
+ sunbirds:`<svg viewBox="0 0 240 200" width="240">${sun(120,70,1.05)}${bird(60,160,.85,'#B8322A')}${bird(180,160,.85,'#3E7D4F',1)}</svg>`,
+ sun:`<svg viewBox="0 0 120 110" width="120">${sun(60,58,.9)}</svg>`,
+ fish:`<svg viewBox="0 0 240 200" width="240">${fishS(120,70,1.4,'#B8322A')}${fishS(120,140,1.4,'#3E7D4F',1)}</svg>`,
+ trees:`<svg viewBox="0 0 240 200" width="240">${tree(50,190,1,'#3E7D4F')}${tree(120,186,1.15,'#E0A526')}${tree(190,190,1,'#3E7D4F')}</svg>`,
+ fire:`<svg viewBox="0 0 240 200" width="240">${tree(40,195,.85,'#3E7D4F')}${tree(200,195,.85,'#3E7D4F')}${fire(120,190,1.35)}</svg>`,
+};
+const miniArt = {
+ birds:`<svg viewBox="0 0 240 200" width="150">${bird(80,100,1.2,'#fff')}${bird(165,108,1.1,'#E0A526',1)}</svg>`,
+ sun:`<svg viewBox="0 0 120 110" width="110">${sun(60,58,.9)}</svg>`,
+};
+
+/* ===================== HOME B1 ===================== */
+function homeA(el, lg='hi', cat=0){
+  stop(el); el.onpointerdown=el.onpointerup=null; el.className='scr h1x';
+  const T=L[lg], nm=b=>lg==='en'?b.en:b.hi, ns=b=>lg==='en'?b.n.en:b.n.hi;
+  const v=V[11];
+  el.innerHTML = status() + `<div class="scroll">
+   <div class="hhead"><h5>${T.title}</h5>${langs(lg)}</div><div class="greet">${T.greet}</div>
+   <div class="now" data-a="cont"><div class="txt"><small>${T.cont} · ${nm(GEN[0])} · ${v.s} ${v.n}</small>
+     <div class="vv">${lines(v.t).join('<br>')}</div><div class="mini">${V.map((_,j)=>`<i class="${j<11?'d':''}"></i>`).join('')}</div></div>
+     <button class="playbig" data-a="cont">▶</button></div>
+   <div class="sech"><b>${T.today}</b></div>
+   <div class="hs">
+     <div class="tcard" data-a="today" style="background:linear-gradient(150deg,#A0703F,#5E3D1E);color:#fff"><small>${T.why}</small><b>${nm(GEN[1])}</b><span class="go">▶</span></div>
+     <div class="tcard" data-a="vishnu" style="background:linear-gradient(150deg,#3A5A9A,#1D2B52);color:#fff"><small>${lg==='en'?'Ekadashi in 3 days':lg==='mai'?'३ दिनमे एकादशी':'3 दिन में एकादशी'}</small><b>${nm(GEN[2])}</b><span class="go">▶</span></div>
+     <div class="tcard" data-a="mw" style="background:var(--khari);border:2px solid var(--kusum);color:var(--kajal)"><small>${lg==='en'?'Next pawni: 23 days':'अगिला पावनि: 23 दिन'}</small><b>तिला सकराइत</b><span class="go" style="background:var(--kusum);color:#fff">›</span></div>
+   </div>
+   <div class="mstrip"><div class="sech"><b>${T.mit}</b><a data-a="mw">${T.wheel}</a></div>
+     <div class="hs">${MB.map(b=>`<div class="mcard" data-m="${b.id}" style="background:${b.bg}"><b>${b.t}</b><small>${b.f}</small><span class="pl">▶ ${T.play}</span><span class="art">${miniArt[b.art]}</span></div>`).join('')}</div></div>
+   <div class="srch"><span>⌕ ${T.search}</span><button data-a="mic">🎙</button></div>
+   <div class="cats">${T.cats.map((c,j)=>`<button data-cat="${j}" class="${j===cat?'on':''}">${c}</button>`).join('')}</div>
+   ${GEN.filter(b=>!cat||b.cat===cat).map(b=>`<div class="bk" data-b="${b.id}">${cover(b,48,58)}<div><b>${nm(b)}</b><small>${ns(b)}</small></div>${b.prog?ring(b.prog):'<button class="pp">▶</button>'}</div>`).join('')}
+   <div style="height:12px"></div></div>` + nav(lg);
+  const back=()=>homeA(el,lg,cat);
+  el.onclick=e=>{const t=e.target.closest('[data-a],[data-lg],[data-cat],[data-b],[data-m]'); if(!t) return;
+    if(t.dataset.lg) return homeA(el,t.dataset.lg,cat);
+    if(t.dataset.cat) return homeA(el,lg,+t.dataset.cat);
+    const a=t.dataset.a;
+    if(a==='cont') return paath(el,{start:11,autoplay:true,back,theme:'dawn'});
+    if(a==='today'||a==='vishnu') return toast(el,'प्रोटोटाइप: हनुमान चालीसा चलाएँ');
+    if(a==='mw') return mWheel(el,back);
+    if(a==='mic') return toast(el,'🎙 बोलिए: "सुंदरकांड"…');
+    if(t.dataset.b) return t.dataset.b==='chalisa'?paath(el,{start:11,autoplay:true,back,theme:'dawn'}):toast(el,'प्रोटोटाइप: हनुमान चालीसा चलाएँ');
+    if(t.dataset.m) return t.dataset.m==='sama'?mStory(el,back):toast(el,'प्रोटोटाइप: सामा–चकेवा देखू');
+  };
+}
+
+/* ===================== HOME B2 ===================== */
+function homeB(el, lg='hi'){
+  stop(el); el.onpointerdown=el.onpointerup=null; el.className='scr h2x';
+  const T=L[lg], nm=b=>lg==='en'?b.en:b.hi, ns=b=>lg==='en'?b.n.en:b.n.hi;
+  const why=[T.why, lg==='en'?'You read it yesterday':'कल आपने पढ़ा', lg==='en'?'Ekadashi in 3 days':'3 दिन में एकादशी'];
+  el.innerHTML = status() + `<div class="scroll">
+    <div class="hhead"><h5>${T.title}</h5>${langs(lg)}</div><div class="greet" style="color:#3D5A78">${T.greet}</div>
+    <div class="deck">${GEN.map((b,j)=>`<div class="dcard" data-b="${b.id}"><div class="cv" style="background:linear-gradient(160deg,${b.c},${b.c2})"><span class="g">${b.g}</span>${why[j]?`<span class="why">${why[j]}</span>`:''}<b>${nm(b)}</b></div>
+      <div class="ft"><small>${ns(b)}${b.prog?` · ${Math.round(b.prog*100)}%`:''}</small><button data-b="${b.id}">▶</button></div></div>`).join('')}</div>
+    <div class="ddots">${GEN.map((_,j)=>`<i class="${j?'':'on'}"></i>`).join('')}</div>
+    <div class="mstrip" style="margin-top:16px"><div class="sech"><b>${T.mit}</b><a data-a="mw">${T.wheel}</a></div>
+      <div class="hs">${MB.map(b=>`<div class="mcard" data-m="${b.id}" style="background:${b.bg}"><b>${b.t}</b><small>${b.f}</small><span class="pl">▶ ${T.play}</span><span class="art">${miniArt[b.art]}</span></div>`).join('')}</div></div>
+    <div class="srch" style="margin-bottom:14px"><span>⌕ ${T.search}</span><button data-a="mic">🎙</button></div>
+  </div>` + nav(lg);
+  const deck=el.querySelector('.deck'), dots=[...el.querySelectorAll('.ddots i')];
+  deck.addEventListener('scroll',()=>{const k=Math.round(deck.scrollLeft/244);dots.forEach((d,j)=>d.classList.toggle('on',j===k))});
+  const back=()=>homeB(el,lg);
+  el.onclick=e=>{const t=e.target.closest('[data-a],[data-lg],[data-b],[data-m]'); if(!t) return;
+    if(t.dataset.lg) return homeB(el,t.dataset.lg);
+    if(t.dataset.a==='mw') return mWheel(el,back);
+    if(t.dataset.a==='mic') return toast(el,'🎙 बोलिए: "सुंदरकांड"…');
+    if(t.dataset.b) return t.dataset.b==='chalisa'?paath(el,{start:11,autoplay:true,back,theme:'dawn'}):toast(el,'प्रोटोटाइप: हनुमान चालीसा चलाएँ');
+    if(t.dataset.m) return t.dataset.m==='sama'?mStory(el,back):toast(el,'प्रोटोटाइप: सामा–चकेवा देखू');
+  };
+}
+
+/* ===================== PAATH (auto-flow) ===================== */
+const THEMES={dawn:'☀ प्रभात',dusk:'🌇 संध्या',night:'🌙 रात्रि'};
+const SPEEDS=[[1,'सामान्य'],[0.7,'धीमा'],[1.4,'तेज']];
+function paath(el, o={}){
+  stop(el);
+  const st={i:o.start||0,w:0,playing:false,sp:0,mean:true,theme:o.theme||'dawn',round:1,target:1,phase:'verse',h:null};
+  el.className='scr paath t-'+st.theme;
+  const dark=()=>st.theme==='night';
+  function frame(){
+    el.innerHTML = status(dark()) + `
+     <div class="pbar"><button class="back" data-a="back">‹</button><div class="tt">हनुमान चालीसा</div><button class="pill" data-a="theme">${THEMES[st.theme]}</button></div>
+     <div class="beads">${V.map(()=>'<i></i>').join('')}</div>
+     <div class="pround"></div>
+     <div class="pstage" data-a="tap"><span class="paused">⏸ रुका हुआ — छूकर जारी रखें</span><div class="psec"></div><div class="pverse"></div><div class="pmean"></div></div>
+     <div class="pchips"><button class="pill" data-a="speed">गति: ${SPEEDS[st.sp][1]}</button><button class="pill" data-a="mean">अर्थ: ${st.mean?'चालू':'बंद'}</button><button class="pill" data-a="target">पाठ: ${st.target} बार</button></div>
+     <div class="pctl"><button class="sm" data-a="prev">‹</button><button class="play" data-a="play">${st.playing?'❚❚':'▶'}</button><button class="sm" data-a="next">›</button></div>
+     <div class="pdone"></div>`;
+    el.style.color='';
+  }
+  frame();
+  const $=s=>el.querySelector(s);
+  function words(){return [...el.querySelectorAll('.pverse .w')]}
+  function showVerse(){
+    const v=V[st.i]; st.w=0; st.phase='verse';
+    $('.psec').textContent=`${v.s} ${v.n}`;
+    let k=0; $('.pverse').innerHTML=lines(v.t).map(l=>l.split(' ').filter(Boolean).map(w=>`<span class="w ${st.playing?'up':'rd'}" data-k="${k++}">${w}</span>`).join(' ')).join('<br>');
+    $('.pmean').textContent=v.m; $('.pmean').classList.remove('show');
+    el.querySelectorAll('.beads i').forEach((b,j)=>{b.className=j<st.i?'d':j===st.i?'c':''});
+    $('.pround').textContent = st.target>1?`पाठ ${st.round} / ${st.target}`:'';
+  }
+  const later=(fn,ms)=>{clearTimeout(st.h);st.h=setTimeout(()=>{if(st.playing)fn()},ms/SPEEDS[st.sp][0])};
+  function tick(){
+    const ws=words();
+    if(st.phase==='verse'){
+      if(st.w===0) ws.forEach(w=>w.className='w up');
+      if(st.w<ws.length){ ws.forEach((w,j)=>w.className='w '+(j<st.w?'rd':j===st.w?'cur':'up')); const len=ws[st.w].textContent.length; st.w++; later(tick, 330+len*55); }
+      else { ws.forEach(w=>w.className='w rd'); st.phase='gap'; later(tick, 700); }
+    } else if(st.phase==='gap'){
+      if(st.mean){ $('.pmean').classList.add('show'); st.phase='mean'; later(tick, Math.max(2600, V[st.i].m.split(' ').length*210)); }
+      else { st.phase='mean'; later(tick, 500); }
+    } else { advance(1, true); }
+  }
+  function advance(d, auto){
+    clearTimeout(st.h);
+    const n=st.i+d;
+    if(n<0) return;
+    if(n>=V.length){ return finish(); }
+    st.i=n; $('.pverse').style.opacity=0; $('.pmean').classList.remove('show');
+    setTimeout(()=>{ showVerse(); $('.pverse').style.opacity=1; if(st.playing) later(tick, 450); }, 350);
+  }
+  function finish(){
+    const more = st.round<st.target;
+    const pd=$('.pdone');
+    pd.innerHTML=`<svg class="diya" viewBox="0 0 80 90"><defs><radialGradient id="gl${el.id}"><stop offset="0" stop-color="#FFF2D2"/><stop offset=".45" stop-color="#F2B45C" stop-opacity=".7"/><stop offset="1" stop-color="#F2B45C" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="40" cy="30" r="30" fill="url(#gl${el.id})"/><path class="flame" d="M40 8 C48 22 48 32 40 38 C32 32 32 22 40 8Z" fill="#FFD27A"/><path d="M8 52 Q40 80 72 52 Q66 68 40 70 Q14 68 8 52Z" fill="#C9A24E"/></svg>
+      <b>${more?`पाठ ${st.round} पूर्ण`:'पाठ पूर्ण'}</b><p>${more?`अगला पाठ (${st.round+1}/${st.target}) अपने आप शुरू होगा…`:`आज ${st.target} बार · लगातार 4 दिन 🙏`}</p>
+      ${more?'':'<div class="row2"><button data-a="again" style="background:var(--pill);color:var(--pilltx)">फिर से</button><button data-a="back" style="background:linear-gradient(180deg,#F3A55A,#E07A2E);color:#fff">समाप्त</button></div>'}`;
+    pd.classList.add('show');
+    if(more){ st.round++; st.h=setTimeout(()=>{ if(!el.isConnected) return; pd.classList.remove('show'); st.i=0; showVerse(); if(st.playing) later(tick,600); }, 2600); }
+    else { st.playing=false; $('.play').textContent='▶'; }
+  }
+  function setPlay(p){
+    st.playing=p; $('.play').textContent=p?'❚❚':'▶'; $('.paused').classList.toggle('show',!p && (st.w>0||st.phase!=='verse'));
+    if(p){ if(st.phase==='verse' && st.w>=words().length){st.phase='gap'} later(tick, 250); } else clearTimeout(st.h);
+  }
+  showVerse();
+  el._stop=()=>{clearTimeout(st.h); st.playing=false;};
+  if(o.autoplay) setTimeout(()=>{ if(el.isConnected && el.classList.contains('paath')) setPlay(true) }, 700);
+  el.onclick=e=>{const t=e.target.closest('[data-a]'); if(!t) return; const a=t.dataset.a;
+    if(a==='back'){ el._stop(); if(o.back) o.back(); else toast(el,'वापस'); return }
+    if(a==='play'||a==='tap') return setPlay(!st.playing);
+    if(a==='next') return advance(1);
+    if(a==='prev') return advance(-1);
+    if(a==='theme'){ const ks=Object.keys(THEMES); st.theme=ks[(ks.indexOf(st.theme)+1)%3]; el.className='scr paath t-'+st.theme; t.textContent=THEMES[st.theme]; el.querySelector('.status').style.color=dark()?'#F2EBDD':'#231C18'; return }
+    if(a==='speed'){ st.sp=(st.sp+1)%3; t.textContent='गति: '+SPEEDS[st.sp][1]; return }
+    if(a==='mean'){ st.mean=!st.mean; t.textContent='अर्थ: '+(st.mean?'चालू':'बंद'); if(!st.mean) $('.pmean').classList.remove('show'); return }
+    if(a==='target'){ const ts=[1,3,7,11]; st.target=ts[(ts.indexOf(st.target)+1)%4]; t.textContent=`पाठ: ${st.target} बार`; $('.pround').textContent=st.target>1?`पाठ ${st.round} / ${st.target}`:''; return }
+    if(a==='again'){ $('.pdone').classList.remove('show'); st.round=1; st.i=0; showVerse(); setPlay(true); }
+  };
+}
+
+/* ===================== MITHILA: wheel ===================== */
+function mWheel(el, back, sel=9){
+  stop(el); el.onpointerdown=el.onpointerup=null; el.className='scr mh';
+  const cols=['#B8322A','#E0A526','#3E7D4F','#27408B'];
+  function wheelSvg(){
+    let s=''; const R1=148,R0=78,cx=150,cy=150;
+    MONTHS.forEach((mo,j)=>{
+      const a0=(j/12)*2*Math.PI-Math.PI/2-Math.PI/12, a1=a0+2*Math.PI/12;
+      const p=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;
+      s+=`<path data-mo="${j}" d="M${p(R0,a0)} L${p(R1,a0)} A${R1} ${R1} 0 0 1 ${p(R1,a1)} L${p(R0,a1)} A${R0} ${R0} 0 0 0 ${p(R0,a0)}Z" fill="${j===sel?cols[j%4]:'#fff'}" fill-opacity="${j===sel?.95:1}" stroke="${K}" stroke-width="1.6" style="cursor:pointer"/>`;
+      const am=a0+Math.PI/12, tx=cx+122*Math.cos(am), ty=cy+122*Math.sin(am);
+      const eff=((am*180/Math.PI - sel*30)%360+360)%360, flip=(eff>0&&eff<180)?180:0; // keep lower-half labels upright
+      s+=`<text x="${tx}" y="${ty}" transform="rotate(${am*180/Math.PI+90+flip} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-family="Mukta" font-size="12.5" font-weight="600" fill="${j===sel?'#fff':K}" style="pointer-events:none">${mo.m}</text>`;
+      mo.f.forEach((f,q)=>{const r=96+q*0, aa=am+(q-(mo.f.length-1)/2)*0.16; s+=`<circle cx="${cx+r*Math.cos(aa)}" cy="${cy+r*Math.sin(aa)}" r="5.5" fill="${f.id?cols[(j+1)%4]:'#fff'}" stroke="${K}" stroke-width="1.6" style="pointer-events:none"/>`});
+    });
+    for(let a=0;a<48;a++){const an=a/48*2*Math.PI;s+=`<circle cx="${150+74*Math.cos(an)}" cy="${150+74*Math.sin(an)}" r="1.8" fill="${K}"/>`}
+    return s;
+  }
+  const rot=-sel*30;
+  el.innerHTML = status() + `<div class="mtop">${back?'<button class="back" data-a="back">‹</button>':''}<h5>मिथिला पोथी</h5></div>
+   <div class="msub">मिथिलाक पावनि, कथा आ गीत · Mithila stories &amp; songs</div>
+   <div class="scroll"><div class="wheel"><div class="ptr"></div><svg viewBox="0 0 300 300"><g class="rot" style="transform:rotate(${(el._rot??rot)}deg)">${wheelSvg()}</g></svg>
+     <div class="ctr"><small>${sel===9?'आब · पूस':'चुनल मास'}</small><b>${sel===9?'तिला सकराइत':MONTHS[sel].m}</b><span>${sel===9?'23 दिन बाकी':(MONTHS[sel].f.length?MONTHS[sel].f.length+' पावनि':'—')}</span></div></div>
+   <div class="mlist"><h6>${MONTHS[sel].m}${sel===9?' (एखन)':''}</h6>${(MONTHS[sel].f.length?MONTHS[sel].f:(sel===9?[{t:'तिला सकराइत',d:'माघ १ · तिल, चूड़ा–दही (अगिला पावनि)'}]:[])).map(f=>`<div class="fest" data-id="${f.id||''}"><div class="ic" style="background:${f.id?'#FCEBC4':'#F6EFE2'}">${f.id==='sama'?`<svg viewBox="0 0 240 200" width="48">${bird(80,100,1.2,'#B8322A')}${bird(165,108,1.1,'#27408B',1)}</svg>`:f.id==='jitiya'?`<svg viewBox="0 0 120 110" width="44">${sun(60,58,.9)}</svg>`:`<svg viewBox="0 0 240 200" width="44">${fishS(120,100,1.6,'#C9B79A')}</svg>`}</div>
+      <div><b>${f.t}</b><small>${f.d}</small></div><span class="st ${f.id?'ok':'no'}">${f.id?'▶ देखू':'आबि रहल'}</span></div>`).join('')||'<div style="color:#8A6E50;font-size:14px;padding:6px 4px">एहि मासमे कोनो पैघ पावनि नहि — दोसर मास छुबू।</div>'}</div></div>`;
+  // animate rotation to selected month
+  const g=el.querySelector('.rot'); requestAnimationFrame(()=>{ g.style.transform=`rotate(${rot}deg)`; el._rot=rot; });
+  el.onclick=e=>{const t=e.target.closest('[data-mo],[data-a],[data-id]'); if(!t) return;
+    if(t.dataset.a==='back'){ el._rot=undefined; return back() }
+    if(t.dataset.mo!==undefined) return mWheel(el,back,+t.dataset.mo);
+    if(t.dataset.id==='sama') return mStory(el,()=>mWheel(el,back,sel));
+    if(t.dataset.id==='jitiya') return toast(el,'प्रोटोटाइप: सामा–चकेवा देखू (कातिक)');
+    if(t.dataset.id==='') return toast(el,'आबि रहल अछि');
+  };
+}
+
+/* ===================== MITHILA: picture story ===================== */
+function mStory(el, back){
+  stop(el); el.className='scr story';
+  const st={i:0,playing:true,h:null,raf:null,t0:0,dur:0,el0:0};
+  function dur(sc){ return sc.geet? 9000 : Math.max(5200, sc.t.length*75) }
+  function frame(){
+    el.innerHTML = `<div class="sbars">${SCENES.map(()=>'<i><b></b></i>').join('')}<i><b></b></i></div>
+     <div class="stop">${back?'<button class="back" data-a="back">‹</button>':''}<div class="tt">सामा–चकेवा · पहिल कथा</div><button class="back" data-a="pp">❚❚</button></div>
+     <div class="sframe"><div class="zones"><div data-a="prev"></div><div data-a="next"></div></div><div class="sart"></div><div class="sbody"></div></div>
+     <div class="sctl"><button data-a="full">☰ पूरा पाठ</button><span class="grow"></span><button data-a="prev">‹</button><button data-a="next">›</button></div>`;
+  }
+  frame();
+  const $=s=>el.querySelector(s);
+  function bars(p){ el.querySelectorAll('.sbars i').forEach((b,j)=>{ b.className=j<st.i?'d':''; b.firstChild.style.width=j<st.i?'100%':j===st.i?(p*100)+'%':'0' }) }
+  function show(){
+    cancelAnimationFrame(st.raf); clearTimeout(st.h);
+    if(st.i>=SCENES.length) return end();
+    const sc=SCENES[st.i]; el.style.setProperty('--sbg',sc.bg);
+    $('.sart').innerHTML=ART[sc.art];
+    if(sc.geet){ const ls=sc.geet.split('\n'); $('.sbody').innerHTML=`<div class="sgeet"><span class="lbl">गीत</span><br>${ls.map((l,j)=>`<span class="w ${'up'}" data-l="${j}" style="--up:#C9A79A;--rd:#5B1F14;--cur:#B8322A;--curbg:#FCEBC4">${l}</span>`).join('<br>')}</div>`; }
+    else $('.sbody').innerHTML=`<div class="stext">${sc.t}</div>`;
+    st.dur=dur(sc); st.el0=0; run();
+  }
+  function run(){
+    st.t0=performance.now()-st.el0;
+    const step=now=>{ if(!st.playing) return; st.el0=now-st.t0; const p=Math.min(1,st.el0/st.dur); bars(p);
+      const sc=SCENES[st.i]; if(sc&&sc.geet){ const ls=el.querySelectorAll('.sgeet .w'); const k=Math.min(ls.length-1,Math.floor(p*ls.length)); ls.forEach((l,j)=>l.className='w '+(j<k?'rd':j===k?'cur':'up')); }
+      if(p>=1){ st.i++; return show(); } st.raf=requestAnimationFrame(step) };
+    st.raf=requestAnimationFrame(step);
+  }
+  function end(){
+    el.style.setProperty('--sbg','#B8322A'); bars(1);
+    $('.sframe').innerHTML=`<div class="send">${ART.birds.replace('width="240"','width="170"')}<b>कथा पूर्ण</b><p>${CREDIT}</p>
+      <div><button data-a="again" style="background:var(--khari)">↺ फेर देखू</button><button data-a="full" style="background:var(--kusum);color:#fff">☰ पूरा पाठ पढ़ू</button></div></div>`;
+  }
+  function pause(p){ st.playing=!p; $('.stop [data-a="pp"]').textContent=p?'▶':'❚❚'; if(st.playing) run(); else cancelAnimationFrame(st.raf); }
+  show();
+  el._stop=()=>{cancelAnimationFrame(st.raf); clearTimeout(st.h); st.playing=false};
+  // hold to pause
+  let hold=null;
+  el.onpointerdown=e=>{ if(e.target.closest('.zones')) hold=setTimeout(()=>{pause(true); hold='held'},350) };
+  el.onpointerup=()=>{ if(hold==='held'){ pause(false); hold='skip'; setTimeout(()=>hold=null,0) } else { clearTimeout(hold); hold=null } };
+  el.onclick=e=>{ if(hold==='skip') return; const t=e.target.closest('[data-a]'); if(!t) return; const a=t.dataset.a;
+    if(a==='back'){ el._stop(); return back() }
+    if(a==='pp') return pause(st.playing);
+    if(a==='next'){ if(st.i<SCENES.length){ st.i++; if(!st.playing) pause(false); show(); } return }
+    if(a==='prev'){ st.i=Math.max(0,st.i-1); if(!st.playing) pause(false); frame(); show(); return }
+    if(a==='again'){ st.i=0; st.playing=true; frame(); show(); return }
+    if(a==='full') return toast(el,'पूरा मूल पाठ (स्क्रॉल) खुलत');
+  };
+}
+
+/* ===================== mount ===================== */
+homeA(document.getElementById('hA'));
+homeB(document.getElementById('hB'));
+paath(document.getElementById('p1'),{theme:'dawn'});
+paath(document.getElementById('p2'),{theme:'dusk'});
+paath(document.getElementById('p3'),{theme:'night'});
+mWheel(document.getElementById('m1'));
+mStory(document.getElementById('m2'));
+</script>
+</body>
+</html>
