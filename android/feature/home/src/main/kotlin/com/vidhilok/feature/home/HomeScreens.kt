@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -45,6 +44,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -57,7 +58,6 @@ import com.vidhilok.core.designsystem.PaperCard
 import com.vidhilok.core.designsystem.PrimaryButton
 import com.vidhilok.core.designsystem.SecondaryButton
 import com.vidhilok.core.designsystem.SectionHeader
-import com.vidhilok.core.designsystem.ServiceTile
 import com.vidhilok.core.designsystem.Tattva
 import com.vidhilok.core.designsystem.TattvaBadge
 import com.vidhilok.core.designsystem.Vidhilok
@@ -85,6 +85,10 @@ fun MainScreen(
     onOpenBook: (String) -> Unit,
     onOpenMithila: () -> Unit,
     initialTab: MainTab = MainTab.HOME,
+    lastBook: String? = null,
+    lastChapterOf: (String) -> Int = { -1 },
+    swipeHintSeen: Boolean = true,
+    onSwipeHintSeen: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val snackbar = remember { SnackbarHostState() }
@@ -95,10 +99,13 @@ fun MainScreen(
     Column(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                MainTab.HOME -> HomeTab(user, onOpenPujas, showSoon, library, onLoadLibrary, onOpenBook, onOpenMithila)
+                MainTab.HOME -> HomeTab(
+                    user, onOpenPujas, showSoon, library, onLoadLibrary, onOpenBook, onOpenMithila,
+                    lastBook, lastChapterOf, swipeHintSeen, onSwipeHintSeen, onOpenLibrary = { tab = MainTab.LIBRARY },
+                )
                 MainTab.PANCHANG -> ComingSoonTab(Tattva.AKASH, R.string.tab_panchang, R.string.panchang_soon, onOpenPujas.takeIf { !user.isPanditji })
                 MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
-                MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, onOpenBook, onOpenMithila)
+                MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, onOpenBook, onOpenMithila, lastChapterOf)
                 MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(12.dp))
@@ -145,6 +152,10 @@ private fun BottomBar(selected: MainTab, onSelect: (MainTab) -> Unit) {
 
 // ───────────────────────── Home tab ─────────────────────────
 
+/**
+ * Home (design v6): a slim top bar; the day's paath as covers to swipe; continue reading; the book
+ * shelf; then the Panditji services, booking a puja at home first; and the Mithila festivals.
+ */
 @Composable
 private fun HomeTab(
     user: HomeUser,
@@ -154,73 +165,59 @@ private fun HomeTab(
     onLoadLibrary: () -> Unit,
     onOpenBook: (String) -> Unit,
     onOpenMithila: () -> Unit,
+    lastBook: String?,
+    lastChapterOf: (String) -> Int,
+    swipeHintSeen: Boolean,
+    onSwipeHintSeen: () -> Unit,
+    onOpenLibrary: () -> Unit,
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
-    val language = appLanguage()
+    val lang = appLanguage()
+    val p = Vidhilok.palette
     val bookable = user.cityTier != null && user.cityTier != "other"
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item { SkyHeader(user) }
+    val books = (library as? Load.Ready)?.value.orEmpty().sortedBy { BOOK_ORDER.indexOf(it.id).let { i -> if (i < 0) 99 else i } }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item { TopBar(user) }
+        if (books.isNotEmpty()) {
+            item { TodayStage(books, onOpenBook, swipeHintSeen, onSwipeHintSeen, Modifier.padding(horizontal = 12.dp)) }
+            books.firstOrNull { it.id == lastBook }?.let { b ->
+                item { ResumeCard(b, lastChapterOf(b.id), { onOpenBook(b.id) }, Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp)) }
+            }
+            item { SectionRow(Tx.title.pick(lang), "${Tx.all.pick(lang)} ${num(books.size, lang)} ›", onOpenLibrary) }
+            item { BookShelf(books, lastChapterOf, onOpenBook) }
+        }
 
+        item { SectionRow(stringResource(R.string.section_need_panditji)) }
         if (user.isPanditji) {
             item {
-                PaperCard(Modifier.padding(horizontal = 20.dp), color = Vidhilok.palette.agni.tint) {
-                    Text(stringResource(R.string.panditji_pending_title), style = MaterialTheme.typography.titleMedium, color = Vidhilok.palette.agni.deep)
+                PaperCard(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), color = p.agni.tint) {
+                    Text(stringResource(R.string.panditji_pending_title), style = MaterialTheme.typography.titleMedium, color = p.agni.deep)
                     Text(
                         stringResource(if (user.pendingVerification) R.string.panditji_pending_body else R.string.panditji_active_body),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Vidhilok.palette.ink,
+                        color = p.ink,
                     )
                 }
             }
-        } else {
-            item { HelpCard(Modifier.padding(horizontal = 20.dp), onAsk = showSoon) }
         }
-
-        item { SectionHeader(stringResource(R.string.section_need_panditji), Modifier.padding(horizontal = 20.dp)) }
         item {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item {
-                    ServiceTile(
-                        title = stringResource(R.string.service_home_puja),
-                        line = stringResource(R.string.service_home_puja_line),
-                        tattva = Tattva.AGNI,
-                        onClick = onOpenPujas,
+            Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MainServiceCard(stringResource(R.string.service_home_puja), stringResource(R.string.service_home_puja_line), onOpenPujas)
+                val soon = stringResource(R.string.badge_soon)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SmallServiceCard(
+                        stringResource(R.string.service_consult), stringResource(R.string.service_consult_line),
+                        Emblem.ASK, Color(0xFFE3F6F4), Color(0xFF0E8A86), soon, showSoon, Modifier.weight(1f),
+                    )
+                    SmallServiceCard(
+                        stringResource(R.string.service_group_puja), stringResource(R.string.service_group_puja_line),
+                        Emblem.GROUP, Color(0xFFEEF2FB), Color(0xFF3A5BB0), soon, showSoon, Modifier.weight(1f),
                     )
                 }
-                item {
-                    ServiceTile(
-                        title = stringResource(R.string.service_consult),
-                        line = stringResource(R.string.service_consult_line),
-                        tattva = Tattva.VAYU,
-                        badge = stringResource(R.string.badge_soon),
-                        onClick = showSoon,
-                    )
-                }
-                item {
-                    ServiceTile(
-                        title = stringResource(R.string.service_group_puja),
-                        line = stringResource(R.string.service_group_puja_line),
-                        tattva = Tattva.JAL,
-                        badge = stringResource(R.string.badge_soon),
-                        onClick = showSoon,
-                    )
-                }
-                item {
-                    ServiceTile(
-                        title = stringResource(R.string.service_brahman_bhoj),
-                        line = stringResource(R.string.service_brahman_bhoj_line),
-                        tattva = Tattva.PRITHVI,
-                        badge = stringResource(R.string.badge_soon),
-                        onClick = showSoon,
-                    )
-                }
+                SmallServiceCard(
+                    stringResource(R.string.service_brahman_bhoj), stringResource(R.string.service_brahman_bhoj_line),
+                    Emblem.LEAF, Color(0xFFE8F6EC), Color(0xFF2C8A50), soon, showSoon, Modifier.fillMaxWidth(),
+                )
             }
         }
         if (!bookable) {
@@ -228,95 +225,36 @@ private fun HomeTab(
                 Text(
                     stringResource(R.string.not_in_city_short),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Vidhilok.palette.muted,
-                    modifier = Modifier.padding(horizontal = 20.dp),
+                    color = p.muted,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
         }
-
-        val books = (library as? Load.Ready)?.value.orEmpty()
-        if (books.isNotEmpty()) {
-            item { SectionHeader(stringResource(R.string.section_read), Modifier.padding(horizontal = 20.dp)) }
-            item { TodayPaath(books, onOpenBook, dial = false) }
-            item { MithilaEntry(onOpenMithila, Modifier.padding(horizontal = 20.dp)) }
-        }
-
-        item {
-            PaperCard(Modifier.padding(horizontal = 20.dp), color = Vidhilok.palette.akash.tint) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TattvaBadge(Tattva.AKASH, size = 44)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.coming_title), style = MaterialTheme.typography.titleMedium, color = Vidhilok.palette.akash.deep)
-                        Text(stringResource(R.string.coming_body), style = MaterialTheme.typography.bodySmall, color = Vidhilok.palette.ink)
-                    }
-                }
-            }
-        }
+        item { MithilaEntry(onOpenMithila, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp)) }
     }
 }
 
-/** Indigo sky band: greeting, today's date, city. Panchang will join it once built. */
+/** Slim top bar: the name of the app and the person's city. */
 @Composable
-private fun SkyHeader(user: HomeUser) {
+private fun TopBar(user: HomeUser) {
     val p = Vidhilok.palette
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(Brush.verticalGradient(p.sky)),
+    val lang = appLanguage()
+    Row(
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Aripan(
-            t = 99f,
-            modifier = Modifier.size(240.dp).align(Alignment.TopEnd).padding(start = 60.dp, bottom = 20.dp),
-            line = p.akash.onDeep.copy(alpha = 0.09f),
-            showTattvas = false,
-            showDiya = false,
-        )
-        Column(
-            Modifier
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
-        ) {
-            Text(
-                if (user.name != null) stringResource(R.string.greeting_named, user.name) else stringResource(R.string.greeting),
-                style = MaterialTheme.typography.headlineMedium,
-                color = HeaderText,
-            )
-            Spacer(Modifier.height(6.dp))
-            AripanRule(color = p.goldLight)
-            Spacer(Modifier.height(10.dp))
-            val today = todayText()
-            Text(
-                if (user.cityName != null) "$today · ${user.cityName}" else today,
-                style = MaterialTheme.typography.bodyMedium,
-                color = HeaderText.copy(alpha = 0.85f),
-            )
-        }
+        Box(
+            Modifier.size(32.dp).shadow(6.dp, RoundedCornerShape(11.dp), spotColor = SaffronDeep).clip(RoundedCornerShape(11.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFFF9C4A), Color(0xFFE86014)))),
+            contentAlignment = Alignment.Center,
+        ) { EmblemIcon(Emblem.KALASH, Color.White, Modifier.size(22.dp), strokeWidth = 3f) }
+        Spacer(Modifier.width(8.dp))
+        Text(Tx.brand.pick(lang), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = p.ink, modifier = Modifier.weight(1f))
+        if (user.cityName != null) Text("◉ " + user.cityName, style = MaterialTheme.typography.labelLarge, color = p.muted, maxLines = 1)
     }
 }
 
-private val HeaderText = androidx.compose.ui.graphics.Color(0xFFF2EBDD)
-
-@Composable
-private fun HelpCard(modifier: Modifier = Modifier, onAsk: () -> Unit) {
-    val p = Vidhilok.palette
-    Surface(
-        modifier = modifier.fillMaxWidth().shadow(10.dp, MaterialTheme.shapes.large, ambientColor = p.agni.deep, spotColor = p.agni.deep),
-        shape = MaterialTheme.shapes.large,
-        color = p.paper,
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TattvaBadge(Tattva.VAYU, size = 48)
-                Spacer(Modifier.width(14.dp))
-                Text(stringResource(R.string.help_title), style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f))
-            }
-            Text(stringResource(R.string.help_body), style = MaterialTheme.typography.bodyMedium, color = p.muted)
-            PrimaryButton(stringResource(R.string.help_action), onClick = onAsk)
-        }
-    }
-}
+private val HeaderText = Color(0xFFF2EBDD)
 
 // ───────────────────────── Other tabs ─────────────────────────
 

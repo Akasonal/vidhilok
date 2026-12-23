@@ -165,7 +165,7 @@ fun MithilaScreen(library: Load<List<BookSummary>>, onLoadLibrary: () -> Unit, o
                         Modifier.fillMaxWidth().clickable { onOpenBook(b.id) }.padding(horizontal = 20.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        BookArt(b.id, Modifier.size(52.dp), corner = 14)
+                        BookCover(b.id, Modifier.size(42.dp, 56.dp), elevation = 4.dp)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(b.title.pick(lang), style = MaterialTheme.typography.titleMedium, color = p.ink)

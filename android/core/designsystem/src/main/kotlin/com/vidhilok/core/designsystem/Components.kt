@@ -146,46 +146,6 @@ fun TattvaBadge(tattva: Tattva, size: Int = 52, modifier: Modifier = Modifier) {
     }
 }
 
-/** Service tile for the horizontal rows on Home: tattva badge, title, one line. */
-@Composable
-fun ServiceTile(
-    title: String,
-    line: String,
-    tattva: Tattva,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    badge: String? = null,
-) {
-    val p = Vidhilok.palette
-    val c = p.of(tattva)
-    Surface(
-        modifier = modifier.width(148.dp).heightIn(min = 176.dp).clip(MaterialTheme.shapes.large).clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.large,
-        color = c.tint,
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(p.paper),
-                    contentAlignment = Alignment.Center,
-                ) { TattvaIcon(tattva, c.deep, Modifier.size(38.dp)) }
-                Spacer(Modifier.weight(1f))
-                if (badge != null) {
-                    Text(
-                        badge,
-                        modifier = Modifier.clip(CircleShape).background(p.paper).padding(horizontal = 8.dp, vertical = 2.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = c.deep,
-                    )
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, color = c.deep, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(line, style = MaterialTheme.typography.bodySmall, color = p.ink.copy(alpha = 0.75f), maxLines = 3, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
 /** Small rounded label on a tattva tint. */
 @Composable
 fun Chip(text: String, tattva: Tattva = Tattva.PRITHVI, modifier: Modifier = Modifier) {

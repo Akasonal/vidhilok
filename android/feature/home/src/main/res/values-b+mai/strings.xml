@@ -5,12 +5,7 @@
     <string name="tab_bookings">बुकिंग</string>
     <string name="tab_library">ग्रंथालय</string>
     <string name="tab_profile">प्रोफ़ाइल</string>
-    <string name="greeting">प्रणाम</string>
-    <string name="greeting_named">प्रणाम, %1$s</string>
     <string name="date_line">%1$s, %2$d %3$s</string>
-    <string name="help_title">कोन पूजा करी, कोना करी — दुविधा अछि?</string>
-    <string name="help_body">सत्यापित पंडितजी सँ गप करू। ई निःशुल्क अछि, आ बुकिंगक कोनो दबाव नहि।</string>
-    <string name="help_action">पंडितजी सँ पुछू — निःशुल्क</string>
     <string name="section_need_panditji">जखन पंडितजी चाही</string>
     <string name="service_home_puja">घर पर पंडितजी</string>
     <string name="service_home_puja_line">संस्कार, कथा, पाठ आ शांति — पूरा दाम पहिने</string>
@@ -23,8 +18,6 @@
     <string name="badge_soon">जल्दी</string>
     <string name="opening_soon_message">ई अगिला अपडेटमे खुजत।</string>
     <string name="not_in_city_short">पूजा बुकिंग एखन बिहार आ दिल्ली NCR मे अछि।</string>
-    <string name="coming_title">पंचांग आ पाबनि-तिहार</string>
-    <string name="coming_body">सावधानीसँ तैयार भऽ रहल अछि, विश्वविद्यालय पंचांगसँ मिलाकऽ। जल्दी एतहि देखाएत।</string>
     <string name="panchang_soon">अहाँक शहरक लेल तिथि, सूर्योदय, सूर्यास्त आ पाबनि-तिहार तैयार भऽ रहल अछि।</string>
     <string name="see_pujas">पूजा आ दाम देखू</string>
     <string name="bookings_empty_title">एखन कोनो बुकिंग नहि</string>

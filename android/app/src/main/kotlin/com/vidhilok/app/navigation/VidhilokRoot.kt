@@ -148,8 +148,12 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                     MainScreen(
                         library = libraryVm.books.collectAsStateWithLifecycle().value,
                         onLoadLibrary = { libraryVm.loadBooks() },
-                        onOpenBook = { nav.next(Routes.book(it)) },
+                        onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
                         onOpenMithila = { nav.next(Routes.MITHILA) },
+                        lastBook = container.lastBook,
+                        lastChapterOf = container::lastChapter,
+                        swipeHintSeen = container.swipeHintSeen,
+                        onSwipeHintSeen = { container.swipeHintSeen = true },
                         user = account.account.toHomeUser(cities),
                         onOpenPujas = { nav.next(Routes.PUJAS) },
                         onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
@@ -207,7 +211,7 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
             MithilaScreen(
                 library = books,
                 onLoadLibrary = { libraryVm.loadBooks() },
-                onOpenBook = { nav.next(Routes.book(it)) },
+                onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
                 onBack = { nav.popBackStack() },
             )
         }

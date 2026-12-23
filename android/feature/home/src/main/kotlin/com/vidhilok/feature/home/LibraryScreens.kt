@@ -43,17 +43,20 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -70,34 +73,45 @@ import com.vidhilok.core.designsystem.LineIconView
 import com.vidhilok.core.designsystem.SecondaryButton
 import com.vidhilok.core.designsystem.TiroFamily
 import com.vidhilok.core.designsystem.Vidhilok
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 // ───────────────────────── Library tab ─────────────────────────
 
-/** Library books in the designed order (Mithila collection books live on the Mithila page). */
-private fun generalBooks(all: List<BookSummary>): List<BookSummary> =
-    all.filter { !it.mithila }.sortedBy { BOOK_ORDER.indexOf(it.id).let { i -> if (i < 0) 99 else i } }
+/** Books in the designed order; books not listed follow in the server's order. */
+private fun ordered(all: List<BookSummary>): List<BookSummary> =
+    all.sortedBy { BOOK_ORDER.indexOf(it.id).let { i -> if (i < 0) 99 else i } }
 
+/** "Tuesday's paath" in each language. */
+private fun dayPaathOf(day: Int, lang: String): String {
+    val d = Tx.daysFull[day].pick(lang)
+    return when (lang) { "hi" -> "$d का पाठ"; "mai" -> "${d}क पाठ"; else -> "$d's paath" }
+}
+
+/**
+ * Granth Sangrah (design v6): today's book as a large cover, deity tabs, and every book as a cover
+ * in a grid of three.
+ */
 @Composable
-fun LibraryTab(state: Load<List<BookSummary>>, onLoad: () -> Unit, onOpen: (String) -> Unit, onOpenMithila: () -> Unit) {
+fun LibraryTab(
+    state: Load<List<BookSummary>>,
+    onLoad: () -> Unit,
+    onOpen: (String) -> Unit,
+    onOpenMithila: () -> Unit,
+    lastChapterOf: (String) -> Int = { -1 },
+) {
     LaunchedEffect(Unit) { onLoad() }
     val lang = appLanguage()
     val p = Vidhilok.palette
-    var cat by rememberSaveable { mutableIntStateOf(0) }
+    var deity by rememberSaveable { mutableStateOf<Deity?>(null) }
     LazyColumn(Modifier.fillMaxSize().background(p.ivory), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFFFFF3E3), p.ivory)))
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
-            ) {
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 4.dp)) {
                 Text(Tx.title.pick(lang), style = MaterialTheme.typography.headlineMedium, color = p.ink)
-                Text(todayText(), style = MaterialTheme.typography.bodyMedium, color = p.muted)
+                Text(todayText(), style = MaterialTheme.typography.bodySmall, color = p.muted)
             }
         }
         when (state) {
@@ -109,118 +123,98 @@ fun LibraryTab(state: Load<List<BookSummary>>, onLoad: () -> Unit, onOpen: (Stri
                 }
             }
             is Load.Ready -> {
-                val books = generalBooks(state.value)
-                item { SecHead(Tx.forToday.pick(lang), Tx.swipe.pick(lang)) }
-                item { TodayPaath(state.value, onOpen, dial = true) }
-                item { SecHead(Tx.all.pick(lang)) }
+                val books = ordered(state.value)
+                val today = LocalDate.now().dayOfWeek.value - 1
+                books.firstOrNull { it.id == DAY_BOOKS[today].first() }?.let { b ->
+                    item { FeatureBook(b, dayPaathOf(today, lang), lastChapterOf(b.id), onOpen) }
+                }
                 item {
+                    val deities = Deity.entries.filter { d -> books.any { lookOf(it.id).deity == d } }
                     Row(
-                        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Tx.cats.forEachIndexed { j, c -> Pill(c.pick(lang), cat == j) { cat = j } }
+                        DeityTab(Tx.all.pick(lang), null, deity == null) { deity = null }
+                        deities.forEach { d -> DeityTab(d.title.pick(lang), d, deity == d) { deity = d } }
                     }
-                    Spacer(Modifier.height(12.dp))
                 }
-                val shown = books.filter { cat == 0 || lookOf(it.id).cat == cat }
-                shown.chunked(2).forEach { pair ->
-                    item(key = "row_" + pair.first().id) {
-                        Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            pair.forEach { BookTile(it, lang, onOpen, Modifier.weight(1f)) }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                val shown = books.filter { deity == null || lookOf(it.id).deity == deity }
+                shown.chunked(3).forEach { row ->
+                    item(key = "row_" + row.first().id) {
+                        Row(Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { b ->
+                                Column(Modifier.weight(1f).clickable { onOpen(b.id) }) {
+                                    BookCover(
+                                        b.id, Modifier.fillMaxWidth().aspectRatio(0.75f),
+                                        progress = readingSpot(b.id, lastChapterOf(b.id), lang)?.second, elevation = 9.dp,
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(b.title.pick(lang), style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1)
+                                    Text(bookMeta(b, lang), style = MaterialTheme.typography.labelSmall, color = p.muted, maxLines = 1)
+                                }
+                            }
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
-                item { MithilaEntry(onOpenMithila, Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp)) }
+                item { MithilaEntry(onOpenMithila, Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp)) }
             }
         }
     }
 }
 
+/** Today's book: a large cover on its deity's colours, and read / continue. */
 @Composable
-private fun SecHead(title: String, note: String? = null) {
-    val p = Vidhilok.palette
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = p.ink, modifier = Modifier.weight(1f))
-        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = p.muted)
-    }
-}
-
-/** Gradient square with the book's emblem. */
-@Composable
-fun BookArt(id: String, modifier: Modifier, corner: Int = 18) {
-    val look = lookOf(id)
-    Box(
-        modifier.clip(RoundedCornerShape(corner.dp)).background(Brush.linearGradient(listOf(look.c1, look.c2))),
-        contentAlignment = Alignment.Center,
-    ) {
-        EmblemIcon(look.emblem, Color.White, Modifier.fillMaxSize(0.5f))
-    }
-}
-
-@Composable
-private fun BookTile(b: BookSummary, lang: String, onOpen: (String) -> Unit, modifier: Modifier) {
-    val p = Vidhilok.palette
-    Surface(
-        modifier.clip(RoundedCornerShape(22.dp)).clickable { onOpen(b.id) },
-        shape = RoundedCornerShape(22.dp),
-        color = p.paper,
-        border = BorderStroke(1.dp, p.line),
-    ) {
-        Column {
-            BookArt(b.id, Modifier.fillMaxWidth().aspectRatio(1.35f), corner = 0)
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                Text(b.title.pick(lang), style = MaterialTheme.typography.titleMedium, color = p.ink, maxLines = 2)
-                Text(bookMeta(b, lang), style = MaterialTheme.typography.bodySmall, color = p.muted, maxLines = 1)
-            }
-        }
-    }
-}
-
-/** Today's god and the paath for the day. [dial]: the turning weekday dial; else a compact card for Home. */
-@Composable
-fun TodayPaath(books: List<BookSummary>, onOpen: (String) -> Unit, dial: Boolean, modifier: Modifier = Modifier) {
+private fun FeatureBook(b: BookSummary, label: String, lastChapter: Int, onOpen: (String) -> Unit) {
     val lang = appLanguage()
-    val p = Vidhilok.palette
-    val today = LocalDate.now().dayOfWeek.value - 1
-    var sel by rememberSaveable { mutableIntStateOf(today) }
-    val byId = books.associateBy { it.id }
-    Column(modifier) {
-        if (dial) WeekdayDial(selected = sel, today = today, onSelect = { sel = it })
-        Surface(
-            Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            color = p.paper,
-            border = BorderStroke(1.dp, p.line),
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(DAY_COLORS[sel]))
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text("${Tx.daysFull[sel].pick(lang)} · ${Tx.gods[sel].pick(lang)}", style = MaterialTheme.typography.titleMedium, color = p.ink)
-                        Text((if (sel == today) Tx.todayPaath else Tx.dayPaath).pick(lang), style = MaterialTheme.typography.bodySmall, color = p.muted)
-                    }
-                }
-                @OptIn(ExperimentalLayoutApi::class)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DAY_BOOKS[sel].mapNotNull { byId[it] }.forEach { b ->
-                        Row(
-                            Modifier
-                                .clip(CircleShape)
-                                .background(lookOf(b.id).accent)
-                                .clickable { onOpen(b.id) }
-                                .padding(start = 12.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text("▶", fontSize = 11.sp, color = Color.White)
-                            Spacer(Modifier.width(8.dp))
-                            Text(b.title.pick(lang), style = MaterialTheme.typography.labelLarge, color = Color.White)
-                        }
-                    }
-                }
-            }
+    val d = lookOf(b.id).deity
+    val spot = readingSpot(b.id, lastChapter, lang)
+    Row(
+        Modifier
+            .padding(start = 12.dp, end = 12.dp, top = 12.dp)
+            .fillMaxWidth()
+            .shadow(16.dp, RoundedCornerShape(26.dp), spotColor = d.c3)
+            .clip(RoundedCornerShape(26.dp))
+            .background(Brush.linearGradient(listOf(d.c3, d.c2, d.c1)))
+            .clickable { onOpen(b.id) }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BookCover(b.id, Modifier.size(104.dp, 140.dp), ribbon = Tx.today.pick(lang), progress = spot?.second, elevation = 14.dp)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp, color = Color.White.copy(alpha = 0.9f))
+            Text(b.title.pick(lang), fontFamily = TiroFamily, fontSize = 22.sp, lineHeight = 28.sp, color = Color.White, modifier = Modifier.padding(vertical = 4.dp))
+            Text(bookMeta(b, lang) + (spot?.let { " · " + it.first } ?: ""), fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.92f))
+            Text(
+                "▶  " + (if (spot != null) Tx.continueAt else Tx.read).pick(lang),
+                fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F1E4A),
+                modifier = Modifier.padding(top = 10.dp).clip(CircleShape).background(Color.White).padding(horizontal = 14.dp, vertical = 7.dp),
+            )
         }
+    }
+}
+
+@Composable
+private fun DeityTab(text: String, deity: Deity?, on: Boolean, onClick: () -> Unit) {
+    val p = Vidhilok.palette
+    val dot = if (deity == null) {
+        Brush.sweepGradient(Deity.entries.map { it.c1 } + Deity.entries.first().c1)
+    } else {
+        Brush.radialGradient(listOf(deity.c1, deity.c2))
+    }
+    Row(
+        Modifier
+            .shadow(3.dp, CircleShape)
+            .clip(CircleShape)
+            .background(if (on) Color(0xFF0F1E4A) else p.paper)
+            .clickable(onClick = onClick)
+            .padding(start = 5.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(24.dp).clip(CircleShape).background(dot))
+        Spacer(Modifier.width(6.dp))
+        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else p.ink, maxLines = 1)
     }
 }
 
@@ -307,22 +301,35 @@ fun BookScreen(
         }
         return
     }
-    val verseCount = book.chapters.sumOf { it.verses.size }
-    val layout = layoutOf(book.id, verseCount).let { if (it == Layout.CHAPTERS && book.chapters.size < 24) Layout.MAP else it }
-    if (layout == Layout.CHAPTERS) {
-        var chapter by rememberSaveable(book.id) { mutableIntStateOf(-1) }
-        BackHandler(enabled = chapter >= 0) { chapter = -1 }
-        if (chapter < 0) {
-            DurgaHome(book, onBack, lastChapter) { chapter = it; onChapterOpened(it) }
-        } else {
-            Reader(
-                book, listOf(chapter), Layout.CHAPTERS, onBack = { chapter = -1 },
-                showMeaning = showMeaning, onShowMeaningChange = onShowMeaningChange,
-                chapterNav = ChapterNav(chapter, onList = { chapter = -1 }, onNext = { chapter = it; onChapterOpened(it) }),
-            )
+    // The last section opened, kept here too so the book's home shows it at once on return.
+    var last by rememberSaveable(book.id) { mutableIntStateOf(lastChapter) }
+    val opened: (Int) -> Unit = { last = it; onChapterOpened(it) }
+    var reading by rememberSaveable(book.id) { mutableIntStateOf(-1) }
+    BackHandler(enabled = reading >= 0) { reading = -1 }
+    val all = book.chapters.indices.toList()
+    when {
+        book.id == DURGA && book.chapters.size > DURGA_ADHYAYS.last ->
+            if (reading < 0) {
+                DurgaHome(book, onBack, last) { reading = it; opened(it) }
+            } else {
+                Reader(
+                    book, listOf(reading), onBack = { reading = -1 },
+                    showMeaning = showMeaning, onShowMeaningChange = onShowMeaningChange,
+                    chapterNav = ChapterNav(reading, onList = { reading = -1 }, onNext = { reading = it; opened(it) }),
+                )
+            }
+        book.id == SUNDARKAND && book.chapters.size > SUNDAR_DOHAS.last ->
+            if (reading < 0) {
+                SundarHome(book, onBack, last) { reading = it; opened(it) }
+            } else {
+                Reader(
+                    book, all, onBack = { reading = -1 }, showMeaning = showMeaning, onShowMeaningChange = onShowMeaningChange,
+                    startAt = reading, onVisibleChapter = opened, onMap = { reading = -1 },
+                )
+            }
+        else -> {
+            Reader(book, all, onBack, showMeaning, onShowMeaningChange, mala = hasMala(book.chapters.sumOf { it.verses.size }))
         }
-    } else {
-        Reader(book, book.chapters.indices.toList(), layout, onBack, showMeaning, onShowMeaningChange, null)
     }
 }
 
@@ -335,25 +342,19 @@ private sealed interface Row_ {
     data object End : Row_
 }
 
-// Durga Saptashati: chapters 12–24 in the book are adhyay 1–13.
-private fun isAdhyay(i: Int) = i in 11..23
-private fun adhyayOf(i: Int) = i - 10
-private fun charitraOf(adhyay: Int) = if (adhyay == 1) 0 else if (adhyay <= 4) 1 else 2
-private val CHARITRA_COLORS = listOf(Color(0xFFE0A526), Color(0xFFC94C64), Color(0xFF7B4BB0))
-private val NAV_PLAN = listOf(listOf(1), listOf(2, 3), listOf(4), listOf(5, 6, 7, 8), listOf(9, 10), listOf(11), listOf(12, 13))
+private fun isAdhyay(book: Book, i: Int) = book.id == DURGA && i in DURGA_ADHYAYS
+private fun adhyayOf(i: Int) = i - DURGA_ADHYAYS.first + 1
 
-private fun chapterTitle(book: Book, i: Int, lang: String): String =
-    if (lang == "en" && book.id == "durga-saptashati" && isAdhyay(i)) "Chapter ${adhyayOf(i)}" else book.chapters[i].title.pick(lang)
+internal fun chapterTitle(book: Book, i: Int, lang: String): String =
+    if (lang == "en" && isAdhyay(book, i)) "Chapter ${adhyayOf(i)}" else book.chapters[i].title.pick(lang)
 
+/** The book's colours behind its small cover, title and line; back on the left, [trailing] on the right. */
 @Composable
-private fun BookHeader(book: Book?, meta: String?, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
+internal fun BookHeader(book: Book?, meta: String?, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     val lang = appLanguage()
-    val look = book?.let { lookOf(it.id) }
-    val bg = if (look != null) Brush.linearGradient(listOf(look.c1, look.c2)) else Brush.verticalGradient(Vidhilok.palette.sky)
+    val d = book?.let { lookOf(it.id).deity }
+    val bg = if (d != null) Brush.linearGradient(listOf(d.c3, d.c2, lerp(d.c2, d.c1, 0.5f))) else Brush.verticalGradient(Vidhilok.palette.sky)
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)).background(bg)) {
-        if (look != null) {
-            EmblemIcon(look.emblem, Color.White.copy(alpha = 0.18f), Modifier.size(150.dp).align(Alignment.TopEnd).offset(x = 24.dp, y = 6.dp))
-        }
         Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(
@@ -367,23 +368,37 @@ private fun BookHeader(book: Book?, meta: String?, onBack: () -> Unit, trailing:
                 Spacer(Modifier.weight(1f))
                 trailing()
             }
-            Column(Modifier.padding(start = 8.dp)) {
-                Text(book?.title?.pick(lang) ?: stringResource(R.string.tab_library), style = MaterialTheme.typography.headlineSmall, color = Color.White)
-                if (meta != null) Text(meta, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.88f))
+            Row(Modifier.padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.Bottom) {
+                if (book != null) {
+                    BookCover(book.id, Modifier.size(52.dp, 70.dp), elevation = 8.dp)
+                    Spacer(Modifier.width(14.dp))
+                }
+                Column {
+                    Text(book?.title?.pick(lang) ?: stringResource(R.string.tab_library), fontFamily = TiroFamily, fontSize = 23.sp, lineHeight = 29.sp, color = Color.White)
+                    if (meta != null) Text(meta, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
+                }
             }
         }
     }
 }
 
+/**
+ * The reading page: [chapters] one under another. [chapterNav]: one Durga chapter with "next";
+ * [mala]: long books get the पाठ-माला to jump anywhere; [startAt] opens at that chapter, and
+ * [onVisibleChapter] hears which chapter is being read; [onMap] goes back to the book's map.
+ */
 @Composable
 private fun Reader(
     book: Book,
     chapters: List<Int>,
-    layout: Layout,
     onBack: () -> Unit,
     showMeaning: Boolean,
     onShowMeaningChange: (Boolean) -> Unit,
-    chapterNav: ChapterNav?,
+    chapterNav: ChapterNav? = null,
+    mala: Boolean = false,
+    startAt: Int = -1,
+    onVisibleChapter: ((Int) -> Unit)? = null,
+    onMap: (() -> Unit)? = null,
 ) {
     val p = Vidhilok.palette
     val lang = appLanguage()
@@ -410,23 +425,40 @@ private fun Reader(
             add(Row_.End)
         }
     }
-    // Header and control rows come before the verse rows in the list.
-    val lead = 2
+    // Header and control rows (and the not-checked note) come before the verse rows in the list.
+    val lead = if (book.checked) 2 else 3
     val verseCount = rows.count { it is Row_.V }
+    LaunchedEffect(book.id, startAt) {
+        val at = rows.indexOfFirst { it is Row_.Head && it.ch == startAt }
+        if (at >= 0) listState.scrollToItem(at + lead)
+    }
+    if (onVisibleChapter != null) {
+        LaunchedEffect(book.id, showAbout) {
+            if (showAbout) return@LaunchedEffect
+            snapshotFlow { listState.firstVisibleItemIndex }
+                .map { i -> when (val r = rows.getOrNull(i - lead)) { is Row_.Head -> r.ch; is Row_.V -> r.ch; else -> null } }
+                .filterNotNull()
+                .distinctUntilChanged()
+                .collect { onVisibleChapter(it) }
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(p.ivory)) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 48.dp)) {
             item {
                 val meta = if (chapterNav != null) {
                     val i = chapterNav.index
-                    if (isAdhyay(i)) "${Tx.chapter.pick(lang)} ${num(adhyayOf(i), lang)} / ${num(13, lang)} · ${Tx.charitra[charitraOf(adhyayOf(i))].pick(lang)}"
+                    if (isAdhyay(book, i)) "${Tx.chapter.pick(lang)} ${num(adhyayOf(i), lang)} / ${num(13, lang)}"
                     else chapterTitle(book, i, lang)
                 } else {
                     "${num(verseCount, lang)} ${(if (book.id == "vishnu-sahasranama") Tx.shlokas else Tx.verses).pick(lang)}"
                 }
                 BookHeader(book, meta, onBack) {
-                    if (chapterNav != null) HeaderChip(Tx.chapters.pick(lang), chapterNav.onList)
-                    else if (layout == Layout.MAP) HeaderChip("◎ " + Tx.mala.pick(lang)) { malaOpen = true }
+                    when {
+                        chapterNav != null -> HeaderChip(Tx.chapters.pick(lang), chapterNav.onList)
+                        onMap != null -> HeaderChip(Tx.chapters.pick(lang), onMap)
+                        mala -> HeaderChip("◎ " + Tx.mala.pick(lang)) { malaOpen = true }
+                    }
                 }
             }
             item {
@@ -485,7 +517,7 @@ private fun Reader(
     if (malaOpen) {
         MalaDialog(book, rows, look.accent, onDismiss = { malaOpen = false }) { rowIndex ->
             malaOpen = false
-            scope.launch { listState.scrollToItem(rowIndex + lead + if (book.checked) 0 else 1) }
+            scope.launch { listState.scrollToItem(rowIndex + lead) }
         }
     }
 }
@@ -790,158 +822,6 @@ private fun MalaDialog(book: Book, rows: List<Row_>, accent: Color, onDismiss: (
                 }
             }
         }
-    }
-}
-
-// ───────────────────────── Durga Saptashati: book home ─────────────────────────
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun DurgaHome(book: Book, onBack: () -> Unit, lastChapter: Int, onOpen: (Int) -> Unit) {
-    val p = Vidhilok.palette
-    val lang = appLanguage()
-    val look = lookOf(book.id)
-    var day by rememberSaveable { mutableIntStateOf(-1) } // -1 none, 0..6 plan day, 7 full
-    val current = lastChapter.takeIf { it in book.chapters.indices } ?: 11
-    var sel by rememberSaveable { mutableIntStateOf(current) }
-    val n = book.chapters.size
-    val daySet: Set<Int>? = when (day) {
-        -1 -> null
-        7 -> (11..23).toSet()
-        else -> NAV_PLAN[day].map { it + 10 }.toSet()
-    }
-    fun count(i: Int) = book.chapters[i].verses.size
-    fun mins(v: Int) = maxOf(5, (v / 4f).roundToInt())
-
-    LazyColumn(Modifier.fillMaxSize().background(p.ivory), contentPadding = PaddingValues(bottom = 32.dp)) {
-        item { BookHeader(book, bookMeta(BookSummary(book.id, book.title, 0), lang), onBack) }
-        item {
-            val beads = (0 until n).map { i ->
-                val col = if (isAdhyay(i)) CHARITRA_COLORS[charitraOf(adhyayOf(i))] else if (i < 11) Color(0xFFC9A9B0) else Color(0xFFC7B08A)
-                Bead(col, big = isAdhyay(i), faded = daySet != null && i !in daySet, label = if (isAdhyay(i)) num(adhyayOf(i), lang) else null)
-            }
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                MalaRing(beads, sel, { sel = it }, look.accent, current = current) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        val group = if (isAdhyay(sel)) Tx.charitra[charitraOf(adhyayOf(sel))] else if (sel < 11) Tx.before else Tx.after
-                        Text(group.pick(lang), style = MaterialTheme.typography.labelMedium, color = p.muted)
-                        Text(chapterTitle(book, sel, lang), fontFamily = TiroFamily, fontSize = 17.sp, color = p.ink, textAlign = TextAlign.Center, maxLines = 2)
-                        Text("${num(count(sel), lang)} ${Tx.shlokas.pick(lang)}", style = MaterialTheme.typography.bodySmall, color = p.muted)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            Tx.read.pick(lang) + " ›",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
-                            modifier = Modifier.clip(CircleShape).background(look.accent).clickable { onOpen(sel) }.padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
-                    }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    Tx.charitra.forEachIndexed { k, c ->
-                        Box(Modifier.padding(top = 5.dp).size(10.dp).clip(CircleShape).background(CHARITRA_COLORS[k]))
-                        Text(" " + c.pick(lang) + "   ", style = MaterialTheme.typography.labelSmall, color = p.muted)
-                    }
-                }
-            }
-        }
-        item { SecHead(Tx.plan.pick(lang)) }
-        item {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NAV_PLAN.forEachIndexed { k, plan ->
-                    DayChip("${Tx.day.pick(lang)} ${num(k + 1, lang)}", "${Tx.chapter.pick(lang)} ${rangeText(plan, lang)}", day == k, look.accent) {
-                        day = if (day == k) -1 else k
-                        if (day >= 0) sel = NAV_PLAN[k].first() + 10
-                    }
-                }
-                DayChip(Tx.fullPaath.pick(lang), "1–13", day == 7, look.accent) { day = if (day == 7) -1 else 7 }
-            }
-        }
-        item {
-            val (titleText, startAt, verses) = when (day) {
-                -1 -> Triple("${Tx.continueAt.pick(lang)}: ${chapterTitle(book, current, lang)}", current, count(current))
-                7 -> Triple("${Tx.fullPaath.pick(lang)} · ${Tx.chapter.pick(lang)} 1–13", 11, (11..23).sumOf { count(it) })
-                else -> Triple(
-                    "${Tx.day.pick(lang)} ${num(day + 1, lang)} · ${Tx.chapter.pick(lang)} ${rangeText(NAV_PLAN[day], lang)}",
-                    NAV_PLAN[day].first() + 10,
-                    NAV_PLAN[day].sumOf { count(it + 10) },
-                )
-            }
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), shape = RoundedCornerShape(20.dp), color = look.accent.copy(alpha = 0.10f)) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(titleText, style = MaterialTheme.typography.titleSmall, color = p.ink)
-                        Text("${num(verses, lang)} ${Tx.shlokas.pick(lang)} · ~${num(mins(verses), lang)} ${Tx.minutes.pick(lang)}", style = MaterialTheme.typography.bodySmall, color = p.muted)
-                    }
-                    Text(
-                        "▶ " + Tx.start.pick(lang),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White,
-                        modifier = Modifier.clip(CircleShape).background(look.accent).clickable { onOpen(startAt) }.padding(horizontal = 16.dp, vertical = 10.dp),
-                    )
-                }
-            }
-            if (day >= 0) Text(Tx.daily.pick(lang), style = MaterialTheme.typography.bodySmall, color = p.muted, modifier = Modifier.padding(horizontal = 24.dp))
-        }
-        item { SecHead(Tx.thirteen.pick(lang)) }
-        (11..23).forEach { i ->
-            item(key = "adh$i") {
-                val c = charitraOf(adhyayOf(i))
-                val col = CHARITRA_COLORS[c]
-                Row(
-                    Modifier.fillMaxWidth().clickable { onOpen(i) }.padding(horizontal = 20.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(34.dp).clip(CircleShape).background(if (i == current) col else p.paper)
-                            .drawBehind { drawCircle(col, style = Stroke(2.dp.toPx())) },
-                        contentAlignment = Alignment.Center,
-                    ) { Text(num(adhyayOf(i), lang), fontWeight = FontWeight.Bold, color = if (i == current) Color.White else col) }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(chapterTitle(book, i, lang), fontFamily = TiroFamily, fontSize = 16.sp, color = p.ink)
-                        Text("${num(count(i), lang)} ${Tx.shlokas.pick(lang)}", style = MaterialTheme.typography.bodySmall, color = p.muted)
-                    }
-                    Text(
-                        Tx.charitra[c].pick(lang),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = col,
-                        modifier = Modifier.clip(CircleShape).background(col.copy(alpha = 0.13f)).padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                }
-            }
-        }
-        item { SecHead(Tx.before.pick(lang)) }
-        item { ChipFlow((0 until minOf(11, n)).toList(), book, lang, onOpen) }
-        item { SecHead(Tx.after.pick(lang)) }
-        item { ChipFlow((24 until n).toList(), book, lang, onOpen) }
-    }
-}
-
-private fun rangeText(plan: List<Int>, lang: String) =
-    if (plan.size > 1) "${num(plan.first(), lang)}–${num(plan.last(), lang)}" else num(plan.first(), lang)
-
-@Composable
-private fun DayChip(title: String, sub: String, on: Boolean, accent: Color, onClick: () -> Unit) {
-    val p = Vidhilok.palette
-    Column(
-        Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (on) accent else p.paper)
-            .drawBehind { if (!on) drawRoundRect(p.line, cornerRadius = CornerRadius(16.dp.toPx()), style = Stroke(1.dp.toPx())) }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(title, style = MaterialTheme.typography.labelLarge, color = if (on) Color.White else p.ink)
-        Text(sub, style = MaterialTheme.typography.labelSmall, color = if (on) Color.White.copy(alpha = 0.85f) else p.muted)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChipFlow(indices: List<Int>, book: Book, lang: String, onOpen: (Int) -> Unit) {
-    FlowRow(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        indices.forEach { i -> Pill(chapterTitle(book, i, lang), false) { onOpen(i) } }
     }
 }
 

@@ -44,6 +44,8 @@ enum class Emblem(val d: String) {
     KITE("M24 6l12 14-12 14-12-14zM24 6v28M12 20h24M24 34c-2 4 2 6 0 9"),
     VEENA(c(14f, 34f, 7f) + "M19 29 38 10" + c(38f, 10f, 3f) + "M23 29l2 2M27 25l2 2M31 21l2 2"),
     DROPS("M16 25c-4 5-4 10 0 12s8-1 6-6-6-6-6-6zM31 9c-4 5-4 10 0 12s8-1 6-6-6-6-6-6zM34 29c-3 4-3 7 0 8s6-1 4-4-4-4-4-4z"),
+    ASK("M8 10h32v22H20l-9 8v-8H8zM20 18a4 4 0 1 1 6 3.5c-1.4.8-2 1.6-2 3.2M24 28.5v.1"),
+    GROUP(c(17f, 16f, 5f) + c(31f, 16f, 5f) + "M6 38c1.5-6 6-10 11-10s9.5 4 11 10M26 30c2-1.5 3.5-2 5-2 5 0 9.5 4 11 10"),
     BOOK("M12 10h20a4 4 0 0 1 4 4v24H16a4 4 0 0 1-4-4zM12 34a4 4 0 0 1 4-4h20M18 17h12M18 22h9"),
 }
 
@@ -63,40 +65,49 @@ fun EmblemIcon(emblem: Emblem, color: Color, modifier: Modifier, strokeWidth: Fl
 
 // ───────────────────────── each book's look ─────────────────────────
 
-/** Reading layout: one page; one page with a jump-anywhere mala (long books); or chapter by chapter (Durga). */
-enum class Layout { SCROLL, MAP, CHAPTERS }
+/**
+ * The deity a book is for: the colours of its cover (light, middle, deep), and the glow behind it on Home.
+ * When the deity pictures arrive they fill the arch of each cover; these colours stay.
+ */
+enum class Deity(val title: Localized, val c1: Color, val c2: Color, val c3: Color, val glow: Color) {
+    HANUMAN(Localized("हनुमान जी", "हनुमान जी", "Hanuman ji"), Color(0xFFFFB46A), Color(0xFFD9541C), Color(0xFF8A2E0C), Color(0xFFFFB36B)),
+    SHIV(Localized("महादेव", "शिव जी", "Shiv ji"), Color(0xFF9CC0F5), Color(0xFF3A5FB8), Color(0xFF1B2D6E), Color(0xFF8FB8FF)),
+    DEVI(Localized("देवी", "देवी", "Devi"), Color(0xFFF7A0AE), Color(0xFFB8304F), Color(0xFF5E1430), Color(0xFFFF8FA3)),
+    GANESH(Localized("गणेश जी", "गणेश जी", "Ganesh ji"), Color(0xFFA6E09A), Color(0xFF2C9459), Color(0xFF0F4D2C), Color(0xFF9CF0A8)),
+    SURYA(Localized("सूर्य", "सूर्य", "Surya"), Color(0xFFFFD06E), Color(0xFFE2502C), Color(0xFF7E1E10), Color(0xFFFFC56B)),
+    VISHNU(Localized("विष्णु", "विष्णु", "Vishnu"), Color(0xFF97B2F5), Color(0xFF2C4AAE), Color(0xFF14225F), Color(0xFF9DB6FF)),
+    SATYA(Localized("सत्यनारायण", "सत्यनारायण", "Satyanarayan"), Color(0xFFFFD978), Color(0xFFD0921E), Color(0xFF6E4508), Color(0xFFFFE08A)),
+    MITHILA(Localized("मिथिला", "मिथिला", "Mithila"), Color(0xFFF6A291), Color(0xFFB8322A), Color(0xFF5C150F), Color(0xFFFFA08F)),
+}
 
-/** [cat]: 1 chalisa, 2 stotra, 3 paath, 4 katha (the filter chips). */
-data class BookLook(val emblem: Emblem, val c1: Color, val c2: Color, val accent: Color, val cat: Int)
+/** [accent]: buttons and verse marks in the reader. */
+data class BookLook(val emblem: Emblem, val deity: Deity, val accent: Color)
 
 private val LOOKS = mapOf(
-    "hanuman-chalisa" to BookLook(Emblem.GADA, Color(0xFFF4A261), Color(0xFFE0652A), Color(0xFFE8762B), 1),
-    "bajrang-baan" to BookLook(Emblem.ARROW, Color(0xFFD7A56E), Color(0xFFA86B35), Color(0xFFB9763C), 2),
-    "ganesh-stuti" to BookLook(Emblem.MODAK, Color(0xFF8CCB8A), Color(0xFF3E9467), Color(0xFF3E9467), 2),
-    "shiv-chalisa" to BookLook(Emblem.DAMRU, Color(0xFFA3ACDD), Color(0xFF5A64A8), Color(0xFF5A64A8), 1),
-    "shiv-stuti" to BookLook(Emblem.MOON, Color(0xFF8FB6E8), Color(0xFF4F7FC4), Color(0xFF4F7FC4), 2),
-    "aditya-hridayam" to BookLook(Emblem.SUN, Color(0xFFF7A072), Color(0xFFD9443A), Color(0xFFD9533A), 2),
-    "vishnu-sahasranama" to BookLook(Emblem.CHAKRA, Color(0xFF7B9BE0), Color(0xFF3D5DB0), Color(0xFF4A68BC), 2),
-    "sundarkand" to BookLook(Emblem.WAVES, Color(0xFF5BC0B4), Color(0xFF2A8A85), Color(0xFF2E9189), 3),
-    "durga-saptashati" to BookLook(Emblem.TRISHUL, Color(0xFFEE8A98), Color(0xFFC24660), Color(0xFFC94C64), 3),
-    "satyanarayan-katha" to BookLook(Emblem.LOTUS, Color(0xFFF2C35E), Color(0xFFD79A2B), Color(0xFFC98B1E), 4),
-    "sama-chakeva" to BookLook(Emblem.BIRDS, Color(0xFFF08A7E), Color(0xFFB8322A), Color(0xFFB8322A), 4),
-    "jitiya-vrat-katha" to BookLook(Emblem.SUN, Color(0xFF8CC79A), Color(0xFF3E7D4F), Color(0xFF3E7D4F), 4),
-    "madhushravani" to BookLook(Emblem.NAG, Color(0xFFE79BC0), Color(0xFFA8457A), Color(0xFFA8457A), 4),
+    "hanuman-chalisa" to BookLook(Emblem.GADA, Deity.HANUMAN, Color(0xFFE8762B)),
+    "bajrang-baan" to BookLook(Emblem.ARROW, Deity.HANUMAN, Color(0xFFB9763C)),
+    "sundarkand" to BookLook(Emblem.WAVES, Deity.HANUMAN, Color(0xFF2E9189)),
+    "shiv-chalisa" to BookLook(Emblem.DAMRU, Deity.SHIV, Color(0xFF5A64A8)),
+    "shiv-stuti" to BookLook(Emblem.MOON, Deity.SHIV, Color(0xFF4F7FC4)),
+    "durga-saptashati" to BookLook(Emblem.TRISHUL, Deity.DEVI, Color(0xFFB8304F)),
+    "ganesh-stuti" to BookLook(Emblem.MODAK, Deity.GANESH, Color(0xFF3E9467)),
+    "aditya-hridayam" to BookLook(Emblem.SUN, Deity.SURYA, Color(0xFFD9533A)),
+    "vishnu-sahasranama" to BookLook(Emblem.CHAKRA, Deity.VISHNU, Color(0xFF4A68BC)),
+    "satyanarayan-katha" to BookLook(Emblem.LOTUS, Deity.SATYA, Color(0xFFC98B1E)),
+    "sama-chakeva" to BookLook(Emblem.BIRDS, Deity.MITHILA, Color(0xFFB8322A)),
+    "jitiya-vrat-katha" to BookLook(Emblem.SUN, Deity.MITHILA, Color(0xFF3E7D4F)),
+    "madhushravani" to BookLook(Emblem.NAG, Deity.MITHILA, Color(0xFFA8457A)),
 )
 
-private val DEFAULT_LOOK = BookLook(Emblem.BOOK, Color(0xFFB8A6D9), Color(0xFF6E5A9E), Color(0xFF6E5A9E), 2)
+private val DEFAULT_LOOK = BookLook(Emblem.BOOK, Deity.VISHNU, Color(0xFF6E5A9E))
 
 fun lookOf(id: String): BookLook = LOOKS[id] ?: DEFAULT_LOOK
 
 /** The order books appear in, as designed; books not listed follow in the server's order. */
 val BOOK_ORDER = LOOKS.keys.toList()
 
-fun layoutOf(id: String, verseCount: Int): Layout = when {
-    id == "durga-saptashati" -> Layout.CHAPTERS
-    verseCount > 80 -> Layout.MAP
-    else -> Layout.SCROLL
-}
+/** Long books (more than 80 verses) get the पाठ-माला to jump anywhere. */
+fun hasMala(verseCount: Int) = verseCount > 80
 
 /** Books counted in shlokas rather than verses on the tile line. */
 private val SHLOKA_BOOKS = setOf("vishnu-sahasranama", "ganesh-stuti", "aditya-hridayam", "durga-saptashati")
@@ -128,7 +139,6 @@ val DAY_BOOKS = listOf(
     listOf("sundarkand", "hanuman-chalisa"),
     listOf("aditya-hridayam"),
 )
-val DAY_COLORS = listOf(0xFF4F7FC4, 0xFFE8762B, 0xFF3E9467, 0xFFC99A12, 0xFFC94C64, 0xFF4A5285, 0xFFD9443A).map { Color(it) }
 
 // ───────────────────────── words ─────────────────────────
 
@@ -137,10 +147,14 @@ private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
 /** Every new word of the library screens, in Maithili, Hindi and English. */
 object Tx {
     val title = L("ग्रन्थ संग्रह", "ग्रंथ संग्रह", "Scriptures")
-    val forToday = L("आइ लेल", "आज के लिए", "For today")
-    val swipe = L("दिन घुमाउ", "दिन घुमाएँ", "swipe the days")
-    val all = L("सब ग्रन्थ", "सब ग्रंथ", "All scriptures")
-    val cats = listOf(L("सब", "सब", "All"), L("चालीसा", "चालीसा", "Chalisa"), L("स्तोत्र", "स्तोत्र", "Stotra"), L("पाठ", "पाठ", "Paath"), L("कथा", "कथा", "Katha"))
+    val all = L("सब", "सब", "All")
+    val brand = L("विधिलोक", "विधिलोक", "Vidhilok")
+    val dailyPaath = L("दैनिक पाठ", "दैनिक पाठ", "Daily paath")
+    val swipeHint = L("दिन बदलबाक लेल घुसकाउ", "दिन बदलने के लिए सरकाएँ", "Swipe to change the day")
+    val resume = L("जारी राखू", "जारी रखें", "Continue")
+    val dayOf = L("दिनक पाठ", "का पाठ", "paath")
+    val choosePuja = L("पूजा चुनू ›", "पूजा चुनें ›", "Choose a puja ›")
+    val free = L("निःशुल्क", "मुफ़्त", "Free")
     val daysShort = listOf(L("सोम", "सोम", "Mon"), L("मंगल", "मंगल", "Tue"), L("बुध", "बुध", "Wed"), L("बृहस्पति", "गुरु", "Thu"), L("शुक्र", "शुक्र", "Fri"), L("शनि", "शनि", "Sat"), L("रवि", "रवि", "Sun"))
     val daysFull = listOf(
         L("सोम दिन", "सोमवार", "Monday"), L("मंगल दिन", "मंगलवार", "Tuesday"), L("बुध दिन", "बुधवार", "Wednesday"),
@@ -185,6 +199,23 @@ object Tx {
     val continueAt = L("आगाँ पढ़ू", "आगे पढ़ें", "Continue")
     val charitra = listOf(L("प्रथम चरित्र", "प्रथम चरित्र", "First episode"), L("मध्यम चरित्र", "मध्यम चरित्र", "Middle episode"), L("उत्तम चरित्र", "उत्तम चरित्र", "Final episode"))
     val chapters = L("अध्याय-सूची", "अध्याय-सूची", "Chapters")
+    val myPaath = L("हमर पाठ", "मेरा पाठ", "My paath")
+    val readCount = L("पढ़ल", "पढ़े", "read")
+    val more = L("आओर", "और", "more")
+    val readAll = L("सब क्रमसँ पढ़ू", "सब क्रम से पढ़ें", "Read all in order")
+    val pickOrAll = L("क्रमसँ पढ़ू, वा कोनो एक चुनू", "क्रम से पढ़ें, या कोई एक चुनें", "Read in order, or pick one")
+    val legend = L("अध्यायक नीचाँ श्लोक-संख्या · ✓ पढ़ल · घेरा = अहाँ एतय छी", "अध्याय के नीचे श्लोक-संख्या · ✓ पढ़ा · घेरा = आप यहाँ हैं", "Shlokas under each chapter · ✓ read · ring = you are here")
+    val firstKavach = L("पहिने कवच · अर्गला · कीलक", "पहले कवच · अर्गला · कीलक", "First Kavach · Argala · Kilak")
+    val opening = L("आरम्भ", "आरंभ", "Opening")
+    val closing = L("समापन", "समापन", "Closing")
+    val dohas60 = L("६० दोहा", "60 दोहे", "60 dohas")
+    val tapAny = L("कोनो संख्या छुबू", "किसी भी संख्या को छुएँ", "Tap any number")
+    val dohasRead = L("दोहा पढ़ल", "दोहे पढ़े", "dohas read")
+    val left = L("बाँकी", "बाकी", "left")
+    val beforeGroups = listOf(L("आरम्भ", "आरंभ", "Opening"), L("मुख्य · सब दिन", "मुख्य · हर दिन", "Main · every day"), L("सूक्त आ न्यास", "सूक्त और न्यास", "Sukta and nyasa"))
+    val afterGroups = listOf(L("उपसंहार आ सूक्त", "उपसंहार और सूक्त", "Conclusion and suktas"), L("रहस्य", "रहस्य", "Rahasya"), L("क्षमा, नाम आ मन्त्र", "क्षमा, नाम और मंत्र", "Forgiveness, names and mantras"), L("आरती", "आरती", "Aarti"))
+    val keyBefore = listOf(L("कवच", "कवच", "Kavach"), L("अर्गला", "अर्गला", "Argala"), L("कीलक", "कीलक", "Kilak"))
+    val keyAfter = listOf(L("उपसंहार", "उपसंहार", "Conclusion"), L("क्षमा-प्रार्थना", "क्षमा-प्रार्थना", "Kshama-prarthana"), L("आरती", "आरती", "Aarti"))
 
     val mithila = L("मिथिला पोथी", "मिथिला पोथी", "Mithila Pothi")
     val wheel = L("पावनि-चक्र", "पर्व-चक्र", "Festival wheel")
