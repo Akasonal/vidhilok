@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — design v6: covers, Home, long-book map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0F1E4A; --akash:#1D4699; --sky:#2F7FD0; --jal:#0E97A3; --aqua:#62D5D6; --mist:#EEF5FA; --page:#F6F9FC;
+  --saffron:#F07B2B; --saffron-d:#D25E17; --gold:#C99A3A;
+  --ink:#141C38; --ink2:#454E6A; --muted:#7D869C; --line:#E4EAF1; --card:#fff;
+  --serif:'Tiro Devanagari Hindi',serif; --body:'Mukta',sans-serif;
+  --e1:0 1px 2px rgba(15,30,74,.06),0 2px 8px rgba(15,30,74,.06);
+  --e2:0 2px 4px rgba(15,30,74,.06),0 10px 24px -6px rgba(15,30,74,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:#E8EEF5;color:var(--ink);padding:28px 22px 70px}
+h1{font:700 26px var(--body);color:var(--night)} h1 small{font-size:14px;color:var(--muted);font-weight:500;margin-left:8px}
+.intro{max-width:1150px;color:var(--ink2);font-size:15px;line-height:1.6;margin:6px 0 10px}
+h2{font:700 20px var(--body);color:var(--akash);margin:36px 0 4px}.sub{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:1150px;line-height:1.55}
+.row{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.cap{width:360px;font-size:13.5px;color:var(--ink2);line-height:1.55;margin-top:12px}.cap b{color:var(--night)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;background:var(--night);color:#fff;border-radius:99px;padding:2px 9px;margin-bottom:6px}
+
+.phone{width:360px;height:760px;border-radius:40px;background:var(--page);box-shadow:0 30px 60px -24px rgba(15,30,74,.5),0 0 0 9px #0C1433,0 0 0 10px #2A3358;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:700;color:var(--ink)}
+.status.lt{color:#fff}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}.scroll::-webkit-scrollbar{display:none}
+.nav{height:64px;flex:none;display:flex;background:#fff;box-shadow:0 -1px 0 var(--line)}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;color:var(--muted);gap:3px;font-weight:500}
+.nav div.on{color:var(--night);font-weight:700}
+.nav div.on .i{color:var(--saffron)}
+.nav div.on::before{content:"";position:absolute;margin-top:-50px;width:24px;height:3px;border-radius:9px;background:var(--saffron)}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ───── Book cover: the core visual ───── */
+.cover{position:relative;border-radius:6px 14px 14px 6px;overflow:hidden;flex:none;
+  box-shadow:0 1px 1px rgba(0,0,0,.08),0 14px 22px -12px var(--sh,rgba(15,30,74,.55)),0 4px 8px -4px rgba(15,30,74,.25)}
+.cover svg.art{display:block;width:100%;height:100%}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;z-index:2;
+  background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18) 55%,rgba(0,0,0,.08))}
+.cover::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),transparent 35%)}
+.cover .ttl{position:absolute;left:10px;right:8px;bottom:9px;z-index:3;color:#fff;font:600 13px/1.2 var(--serif);text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.cover .rib{position:absolute;top:8px;right:-1px;z-index:3;background:#fff;color:var(--saffron-d);font-size:10px;font-weight:800;padding:2px 7px 2px 8px;border-radius:9px 0 0 9px;letter-spacing:.03em}
+.cover .prog{position:absolute;left:10px;right:10px;bottom:4px;height:3px;border-radius:9px;background:rgba(255,255,255,.35);z-index:3}
+.cover .prog i{display:block;height:100%;border-radius:9px;background:#fff}
+.bk-meta{margin-top:8px}.bk-meta b{display:block;font-size:12.5px;line-height:1.25;color:var(--ink);font-weight:600}.bk-meta small{font-size:11px;color:var(--muted)}
+
+/* ───── Home ───── */
+.top{display:flex;align-items:center;gap:8px;padding:4px 18px 10px}
+.logo{width:32px;height:32px;border-radius:11px;background:linear-gradient(140deg,#FF9C4A,#E86014);display:grid;place-items:center;box-shadow:0 4px 10px -4px #E8601499}
+.brand{font:700 19px var(--body);color:var(--night);margin-right:auto;letter-spacing:-.01em}
+.loc{font-size:12px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:3px}
+.ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:#fff;box-shadow:var(--e1);position:relative}
+.ib .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--saffron);border:1.5px solid #fff}
+
+.stage{position:relative;margin:0 12px;border-radius:30px;overflow:hidden;color:#fff;
+  background:linear-gradient(175deg,#0F1E4A 0%,#1D4699 38%,#1677A8 70%,#0E97A3 100%)}
+.stage .glow{position:absolute;width:300px;height:300px;border-radius:50%;left:30px;top:30px;background:radial-gradient(circle,var(--glow,#FFB36B66),transparent 65%);transition:background .4s}
+.stage .stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.3px 1.3px at 12% 10%,#fffa 50%,transparent 52%),radial-gradient(1px 1px at 30% 18%,#fff8 50%,transparent 52%),radial-gradient(1.4px 1.4px at 74% 7%,#fff9 50%,transparent 52%),radial-gradient(1px 1px at 90% 20%,#fff7 50%,transparent 52%),radial-gradient(1.2px 1.2px at 55% 4%,#fff8 50%,transparent 52%)}
+.stage .river{position:absolute;left:0;right:0;bottom:0;height:90px;pointer-events:none}
+.st-h{position:relative;display:flex;justify-content:space-between;align-items:center;padding:14px 18px 0}
+.st-h b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.st-h small{font-size:12px;opacity:.85}
+.flow{position:relative;height:214px;margin-top:6px;touch-action:pan-y;cursor:grab}
+.flow .c{position:absolute;top:8px;left:50%;width:128px;height:172px;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s}
+.flow .c .cover{width:100%;height:100%}
+.flow .c .dn{position:absolute;left:0;right:0;top:180px;text-align:center;font-size:12.5px;font-weight:700;opacity:0;transition:opacity .3s}
+.flow .c.on .dn{opacity:1}
+.flow .c .td{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--saffron);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;z-index:5;letter-spacing:.05em;box-shadow:0 3px 8px -2px #0006}
+.pager{position:relative;display:flex;justify-content:center;gap:6px;align-items:center;margin-top:6px}
+.pager i{width:6px;height:6px;border-radius:50%;background:#ffffff4d;transition:all .3s}.pager i.on{width:18px;border-radius:9px;background:#fff}
+.coach{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;animation:coach 3.6s 1 forwards}
+.coach .hand{font-size:26px;animation:swipe 1.2s 2 ease-in-out}
+.coach span{font-size:11.5px;font-weight:700;background:#0C1433d9;padding:4px 11px;border-radius:99px;white-space:nowrap}
+@keyframes swipe{0%,100%{transform:translateX(0)}50%{transform:translateX(-34px)}}
+@keyframes coach{0%,80%{opacity:1}100%{opacity:0}}
+.god{position:relative;text-align:center;padding:10px 16px 0}
+.god small{font-size:12px;opacity:.85}.god b{display:block;font:27px/1.25 var(--serif);margin-top:2px}
+.paath{position:relative;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 16px 18px}
+.pb{display:flex;align-items:center;gap:8px;background:#fff;color:var(--night);font-weight:700;font-size:13.5px;border-radius:99px;padding:8px 16px 8px 8px;box-shadow:0 6px 16px -8px #0009}
+.pb .pl{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.resume{margin:14px 12px 0;background:#fff;border-radius:22px;box-shadow:var(--e2);display:flex;gap:12px;align-items:center;padding:10px 12px 10px 10px}
+.resume .cover{width:46px;height:62px;border-radius:4px 9px 9px 4px}
+.resume .tx{flex:1}.resume small{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em}.resume b{display:block;font-size:14.5px}
+.track{height:5px;border-radius:9px;background:var(--mist);margin-top:6px}.track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--jal),var(--sky))}
+.play{width:40px;height:40px;border-radius:50%;background:linear-gradient(140deg,#FF9447,#E2601B);display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px -6px #E2601B}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:22px 18px 10px}
+.sec b{font-size:17px;color:var(--night);font-weight:700}.sec a{font-size:12.5px;color:var(--akash);font-weight:700}
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:2px 18px 14px;scrollbar-width:none}.shelf::-webkit-scrollbar{display:none}
+.shelf .it{width:92px;flex:none}.shelf .cover{width:92px;height:124px}
+
+.svc{padding:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sv-main{grid-column:1/3;border-radius:24px;padding:16px;color:#fff;position:relative;overflow:hidden;min-height:118px;
+  background:linear-gradient(120deg,#E8641C,#F39A3C);box-shadow:0 14px 26px -16px #D25E17}
+.sv-main b{font-size:18px;display:block}.sv-main small{font-size:12.5px;opacity:.95;display:block;max-width:190px;margin-top:2px}
+.sv-main .cta{display:inline-flex;margin-top:12px;background:#fff;color:var(--saffron-d);font-weight:800;font-size:12.5px;border-radius:99px;padding:7px 14px}
+.sv-main svg.ill{position:absolute;right:-6px;bottom:-10px;width:130px;height:130px;opacity:.95}
+.sv{background:#fff;border-radius:22px;padding:13px;box-shadow:var(--e1);position:relative}
+.sv .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center}
+.sv b{display:block;font-size:14px;margin-top:10px;color:var(--ink)}.sv small{font-size:11.5px;color:var(--muted)}
+.sv .bd{position:absolute;top:12px;right:12px;font-size:10px;font-weight:800;border-radius:99px;padding:2px 8px}
+.mith{margin:16px 12px 18px;border-radius:22px;background:#fff;box-shadow:var(--e1);display:flex;gap:12px;align-items:center;padding:12px;position:relative;overflow:hidden}
+.mith::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:repeating-linear-gradient(180deg,#B8322A 0 6px,#E0A526 6px 12px,#3E7D4F 12px 18px,#27408B 18px 24px)}
+.mith b{color:#B8322A;font-size:15px;display:block}.mith small{font-size:12px;color:var(--ink2)}
+
+/* ───── Library ───── */
+.lt{padding:6px 18px 2px;display:flex;align-items:center}.lt h3{font:700 23px var(--body);color:var(--night);margin-right:auto}
+.search{margin:8px 18px 4px;background:#fff;border-radius:16px;padding:11px 14px;display:flex;gap:9px;align-items:center;color:var(--muted);font-size:13.5px;box-shadow:var(--e1)}
+.feature{margin:12px 12px 0;border-radius:26px;overflow:hidden;position:relative;color:#fff;display:flex;gap:16px;padding:16px;align-items:center}
+.feature .cover{width:108px;height:146px}
+.feature small{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.9}.feature b{display:block;font:22px/1.25 var(--serif);margin:4px 0}
+.feature .line{font-size:12.5px;opacity:.92}
+.feature .go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#fff;color:var(--night);font-weight:800;font-size:12.5px;border-radius:99px;padding:7px 14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:16px 18px 6px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs span{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:5px 12px 5px 5px;border-radius:99px;background:#fff;color:var(--ink2);box-shadow:var(--e1);cursor:pointer}
+.tabs span i{width:24px;height:24px;border-radius:50%;display:block}
+.tabs span.on{background:var(--night);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:10px 18px 18px}
+.grid .cover{width:100%;aspect-ratio:3/4}
+
+/* ───── Long-book map (Durga) ───── */
+.bh{position:relative;color:#fff;padding:0 16px 14px;background:linear-gradient(165deg,#5E1430,#A82C4B 55%,#D45A6A)}
+.bh .bk{display:flex;gap:14px;align-items:flex-end;padding-top:4px}
+.bh .cover{width:52px;height:70px}
+.bh b{display:block;font:22px/1.2 var(--serif)}.bh small{font-size:12px;opacity:.9}
+.back{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:2px 0 8px;opacity:.95}
+.cont2{margin:-1px 0 0;background:#fff;border-radius:0 0 22px 22px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:var(--e2);position:relative;z-index:2}
+.cont2 .tx{flex:1}.cont2 small{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em}.cont2 b{display:block;font-size:14.5px}
+.planbar{display:flex;gap:5px;padding:12px 14px 0;overflow-x:auto;scrollbar-width:none}.planbar::-webkit-scrollbar{display:none}
+.planbar span{flex:none;font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:#fff;color:var(--ink2);box-shadow:var(--e1);cursor:pointer;text-align:center;line-height:1.15}
+.planbar span small{display:block;font-size:9.5px;font-weight:600;color:var(--muted)}
+.planbar span.on{background:#A82C4B;color:#fff}.planbar span.on small{color:#fff}
+.step{margin:8px 12px 0;background:#fff;border-radius:20px;box-shadow:var(--e1);padding:10px 12px 12px;position:relative}
+.step .sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.step .no{width:22px;height:22px;border-radius:50%;background:var(--night);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.step .sh b{font-size:14px;color:var(--night)}.step .sh small{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{font-size:12px;font-weight:600;padding:6px 10px;border-radius:12px;background:#F7F1F3;color:#7A2440;cursor:pointer}
+.chips span.key{background:#A82C4B;color:#fff}
+.chips span.more{background:transparent;color:var(--akash);border:1.5px dashed #C9D6E8}
+.chars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.clegend{display:flex;gap:10px;margin-bottom:8px;font-size:10.5px;font-weight:800}.clegend span{display:flex;align-items:center;gap:4px}.clegend i{width:9px;height:9px;border-radius:3px}
+.ch{display:flex;gap:6px;align-items:stretch}
+.ch .lab{width:62px;flex:none;font-size:10.5px;font-weight:800;line-height:1.15;display:flex;align-items:center;letter-spacing:.02em}
+.ch .tiles{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.adh{border-radius:11px;padding:5px 0 4px;text-align:center;position:relative;cursor:pointer;transition:opacity .3s,transform .2s}
+.adh b{display:block;font-size:15px;font-weight:800;line-height:1.1}.adh small{font-size:9.5px;font-weight:600;opacity:.85}
+.adh.done::after{content:"✓";position:absolute;top:2px;right:5px;font-size:9px;font-weight:900}
+.adh.cur{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--night)}
+.adh.fade{opacity:.25}
+.legend{font-size:11px;color:var(--muted);padding:8px 14px 0;text-align:center}
+
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(12,20,51,.45);z-index:20}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;z-index:21;padding:8px 16px 18px;box-shadow:0 -10px 30px -10px #0005}
+.sheet .grab{width:40px;height:4px;border-radius:9px;background:#D6DCE6;margin:2px auto 10px}
+.sheet h4{font-size:17px;color:var(--night)}.sheet .hs{font-size:12px;color:var(--muted);margin-bottom:10px}
+.sheet .gl{font-size:11px;font-weight:800;color:#A82C4B;letter-spacing:.06em;margin:10px 0 6px}
+.sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sheet .two div{background:#F7F8FB;border-radius:12px;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.sheet .two div small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+.sheet .all{margin-top:12px;width:100%;background:#A82C4B;color:#fff;font-weight:800;font-size:14px;border-radius:99px;padding:11px;text-align:center}
+
+/* Sundarkand map */
+.sk-h{background:linear-gradient(165deg,#0B4A55,#11808A 60%,#3DB5B0);color:#fff;padding:0 16px 14px}
+.dgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.dg{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:700;background:#E9F4F5;color:#1E6E74;cursor:pointer}
+.dg.done{background:#11808A;color:#fff}.dg.cur{background:var(--saffron);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--saffron)}
+.dg.ten{outline:1.5px solid #11808A55}
+.notes{max-width:1150px;background:#fff;border-radius:20px;padding:18px 22px;margin-top:14px;font-size:14.5px;line-height:1.65;color:var(--ink2);box-shadow:var(--e1)}
+.notes h3{font-size:16px;color:var(--night);margin:12px 0 4px}.notes h3:first-child{margin-top:0}.notes ul{padding-left:20px}
+</style>
+</head>
+<body>
+<h1>Design v6 <small>book covers with depth · refined Home · long books on one screen · local design file</small></h1>
+<p class="intro">What changed from v5: <b>circles are gone</b>. Every book is now a <b>real cover</b> with a spine, light and a coloured shadow. In the middle of each cover is an <b>arched frame (torana) where that book's deity picture goes</b>; for now the deity's line-art sign stands in. The Home day-chooser is now a <b>row of covers you swipe like cards</b>. <b>Durga Saptashati and Sundarkand</b> each get a map that shows every chapter or doha on one screen.</p>
+
+<h2>1 · Home</h2>
+<p class="sub">Today's deity cover sits in the middle, with the neighbouring days' covers peeking on both sides, so swiping is obvious. The colour behind changes with the deity. On the first open a hand shows the swipe once. Below: continue reading, the book shelf, then the Panditji services (home puja as the main card, three smaller ones).</p>
+<div class="row">
+  <div><div class="phone" id="h1"></div><div class="cap"><span class="tag">HOME · top</span><br>Swipe the covers or tap one. The <b>dots</b> show the 7 days. The <b>"आज" label</b> marks today. The deity name and the paath buttons change with the day.</div></div>
+  <div><div class="phone" id="h2"></div><div class="cap"><span class="tag">HOME · scrolled</span><br><b>Shelf</b> of covers, then <b>services</b>. Booking a home puja is the one big card, because it is the main action; ask free, consultation and group puja follow as quieter cards.</div></div>
+</div>
+
+<h2>2 · Granth library</h2>
+<p class="sub">A featured cover for today, deity tabs (each with its colour), and a <b>3-column grid of covers</b>, so all 12 books fit in two screens. The covers are small but full of character.</p>
+<div class="row">
+  <div><div class="phone" id="l1"></div><div class="cap"><span class="tag">LIBRARY</span><br>Tap a deity tab to see only that deity's books. "सब" shows all. A progress line on a cover means you have started it.</div></div>
+  <div><div class="phone" id="l2"></div><div class="cap"><span class="tag">LIBRARY · Hanuman ji</span><br>The same screen with the <b>Hanuman ji</b> tab chosen: three books, no scrolling.</div></div>
+</div>
+
+<h2>3 · Long books: every chapter on one screen</h2>
+<p class="sub">The old Durga page listed 39 sections one under another, so people did not know where to start. Now the book is <b>three steps</b>: ① before the paath, ② the 13 adhyays, ③ after the paath. The 13 adhyays sit in a grid, one row per charitra. The three most important before/after paaths are shown; the rest open in a sheet. <b>"आगे पढ़ें"</b> at the top always says exactly where to continue. Choosing a Navratri day lights up only that day's adhyays.</p>
+<div class="row">
+  <div><div class="phone" id="d1"></div><div class="cap"><span class="tag">DURGA SAPTASHATI</span><br>Everything visible without scrolling. Try the Navratri day chips: the adhyays for that day stay bright and the rest fade. ✓ marks adhyays already read; the ringed tile is where you are.</div></div>
+  <div><div class="phone" id="d2"></div><div class="cap"><span class="tag">"और 8" sheet</span><br>Tapping <b>“और 8”</b> in step ① opens this sheet: the 11 before-paath sections in groups, with how long each takes, and one button to read them all in order.</div></div>
+  <div><div class="phone" id="s1"></div><div class="cap"><span class="tag">SUNDARKAND</span><br>All <b>60 dohas as a 10 × 6 grid</b>: read ones are filled, the orange one is where you stopped. Tap any number to read from there. The same map works for Vishnu Sahasranama (groups of 10 shlokas).</div></div>
+</div>
+
+<div class="notes">
+  <h3>Deity pictures</h3>
+  The arched frame in each cover is where the picture goes, so the needs stay the same: 9 square pictures (Hanuman ji, Shiv ji, Maa Durga, Ganesh ji, Surya Dev, Vishnu, Satyanarayan, Sama–Chakeva, Jitiya), at least 1024 px, one style (Madhubani suggested), with the face in the upper middle, and only pictures we have the right to use. When they arrive, the cover keeps its colours, frame and shadow, and the picture fills the arch.
+  <h3>Questions</h3>
+  <ul><li>Is the cover style (spine, arch, coloured shadow) the direction you want?</li><li>Durga page: are three steps clear, or should "before the paath" collapse to just Kavach · Argala · Kilak?</li></ul>
+</div>
+
+<script src="granth-v4-data.js"></script>
+<script>
+const EM={
+ gada:'<circle cx="24" cy="15" r="9"/><path d="M17 11h14M16.5 16h15M18 20.5h12"/><path d="M24 24v17M20 41h8"/>',
+ arrow:'<path d="M10 38 37 11"/><path d="M37 11h-9M37 11v9"/><path d="M10 38l2-7M10 38l7-2M14 34l2-7M14 34l7-2"/>',
+ chakra:'<circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="4"/><path d="M24 10v10M24 28v10M10 24h10M28 24h10M14 14l7 7M27 27l7 7M34 14l-7 7M21 27l-7 7"/>',
+ waves:'<path d="M8 30c3-3 6-3 8 0s5 3 8 0 5-3 8 0 5 3 8 0"/><path d="M8 37c3-3 6-3 8 0s5 3 8 0 5-3 8 0 5 3 8 0"/><path d="M12 26 21 12l5 7 4-5 7 12"/>',
+ trishul:'<path d="M24 8v34"/><path d="M14 12c0 8 4 12 10 12s10-4 10-12"/><path d="M14 12l-2 4M34 12l2 4M24 8l-3 5M24 8l3 5"/><path d="M20 30h8"/>',
+ lotus:'<path d="M24 36c-6-5-6-14 0-22 6 8 6 17 0 22z"/><path d="M24 36c-8 0-14-6-15-14 7 0 12 4 15 9"/><path d="M24 36c8 0 14-6 15-14-7 0-12 4-15 9"/><path d="M12 40h24"/>',
+ sun:'<circle cx="24" cy="24" r="9"/><path d="M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M36 12l-4 4M16 32l-4 4"/>',
+ birds:'<path d="M9 30c4-10 15-14 25-9l7-2-3 6c0 8-8 14-18 13-5 0-8-3-11-8z"/><path d="M17 27c5-2 9-1 12 3"/><circle cx="33" cy="23" r="1.3"/><path d="M9 30 4 25M9 30l-5 3"/><path d="M19 36l-1 6M25 36v6"/>',
+ modak:'<path d="M12 36c0-9 5-19 12-25 7 6 12 16 12 25z"/><path d="M18 36c0-8 2-15 6-21M30 36c0-8-2-15-6-21"/><path d="M10 36h28v3a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z"/>',
+ damru:'<path d="M14 10h20L26 24l8 14H14l8-14z"/><path d="M22 24h4"/><path d="M14 10c-3 2-5 5-6 8M34 38c3-2 5-5 6-8"/><circle cx="8" cy="20" r="2"/><circle cx="40" cy="28" r="2"/>',
+ moon:'<path d="M30 7a16 16 0 1 0 11 27A13 13 0 0 1 30 7z"/>',
+ kalash:'<path d="M15 23c-4 5-3 12 3 16h12c6-4 7-11 3-16z"/><path d="M17 23h14M20 19h8l-1 4h-6z"/><path d="M24 19c-4-4-2-9 0-12 2 3 4 8 0 12"/>',
+};
+const IC={home:'<path d="M3 11 12 4l9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/>',diya:'<path d="M3 13c2 5 16 5 18 0z"/><path d="M12 3c2.2 2.6 2.2 4.8 0 7-2.2-2.2-2.2-4.4 0-7z"/>',
+ book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.6-6 8-6s6.8 2 8 6"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+ back:'<path d="m15 5-7 7 7 7"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.6M12 14.5v.1"/>',call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+ group:'<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2 20c.8-3 3.2-5 6-5s5.2 2 6 5M12 20c.6-2.4 2.3-4 4-4.6"/>'};
+const ic=(n,s=22)=>`<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${IC[n]}</svg>`;
+
+const DEV={
+ hanuman:{n:'हनुमान जी',e:'gada',c1:'#FFB46A',c2:'#D9541C',c3:'#8A2E0C',g:'#FFB36B'},
+ shiv:{n:'शिव जी',e:'damru',c1:'#9CC0F5',c2:'#3A5FB8',c3:'#1B2D6E',g:'#8FB8FF'},
+ devi:{n:'माँ दुर्गा',e:'trishul',c1:'#F7A0AE',c2:'#B8304F',c3:'#5E1430',g:'#FF8FA3'},
+ ganesh:{n:'गणेश जी',e:'modak',c1:'#A6E09A',c2:'#2C9459',c3:'#0F4D2C',g:'#9CF0A8'},
+ surya:{n:'सूर्य देव',e:'sun',c1:'#FFD06E',c2:'#E2502C',c3:'#7E1E10',g:'#FFC56B'},
+ vishnu:{n:'विष्णु भगवान',e:'chakra',c1:'#97B2F5',c2:'#2C4AAE',c3:'#14225F',g:'#9DB6FF'},
+ satya:{n:'सत्यनारायण',e:'lotus',c1:'#FFD978',c2:'#D0921E',c3:'#6E4508',g:'#FFE08A'},
+ mithila:{n:'मिथिला',e:'birds',c1:'#F6A291',c2:'#B8322A',c3:'#5C150F',g:'#FFA08F'},
+};
+const B=[
+ {id:'hanuman-chalisa',t:'हनुमान चालीसा',d:'hanuman',m:'43 पद',p:.27},{id:'bajrang-baan',t:'बजरंग बाण',d:'hanuman',m:'40 पद'},
+ {id:'sundarkand',t:'सुंदरकांड',d:'hanuman',m:'60 दोहे',p:.3},{id:'shiv-chalisa',t:'शिव चालीसा',d:'shiv',m:'43 पद'},
+ {id:'shiv-stuti',t:'शिव स्तुति',d:'shiv',m:'8 पद'},{id:'durga-saptashati',t:'दुर्गा सप्तशती',d:'devi',m:'13 अध्याय',p:.2},
+ {id:'ganesh-stuti',t:'गणेश स्तुति',d:'ganesh',m:'17 श्लोक'},{id:'aditya-hridayam',t:'आदित्य हृदयम्',d:'surya',m:'31 श्लोक'},
+ {id:'vishnu-sahasranama',t:'विष्णु सहस्रनाम',d:'vishnu',m:'108 श्लोक'},{id:'satyanarayan-katha',t:'सत्यनारायण कथा',d:'satya',m:'5 अध्याय'},
+ {id:'sama-chakeva',t:'सामा–चकेवा',d:'mithila',m:'कथा · गीत'},{id:'jitiya-vrat-katha',t:'जितिया व्रत कथा',d:'mithila',m:'व्रत कथा'},
+];
+const bk=id=>B.find(b=>b.id===id);
+const DAYS=[{s:'सोमवार',d:'shiv',b:['shiv-chalisa','shiv-stuti']},{s:'मंगलवार',d:'hanuman',b:['hanuman-chalisa','bajrang-baan']},{s:'बुधवार',d:'ganesh',b:['ganesh-stuti']},
+ {s:'गुरुवार',d:'vishnu',b:['vishnu-sahasranama','satyanarayan-katha']},{s:'शुक्रवार',d:'devi',b:['durga-saptashati']},{s:'शनिवार',d:'hanuman',b:['sundarkand','hanuman-chalisa']},{s:'रविवार',d:'surya',b:['aditya-hridayam']}];
+const TODAY=1;
+
+/* The cover art: deity colours, a mandala behind, a Mithila border, and an arched frame for the deity picture. */
+let uid=0;
+function art(d, opt={}){
+  const D=DEV[d], k=++uid, w=120, h=160;
+  const petals=Array.from({length:16},(_,i)=>`<ellipse cx="60" cy="30" rx="6" ry="18" transform="rotate(${i*22.5} 60 66)"/>`).join('');
+  const tri=Array.from({length:12},(_,i)=>`<path d="M${8+i*9} 8l4.5 5 4.5-5z"/>`).join('');
+  return `<svg class="art" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">
+   <defs><radialGradient id="g${k}" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="${D.c1}"/><stop offset=".6" stop-color="${D.c2}"/><stop offset="1" stop-color="${D.c3}"/></radialGradient>
+    <radialGradient id="a${k}" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#FFF4DF" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="f${k}" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="${D.c3}" stop-opacity=".9"/></linearGradient></defs>
+   <rect width="${w}" height="${h}" fill="url(#g${k})"/>
+   <g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1">${petals}<circle cx="60" cy="66" r="44"/><circle cx="60" cy="66" r="52" stroke-dasharray="2 4"/></g>
+   <g fill="#fff" fill-opacity=".22">${tri}</g><rect x="5" y="5" width="110" height="150" rx="6" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1"/>
+   <rect x="8" y="16" width="104" height="136" rx="4" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".8" stroke-dasharray="1 3"/>
+   <path d="M30 108V58a30 30 0 0 1 60 0v50z" fill="url(#a${k})"/>
+   <path d="M30 108V58a30 30 0 0 1 60 0v50" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
+   <path d="M26 110h68" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/>
+   <circle cx="60" cy="26" r="2.2" fill="#fff" fill-opacity=".9"/>
+   <g transform="translate(40 52) scale(.84)" fill="none" stroke="${D.c3}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${EM[D.e]}</g>
+   <rect width="${w}" height="${h}" fill="url(#f${k})"/>
+  </svg>`;
+}
+const cover=(b,o={})=>`<div class="cover" style="--sh:${DEV[b.d].c3}aa;${o.style||''}">${art(b.d)}${o.title!==false?`<div class="ttl">${b.t}</div>`:''}${o.rib?`<span class="rib">${o.rib}</span>`:''}${b.p&&o.prog!==false?`<div class="prog"><i style="width:${b.p*100}%"></i></div>`:''}</div>`;
+const status=(lt)=>`<div class="status ${lt?'lt':''}"><span>9:41</span><span>▂▄▆ ◔ ▮</span></div>`;
+const nav=on=>`<div class="nav">${[['home','मुख्य'],['cal','पंचांग'],['diya','पूजा'],['book','ग्रंथ'],['user','मेरा']].map(([n,l],j)=>`<div class="${j===on?'on':''}">${ic(n)}${l}</div>`).join('')}</div>`;
+const river=`<svg class="river" viewBox="0 0 360 90" preserveAspectRatio="none"><path d="M0 40c40-14 80-14 120 0s80 14 120 0 80-14 120 0v50H0z" fill="#62D5D633"/><path d="M0 58c40-10 80-10 120 0s80 10 120 0 80-10 120 0v32H0z" fill="#ffffff1a"/><path d="M0 74c40-8 80-8 120 0s80 8 120 0 80-8 120 0v16H0z" fill="#ffffff14"/></svg>`;
+
+/* ── HOME ── */
+function home(el, scrollTo){
+  el.innerHTML=status()+`<div class="scroll">
+   <div class="top"><div class="logo">${ic('diya',18).replace('class="i"','class="i" style="color:#fff"')}</div><span class="brand">विधिलोक</span>
+     <span class="loc">${ic('pin',15)}पटना</span><span class="ib">${ic('bell',18)}<span class="dot"></span></span></div>
+   <div class="stage"><div class="glow"></div><div class="stars"></div>${river}
+     <div class="st-h"><b>दैनिक पाठ</b><small>पौष कृष्ण तृतीया</small></div>
+     <div class="flow">${DAYS.map((d,j)=>`<div class="c" data-i="${j}">${j===TODAY?'<span class="td">आज</span>':''}${cover(bk(d.b[0]),{title:false,prog:false})}<div class="dn">${d.s}</div></div>`).join('')}
+       ${scrollTo?'':'<div class="coach"><div class="hand">👆</div><span>दिन बदलने के लिए सरकाएँ</span></div>'}</div>
+     <div class="pager">${DAYS.map(()=>'<i></i>').join('')}</div>
+     <div class="god"></div><div class="paath"></div>
+   </div>
+   <div class="resume">${cover(bk('hanuman-chalisa'),{title:false,prog:false})}<div class="tx"><small>जारी रखें</small><b>हनुमान चालीसा · चौपाई 10</b><div class="track"><i style="width:27%"></i></div></div><span class="play">${ic('play',16)}</span></div>
+   <div class="sec"><b>ग्रंथ संग्रह</b><a>सब 12 ›</a></div>
+   <div class="shelf">${B.map(b=>`<div class="it">${cover(b,{title:false})}<div class="bk-meta"><b>${b.t}</b><small>${b.m}</small></div></div>`).join('')}</div>
+   <div class="sec" style="padding-top:8px"><b>पंडित जी सेवा</b><a>सब पूजा ›</a></div>
+   <div class="svc">
+     <div class="sv-main"><b>घर पर पूजा बुक करें</b><small>सत्यापित पंडित जी · पहले से तय दाम · सामग्री सहित</small><span class="cta">पूजा चुनें ›</span>
+       <svg class="ill" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${EM.kalash}</svg></div>
+     <div class="sv"><span class="bd" style="background:#E3F6F4;color:#0E8A86">मुफ़्त</span><div class="ic" style="background:#E3F6F4;color:#0E8A86">${ic('ask',21)}</div><b>पंडित जी से पूछें</b><small>विधि, मुहूर्त, सामग्री</small></div>
+     <div class="sv"><span class="bd" style="background:#EEF2FB;color:#3A5BB0">जल्द</span><div class="ic" style="background:#EEF2FB;color:#3A5BB0">${ic('call',21)}</div><b>परामर्श</b><small>फ़ोन या वीडियो पर</small></div>
+     <div class="sv" style="grid-column:1/3;display:flex;gap:12px;align-items:center"><div class="ic" style="background:#E8F6EC;color:#2C8A50;flex:none">${ic('group',21)}</div><div style="flex:1"><b style="margin-top:0">सामूहिक पूजा</b><small>मंदिर और समाज के साथ मिलकर</small></div><span class="bd" style="position:static;background:#E8F6EC;color:#2C8A50">जल्द</span></div>
+   </div>
+   <div class="mith"><svg width="46" height="46" viewBox="0 0 46 46" style="margin-left:6px">${Array.from({length:12},(_,j)=>{const a0=(j-9)*Math.PI/6-Math.PI/2-Math.PI/12,a1=a0+Math.PI/6,r=j===9?22:19,p=(R,a)=>`${23+R*Math.cos(a)} ${23+R*Math.sin(a)}`;const col=['#F7D3DB','#FCE0BC','#D3E7F6','#DCEFDC','#F5E6BC','#DFE0F5'][[0,0,1,1,2,2,3,3,4,4,5,5][j]];return `<path d="M${p(8,a0)} L${p(r,a0)} A${r} ${r} 0 0 1 ${p(r,a1)} L${p(8,a1)} A8 8 0 0 0 ${p(8,a0)}z" fill="${j===9?'#B8322A':col}" stroke="#fff"/>`}).join('')}<circle cx="23" cy="23" r="6" fill="#fff"/></svg>
+     <div style="flex:1"><b>मिथिला पोथी · पर्व-चक्र</b><small>अगला पर्व: तिला संक्रांति (माघ) · पोथी पढ़ें</small></div><span style="color:var(--muted);font-size:20px">›</span></div>
+  </div>`+nav(0);
+  const flow=el.querySelector('.flow'), cs=[...flow.querySelectorAll('.c')], dots=[...el.querySelectorAll('.pager i')], stage=el.querySelector('.stage');
+  let pos=TODAY, shown=-1;
+  function place(f){ cs.forEach((c,j)=>{const d=j-f, ad=Math.abs(d);
+      c.style.transform=`translateX(calc(-50% + ${d*104}px)) scale(${Math.max(.62,1-ad*.2)}) rotateY(${-d*10}deg)`;
+      c.style.opacity=ad>2.6?0:Math.max(.35,1-ad*.3); c.style.zIndex=10-Math.round(ad); c.style.filter=ad>.5?'saturate(.75) brightness(.85)':'none';
+      c.classList.toggle('on',ad<.5)});
+    const k=Math.max(0,Math.min(6,Math.round(f))); if(k!==shown){shown=k;paint(k)} }
+  function paint(k){const D=DAYS[k], dv=DEV[D.d]; dots.forEach((d,j)=>d.classList.toggle('on',j===k)); stage.style.setProperty('--glow',dv.g+'66');
+    el.querySelector('.god').innerHTML=`<small>${k===TODAY?'आज का पाठ':'इस दिन का पाठ'}</small><b>${dv.n}</b>`;
+    el.querySelector('.paath').innerHTML=D.b.map(id=>{const b=bk(id);return `<span class="pb"><span class="pl" style="background:${DEV[b.d].c2}">${ic('play',11)}</span>${b.t}</span>`}).join('');}
+  place(pos);
+  let x0=null,p0=0;
+  flow.onpointerdown=e=>{x0=e.clientX;p0=pos;cs.forEach(c=>c.style.transition='none');flow.setPointerCapture(e.pointerId)};
+  flow.onpointermove=e=>{if(x0===null)return;pos=Math.max(-.4,Math.min(6.4,p0-(e.clientX-x0)/104));place(pos)};
+  flow.onpointerup=e=>{if(x0===null)return;const moved=Math.abs(e.clientX-x0)>5;x0=null;cs.forEach(c=>c.style.transition='');
+    if(!moved){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.c');if(t)pos=+t.dataset.i}
+    pos=Math.max(0,Math.min(6,Math.round(pos)));place(pos)};
+  if(scrollTo) el.querySelector('.scroll').scrollTop=scrollTo;
+}
+
+/* ── LIBRARY ── */
+function lib(el, tab='all'){
+  const tabs=[['all','सब'],['hanuman','हनुमान जी'],['shiv','शिव जी'],['devi','देवी'],['ganesh','गणेश जी'],['surya','सूर्य'],['vishnu','विष्णु'],['satya','सत्यनारायण'],['mithila','मिथिला']];
+  const shown=B.filter(b=>tab==='all'||b.d===tab), f=bk('hanuman-chalisa'), D=DEV.hanuman;
+  el.innerHTML=status()+`<div class="scroll">
+   <div class="lt"><h3>ग्रंथ संग्रह</h3><span class="ib">${ic('search',18)}</span></div>
+   <div class="feature" style="background:linear-gradient(125deg,${D.c3},${D.c2} 70%,${D.c1})">${cover(f,{title:false,rib:'आज'})}
+     <div><small>मंगलवार का पाठ</small><b>हनुमान चालीसा</b><div class="line">43 पद · 8 मिनट · 27% पढ़ा</div><span class="go">${ic('play',13)} आगे पढ़ें</span></div></div>
+   <div class="tabs">${tabs.map(([k,l])=>`<span data-t="${k}" class="${k===tab?'on':''}">${k==='all'?'<i style="background:conic-gradient(#FFB46A,#9CC0F5,#F7A0AE,#A6E09A,#FFD06E,#FFB46A)"></i>':`<i style="background:radial-gradient(circle at 35% 30%,${DEV[k].c1},${DEV[k].c2})"></i>`}${l}</span>`).join('')}</div>
+   <div class="grid">${shown.map(b=>`<div>${cover(b,{title:false})}<div class="bk-meta"><b>${b.t}</b><small>${b.m}</small></div></div>`).join('')}</div>
+  </div>`+nav(3);
+  el.querySelectorAll('[data-t]').forEach(t=>t.onclick=()=>lib(el,t.dataset.t));
+}
+
+/* ── DURGA: three steps on one screen ── */
+const DS=DATA['durga-saptashati'].s, sc=i=>DS[i].v.length;
+const NAV=[[1],[2,3],[4],[5,6,7,8],[9,10],[11],[12,13]], DONE=3, CUR=4;
+const CH=[{n:'प्रथम चरित्र',a:[1],c:'#D99A1C',t:'#FFF3D9'},{n:'मध्यम चरित्र',a:[2,3,4],c:'#C23B5A',t:'#FCE3E8'},{n:'उत्तम चरित्र',a:[5,6,7,8,9,10,11,12,13],c:'#6E3FB0',t:'#EEE6FA'}];
+function durga(el, day=-1, sheet=false){
+  const lit=day<0?null:new Set(day===7?[1,2,3,4,5,6,7,8,9,10,11,12,13]:NAV[day]);
+  const tot=day<0?0:[...lit].reduce((a,n)=>a+sc(n+10),0);
+  el.innerHTML=status(true)+`<div class="scroll" style="background:var(--page)">
+   <div class="bh" style="margin-top:-30px;padding-top:34px"><div class="back">${ic('back',18)} ग्रंथ संग्रह</div>
+     <div class="bk">${cover(bk('durga-saptashati'),{title:false,prog:false})}<div><b>दुर्गा सप्तशती</b><small>13 अध्याय · 700 श्लोक · 3 चरित्र</small></div></div></div>
+   <div class="cont2"><div class="tx"><small>${day<0?'आगे पढ़ें':'नवरात्रि · दिन '+(day===7?'पूरा पाठ':day+1)}</small><b>${day<0?`अध्याय ${CUR} · चतुर्थोऽध्यायः`:`अध्याय ${[...lit][0]}${lit.size>1?'–'+[...lit].pop():''}`}</b>
+     <small style="font-weight:500;letter-spacing:0">${day<0?`${sc(CUR+10)} श्लोक · ~${Math.round(sc(CUR+10)/4)} मिनट · मध्यम चरित्र`:`${tot} श्लोक · ~${Math.round(tot/4)} मिनट · पहले कवच-अर्गला-कीलक`}</small></div><span class="play">${ic('play',16)}</span></div>
+   <div class="planbar"><span data-day="-1" class="${day<0?'on':''}">मेरा पाठ<small>${DONE}/13</small></span>${NAV.map((p,k)=>`<span data-day="${k}" class="${day===k?'on':''}">दिन ${k+1}<small>${p.length>1?p[0]+'–'+p[p.length-1]:p[0]}</small></span>`).join('')}<span data-day="7" class="${day===7?'on':''}">पूरा<small>1–13</small></span></div>
+   <div class="step"><div class="sh"><span class="no">1</span><b>पाठ से पहले</b><small>11 · ~25 मिनट</small></div>
+     <div class="chips"><span class="key">कवच</span><span class="key">अर्गला</span><span class="key">कीलक</span><span class="more" data-more>+ और 8</span></div></div>
+   <div class="step"><div class="sh"><span class="no">2</span><b>सप्तशती · 13 अध्याय</b><small>${DONE} पढ़े</small></div>
+     <div class="clegend">${CH.map(g=>`<span style="color:${g.c}"><i style="background:${g.c}"></i>${g.n} ${g.a.length>1?g.a[0]+'–'+g.a[g.a.length-1]:g.a[0]}</span>`).join('')}</div>
+     <div class="chars">${CH.flatMap(g=>g.a.map(n=>`<div class="adh ${n<=DONE?'done':''} ${n===CUR&&day<0?'cur':''} ${lit&&!lit.has(n)?'fade':''}" style="background:${n<=DONE?g.c:g.t};color:${n<=DONE?'#fff':g.c}"><b>${n}</b><small>${sc(n+10)}</small></div>`)).join('')}</div></div>
+   <div class="step"><div class="sh"><span class="no">3</span><b>पाठ के बाद</b><small>15 · ~30 मिनट</small></div>
+     <div class="chips"><span class="key">उपसंहार</span><span class="key">क्षमा-प्रार्थना</span><span class="key">आरती</span><span class="more">+ और 12</span></div></div>
+   <div class="legend">अध्याय के नीचे श्लोक-संख्या · ✓ पढ़ा · घेरा = आप यहाँ हैं</div>
+  </div>
+  ${sheet?`<div class="dim"></div><div class="sheet"><div class="grab"></div><h4>पाठ से पहले</h4><div class="hs">11 पाठ · क्रम से पढ़ें, या कोई एक चुनें</div>
+    <div class="gl">आरंभ</div><div class="two">${[0,1,2].map(i=>`<div>${DS[i].t.hi}<small>${sc(i)} श्लोक</small></div>`).join('')}</div>
+    <div class="gl">मुख्य · हर दिन</div><div class="two">${[3,4,5].map(i=>`<div style="background:#FCE3E8">${DS[i].t.hi.replace('अथ ','')}<small>${sc(i)} श्लोक</small></div>`).join('')}</div>
+    <div class="gl">सूक्त और न्यास</div><div class="two">${[6,7,8,9,10].map(i=>`<div>${DS[i].t.hi.replace('अथ ','')}<small>${sc(i)} श्लोक</small></div>`).join('')}</div>
+    <div class="all">▶ सब क्रम से पढ़ें · ~25 मिनट</div></div>`:''}`;
+  el.querySelectorAll('[data-day]').forEach(s=>s.onclick=()=>durga(el,+s.dataset.day));
+  el.querySelector('[data-more]').onclick=()=>durga(el,day,true);
+  const dm=el.querySelector('.dim'); if(dm) dm.onclick=()=>durga(el,day,false);
+}
+
+/* ── SUNDARKAND: 60 dohas ── */
+function sundar(el){
+  const DONE=18, CUR=19;
+  el.innerHTML=status(true)+`<div class="scroll">
+   <div class="sk-h" style="margin-top:-30px;padding-top:34px"><div class="back">${ic('back',18)} ग्रंथ संग्रह</div>
+     <div class="bk" style="display:flex;gap:14px;align-items:flex-end">${cover(bk('sundarkand'),{title:false,prog:false,style:'width:52px;height:70px'})}<div><b style="display:block;font:22px/1.2 var(--serif)">सुंदरकांड</b><small style="font-size:12px;opacity:.9">60 दोहे · 446 पद · ~1 घंटा 20 मिनट</small></div></div></div>
+   <div class="cont2"><div class="tx"><small>आगे पढ़ें</small><b>दोहा ${CUR} · लंका में प्रवेश के बाद</b><small style="font-weight:500;letter-spacing:0">${DONE} दोहे पढ़े · ~50 मिनट बाकी</small></div><span class="play">${ic('play',16)}</span></div>
+   <div class="step"><div class="sh"><span class="no" style="background:#11808A">1</span><b>आरंभ</b><small>4</small></div>
+     <div class="chips"><span class="key" style="background:#11808A">मंगलाचरण</span><span style="background:#E9F4F5;color:#1E6E74">पारायण-विधि</span><span style="background:#E9F4F5;color:#1E6E74">आरती</span><span class="more">+1</span></div></div>
+   <div class="step"><div class="sh"><span class="no" style="background:#11808A">2</span><b>60 दोहे</b><small>किसी भी संख्या को छुएँ</small></div>
+     <div class="dgrid">${Array.from({length:60},(_,i)=>i+1).map(n=>`<div class="dg ${n<=DONE?'done':''} ${n===CUR?'cur':''} ${n%10===0?'ten':''}">${n}</div>`).join('')}</div>
+     <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;font-weight:600"><span>1 · हनुमान जी लंका की ओर</span><span>60 · समुद्र पर सेतु</span></div></div>
+   <div class="step"><div class="sh"><span class="no" style="background:#11808A">3</span><b>समापन</b><small>5</small></div>
+     <div class="chips"><span class="key" style="background:#11808A">हनुमानाष्टक</span><span style="background:#E9F4F5;color:#1E6E74">राम-स्तुति</span><span style="background:#E9F4F5;color:#1E6E74">आरती</span><span class="more">+2</span></div></div>
+  </div>`;
+}
+
+home(document.getElementById('h1'));
+home(document.getElementById('h2'), 400);
+lib(document.getElementById('l1'));
+lib(document.getElementById('l2'),'hanuman');
+durga(document.getElementById('d1'));
+durga(document.getElementById('d2'),-1,true);
+sundar(document.getElementById('s1'));
+</script>
+</body>
+</html>
