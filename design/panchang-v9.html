@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Panchang design v9: moon path for festivals</title>
+<style>
+:root{--ink:#141C38;--ink2:#454E6A;--muted:#7D869C;--line:#E4EAF1;--page:#F7F8FC;--gold:#E2A93B;--night:#14123A}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#ECEFF5;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:30px 0 6px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.6;max-width:1080px;margin:0 0 16px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:var(--ink2);font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}
+.langs a.on{background:var(--night);color:#fff}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:360px;border-radius:40px;background:var(--page);box-shadow:0 30px 60px -30px #14123A66,0 0 0 10px #1B2238,0 0 0 11px #3A4466;overflow:hidden;position:relative;flex:none;padding-bottom:22px}
+.phone.fix{height:760px}
+.cap{width:360px;font-size:12.5px;color:var(--ink2);line-height:1.5;margin-top:14px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--night);color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:4px}
+.ctlrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ctlrow button{font:inherit;font-size:11.5px;font-weight:700;border:0;border-radius:99px;padding:5px 11px;background:#fff;cursor:pointer;box-shadow:0 1px 3px #0002}
+.ctlrow button:hover{background:var(--night);color:#fff}
+.notes{font-size:14px;line-height:1.65;color:var(--ink2);max-width:1080px}.notes b{color:var(--ink)}.notes li{margin-bottom:6px}
+.status{height:30px}
+.bar{display:flex;align-items:center;gap:8px;padding:2px 16px 8px}.bar b{flex:1;font-size:19px}
+.sec{display:flex;align-items:baseline;gap:8px;padding:16px 16px 8px}.sec b{font-size:15.5px}.sec span{font-size:11px;font-weight:700;color:var(--muted)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{opacity:1}}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ping{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+
+/* ═══ 1 · the day: one vine, every event at its time ═══ */
+.day{margin:0 12px;border-radius:28px;background:#fff;box-shadow:0 20px 40px -24px #2A1F6E99;overflow:hidden}
+.dhd{position:relative;padding:16px 16px 18px;background:radial-gradient(120% 140% at 85% 0%,#3B2F8F 0%,#1F1A5C 45%,#14123A 100%);color:#fff;display:flex;gap:10px;align-items:center;overflow:hidden}
+.dhd::before{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:repeating-linear-gradient(90deg,#E2A93B 0 8px,transparent 8px 12px,#F07B2B 12px 20px,transparent 20px 24px);opacity:.9}
+.dhd .l{flex:1;min-width:0}
+.dhd small{display:block;font-size:11px;font-weight:700;opacity:.75;letter-spacing:.3px}
+.dhd .tn{font-family:"Tiro Devanagari Hindi",serif;font-size:31px;line-height:1.15;margin:2px 0 4px;background:linear-gradient(90deg,#fff,#FFE3A3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dhd .tn em{display:inline-block;white-space:nowrap;font-style:normal;font-size:15px;font-family:inherit;font-weight:800;-webkit-text-fill-color:#FFD98A;margin-left:4px}
+.dhd .gold{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#3A2600;background:linear-gradient(90deg,#FFD98A,#F2B544);border-radius:99px;padding:3px 10px;box-shadow:0 4px 12px -4px #F2B544}
+.dhd .mm{flex:none;width:84px;height:84px;position:relative}
+.dhd .mm svg{width:84px;height:84px;display:block}
+.dhd .rays{transform-origin:42px 42px;animation:spin 30s linear infinite}
+.dhd .snd{position:absolute;right:12px;top:10px;font-size:10.5px;font-weight:800;color:#fff;background:#ffffff22;border:1px solid #ffffff44;border-radius:99px;padding:3px 9px;cursor:pointer}
+.vine{position:relative;padding:14px 0 6px}
+.vine svg.vs{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.grip{position:absolute;top:0;bottom:0;left:50%;width:46px;margin-left:-23px;cursor:ns-resize;touch-action:none;z-index:3}
+.er{display:flex;padding:3px 10px;position:relative;z-index:2}
+.er.r{justify-content:flex-end}
+.ec{width:142px;border-radius:16px;padding:7px 9px 7px;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 45%,#fff),color-mix(in srgb,var(--c1) 14%,#fff));border:1.5px solid color-mix(in srgb,var(--c2) 40%,#fff);box-shadow:0 6px 14px -10px var(--c3);cursor:pointer;position:relative;transition:transform .25s,opacity .3s,filter .3s}
+.ec:hover{transform:translateY(-2px)}
+.ec .et{display:flex;align-items:center;gap:6px}
+.ec .et i{font-style:normal;width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;background:var(--c2);box-shadow:0 2px 5px -2px var(--c3)}
+.ec .et b{font-size:18px;line-height:1;color:var(--c3);letter-spacing:-.3px}
+.ec .et small{font-size:10px;font-weight:800;color:var(--c2)}
+.ec .en{font-size:12.5px;font-weight:800;color:var(--ink);margin-top:4px;line-height:1.25}
+.ec .ex{display:none;font-size:11px;font-weight:600;color:var(--ink2);line-height:1.4;margin-top:4px;border-top:1px dashed color-mix(in srgb,var(--c2) 40%,#fff);padding-top:4px}
+.ec.open .ex{display:block}
+.ec .tg{position:absolute;top:-8px;right:8px;font-size:9.5px;font-weight:900;border-radius:99px;padding:1px 7px;color:#fff;background:var(--c2);display:none;white-space:nowrap}
+.ec.done{filter:saturate(.35);opacity:.72}
+.ec.done .tg{display:block;background:#8A93A8}
+.ec.next{box-shadow:0 0 0 3px color-mix(in srgb,var(--c2) 30%,transparent),0 10px 20px -10px var(--c3)}
+.ec.next .tg{display:block;animation:tgb 1.4s ease-in-out infinite}
+@keyframes tgb{50%{transform:translateY(-2px)}}
+.ec.main{background:linear-gradient(135deg,#FFE9A8,#FFF6DC);border:2px solid #E2A93B}
+.ec.main::after{content:"★";position:absolute;right:8px;bottom:5px;font-size:14px;color:#E2A93B}
+.ec .bh{display:none;position:absolute;left:-6px;bottom:-6px;font-size:9px;font-weight:900;color:#6E4508;background:#FFE08A;border:1px solid #E9A80C;border-radius:8px;padding:0 5px}
+.ec.inb .bh{display:block}
+.ec.hit{animation:hit .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hit{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:none}}
+.dft{display:flex;align-items:center;gap:6px;padding:8px 12px 12px;flex-wrap:wrap}
+.dft .now{font-size:12px;font-weight:800;color:var(--ink);flex:1;min-width:150px}
+.dft .now b{color:#F07B2B}
+.dft span.b{font-size:11px;font-weight:800;border-radius:99px;padding:5px 10px;cursor:pointer;background:#F1EEFF;color:#3B2F8F}
+.dft span.b.p{background:linear-gradient(90deg,#3B2F8F,#5B45C8);color:#fff}
+.lgd{display:flex;gap:10px;padding:0 14px 12px;font-size:10px;font-weight:700;color:var(--muted);flex-wrap:wrap}
+.lgd i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:4px;vertical-align:2px}
+
+/* ═══ 2 · calendar (as before) ═══ */
+.cal{margin:0 12px;border-radius:22px;background:#fff;border:1px solid var(--line);padding:10px 8px 8px}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px}
+.ch b{font-size:14px}.ch span{cursor:pointer;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#F4F6FA;font-weight:900}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cg .w{font-size:10px;font-weight:800;color:var(--muted);padding:2px 0}.cg .w.su{color:#D9534F}
+.cg .d{position:relative;height:38px;display:grid;place-items:center;cursor:pointer}
+.cg .d em{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--ink);transition:transform .2s}
+.cg .d.su em{color:#D9534F}.cg .d.f em{background:#FFE3D3}
+.cg .d.v::after{content:"";position:absolute;bottom:1px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:#7A3FC0}
+.cg .d.s::before{content:"";position:absolute;bottom:1px;left:50%;margin-left:4px;width:6px;height:6px;border-radius:50%;background:#1C8FB8}
+.cg .d.today em{background:#F07B2B;color:#fff}
+.cg .d.sel em{box-shadow:0 0 0 2.5px var(--night);transform:scale(1.08)}
+.cg .d.o em{color:#C9CFDB}
+.lg{display:flex;justify-content:center;gap:12px;font-size:10px;font-weight:700;color:var(--muted);padding-top:6px}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+
+.fc{margin:2px 12px 10px;border-radius:22px;background:#fff;box-shadow:0 18px 32px -20px var(--c3);border:1.5px solid color-mix(in srgb,var(--c2) 35%,#fff);position:relative;transform-origin:var(--ax) 0;animation:unfold .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes unfold{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+.fc::before{content:"";position:absolute;top:-9px;left:calc(var(--ax) - 9px);width:16px;height:16px;background:color-mix(in srgb,var(--c1) 55%,#fff);border-left:1.5px solid color-mix(in srgb,var(--c2) 35%,#fff);border-top:1.5px solid color-mix(in srgb,var(--c2) 35%,#fff);transform:rotate(45deg);border-radius:3px 0 0 0}
+.fc .band{border-radius:20px 20px 0 0;padding:12px 12px 10px;background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 60%,#fff),color-mix(in srgb,var(--c1) 22%,#fff));display:flex;gap:10px;align-items:center;position:relative;overflow:hidden}
+.fc .band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(45deg,var(--c2) 0 3px,transparent 3px 7px);opacity:.55}
+.fc .band svg.bm{width:52px;height:52px;flex:none;filter:drop-shadow(0 4px 6px color-mix(in srgb,var(--c3) 40%,transparent))}
+.fc .nm{flex:1;min-width:0}
+.fc .nm small{display:block;font-size:11px;font-weight:800;color:var(--c2)}
+.fc .nm b{display:block;font-size:17px;line-height:1.25;color:var(--c3)}
+.fc .cd{flex:none;width:58px;height:58px;position:relative}
+.fc .cd svg{width:58px;height:58px;display:block;transform:rotate(-90deg)}
+.fc .cd div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:9px;font-weight:800;color:var(--c2);line-height:1.05}
+.fc .cd div b{display:block;font-size:17px;color:var(--c3)}
+.fc .steps{padding:10px 12px 2px;display:flex;flex-direction:column;gap:6px}
+.fc .steps div{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;font-weight:600;color:var(--ink2);line-height:1.4;opacity:0;animation:stin .35s ease forwards}
+@keyframes stin{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.fc .steps i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;background:var(--c2);margin-top:1px}
+.fc .acts{display:flex;gap:6px;padding:10px 12px 12px}
+.fc .acts span{flex:1;text-align:center;font-size:11.5px;font-weight:800;border-radius:12px;padding:8px 4px;cursor:pointer;background:#F4F6FA;color:var(--ink)}
+.fc .acts span.on{background:var(--c2);color:#fff}
+.fc .acts span.fam{background:#1F9A55;color:#fff}
+
+/* ═══ 4 · muhurat tree (like the library) ═══ */
+.cer{margin:0 12px 10px;border-radius:22px;background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 40%,#fff),color-mix(in srgb,var(--c1) 12%,#fff) 72%);border:1.5px solid color-mix(in srgb,var(--c2) 32%,#fff);box-shadow:0 4px 10px -6px var(--c3);position:relative;display:flex;flex-direction:column;overflow:hidden}
+.cer.open{box-shadow:0 16px 30px -14px var(--c3)}
+.cer[data-dir=up] .tree{order:-1}
+.chd{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;position:relative;z-index:3}
+.cmed{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 4px 10px -3px var(--c3),inset 0 0 0 2.5px #ffffffaa;position:relative}
+.cmed svg{width:28px;height:28px}
+.cer.open .cmed::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--c1);animation:ping 1.8s ease-out infinite}
+.cnm{flex:1;min-width:0}
+.cnm b{display:block;font-size:16px;color:var(--c3)}
+.cnm small{font-size:11px;font-weight:700;color:var(--c2)}
+.cnx{flex:none;text-align:right;font-size:9.5px;font-weight:800;color:var(--c2);line-height:1.2;background:#ffffffb0;border-radius:12px;padding:4px 8px}
+.cnx b{display:block;font-size:13px;color:var(--c3)}
+.ccar{font-size:16px;font-weight:900;color:var(--c2);transition:transform .3s}
+.cer.open .ccar{transform:rotate(90deg)}.cer[data-dir=up].open .ccar{transform:rotate(-90deg)}
+.cplay{display:flex;gap:2px;align-items:center;font-size:11px;color:var(--c2);font-weight:900}
+.cplay i{font-style:normal;animation:chev 1.2s ease-in-out infinite}
+.cplay i:nth-child(2){animation-delay:.15s}.cplay i:nth-child(3){animation-delay:.3s}
+@keyframes chev{0%,100%{opacity:.15}40%{opacity:1}}
+.cer.open .cplay{display:none}
+.tree{max-height:0;overflow:hidden;transition:max-height .5s ease;position:relative;z-index:2}
+.tree .inner{position:relative}
+.cer.open .tree{max-height:900px}
+.tree .inner{padding:4px 10px 4px 66px;display:flex;flex-direction:column;gap:7px}
+.cer[data-dir=up] .tree .inner{padding-top:12px}
+.cer[data-dir=down] .tree .inner{padding-bottom:12px}
+.leaf{border-radius:14px;background:#fff;border:1px solid color-mix(in srgb,var(--c2) 25%,#fff);box-shadow:0 4px 10px -8px var(--c3);padding:6px 8px;display:flex;gap:8px;align-items:flex-start}
+.cer.open .leaf{animation:sprout .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes sprout{from{opacity:0;transform:translateX(-30px) scale(.4)}to{opacity:1;transform:none}}
+.leaf .mo{flex:none;width:60px;text-align:center;font-size:11px;font-weight:900;color:#fff;background:var(--c2);border-radius:9px;padding:4px 0;line-height:1.15}
+.leaf .mo small{display:block;font-size:9px;opacity:.85;font-weight:700}
+.leaf .ds{display:flex;flex-wrap:wrap;gap:4px}
+.leaf .ds span{min-width:30px;text-align:center;font-size:12px;font-weight:800;color:var(--c3);background:color-mix(in srgb,var(--c1) 25%,#fff);border-radius:8px;padding:2px 5px;cursor:pointer;line-height:1.15;transition:transform .15s}
+.leaf .ds span small{display:block;font-size:8.5px;font-weight:700;color:var(--c2)}
+.leaf .ds span:hover{transform:translateY(-2px)}
+.leaf .ds span.nx{background:linear-gradient(135deg,#FFE08A,#F2B544);color:#3A2600;box-shadow:0 3px 8px -3px #E2A93B}
+.leaf .ds span.nx small{color:#6E4508}
+.leaf .ds span.pk{background:var(--c3);color:#fff;transform:scale(1.08)}
+.leaf .ds span.pk small{color:#fff}
+.cer svg.br{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.cer svg.br .grow{fill:none;stroke-linecap:round}
+.cer svg.br .flow{fill:none;stroke-linecap:round;opacity:0}
+.cer svg.br .ah,.cer svg.br .dotp{opacity:0}
+.pkbar{display:none;align-items:center;gap:6px;margin:0 12px 12px 70px;border-radius:12px;background:var(--c3);color:#fff;padding:7px 8px 7px 10px;font-size:11.5px;font-weight:800;position:relative;z-index:3}
+.pkbar.show{display:flex}
+.pkbar span{margin-left:auto;display:flex;gap:5px}
+.pkbar span i{font-style:normal;border-radius:99px;padding:4px 9px;background:#ffffff26;cursor:pointer}
+.pkbar span i.fam{background:#25A35A}
+.cer[data-dir=up] .pkbar{order:-2;margin-top:12px;margin-bottom:0}
+
+/* ═══ send to family (kept from v6) ═══ */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -20px 40px -20px #0006;padding:10px 14px 18px;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,1,.3,1)}
+.sheet.show{transform:none}
+.dim{position:absolute;inset:0;z-index:19;background:#14123A66;opacity:0;pointer-events:none;transition:opacity .3s}
+.dim.show{opacity:1;pointer-events:auto}
+.flash{position:absolute;inset:0;z-index:25;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .45s ease}
+@keyframes flash{0%{opacity:0}20%{opacity:.95}100%{opacity:0}}
+.grab{width:40px;height:4px;border-radius:9px;background:#D7DDE8;margin:0 auto 8px}
+.sheet h3{margin:0 0 8px;font-size:14px}
+.post{border-radius:16px;overflow:hidden;box-shadow:0 10px 24px -12px #0007;transform:rotate(-1.5deg);animation:drop .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes drop{from{transform:scale(1.25) rotate(0);opacity:.3}to{transform:rotate(-1.5deg);opacity:1}}
+.post .pb{background:repeating-linear-gradient(45deg,#C8321A 0 3px,#F6A291 3px 6px);padding:6px}
+.post .pi{background:#FFF8EA;border:1.5px solid #8A2E0C;border-radius:10px;padding:10px 12px;text-align:center}
+.post .pi small{display:block;font-size:10px;font-weight:800;color:#8A2E0C;letter-spacing:.4px}
+.post .pi .big{font-family:"Tiro Devanagari Hindi",serif;font-size:24px;line-height:1.2;color:#5C150F;margin:2px 0}
+.post .pi .ln{font-size:11.5px;font-weight:700;color:#454E6A;line-height:1.5}.post .pi .ln b{color:#141C38}
+.post .pi .ft{margin-top:6px;font-size:9.5px;font-weight:800;color:#B0632E}
+.who{display:flex;gap:8px;margin:12px 0 10px;overflow-x:auto}
+.who span{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--ink2);cursor:pointer}
+.who span i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff}
+.who span.on i{box-shadow:0 0 0 3px #fff,0 0 0 5px #1F9A55}
+.sbtn{display:flex;gap:8px}
+.sbtn span{flex:1;text-align:center;font-size:12.5px;font-weight:800;border-radius:14px;padding:10px;cursor:pointer}
+.sbtn .wa{background:#25A35A;color:#fff}.sbtn .sv{background:#F4F6FA;color:var(--ink)}
+.sent{display:none;text-align:center;font-size:13px;font-weight:800;color:#1F9A55;padding:8px 0 0}
+
+
+/* ═══ 3 · moon path ═══ */
+.cp{margin:0 12px;border-radius:22px;background:linear-gradient(180deg,#fff,#F7F5FF);border:1px solid #E6E1FA;padding:8px 4px 2px;box-shadow:0 12px 24px -20px #3B2F8F}
+.fl{display:flex;gap:5px;padding:2px 8px 2px;align-items:center}
+.fl span{font-size:11px;font-weight:800;border-radius:99px;padding:4px 10px;background:#F1F3F8;cursor:pointer;color:var(--ink2)}
+.fl span.on.all{background:var(--night);color:#fff}.fl span.on.vrat{background:#7A3FC0;color:#fff}.fl span.on.snan{background:#1C8FB8;color:#fff}.fl span.on.fest{background:#E8541C;color:#fff}
+.fl .ar{padding:2px 9px;font-size:14px;line-height:1.2;background:#EEEAFE;color:#3B2F8F}.fl .ar.l{margin-left:auto}
+.cpw svg{display:block;width:100%;height:auto;touch-action:none;cursor:ew-resize;user-select:none}
+.sec .psc{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;color:#7A4A00;background:#FFF3C4;border-radius:99px;padding:1px 8px 1px 4px;display:flex;align-items:center;gap:2px;align-self:center}
+.cpx .fc{margin-top:12px}
+/* v8 additions */
+.fc .acts span.lt{background:linear-gradient(90deg,#FFE08A,#F2B544);color:#3A2600;display:flex;align-items:center;justify-content:center;gap:4px}
+.fc .acts span.lt.on{background:#FFF3C4;color:#7A4A00}
+.sheet{max-height:96%;overflow-y:auto;scrollbar-width:none}
+.seg{display:flex;background:#F1F3F8;border-radius:12px;padding:3px;margin-bottom:8px}
+.seg span{flex:1;text-align:center;font-size:11.5px;font-weight:800;padding:6px 4px;border-radius:9px;cursor:pointer;color:var(--ink2)}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0002}
+.scope{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.scope span{font-size:11px;font-weight:800;border-radius:99px;padding:5px 10px;background:#F4F6FA;cursor:pointer;color:var(--ink)}
+.scope span.on{background:#1F9A55;color:#fff}
+.shot{margin:6px auto 2px;overflow:hidden;border-radius:12px;box-shadow:0 4px 12px -6px #0006;background:#fff;text-align:left}
+.leaf{position:relative}
+.leaf .msh{position:absolute;right:6px;top:6px;font-size:10px;font-weight:800;color:var(--c2);background:color-mix(in srgb,var(--c1) 22%,#fff);border-radius:99px;padding:2px 7px;cursor:pointer}
+.leaf .ds{padding-right:34px}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a href="?lang=hi" id="lhi">हिन्दी</a><a href="?lang=en" id="len">English</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<div class="row">
+ <div><div class="phone" id="P1"></div><div class="cap" id="c1"></div></div>
+ <div><div class="phone" id="P2"></div><div class="cap" id="c2"></div></div>
+ <div><div class="phone" id="P3"></div><div class="cap" id="c3"></div></div>
+</div>
+<div class="row" style="margin-top:34px">
+ <div><div class="phone fix" id="P4"></div><div class="cap" id="c4"></div></div>
+ <div><div class="phone fix" id="P5"></div><div class="cap" id="c5"></div></div>
+ <div style="flex:1;min-width:300px"><h2 id="s2" style="margin-top:0"></h2><div class="notes" id="n2"></div><h2 id="s3"></h2><div class="notes" id="n3"></div></div>
+</div>
+</div>
+<script>
+const QP=new URLSearchParams(location.search);
+const STILL=!!QP.get('still');if(STILL)document.documentElement.classList.add('still');
+const LANG=QP.get('lang')==='en'?'en':'hi';
+document.getElementById(LANG==='en'?'len':'lhi').classList.add('on');
+const T=(hi,en)=>LANG==='en'?en:hi;
+const hm=(h,m)=>h*60+m;
+const clk=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')}`};
+const prt=m=>{const h=Math.floor(m/60);return LANG==='en'?(h<12?'am':'pm'):(h<4?'रात':h<12?'सुबह':h<16?'दोपहर':h<19?'शाम':'रात')};
+const left=d=>d<60?T(`${d} मिनट में`,`in ${d} min`):T(`${Math.floor(d/60)} घं ${d%60} मि में`,`in ${Math.floor(d/60)}h ${d%60}m`);
+const TODAY=new Date(2026,11,23);
+const MON=LANG==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+const MS=LANG==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'];
+const WD=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
+const dOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysTo=s=>Math.round((dOf(s)-TODAY)/864e5);
+const dLabel=s=>{const d=dOf(s);return `${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`};
+const inDays=n=>n===0?T('आज','today'):n===1?T('कल','tomorrow'):T(`${n} दिन बाद`,`in ${n} days`);
+function moonPath(cx,cy,r,f){if(f>=.995)return `M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;const rx=Math.abs(2*f-1)*r;return `M${cx} ${cy-r}A${r} ${r} 0 0 1 ${cx} ${cy+r}A${rx.toFixed(2)} ${r} 0 0 ${f>.5?1:0} ${cx} ${cy-r}Z`}
+
+/* ── today, Mithila Panchang 1434 p.15 ── */
+const BS=hm(10,20),BE=hm(21,12),TCH=hm(10,25);
+const EV=[
+ {m:hm(6,47),g:'☀',c:['#FFD06E','#E2502C','#7E1E10'],t:T('सूर्योदय','Sunrise'),s:T('दिन की शुरुआत · सूर्य को जल दें','The day begins · offer water to the sun')},
+ {m:hm(7,48),g:'✦',c:['#9FE3D8','#1E9A8A','#0C4D45'],t:T('मृगशिरा नक्षत्र','Mrigashira nakshatra'),s:T('रोहिणी पूरा, चंद्रमा अब मृगशिरा में','Rohini ends, the moon moves into Mrigashira')},
+ {m:BS,g:'⚠',c:['#FFD978','#D0921E','#6E4508'],t:T('भद्रा शुरू','Bhadra begins'),s:T('अब से विवाह, गृह-प्रवेश, नई ख़रीद जैसे शुभ काम न शुरू करें','From now, don’t begin auspicious work like weddings, griha pravesh, new purchases')},
+ {m:TCH,g:'◐',c:['#E7D8FF','#7A3FC0','#3E1C70'],t:T('पूर्णिमा शुरू','Purnima begins'),s:T('पूर्णिमा व्रत आज · कल सुबह 8:09 तक पूर्णिमा','Purnima vrat today · Purnima till 8:09 am tomorrow'),main:1},
+ {m:hm(17,13),g:'☀',c:['#FFB46A','#D9541C','#8A2E0C'],t:T('सूर्यास्त','Sunset'),s:T('संध्या दीप जलाएँ, सत्यनारायण कथा','Light the evening lamp, Satyanarayan katha')},
+ {m:hm(19,5),g:'☾',c:['#9CC0F5','#3A5FB8','#1B2D6E'],t:T('चंद्रमा मिथुन में','Moon into Mithun'),s:T('वृष से मिथुन राशि · चंद्र दर्शन कर व्रत खोलें','From Vrish to Mithun · see the moon and break the fast')},
+ {m:BE,g:'✓',c:['#A6E09A','#2C9459','#0F4D2C'],t:T('भद्रा समाप्त','Bhadra ends'),s:T('अब शुभ काम कर सकते हैं','Auspicious work is fine again')},
+];
+
+/* ── festivals 23 Dec – 26 Jan (Panchang 1434) ── */
+const TY={fest:['#FFC6A8','#E8541C','#7A2408'],vrat:['#D9C6FF','#7A3FC0','#3E1C70'],snan:['#A8E0F0','#1C8FB8','#0B4A60']};
+const CN={fest:T('पर्व','Festival'),vrat:T('व्रत','Vrat'),snan:T('स्नान-दान','Holy bath')};
+const FE=[
+ {d:'2026-12-23',c:'vrat',mo:'full',t:T('पूर्णिमा व्रत','Purnima vrat'),s:[T('दिन भर व्रत, शाम को चंद्र दर्शन','Fast through the day, see the moon in the evening'),T('सत्यनारायण कथा सुनें','Listen to the Satyanarayan katha'),T('भद्रा (10:20 से) में नया शुभ काम न शुरू करें','No new auspicious work in Bhadra (from 10:20)')]},
+ {d:'2026-12-24',c:'snan',mo:'wave',t:T('अगहन पूर्णिमा · स्नान-दान','Agahan Purnima · bath & charity'),s:[T('सुबह नदी या घर पर स्नान','Morning bath, at a river or at home'),T('अन्न, वस्त्र या तिल का दान','Give grain, clothes or sesame'),T('हरिहरक्षेत्र (सोनपुर) में स्नान का विशेष दिन','A special day for the bath at Harihar Kshetra (Sonpur)')]},
+ {d:'2026-12-25',c:'snan',mo:'wave',t:T('कोसी (कौशिकी) स्नान','Kosi (Kaushiki) bath'),s:[T('पौष में कोसी नदी में स्नान','A bath in the Kosi river in Paush'),T('स्नान के बाद दान','Charity after the bath')]},
+ {d:'2026-12-27',c:'vrat',mo:'modak',t:T('लम्बोदर चतुर्थी व्रत','Lambodar Chaturthi vrat'),s:[T('गणेश जी की पूजा, दूर्वा और मोदक','Ganesh ji puja, durva and modak'),T('चंद्रोदय के बाद अर्घ्य देकर व्रत खोलें','Break the fast after moonrise with an arghya')]},
+ {d:'2027-01-03',c:'vrat',mo:'lotus',t:T('सफला एकादशी व्रत','Saphala Ekadashi vrat'),s:[T('विष्णु भगवान की पूजा, तुलसी','Lord Vishnu puja, tulsi'),T('अन्न न खाएँ, फलाहार','No grain, fruit only'),T('पारण 4 जनवरी सुबह','Parana on 4 Jan morning')]},
+ {d:'2027-01-05',c:'vrat',mo:'trishul',t:T('प्रदोष व्रत','Pradosh vrat'),s:[T('शाम (प्रदोष काल) में शिव पूजा','Shiv puja in the evening (pradosh kaal)'),T('बेलपत्र और जल चढ़ाएँ','Offer bel leaves and water')]},
+ {d:'2027-01-07',c:'snan',mo:'newm',t:T('पौष अमावस्या · स्नान-दान','Paush Amavasya · bath & charity'),s:[T('सुबह स्नान, पितरों को जल','Morning bath, water to the ancestors'),T('दान-पुण्य','Charity')]},
+ {d:'2027-01-11',c:'vrat',mo:'modak',t:T('गणेश चतुर्थी व्रत','Ganesh Chaturthi vrat'),s:[T('गणेश जी की पूजा','Ganesh ji puja'),T('शाम को चंद्र-अर्घ्य','Evening moon arghya')]},
+ {d:'2027-01-15',c:'fest',mo:'sun',t:T('तिल संक्रान्ति (मकर संक्रान्ति)','Til Sankranti (Makar Sankranti)'),s:[T('सुबह स्नान, तिल-गुड़ का दान','Morning bath, give sesame and jaggery'),T('मिथिला में दही-चूड़ा और तिलकुट','Dahi-chura and tilkut in Mithila'),T('माघ स्नान आज से शुरू','Magh snan begins today')]},
+ {d:'2027-01-17',c:'fest',mo:'gear',t:T('विश्वकर्मा अर्चना','Vishwakarma archana'),s:[T('औज़ार और मशीनों की पूजा','Puja of tools and machines'),T('कर्म दशमी','Karma Dashami')]},
+ {d:'2027-01-18',c:'vrat',mo:'lotus',t:T('पुत्रदा एकादशी व्रत','Putrada Ekadashi vrat'),s:[T('गृहस्थों के लिए आज, वैष्णवों के लिए कल','Today for householders, tomorrow for Vaishnavas'),T('विष्णु पूजा, फलाहार','Vishnu puja, fruit only')]},
+ {d:'2027-01-22',c:'fest',mo:'full',t:T('पौष पूर्णिमा','Paush Purnima'),s:[T('पूर्णिमा व्रत, सत्यनारायण कथा','Purnima vrat, Satyanarayan katha'),T('कोसी स्नान','Kosi bath')]},
+ {d:'2027-01-25',c:'vrat',mo:'modak',t:T('भालचन्द्र चतुर्थी व्रत','Bhalchandra Chaturthi vrat'),s:[T('श्री गणेश पूजा','Shri Ganesh puja'),T('चंद्र-अर्घ्य से पारण','Break with the moon arghya')]},
+ {d:'2027-01-26',c:'fest',mo:'flag',t:T('गणतंत्र दिवस','Republic Day'),s:[T('राष्ट्रीय पर्व · ध्वज वंदन','National day · flag salute')]},
+];
+/* Mithila-folk style motifs, drawn in a 40×40 box centred on 0,0 */
+const MOT={
+ full:(a,b)=>`<circle r="11" fill="${b}"/><circle r="11" fill="none" stroke="${a}" stroke-width="2" stroke-dasharray="2 2.4"/><circle cx="-3" cy="-3" r="2.2" fill="${a}" opacity=".55"/><circle cx="4" cy="3" r="1.6" fill="${a}" opacity=".55"/>`,
+ newm:(a,b)=>`<circle r="11" fill="none" stroke="${b}" stroke-width="2.4"/><circle r="6" fill="none" stroke="${b}" stroke-width="1.4" stroke-dasharray="1.5 2"/>`,
+ wave:(a,b)=>[-6,0,6].map(y=>`<path d="M-12 ${y}q3-4 6 0t6 0t6 0t6 0" fill="none" stroke="${b}" stroke-width="2.2" stroke-linecap="round"/>`).join(''),
+ modak:(a,b)=>`<path d="M0 -12C3 -6 11 -2 11 5a11 7 0 0 1 -22 0C-11 -2 -3 -6 0 -12Z" fill="${b}"/>${[-6,0,6].map(x=>`<path d="M0 -10Q${x*0.6} -2 ${x} 10" stroke="${a}" stroke-width="1.2" fill="none"/>`).join('')}`,
+ lotus:(a,b)=>`<path d="M0 8C-4 2 -4 -6 0 -12C4 -6 4 2 0 8Z" fill="${b}"/><path d="M0 8C-8 6 -12 0 -12 -5C-6 -4 -2 2 0 8ZM0 8C8 6 12 0 12 -5C6 -4 2 2 0 8Z" fill="${b}" opacity=".75"/><path d="M-12 10H12" stroke="${b}" stroke-width="2" stroke-linecap="round"/>`,
+ trishul:(a,b)=>`<path d="M0 -12V12M-8 -8C-8 0 8 0 8 -8M-8 -8l-2 3M8 -8l2 3M0 -12l-2.5 3.5M0 -12l2.5 3.5" stroke="${b}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cy="4" r="2" fill="${a}" stroke="${b}" stroke-width="1"/>`,
+ sun:(a,b)=>`<circle r="6" fill="${b}"/>${Array.from({length:8},(_,i)=>{const t=i*Math.PI/4;return `<path d="M${(8.5*Math.cos(t)).toFixed(1)} ${(8.5*Math.sin(t)).toFixed(1)}L${(12.5*Math.cos(t)).toFixed(1)} ${(12.5*Math.sin(t)).toFixed(1)}" stroke="${b}" stroke-width="2.4" stroke-linecap="round"/>`}).join('')}<circle r="2.4" fill="${a}"/>`,
+ gear:(a,b)=>`${Array.from({length:8},(_,i)=>`<rect x="-2.2" y="-12" width="4.4" height="6" rx="1" fill="${b}" transform="rotate(${i*45})"/>`).join('')}<circle r="8" fill="${b}"/><circle r="3.2" fill="${a}"/>`,
+ flag:(a,b)=>`<path d="M-9 -12V12" stroke="${b}" stroke-width="2" stroke-linecap="round"/><rect x="-8" y="-11" width="18" height="4.6" fill="#F28C28"/><rect x="-8" y="-6.4" width="18" height="4.6" fill="#fff" stroke="#ddd" stroke-width=".4"/><rect x="-8" y="-1.8" width="18" height="4.6" fill="#2C9459"/><circle cx="1" cy="-4.1" r="1.4" fill="none" stroke="#1B2D6E" stroke-width=".7"/>`,
+};
+
+/* ── muhurat (muhurat.json, Panchang 1434, till June 2027) ── */
+const MI={
+ ring:'<circle cx="9.5" cy="14" r="6" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="16.5" cy="14" r="6" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M16.5 5.5l2-2.5h-4z" fill="#fff"/>',
+ thread:'<circle cx="14" cy="14" r="8.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="2.2 1.8"/><path d="M8 7.5l12 13" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+ doli:'<path d="M6 12h16l-2.4 8H8.4z" fill="#fff"/><path d="M3 11h22M14 6v5M9 20v4M19 20v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M14 5.5c-2.4 0-3.6 1.2-3.6 2.4h7.2c0-1.2-1.2-2.4-3.6-2.4z" fill="#fff"/>',
+ kid:'<circle cx="14" cy="11" r="5.5" fill="#fff"/><path d="M7 25c0-4.5 3.2-7 7-7s7 2.5 7 7" fill="#fff"/><path d="M14 2.5v3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+};
+const MU=[
+ {k:'vivah',n:T('विवाह','Vivah (wedding)'),ic:'ring',c:['#F6A291','#C8321A','#5C150F'],dir:'down',d:['2027-01-18','2027-01-24','2027-01-28','2027-01-29','2027-01-31','2027-02-07','2027-02-10','2027-02-11','2027-02-15','2027-02-21','2027-02-22','2027-02-24','2027-02-25','2027-02-28','2027-03-01','2027-03-03','2027-03-04','2027-03-10','2027-03-11','2027-04-16','2027-04-21','2027-04-23','2027-04-25','2027-04-28','2027-04-29','2027-05-02','2027-05-03','2027-05-07','2027-05-09','2027-05-13','2027-05-17','2027-05-20','2027-05-21','2027-05-23','2027-05-24','2027-05-26','2027-05-27','2027-05-30','2027-05-31','2027-06-02','2027-06-04','2027-06-09','2027-06-10','2027-06-13','2027-06-14','2027-06-18','2027-06-23','2027-06-24']},
+ {k:'upanayan',n:T('उपनयन (जनेऊ)','Upanayan (janeu)'),ic:'thread',c:['#FFD978','#D0921E','#6E4508'],dir:'up',d:['2027-02-09','2027-02-11','2027-02-16','2027-02-17','2027-03-17','2027-03-18','2027-04-11','2027-05-10','2027-06-07','2027-06-09','2027-06-13','2027-06-14']},
+ {k:'dvi',n:T('द्विरागमन (गौना)','Dviragaman (gauna)'),ic:'doli',c:['#F7A0AE','#B8304F','#5E1430'],dir:'down',d:['2027-02-15','2027-02-17','2027-02-18','2027-02-19','2027-02-22','2027-02-24','2027-02-25','2027-03-10','2027-03-11','2027-04-18','2027-04-19','2027-04-21','2027-04-23','2027-04-25','2027-04-26','2027-05-09','2027-05-10','2027-05-12']},
+ {k:'mundan',n:T('मुंडन','Mundan'),ic:'kid',c:['#A6E09A','#2C9459','#0F4D2C'],dir:'up',d:['2027-01-20','2027-01-27','2027-02-08','2027-02-11','2027-02-18','2027-02-19','2027-02-22','2027-02-25','2027-03-10','2027-03-11','2027-05-12','2027-05-17','2027-05-21','2027-06-07','2027-06-14','2027-06-21','2027-06-23','2027-06-24']},
+];
+const cvars=c=>`--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}`;
+
+/* ═════════ send to family ═════════
+   Two ways to send: 🖼 a neat card (kept from v6), or 📱 the whole graphic exactly as it looks on screen.
+   For muhurat you also pick how much: just this date, this whole month, or all months. */
+function shareIn(P,kind,a,b,src,scope0,mode0){
+ if(!P.querySelector('.sheet'))P.insertAdjacentHTML('beforeend','<div class="dim"></div><div class="sheet"></div><div class="flash"></div>');
+ const fl=P.querySelector('.flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+ const sh=P.querySelector('.sheet'),dim=P.querySelector('.dim');
+ let mode=mode0||'card',scope=scope0||'date';
+ const muLine=(u,mk)=>{const ds=u.d.filter(d=>d.startsWith(mk));return `<b>${MON[dOf(mk+'-01').getMonth()]}:</b> ${ds.map(d=>dOf(d).getDate()).join(', ')}`};
+ function body(){
+  if(kind==='day')return `<small>${T('आज का पंचांग','TODAY’S PANCHANG')}</small><div class="big">${T('चतुर्दशी → पूर्णिमा','Chaturdashi → Purnima')}</div>
+   <div class="ln">${T('बुधवार, 23 दिसंबर 2026','Wednesday, 23 December 2026')}<br><b>★ ${T('पूर्णिमा व्रत','Purnima vrat')}</b> · ${T('पूर्णिमा 10:25 से','Purnima from 10:25')}<br>⚠ ${T('भद्रा 10:20 – रात 9:12','Bhadra 10:20 am – 9:12 pm')}<br>☀ ${T('6:47 · सूर्यास्त 5:13','6:47 am · sunset 5:13 pm')}</div>`;
+  if(kind==='ev')return `<small>${CN[a.c]} · ${dLabel(a.d)}</small><div class="big">${a.t}</div><div class="ln">${a.s.map(s=>'• '+s).join('<br>')}</div>`;
+  const u=a,months=[...new Set(u.d.map(d=>d.slice(0,7)))],mk=b.slice(0,7),mName=MON[dOf(mk+'-01').getMonth()];
+  if(scope==='date')return `<small>${T('शुभ मुहूर्त','AUSPICIOUS MUHURAT')}</small><div class="big">${u.n}</div><div class="ln"><b>${dLabel(b)} 2027</b><br>${T('मिथिला पंचांग 1434 के अनुसार','as per the Mithila Panchang 1434')}</div>`;
+  if(scope==='month')return `<small>${T('शुभ मुहूर्त','AUSPICIOUS MUHURAT')} · ${mName} 2027</small><div class="big">${u.n}</div><div class="ln">${muLine(u,mk)}<br>${T(`${u.d.filter(d=>d.startsWith(mk)).length} शुभ दिन · मिथिला पंचांग 1434`,`${u.d.filter(d=>d.startsWith(mk)).length} good days · Mithila Panchang 1434`)}</div>`;
+  return `<small>${T('शुभ मुहूर्त · जनवरी से जून 2027','AUSPICIOUS MUHURAT · January to June 2027')}</small><div class="big">${u.n}</div><div class="ln" style="text-align:left;display:inline-block">${months.map(m=>muLine(u,m)).join('<br>')}</div>`;
+ }
+ function fill(){
+  sh.querySelectorAll('.seg span').forEach(s=>s.classList.toggle('on',s.dataset.m===mode));
+  sh.querySelectorAll('.scope span').forEach(s=>s.classList.toggle('on',s.dataset.s===scope));
+  const sc=sh.querySelector('.scope');if(sc)sc.style.display=mode==='card'?'flex':'none';
+  const w=sh.querySelector('.postw');
+  if(mode==='full'&&src){
+   w.innerHTML=`<div class="post"><div class="pb"><div class="pi"><small>${T('विधिलोक पंचांग','VIDHILOK PANCHANG')} · ${T('23 दिसंबर 2026','23 December 2026')}</small><div class="shot"></div><div class="ft">🪔 ${T('विधिलोक पंचांग से','from Vidhilok Panchang')}</div></div></div></div>`;
+   const cl=src.cloneNode(true);cl.querySelectorAll('.snd,.acts,.pkbar,.grip,.dft,.lgd,svg.br').forEach(x=>x.remove());
+   cl.querySelectorAll('.cer:not(.open)').forEach(x=>x.remove());
+   const W0=src.offsetWidth,H0=src.offsetHeight-(src.querySelector('.dft')?.offsetHeight||0)-(src.querySelector('.lgd')?.offsetHeight||0);
+   const k=Math.min(270/W0,330/H0),box=w.querySelector('.shot');
+   box.style.width=Math.round(W0*k)+'px';box.style.height=Math.round(H0*k)+'px';
+   cl.style.cssText+=`;width:${W0}px;margin:0;transform:scale(${k});transform-origin:0 0`;box.appendChild(cl);
+  }else w.innerHTML=`<div class="post"><div class="pb"><div class="pi">${body()}<div class="ft">🪔 ${T('विधिलोक पंचांग से','from Vidhilok Panchang')}</div></div></div></div>`;
+ }
+ const mName=kind==='mu'?MON[dOf(b).getMonth()]:'';
+ sh.innerHTML=`<div class="grab"></div><h3>📷 ${T('परिवार को भेजें','Send to family')}</h3>
+  ${src?`<div class="seg"><span data-m="card">🖼 ${T('सुंदर कार्ड','Neat card')}</span><span data-m="full">📱 ${T('पूरा चित्र, जैसा दिख रहा','Whole graphic, as on screen')}</span></div>`:''}
+  ${kind==='mu'?`<div class="scope"><span data-s="date">${T('सिर्फ़ यह तारीख़','Just this date')}</span><span data-s="month">${T(`${mName} के सब दिन`,`All of ${mName}`)}</span><span data-s="all">${T('सभी महीने','All months')}</span></div>`:''}
+  <div class="postw"></div>
+  <div class="who">${[['fam',T('परिवार ग्रुप','Family group'),'#25A35A','👪'],['maa',T('माँ','Maa'),'#E8541C','म'],['papa',T('पापा','Papa'),'#3A5FB8','प'],['didi',T('दीदी','Didi'),'#B8304F','दी'],['bhaiya',T('भैया','Bhaiya'),'#7A3FC0','भ']].map(([k,n,c,i])=>`<span data-k="${k}" class="${k==='fam'?'on':''}"><i style="background:${c}">${i}</i>${n}</span>`).join('')}</div>
+  <div class="sbtn"><span class="sv">⬇ ${T('चित्र सहेजें','Save picture')}</span><span class="wa">${T('WhatsApp पर भेजें','Send on WhatsApp')}</span></div><div class="sent">✓ ${T('भेज दिया','Sent')}</div>`;
+ const close=()=>{sh.classList.remove('show');dim.classList.remove('show')};
+ sh.querySelectorAll('.seg span').forEach(s=>s.onclick=()=>{mode=s.dataset.m;fill()});
+ sh.querySelectorAll('.scope span').forEach(s=>s.onclick=()=>{scope=s.dataset.s;fill()});
+ sh.querySelectorAll('.who span').forEach(s=>s.onclick=()=>s.classList.toggle('on'));
+ sh.querySelector('.wa').onclick=()=>{sh.querySelector('.sent').style.display='block';setTimeout(close,1100)};
+ dim.onclick=close;fill();
+ setTimeout(()=>{sh.classList.add('show');dim.classList.add('show')},STILL?0:200);
+}
+
+/* ═════════ 1 · THE DAY ═════════
+   One vine runs down from the moon. Every event of the day hangs off it, left and right, as its own coloured card with its time.
+   The diya on the vine is "now": the vine above it is lit gold, the cards above it are done (✓), the next card pulses with a countdown.
+   The amber stretch of the vine is Bhadra. Drag the diya, or press ▶, and the day plays: each card pops as the diya reaches it. */
+function Day(host,P,now0){
+ let NOW=now0,REAL=hm(9,40),play=null;
+ host.innerHTML=`<div class="day"><div class="dhd"><div class="l"><small>${T('बुधवार · 23 दिसंबर 2026','Wednesday · 23 December 2026')}</small><div class="tn"></div><span class="gold">★ ${T('आज पूर्णिमा व्रत','Purnima vrat today')}</span></div>
+   <div class="mm"><svg viewBox="0 0 84 84"></svg></div><span class="snd">📷 ${T('भेजें','Send')}</span></div>
+  <div class="vine"><svg class="vs"></svg><div class="grip"></div>
+   ${EV.map((e,i)=>`<div class="er${i%2?' r':''}"><div class="ec${e.main?' main':''}" data-i="${i}" style="${cvars(e.c)}"><span class="tg"></span><div class="et"><i>${e.g}</i><b>${clk(e.m)}</b><small>${prt(e.m)}</small></div><div class="en">${e.t}</div><div class="ex">${e.s}</div><span class="bh">⚠ ${T('भद्रा में','in Bhadra')}</span></div></div>`).join('')}</div>
+  <div class="dft"><div class="now"></div><span class="b p">▶ ${T('दिन चलाएँ','Play the day')}</span><span class="b rs">↺ ${T('अभी','Now')}</span></div>
+  <div class="lgd"><span><i style="background:linear-gradient(90deg,#F2B544,#FFD98A)"></i>${T('बीता समय','time gone')}</span><span><i style="background:repeating-linear-gradient(90deg,#F2A007 0 3px,#FFE08A 3px 6px)"></i>${T('भद्रा — शुभ काम टालें','Bhadra — put off auspicious work')}</span><span>🪔 ${T('= अभी, खिसकाएँ','= now, drag it')}</span></div></div>`;
+ const $=q=>host.querySelector(q),vine=$('.vine'),vs=$('.vs');
+ const cards=[...host.querySelectorAll('.ec')];
+ cards.forEach(c=>c.onclick=()=>{c.classList.toggle('open');draw()});
+ $('.snd').onclick=()=>shareIn(P,'day',null,null,host.querySelector('.day'));
+ let ys=[];
+ const yOf=m=>{const t=EV.map(e=>e.m);
+  if(m<=t[0])return Math.max(4,ys[0]-(t[0]-m)/(t[0]-300)*(ys[0]-4));
+  for(let i=0;i<t.length-1;i++)if(m<=t[i+1])return ys[i]+(ys[i+1]-ys[i])*(m-t[i])/(t[i+1]-t[i]);
+  return Math.min(vine.offsetHeight-6,ys[t.length-1]+(m-t[t.length-1])/(1440-t[t.length-1])*28)};
+ function draw(){
+  const W=vine.offsetWidth,H=vine.offsetHeight,X=W/2;
+  ys=[...host.querySelectorAll('.er')].map(r=>r.offsetTop+r.offsetHeight/2);
+  const yN=yOf(NOW),yB0=yOf(BS),yB1=yOf(BE),end=H-4;
+  let h=`<defs><linearGradient id="gd${host.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset="1" stop-color="#E2A93B"/></linearGradient>
+   <filter id="gl${host.id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+   <pattern id="hb${host.id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FFE08A"/><rect width="3.5" height="8" fill="#F2A007"/></pattern></defs>`;
+  // the vine: future part faint, Bhadra band amber-striped, past part gold with a glow
+  h+=`<path d="M${X} 0V${end}" stroke="#E3E6F0" stroke-width="4" stroke-linecap="round"/>`;
+  h+=`<rect x="${X-6}" y="${yB0}" width="12" height="${yB1-yB0}" rx="6" fill="url(#hb${host.id})" opacity=".95"/>`;
+  h+=`<path d="M${X} 0V${yN}" stroke="#F2B544" stroke-width="9" opacity=".35" filter="url(#gl${host.id})"/><path d="M${X} 0V${yN}" stroke="url(#gd${host.id})" stroke-width="4" stroke-linecap="round"/>`;
+  h+=`<path d="M${X} 0V${yN}" stroke="#fff" stroke-width="1.6" style="stroke-dasharray:1.5 8;animation:flow .6s linear infinite"/>`;
+  // a branch from the vine to each card, and a bead on the vine
+  cards.forEach((c,i)=>{const e=EV[i],y=ys[i],done=e.m<=NOW,ex=i%2?c.offsetLeft+10:c.offsetLeft+c.offsetWidth-10;
+   const r=c.getBoundingClientRect(),vr=vine.getBoundingClientRect();const cx=i%2?(r.left-vr.left):(r.right-vr.left);
+   const d=`M${X} ${y}C${(X+cx)/2} ${y} ${(X+cx)/2} ${y} ${cx} ${y}`;
+   h+=`<path d="${d}" stroke="${e.c[1]}" stroke-width="2.6" stroke-linecap="round" ${done?'':'stroke-dasharray="3 4" opacity=".7"'} fill="none"/>`;
+   h+=`<circle cx="${X}" cy="${y}" r="${e.main?8:6.5}" fill="${done?e.c[1]:'#fff'}" stroke="${e.c[1]}" stroke-width="2.6"/>`;
+   if(e.main)h+=`<circle cx="${X}" cy="${y}" r="12" fill="none" stroke="#E2A93B" stroke-width="2"><animate attributeName="r" values="9;16;9" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2s" repeatCount="indefinite"/></circle>`;});
+  // a comet running from the moon down to "now"
+  if(yN>20)[[4.5,1,0,'#fff'],[3,.6,.08,'#FFD98A'],[2,.35,.16,'#FFD98A']].forEach(([r,o,b,f])=>h+=`<circle r="${r}" fill="${f}" stroke="${b?'none':'#E2A93B'}" stroke-width="1.6"><animateMotion dur="1.8s" begin="${b}s" repeatCount="indefinite" path="M${X} 0V${yN}" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".5 0 .3 1"/><animate attributeName="opacity" values="0;${o};${o};0" keyTimes="0;.1;.85;1" dur="1.8s" begin="${b}s" repeatCount="indefinite"/></circle>`);
+  // the diya = now
+  const inB=NOW>=BS&&NOW<BE;
+  h+=`<g transform="translate(${X} ${yN})"><circle r="15" fill="${inB?'#FFB020':'#FFD23F'}" opacity=".3"><animate attributeName="r" values="12;17;12" dur="1.6s" repeatCount="indefinite"/></circle>
+   <path d="M-10 2Q0 12 10 2Z" fill="#B8502A" stroke="#7A2E10" stroke-width="1"/><path d="M0 -12C4 -6 4 -1 0 1C-4 -1 -4 -6 0 -12Z" fill="#FFB020"><animateTransform attributeName="transform" type="scale" values="1 1;.9 1.12;1 1" dur=".8s" repeatCount="indefinite"/></path><path d="M0 -7C1.6 -4 1.6 -1.5 0 0C-1.6 -1.5 -1.6 -4 0 -7Z" fill="#FFF3B0"/></g>`;
+  vs.setAttribute('viewBox',`0 0 ${W} ${H}`);vs.innerHTML=h;
+ }
+ function setNow(m,fromPlay){
+  const was=NOW;NOW=m;
+  const ni=EV.findIndex(e=>e.m>m);
+  cards.forEach((c,i)=>{const e=EV[i];c.classList.toggle('done',e.m<=m);c.classList.toggle('next',i===ni);
+   c.classList.toggle('inb',e.m>BS&&e.m<BE);
+   const tg=c.querySelector('.tg');tg.textContent=e.m<=m?'✓':(i===ni?left(e.m-m):'');
+   if(fromPlay&&was<e.m&&m>=e.m){c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}});
+  const full=m>=TCH;
+  $('.tn').innerHTML=full?`${T('पूर्णिमा','Purnima')}<em>${T('कल 8:09 तक','till 8:09 tmrw')}</em>`:`${T('चतुर्दशी','Chaturdashi')}<em>${T('→ 10:25 पूर्णिमा','→ Purnima 10:25')}</em>`;
+  $('.mm svg').innerHTML=`<g class="rays">${Array.from({length:16},(_,i)=>`<path d="M42 4L44 14L40 14Z" fill="#F2B544" opacity="${i%2?.45:.8}" transform="rotate(${i*22.5} 42 42)"/>`).join('')}</g>
+   <circle cx="42" cy="42" r="27" fill="#FFE3A3" opacity=".18"/><circle cx="42" cy="42" r="22" fill="#3A3474"/><path d="${moonPath(42,42,22,full?1:.93)}" fill="#FFE9A8"/>
+   <circle cx="35" cy="37" r="3.2" fill="#F2D27A" opacity=".7"/><circle cx="48" cy="48" r="2.4" fill="#F2D27A" opacity=".7"/><circle cx="46" cy="33" r="1.6" fill="#F2D27A" opacity=".7"/>`;
+  const inB=m>=BS&&m<BE;
+  $('.now').innerHTML=`🪔 ${m===REAL?T('अभी','Now'):T('समय','Time')} <b>${clk(m)} ${prt(m)}</b> · ${inB?T('<span style="color:#B7791F">भद्रा चल रही है</span>','<span style="color:#B7791F">Bhadra is on</span>'):T('<span style="color:#1F9A55">शुभ समय</span>','<span style="color:#1F9A55">good time</span>')}`;
+  draw();
+ }
+ // drag the diya along the vine
+ const grip=$('.grip');let dragging=false;
+ const mAt=ev=>{const y=ev.clientY-vine.getBoundingClientRect().top;let best=300,bd=1e9;for(let m=300;m<=1440;m+=5){const d=Math.abs(yOf(m)-y);if(d<bd){bd=d;best=m}}return best};
+ grip.addEventListener('pointerdown',ev=>{dragging=true;grip.setPointerCapture(ev.pointerId);cancelAnimationFrame(play);setNow(mAt(ev),true)});
+ grip.addEventListener('pointermove',ev=>{if(dragging)setNow(mAt(ev),true)});
+ grip.addEventListener('pointerup',()=>dragging=false);
+ $('.dft .p').onclick=()=>{cancelAnimationFrame(play);const t0=performance.now();const go=t=>{const k=Math.min(1,(t-t0)/8000);setNow(Math.round((360+k*1060)/5)*5,true);if(k<1)play=requestAnimationFrame(go)};play=requestAnimationFrame(go)};
+ $('.dft .rs').onclick=()=>{cancelAnimationFrame(play);setNow(REAL)};
+ setNow(NOW);requestAnimationFrame(()=>draw());
+ return {setNow,open:i=>{cards[i].classList.add('open');draw()}};
+}
+
+/* ═════════ 2 · CALENDAR (as before) + 3 · CHANDRA-PATH (moon path) ═════════
+   One light strip: a tiny moon for every day from 23 December to 31 January, so you see the moon grow and shrink.
+   Festivals sit above their day as small coloured dots. Drag the lens along the strip (or tap a dot, or ‹ ›):
+   the days under the lens swell up like under a magnifying glass, the festival there shows its symbol and name,
+   and its card opens below. Let go and the lens settles on the nearest festival. Filter chips fade out the other kinds. */
+const SN=[T('पूर्णिमा व्रत','Purnima vrat'),T('स्नान-दान','Holy bath'),T('कोसी स्नान','Kosi bath'),T('लम्बोदर चतुर्थी','Lambodar Chaturthi'),T('सफला एकादशी','Saphala Ekadashi'),T('प्रदोष','Pradosh'),T('अमावस्या','Amavasya'),T('गणेश चतुर्थी','Ganesh Chaturthi'),T('तिल संक्रान्ति','Til Sankranti'),T('विश्वकर्मा','Vishwakarma'),T('पुत्रदा एकादशी','Putrada Ekadashi'),T('पौष पूर्णिमा','Paush Purnima'),T('भालचन्द्र चतुर्थी','Bhalchandra Chaturthi'),T('गणतंत्र दिवस','Republic Day')];
+const diya=(lit,s=1)=>`<svg width="${16*s}" height="${18*s}" viewBox="0 0 16 18"><path d="M1 10Q8 18 15 10Z" fill="${lit?'#E07A2B':'#B9BFCC'}"/>${lit?'<path d="M8 1C11 5 11 8 8 9.5C5 8 5 5 8 1Z" fill="#FFC93C"/><path d="M8 4.5C9 6 9 7.5 8 8.2C7 7.5 7 6 8 4.5Z" fill="#FFF3B0"/>':'<path d="M8 6.5V9.5" stroke="#8A93A8" stroke-width="1.2"/>'}</svg>`;
+const ND=40, FD=FE.map(e=>daysTo(e.d));                       // day index 0 = today (23 Dec)
+const dayAt=i=>{const d=new Date(TODAY);d.setDate(TODAY.getDate()+i);return d};
+const moonAt=i=>{const age=((i+14)%29.53+29.53)%29.53;return {f:(1-Math.cos(2*Math.PI*age/29.53))/2,wax:age<14.765}};   // new moon 9 Dec, 7 Jan
+function Fest(host,P,sel0,lit0){
+ let SEL=sel0,L=FD[sel0],CM=[2026,11],F='all',anim=null;const bells=new Set(),lit=new Set(lit0||[]);
+ host.innerHTML=`<div class="sec"><b>${T('कैलेंडर','Calendar')}</b><span>${T('तारीख़ छुएँ — नीचे लेंस वहीं पहुँचता है','tap a date — the lens below goes there')}</span></div><div class="cal"></div>
+  <div class="sec"><b>${T('चंद्र-पथ','Moon path')}</b><span>${T('लेंस खिसकाएँ','slide the lens')}</span><em class="psc"></em></div>
+  <div class="cpx"><div class="cp"><div class="fl">${[['all',T('सब','All')],['vrat',CN.vrat],['snan',CN.snan],['fest',CN.fest]].map(([k,n])=>`<span data-f="${k}" class="${k}">${n}</span>`).join('')}<span class="ar l">‹</span><span class="ar r">›</span></div>
+   <div class="cpw"><svg viewBox="0 0 336 192"></svg></div></div>
+  <div class="slot"></div></div>`;
+ const $=q=>host.querySelector(q),sv=$('.cp svg'),W=336,PAD=6;
+ const ok=i=>F==='all'||FE[i].c===F;
+ function lay(Lv){const w=[];let tot=0;for(let i=0;i<ND;i++){const v=1+4.2*Math.exp(-((i-Lv)**2)/(2*2.4*2.4));w.push(v);tot+=v}
+  let x=PAD;return w.map(v=>{const px=v/tot*(W-2*PAD),c=x+px/2;x+=px;return {c,px}})}
+ function draw(){
+  const G=lay(L),MY=134,maxp=Math.max(...G.map(g=>g.px));
+  let h=`<defs><filter id="sh${host.id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".25"/></filter></defs>`;
+  // month brackets, written in full
+  [[0,8,T('दिसंबर 2026','December 2026')],[9,ND-1,T('जनवरी 2027','January 2027')]].forEach(([a,z,n])=>{const x0=G[a].c-G[a].px/2+2,x1=G[z].c+G[z].px/2-2;
+   h+=`<path d="M${x0} 174v4H${x1}v-4" fill="none" stroke="#C9CFDB" stroke-width="1.2"/><text x="${Math.max(36,Math.min(300,(x0+x1)/2))}" y="189" font-size="10" font-weight="800" text-anchor="middle" fill="#7D869C">${n}</text>`});
+  // lens band
+  const gl=G[Math.round(Math.max(0,Math.min(ND-1,L)))];
+  const lx=(()=>{const i0=Math.floor(L),i1=Math.min(ND-1,i0+1),t=L-i0;return G[Math.max(0,i0)].c*(1-t)+G[i1].c*t})();
+  h+=`<rect x="${lx-24}" y="28" width="48" height="140" rx="24" fill="#5B45C8" opacity=".07"/>`;
+  // the thread the moons sit on
+  h+=`<path d="M${PAD} ${MY}H${W-PAD}" stroke="#E3E6F0" stroke-width="2"/>`;
+  // moons and day numbers
+  G.forEach((g,i)=>{const {f,wax}=moonAt(i),r=Math.max(1.8,Math.min(g.px*.42,13)),d=dayAt(i),big=g.px>14,isT=i===0;
+   h+=`<g transform="translate(${g.c.toFixed(1)} ${MY})"><circle r="${r.toFixed(1)}" fill="#2E2A5E"/><g transform="scale(${wax?1:-1} 1)"><path d="${moonPath(0,0,r,f)}" fill="#FFE9A8"/></g>${isT?`<circle r="${(r+2.5).toFixed(1)}" fill="none" stroke="#F07B2B" stroke-width="2"/>`:''}</g>`;
+   if(big)h+=`<text x="${g.c.toFixed(1)}" y="${MY+Math.max(r,8)+15}" font-size="${Math.min(11,g.px*.42).toFixed(1)}" font-weight="800" text-anchor="middle" fill="${isT?'#F07B2B':'#454E6A'}">${d.getDate()}</text>
+    ${g.px>24?`<text x="${g.c.toFixed(1)}" y="${MY+Math.max(r,8)+25}" font-size="8" font-weight="700" text-anchor="middle" fill="#7D869C">${isT?T('आज','today'):WD[d.getDay()]}</text>`:''}`;});
+  // festivals above their day: two lanes so neighbours never collide
+  FE.forEach((e,k)=>{const g=G[FD[k]],s=(g.px-G.reduce((m,q)=>Math.min(m,q.px),99))/(maxp-G.reduce((m,q)=>Math.min(m,q.px),99)),col=TY[e.c],sel=k===SEL;
+   const r=3.5+13.5*s,lane=k%2,cy=lane?54:94-(s*4),op=ok(k)?1:.18,mt=Math.max(1.8,Math.min(g.px*.42,13));
+   h+=`<g class="fd" data-k="${k}" opacity="${op}" style="cursor:pointer"><path d="M${g.c} ${cy+r}V${MY-mt-2}" stroke="${col[1]}" stroke-width="${sel?2:1.2}" ${sel?'':'stroke-dasharray="2 2"'}/>
+    ${sel?`<circle cx="${g.c}" cy="${cy}" r="${r+6}" fill="${col[1]}" opacity=".16"><animate attributeName="r" values="${r+3};${r+8};${r+3}" dur="2s" repeatCount="indefinite"/></circle>`:''}
+    <circle cx="${g.c}" cy="${cy}" r="${r.toFixed(1)}" fill="${r>9?'#fff':col[1]}" stroke="${sel?'#E2A93B':col[1]}" stroke-width="${sel?3:2}" filter="url(#sh${host.id})"/>
+    ${r>9?`<g transform="translate(${g.c} ${cy}) scale(${(r/16*.85).toFixed(2)})">${MOT[e.mo](col[0],col[1])}</g>`:''}
+    ${lit.has(k)&&r>9?`<g transform="translate(${g.c+r*.6} ${cy-r-2}) scale(.7)">${diya(true).replace(/<\/?svg[^>]*>/g,'')}</g>`:''}</g>`;
+   if(sel){const tw=SN[k].length*(LANG==='en'?5.6:6.4)+16,py=14,px=Math.max(tw/2+2,Math.min(W-tw/2-2,g.c));
+    h+=`<path d="M${g.c} ${py+8}V${cy-r-2}" stroke="${col[1]}" stroke-width="1.4"/><rect x="${px-tw/2}" y="${py-9}" width="${tw}" height="18" rx="9" fill="${col[1]}"/><text x="${px}" y="${py+3.5}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#fff">${SN[k]}</text>`}});
+  // the lens itself
+  h+=`<circle cx="${lx}" cy="${MY}" r="18" fill="none" stroke="#3B2F8F" stroke-width="2.6"/><circle cx="${lx}" cy="${MY}" r="20" fill="none" stroke="#3B2F8F" stroke-width="1" opacity=".3"/>`;
+  sv.innerHTML=h;
+  sv.querySelectorAll('.fd').forEach(g=>g.onclick=ev=>{ev.stopPropagation();go(+g.dataset.k)});
+ }
+ const nearest=Lv=>{let b=-1,bd=1e9;FE.forEach((e,k)=>{if(!ok(k))return;const d=Math.abs(FD[k]-Lv);if(d<bd){bd=d;b=k}});return b};
+ function go(k,instant){if(k<0)return;SEL=k;cancelAnimationFrame(anim);const a=L,b=FD[k],t0=performance.now();
+  if(instant||STILL){L=b;draw()}else{const st=t=>{const q=Math.min(1,(t-t0)/450),e=1-Math.pow(1-q,3);L=a+(b-a)*e;draw();if(q<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
+  card();const d=dOf(FE[k].d);CM=[d.getFullYear(),d.getMonth()];cal()}
+ let down=false;
+ const Lof=ev=>{const b=sv.getBoundingClientRect();return Math.max(0,Math.min(ND-1,((ev.clientX-b.left)/b.width*W-PAD)/(W-2*PAD)*ND-.5))};
+ sv.addEventListener('pointerdown',ev=>{down=true;sv.setPointerCapture(ev.pointerId);cancelAnimationFrame(anim);L=Lof(ev);const k=nearest(L);if(k!==SEL){SEL=k;card()}draw()});
+ sv.addEventListener('pointermove',ev=>{if(!down)return;L=Lof(ev);const k=nearest(L);if(k!==SEL){SEL=k;card()}draw()});
+ sv.addEventListener('pointerup',()=>{if(!down)return;down=false;go(nearest(L))});
+ $('.ar.l').onclick=()=>{for(let k=SEL-1;k>=0;k--)if(ok(k))return go(k)};
+ $('.ar.r').onclick=()=>{for(let k=SEL+1;k<FE.length;k++)if(ok(k))return go(k)};
+ host.querySelectorAll('.fl span[data-f]').forEach(s=>s.onclick=()=>{F=s.dataset.f;host.querySelectorAll('.fl span[data-f]').forEach(x=>x.classList.toggle('on',x===s));if(!ok(SEL))go(nearest(L));else draw()});
+ host.querySelector('.fl span').classList.add('on');
+ function score(){$('.psc').innerHTML=`${diya(lit.size>0,.8)} ${lit.size}/${FE.length}`}
+ function card(){
+  const e=FE[SEL],col=TY[e.c],n=daysTo(e.d),C=2*Math.PI*24,frac=Math.max(.04,1-n/40),on=lit.has(SEL),slot=$('.slot');
+  slot.innerHTML=`<div class="fc" style="${cvars(col)};--ax:50%">
+   <div class="band"><svg class="bm" viewBox="-26 -26 52 52"><circle r="24" fill="#fff" stroke="${col[1]}" stroke-width="3"/><circle r="20" fill="${col[0]}" opacity=".6"/>${MOT[e.mo](col[0],col[1])}</svg>
+    <div class="nm"><small>${CN[e.c]} · ${dLabel(e.d)}</small><b>${e.t}</b></div>
+    <div class="cd"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="#fff" stroke="${col[0]}" stroke-width="5"/><circle cx="29" cy="29" r="24" fill="none" stroke="${col[1]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}"/></svg><div><span>${n<=1?`<b style="font-size:13px">${inDays(n)}</b>`:`<b>${n}</b>${T('दिन बाद','days')}`}</span></div></div></div>
+   <div class="steps">${e.s.map((s,k)=>`<div style="animation-delay:${(.1+k*.1).toFixed(2)}s"><i>${k+1}</i>${s}</div>`).join('')}</div>
+   <div class="acts">${n<=0?`<span class="lt${on?' on':''}">${diya(true,.8)} ${on?T('दीप जला · आपने मनाया','Diya lit · you celebrated'):T('मैंने मनाया — दीप जलाएँ','I celebrated — light the diya')}</span>`:`<span class="bl${bells.has(SEL)?' on':''}">🔔 ${bells.has(SEL)?T('याद रहेगा','Reminder on'):T('याद दिलाएँ','Remind me')}</span>`}<span class="fam">📷 ${T('परिवार को भेजें','Send to family')}</span></div></div>`;
+  slot.querySelector('.bl')?.addEventListener('click',()=>{bells.has(SEL)?bells.delete(SEL):bells.add(SEL);card()});
+  slot.querySelector('.lt')?.addEventListener('click',()=>{if(lit.has(SEL))return;lit.add(SEL);score();card();draw()});
+  slot.querySelector('.fam').onclick=()=>shareIn(P,'ev',e,null,host.querySelector('.cpx'));
+ }
+ function cal(){
+  const [y,mo]=CM,first=new Date(y,mo,1),start=new Date(y,mo,1-first.getDay()),sd=FE[SEL].d;
+  let h=`<div class="ch"><span class="pv">‹</span><b>${MON[mo]} ${y}</b><span class="nxm">›</span></div><div class="cg">${WD.map((w,i)=>`<div class="w${i===0?' su':''}">${w}</div>`).join('')}`;
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);
+   const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,evs=FE.filter(e=>e.d===key),cl=['d'];
+   if(d.getMonth()!==mo)cl.push('o');if(d.getDay()===0)cl.push('su');
+   if(evs.some(e=>e.c==='fest'))cl.push('f');if(evs.some(e=>e.c==='vrat'))cl.push('v');if(evs.some(e=>e.c==='snan'))cl.push('s');
+   if(+d===+TODAY)cl.push('today');if(key===sd)cl.push('sel');
+   h+=`<div class="${cl.join(' ')}" data-k="${key}"><em>${d.getDate()}</em></div>`;}
+  h+=`</div><div class="lg"><span><i style="background:#FFE3D3;border:1px solid #F6B99A"></i>${CN.fest}</span><span><i style="background:#7A3FC0"></i>${CN.vrat}</span><span><i style="background:#1C8FB8"></i>${CN.snan}</span></div>`;
+  const c=$('.cal');c.innerHTML=h;
+  c.querySelector('.pv').onclick=()=>{CM=[2026,11];cal()};c.querySelector('.nxm').onclick=()=>{CM=[2027,0];cal()};
+  c.querySelectorAll('.d').forEach(d=>d.onclick=()=>{const k=d.dataset.k;let i=FE.findIndex(e=>e.d===k);if(i<0)i=FE.findIndex(e=>e.d>k);if(i>=0)go(i)});
+ }
+ score();go(SEL,true);
+ return {pick:k=>go(k),lens:Lv=>{L=Lv;SEL=nearest(Lv);card();draw()},filter:f=>host.querySelector(`.fl span[data-f="${f}"]`).click()};
+}
+
+/* ═════════ 4 · MUHURAT TREE ═════════
+   Works like the library: each ceremony is a coloured card. Tap it and a vine grows out of its name (down for one, up for the next),
+   a comet runs along each branch, and the months sprout as leaves with every good date written out. The next good date is gold.
+   Tap a date: it is picked, with 🔔 and 📷 right there. */
+function Muhurat(host,P,openK,pick0){
+ const PK={};if(pick0)PK[openK]=pick0;
+ host.innerHTML=`<div class="sec"><b>${T('शुभ मुहूर्त','Auspicious muhurat')}</b><span>${T('संस्कार छुएँ — शुभ दिन निकल आएँगे','tap a ceremony — its good days grow out')}</span></div>`+
+  MU.map((u,ui)=>{const nx=u.d.find(d=>daysTo(d)>=0);
+   const months=[...new Set(u.d.map(d=>d.slice(0,7)))];
+   return `<div class="cer" data-u="${ui}" data-dir="${u.dir}" style="${cvars(u.c)}">
+    <div class="chd"><div class="cmed"><svg viewBox="0 0 28 28">${MI[u.ic]}</svg></div>
+     <div class="cnm"><b>${u.n}</b><small>${T(`${u.d.length} शुभ दिन · ${months.length} महीने`,`${u.d.length} good days · ${months.length} months`)}</small></div>
+     <div class="cnx">${T('अगला','next')}<b>${dOf(nx).getDate()} ${MON[dOf(nx).getMonth()]}</b></div><div class="cplay"><i>›</i><i>›</i><i>›</i></div><span class="ccar">›</span></div>
+    <div class="tree"><div class="inner">${months.map(mk=>{const ds=u.d.filter(d=>d.startsWith(mk)),m0=dOf(mk+'-01');
+      return `<div class="leaf" data-mk="${mk}"><span class="msh">📷</span><div class="mo">${MON[m0.getMonth()]}<small>${T(`${ds.length} दिन`,`${ds.length} days`)}</small></div><div class="ds">${ds.map(d=>`<span data-d="${d}" class="${d===nx?'nx':''}">${dOf(d).getDate()}<small>${d===nx?'★ '+T('अगला','next'):WD[dOf(d).getDay()]}</small></span>`).join('')}</div></div>`}).join('')}</div></div>
+    <div class="pkbar"></div></div>`}).join('');
+ const cers=[...host.querySelectorAll('.cer')];
+ function branches(cer){
+  cer.querySelector('svg.br')?.remove();
+  if(!cer.classList.contains('open'))return;
+  const u=MU[+cer.dataset.u],[c1,c2,c3]=u.c,down=u.dir==='down';
+  const hd=cer.querySelector('.chd'),tree=cer.querySelector('.tree'),cr={width:cer.offsetWidth,height:cer.offsetHeight};
+  const X=38,Y0=down?hd.offsetTop+hd.offsetHeight-14:hd.offsetTop+14,gid='mg'+Math.random().toString(36).slice(2,7);
+  const leaves=[...cer.querySelectorAll('.leaf')];
+  let h=`<defs><linearGradient id="${gid}" x1="0" y1="${down?0:1}" x2="0" y2="${down?1:0}"><stop offset="0" stop-color="${c1}"/><stop offset=".5" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient><filter id="${gid}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`;
+  (down?leaves:leaves.slice().reverse()).forEach((l,k)=>{
+   const y=tree.offsetTop+l.offsetTop+Math.min(16,l.offsetHeight/2),x2=l.offsetLeft;
+   const d=down?`M${X} ${Y0}L${X} ${y-14}Q${X} ${y} ${X+14} ${y}L${x2-3} ${y}`:`M${X} ${Y0}L${X} ${y+14}Q${X} ${y} ${X+14} ${y}L${x2-3} ${y}`;
+   const len=Math.round(Math.abs(Y0-y)+x2-X+10),del=(.2+k*.16).toFixed(2),end=(+del+.5).toFixed(2),dur=(1.4+k*.18).toFixed(2);
+   h+=`<path d="${d}" fill="none" stroke="${c1}" stroke-width="9" stroke-linecap="round" class="ah" opacity=".28" filter="url(#${gid}f)" style="animation:pop .3s ease ${del}s forwards"/>`;
+   h+=`<path class="grow" d="${d}" stroke="${c2}" stroke-width="3.4" ${STILL?'':`stroke-dasharray="${len}" stroke-dashoffset="${len}" style="animation:draw .5s ease ${del}s forwards"`}/>`;
+   h+=`<path class="flow" d="${d}" stroke="#fff" stroke-width="1.6" style="stroke-dasharray:1.5 8;animation:flow .6s linear infinite, pop .2s ease ${end}s forwards"/>`;
+   [[5,1,0],[3.4,.55,.07],[2.2,.3,.14]].forEach(([r,o,b])=>h+=`<circle class="dotp" r="${r}" fill="${b?c1:'#fff'}" stroke="${b?'none':c2}" stroke-width="2" style="animation:pop .2s ease ${end}s forwards"><animateMotion dur="${dur}s" begin="${b}s" repeatCount="indefinite" path="${d}" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".5 0 .3 1"/><animate attributeName="opacity" values="0;${o};${o};0" keyTimes="0;.1;.85;1" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/></circle>`);
+   h+=`<path class="ah" d="M${x2-12} ${y-6}Q${x2-4} ${y-5} ${x2} ${y}Q${x2-4} ${y+5} ${x2-12} ${y+6}Q${x2-7} ${y} ${x2-12} ${y-6}Z" fill="${c2}" stroke="${c3}" stroke-width=".8" style="animation:pop .15s ease ${(+del+.45).toFixed(2)}s forwards"/>`;
+   l.style.animationDelay=(+del+.2)+'s';});
+  cer.insertAdjacentHTML('afterbegin',`<svg class="br" viewBox="0 0 ${cr.width} ${cr.height}">${h}</svg>`);
+ }
+ function bar(cer){const u=MU[+cer.dataset.u],d=PK[u.k],b=cer.querySelector('.pkbar');
+  cer.querySelectorAll('.ds span').forEach(s=>s.classList.toggle('pk',s.dataset.d===d));
+  if(!d){b.classList.remove('show');return}
+  b.classList.add('show');b.innerHTML=`✓ ${dLabel(d)} · ${inDays(daysTo(d))}<span><i class="bl">🔔</i><i class="fam">📷 ${T('भेजें','Send')}</i></span>`;
+  b.querySelector('.fam').onclick=()=>shareIn(P,'mu',u,d,cer,'date');b.querySelector('.bl').onclick=ev=>ev.target.textContent='🔔 ✓';}
+ function toggle(cer,force){
+  const open=force??!cer.classList.contains('open');
+  cers.forEach(c=>{if(c!==cer&&c.classList.contains('open')){c.classList.remove('open');branches(c)}});
+  cer.classList.toggle('open',open);
+  if(open){const tr=cer.querySelector('.tree');const done=()=>branches(cer);if(STILL)done();else setTimeout(done,40)}else branches(cer);
+  bar(cer);
+ }
+ cers.forEach(cer=>{cer.querySelector('.chd').onclick=()=>toggle(cer);
+  cer.querySelectorAll('.leaf .msh').forEach(m=>m.onclick=ev=>{ev.stopPropagation();const u=MU[+cer.dataset.u],mk=m.parentNode.dataset.mk;shareIn(P,'mu',u,u.d.find(d=>d.startsWith(mk)),cer,'month')});
+  cer.querySelectorAll('.ds span').forEach(s=>s.onclick=ev=>{ev.stopPropagation();PK[MU[+cer.dataset.u].k]=s.dataset.d;bar(cer);branches(cer)})});
+ if(openK)toggle(cers[MU.findIndex(u=>u.k===openK)],true);
+ return {open:k=>toggle(cers[MU.findIndex(u=>u.k===k)],true),cer:k=>cers[MU.findIndex(u=>u.k===k)]};
+}
+
+/* ═════════ the four phones ═════════ */
+const shell=(id,title)=>{const P=document.getElementById(id);P.innerHTML=`<div class="status"></div><div class="bar"><b>${title}</b></div><div class="body" id="${id}b"></div>`;return [P,document.getElementById(id+'b')]};
+const [P1,B1]=shell('P1',T('पंचांग','Panchang'));const D1=Day(B1,P1,hm(9,40));
+const [P2,B2]=shell('P2',T('पंचांग · पर्व','Panchang · festivals'));const F2=Fest(B2,P2,8,[0]);
+const [P3,B3]=shell('P3',T('पंचांग · मुहूर्त','Panchang · muhurat'));const M3=Muhurat(B3,P3,'vivah','2027-02-11');
+const [P4,B4]=shell('P4',T('पंचांग','Panchang'));const D4=Day(B4,P4,hm(19,40));shareIn(P4,'day',null,null,B4.querySelector('.day'),null,'full');
+const [P5,B5]=shell('P5',T('पंचांग · मुहूर्त','Panchang · muhurat'));const M5=Muhurat(B5,P5,'vivah','2027-02-11');setTimeout(()=>shareIn(P5,'mu',MU[0],'2027-02-11',M5.cer('vivah'),'all'),60);
+
+const $=id=>document.getElementById(id);
+$('h1').innerHTML=T('पंचांग डिज़ाइन v9: पर्व तोरण की जगह चंद्र-पथ<small>सिर्फ़ डिज़ाइन फ़ाइल — ऐप का कोड नहीं बदला। बाक़ी सब v8 जैसा।</small>','Panchang design v9: the moon path replaces the festival toran<small>Design file only — no app code changed. Everything else is as in v8.</small>');
+$('intro').innerHTML=T('तोरण भारी था और सिर्फ़ छूने का था। अब <b>चंद्र-पथ</b>: एक पतली पट्टी, हर दिन का छोटा चाँद (23 दिसंबर से 31 जनवरी) — चाँद बढ़ता-घटता दिखता है। पर्व अपने दिन के ऊपर छोटे रंगीन बिंदु। <b>लेंस को उँगली से खिसकाएँ</b> — लेंस के नीचे के दिन आवर्धक शीशे की तरह बड़े हो जाते हैं, वहाँ का पर्व अपना चिह्न और नाम दिखाता है, और उसका कार्ड नीचे खुल जाता है। छोड़ें — लेंस पास के पर्व पर टिक जाता है। ऊपर चिप से सिर्फ़ व्रत / स्नान-दान / पर्व देखें, ‹ › से एक-एक करके।','The toran was heavy and you could only tap it. Now a <b>moon path</b>: one thin strip, a tiny moon for every day (23 December to 31 January) — you see the moon grow and shrink. Festivals are small coloured dots above their day. <b>Slide the lens with a finger</b> — the days under it swell like under a magnifying glass, the festival there shows its symbol and name, and its card opens below. Let go — the lens settles on the nearest festival. Chips up top show only vrat / holy bath / festival; ‹ › go one by one.');
+$('c1').innerHTML=`<span class="tag">${T('आज · सुबह 9:40 (v7 जैसा)','TODAY · 9:40 am (as v7)')}</span><br>${T('कोई बदलाव नहीं, सिर्फ़ «📷 भेजें» अब पूरा चित्र भी भेज सकता है।','No change, except «📷 Send» can now send the whole graphic too.')}
+ <div class="ctlrow"><button onclick="D1.setNow(hm(13,30))">${T('दोपहर 1:30','1:30 pm')}</button><button onclick="D1.setNow(hm(22,0))">${T('रात 10','10 pm')}</button><button onclick="D1.setNow(hm(9,40))">${T('अभी','Now')}</button></div>`;
+$('c2').innerHTML=`<span class="tag">${T('चंद्र-पथ — लेंस खिसकाएँ','MOON PATH — SLIDE THE LENS')}</span><br>${T('लेंस «तिल संक्रान्ति» (15 जनवरी) पर है: आस-पास के दिन बड़े, चाँद आधा, पर्व का सूरज-चिह्न और नाम दिख रहा है, कार्ड नीचे खुला। दूर के दिन छोटे बिंदु बने रहते हैं, पर पूरा महीना एक नज़र में। पूर्णिमा पर पूरा चाँद, अमावस्या पर अँधेरा — व्रत क्यों उस दिन है, ख़ुद समझ आता है। आज का दीया जला है (ऊपर 🪔 1/14)।','The lens is on «Til Sankranti» (15 January): nearby days swell, the moon is half, the festival’s sun symbol and name show, the card is open below. Far days stay small dots, but the whole month is in one glance. Full moon on Purnima, dark on Amavasya — you see why the vrat falls on that day. Today’s diya is lit (🪔 1/14 up top).')}
+ <div class="ctlrow"><button onclick="F2.pick(0)">${T('आज: पूर्णिमा','Today: Purnima')}</button><button onclick="F2.pick(6)">${T('अमावस्या','Amavasya')}</button><button onclick="F2.filter('vrat')">${T('सिर्फ़ व्रत','Vrat only')}</button><button onclick="F2.filter('all')">${T('सब','All')}</button></div>`;
+$('c3').innerHTML=`<span class="tag">${T('मुहूर्त — पूरे महीने','MUHURAT — FULL MONTHS')}</span><br>${T('महीने पूरे नाम से (जनवरी, फ़रवरी, मार्च…), हर महीने के पत्ते पर 📷 — उस पूरे महीने के दिन भेजें। तारीख़ छूकर सिर्फ़ वह तारीख़ भेजें।','Months in full (January, February, March…), a 📷 on each month leaf — send that whole month’s days. Tap a date to send just that date.')}
+ <div class="ctlrow"><button onclick="M3.open('upanayan')">${T('उपनयन','Upanayan')}</button><button onclick="M3.open('dvi')">${T('गौना','Gauna')}</button><button onclick="M3.open('mundan')">${T('मुंडन','Mundan')}</button><button onclick="M3.open('vivah')">${T('विवाह','Vivah')}</button></div>`;
+$('c4').innerHTML=`<span class="tag">${T('📷 पूरा चित्र भेजें','📷 SEND THE WHOLE GRAPHIC')}</span><br>${T('ऊपर दो बटन: «सुंदर कार्ड» (पहले जैसा) या «पूरा चित्र, जैसा दिख रहा» — दिन की पूरी बेल मिथिला किनारी में। पर्व तोरण और मुहूर्त के पेड़ पर भी यही।','Two buttons up top: «Neat card» (as before) or «Whole graphic, as on screen» — the whole day vine in a Mithila border. Same on the festival toran and the muhurat tree.')}
+ <div class="ctlrow"><button onclick="shareIn(P4,'day',null,null,B4.querySelector('.day'),null,'full')">${T('पूरा चित्र','Whole graphic')}</button><button onclick="shareIn(P4,'day',null,null,B4.querySelector('.day'),null,'card')">${T('सुंदर कार्ड','Neat card')}</button></div>`;
+$('c5').innerHTML=`<span class="tag">${T('📷 मुहूर्त: तारीख़ / महीना / सब','📷 MUHURAT: DATE / MONTH / ALL')}</span><br>${T('तीन चिप: «सिर्फ़ यह तारीख़», «फ़रवरी के सब दिन», «सभी महीने»। यहाँ «सभी महीने» चुना है — विवाह के जनवरी से जून तक सब दिन एक चित्र में।','Three chips: «Just this date», «All of February», «All months». Here «All months» is picked — every Vivah day from January to June in one picture.')}
+ <div class="ctlrow"><button onclick="shareIn(P5,'mu',MU[0],'2027-02-11',M5.cer('vivah'),'date')">${T('यह तारीख़','This date')}</button><button onclick="shareIn(P5,'mu',MU[0],'2027-02-11',M5.cer('vivah'),'month')">${T('फ़रवरी','February')}</button><button onclick="shareIn(P5,'mu',MU[0],'2027-02-11',M5.cer('vivah'),'all')">${T('सभी महीने','All months')}</button><button onclick="shareIn(P5,'mu',MU[0],'2027-02-11',M5.cer('vivah'),'all','full')">${T('पूरा चित्र','Whole graphic')}</button></div>`;
+$('s2').textContent=T('v8 से क्या बदला','What changed from v8');
+$('n2').innerHTML=`<ul>
+ <li>${T('<b>तोरण हटाया</b> (गेंदे, पत्ते, तीन रस्सियाँ — भारी थे)। उसकी जगह एक पतली चंद्र-पथ पट्टी।','<b>The toran is gone</b> (marigolds, leaves, three ropes — too heavy). In its place one thin moon-path strip.')}</li>
+ <li>${T('<b>खेल = खिसकाना:</b> लेंस खिसकाएँ, दिन बड़े होते हैं, कार्ड बदलता जाता है। छूना नहीं, खेलना।','<b>Play = sliding:</b> slide the lens, days swell, the card keeps changing. Not tapping — playing.')}</li>
+ <li>${T('<b>समझ:</b> हर दिन का चाँद दिखता है — पूर्णिमा, अमावस्या, एकादशी, चतुर्थी चाँद से जुड़े हैं, यह बिना पढ़े दिखता है।','<b>Understanding:</b> every day’s moon is shown — Purnima, Amavasya, Ekadashi, Chaturthi follow the moon, and you see it without reading.')}</li>
+ <li>${T('दीप-गिनती अब छोटी चिप (🪔 1/14), कार्ड में «मैंने मनाया» वैसा ही।','The diya count is now a small chip (🪔 1/14); «I celebrated» in the card is unchanged.')}</li>
+ </ul>`;
+$('s3').textContent=T('आपसे सवाल','Questions for you');
+$('n3').innerHTML=`<ol>
+ <li>${T('पट्टी 40 दिन की है (आज से 31 जनवरी)। इतनी ठीक, या सिर्फ़ इस महीने की?','The strip covers 40 days (today to 31 January). Is that right, or only this month?')}</li>
+ <li>${T('लेंस छोड़ने पर पास के पर्व पर टिके (अभी ऐसा है), या जहाँ छोड़ा वहीं रुके?','On letting go, should the lens snap to the nearest festival (as now), or stay where dropped?')}</li>
+ </ol>`;
+</script>
+</body>
+</html>
