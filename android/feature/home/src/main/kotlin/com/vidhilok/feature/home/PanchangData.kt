@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlin.math.min
 
 /*
  * The Mithila Panchang 1434 (30 Jul 2026 – 18 Jul 2027), bundled in assets/panchang. Everything
@@ -26,6 +27,8 @@ data class PDay(
     val tithi: Localized,
     /** Clock minutes when the tithi ends, or null. */
     val tithiEnd: Int?,
+    /** Minutes from this day's midnight when the tithi ends (over 1440 when it ends the next day), or null. */
+    val tithiEndAbs: Int?,
     val nakshatra: Localized,
     val moonRashi: Localized,
     val solarDay: Int,
@@ -112,6 +115,7 @@ class Panchang(val days: Map<LocalDate, PDay>, val fests: List<PFest>, val muhur
                 days[d] = PDay(
                     d, loc(x.getJSONObject("w")), loc(x.getJSONObject("m")), loc(x.getJSONObject("p")),
                     t.getInt("n"), loc(t.getJSONObject("name")), clockOf(t.optString("end")),
+                    clockOf(t.optString("end"))?.let { m -> ChronoUnit.DAYS.between(d, LocalDate.parse(t.getString("end").substring(0, 10))).toInt() * 1440 + m },
                     loc(x.optJSONObject("nk")), loc(x.optJSONObject("mr")), x.optInt("sd"),
                     x.getInt("sr"), x.getInt("ss"), events,
                 )
@@ -294,93 +298,6 @@ internal val FEST_INFO: Map<LocalDate, FestInfo> = mapOf(
     ),
 )
 
-// ───────────────────────── Ask the Panchang ─────────────────────────
-
-/** An answer: text with **bold** parts, an optional day card, and whether it offers Panditji. */
-data class PAnswer(val text: String, val day: LocalDate? = null, val source: Boolean = true, val offerPandit: Boolean = false)
-
-private val ALIASES = listOf(
-    "makar" to "मकर", "sankranti" to "संक्रान्ति", "संक्रांति" to "संक्रान्ति", "holi" to "होली", "chhath" to "छठ",
-    "diwali" to "दीपावली", "deepawali" to "दीपावली", "दिवाली" to "दीपावली", "saraswati" to "सरस्वती", "shivratri" to "शिवरात्रि",
-    "shivaratri" to "शिवरात्रि", "ram navami" to "रामनवमी", "navratri" to "नवरात्र", "janmashtami" to "जन्माष्टमी", "jitiya" to "जितिया",
-    "teej" to "तीज", "chaurchan" to "चौरचन", "durga" to "विजयादशमी", "dussehra" to "विजयादशमी", "dashara" to "विजयादशमी",
-    "rakhi" to "रक्षाबंधन", "raksha" to "रक्षाबंधन", "sama" to "सामा", "vat" to "वट", "ganga" to "गंगा दशहरा", "akshay" to "अक्षय तृतीया",
-    "janaki" to "जानकी", "guru purnima" to "गुरु पूर्णिमा", "satuan" to "सतुआन", "jur" to "जुड़ शीतल", "basant" to "सरस्वती", "vasant" to "सरस्वती",
-)
-
-private data class VratWord(val re: Regex, val key: String, val name: Localized)
-
-private val VRATW = listOf(
-    VratWord(Regex("ekadashi|एकादशी", RegexOption.IGNORE_CASE), "एकादशी", Localized("एकादशी", "एकादशी", "Ekadashi")),
-    VratWord(Regex("purnima|पूर्णिमा|poonam", RegexOption.IGNORE_CASE), "पूर्णिमा", Localized("पूर्णिमा", "पूर्णिमा", "Purnima")),
-    VratWord(Regex("amavas|अमावस्या|अमावस", RegexOption.IGNORE_CASE), "अमावस्या", Localized("अमावस्या", "अमावस्या", "Amavasya")),
-    VratWord(Regex("chaturthi|चतुर्थी|chauth", RegexOption.IGNORE_CASE), "चतुर्थी व्रत", Localized("चतुर्थी", "चतुर्थी", "Chaturthi")),
-    VratWord(Regex("pradosh|प्रदोष", RegexOption.IGNORE_CASE), "प्रदोष", Localized("प्रदोष", "प्रदोष", "Pradosh")),
-)
-
-private val MUHW = listOf(
-    Regex("vivah|शादी|विवाह|marriage|wedding|biyah|बियाह", RegexOption.IGNORE_CASE) to "विवाह",
-    Regex("mundan|मुंडन|मुण्डन", RegexOption.IGNORE_CASE) to "मुण्डन",
-    Regex("upanayan|जनेऊ|उपनयन|janeu", RegexOption.IGNORE_CASE) to "उपनयन",
-    Regex("gauna|गौना|द्विरागमन|dwiragaman", RegexOption.IGNORE_CASE) to "द्विरागमन",
-    Regex("griha|गृह|housewarming|grih", RegexOption.IGNORE_CASE) to "गृहप्रवेश",
-)
-
-/** Answers a question from the panchang data alone (section 9.2 of the engineering plan). */
-fun Panchang.answer(question: String, today: LocalDate, lang: String): PAnswer {
-    val s = question.lowercase().trim()
-    val x = day(today) ?: return PAnswer(PTx.notFound.pick(lang), source = false, offerPandit = true)
-    val w = { d: LocalDate -> day(d)?.weekday?.pick(lang).orEmpty() }
-
-    if (Regex("bhadra|भद्रा|panchak|पंचक|भदवा").containsMatchIn(s)) {
-        val c = x.events.filter { it.c == "caution" }
-        return if (c.isNotEmpty()) PAnswer("${PTx.bhadraToday.pick(lang)}: " + c.joinToString(", ") { "**${it.n?.pick(lang)}** ${cautionText(it, lang)}" } + ".")
-        else PAnswer(PTx.noBhadra.pick(lang))
-    }
-    for ((re, k) in MUHW) if (re.containsMatchIn(s)) {
-        val m = muhurat.firstOrNull { it.key == k } ?: continue
-        val ds = m.dates.filter { !it.isBefore(today) }.take(5)
-        if (ds.isEmpty()) return PAnswer(PTx.noMore.pick(lang))
-        return PAnswer(PTx.muhNext(m.name.pick(lang), lang) + "\n" + ds.joinToString(", ") { "**${dateLabel(it, lang)}** (${w(it)})" }, ds.first())
-    }
-    for (v in VRATW) if (v.re.containsMatchIn(s)) {
-        val d = days.values.sortedBy { it.date }.firstOrNull { y ->
-            y.date.isAfter(today) && when (v.key) {
-                "पूर्णिमा" -> y.tithiN == 15
-                "अमावस्या" -> y.tithiN == 30
-                else -> y.events.any { it.t.hi.orEmpty().contains(v.key) }
-            }
-        }
-        if (d != null) {
-            val e = d.events.firstOrNull { it.t.hi.orEmpty().contains(v.key) }
-            return PAnswer("${PTx.nextOf(v.name.pick(lang), lang)}: **${dateLabel(d.date, lang)}**${if (e != null) " · " + e.t.pick(lang) else ""}", d.date)
-        }
-    }
-    var k2 = s
-    ALIASES.forEach { (a, b) -> if (s.contains(a)) k2 = b }
-    val bare = s.replace(Regex("kab|hai|when|is|\\?|कब|है|कहिया|अछि"), "").trim().ifEmpty { "@@" }
-    val fe = fests.firstOrNull { f ->
-        !f.date.isBefore(today) && (f.name.hi.orEmpty().contains(k2) || f.name.mai.orEmpty().contains(k2) || f.name.en.orEmpty().lowercase().contains(bare))
-    }
-    if (fe != null && k2.length > 1) return PAnswer("**${fe.name.pick(lang)}**: ${w(fe.date)}, ${dateLabel(fe.date, lang, true)}", fe.date)
-
-    if (Regex("kal|tomorrow|कल|काल्हि").containsMatchIn(s)) {
-        val y = day(today.plusDays(1)) ?: return PAnswer(PTx.noMore.pick(lang))
-        val ev = y.events.filter { it.c != "info" && it.c != "travel" }
-        return PAnswer(
-            "${PTx.tomorrow.pick(lang)}: **${y.tithi.pick(lang)}**" + (if (ev.isNotEmpty()) " · " + ev.joinToString(" · ") { if (it.c == "caution") "${it.n?.pick(lang)} ${cautionText(it, lang)}" else it.t.pick(lang) } else ""),
-            y.date,
-        )
-    }
-    if (Regex("aaj|today|आज|आइ|tithi|तिथि|पर्व|त्योहार|festival|पाबनि").containsMatchIn(s)) {
-        val ev = x.events.filter { it.major || it.c == "puja" || it.c == "snan" }
-        if (ev.isNotEmpty()) return PAnswer("${PTx.today.pick(lang)} (${dateLabel(today, lang)}): **${ev.joinToString(" · ") { it.t.pick(lang) }}**\n${PTx.tithi.pick(lang)}: ${x.tithi.pick(lang)}", today)
-        val u = upcoming(today.plusDays(1), 1).firstOrNull() ?: return PAnswer(PTx.calm.pick(lang))
-        return PAnswer("${PTx.noToday.pick(lang)} **${u.name.pick(lang)}**, ${dateLabel(u.date, lang)}", u.date)
-    }
-    return PAnswer(PTx.notFound.pick(lang), source = false, offerPandit = true)
-}
-
 // ───────────────────────── Notifications (section 9.1) ─────────────────────────
 
 /** One notification: [date] is the day the tap opens. */
@@ -391,12 +308,12 @@ data class PNotice(val title: String, val body: String, val date: LocalDate, val
  * tomorrow has a belled festival as well, it carries a "कल: …" line and the 7 pm reminder is skipped,
  * so there is never more than one message a day.
  */
-fun Panchang.morningNotice(today: LocalDate, bells: Set<LocalDate>, lang: String): PNotice? {
+fun Panchang.morningNotice(today: LocalDate, bells: Set<LocalDate>, lang: String, everyDay: Boolean = false): PNotice? {
     val x = day(today) ?: return null
     val big = x.events.filter { it.major }
-    if (big.isEmpty()) return null
+    if (big.isEmpty() && !everyDay) return null
     val cau = x.events.filter { it.c == "caution" }
-    val title = "${PTx.today.pick(lang)}: ${big.joinToString(" · ") { it.t.pick(lang) }}"
+    val title = if (big.isEmpty()) "${PTx.today.pick(lang)}: ${x.tithi.pick(lang)} · ${x.paksha.pick(lang).short()}" else "${PTx.today.pick(lang)}: ${big.joinToString(" · ") { it.t.pick(lang) }}"
     val next = day(today.plusDays(1))
     val tend = x.tithiEnd
     var body = x.tithi.pick(lang) + (if (tend != null && next != null) " ${clockText(tend, lang)} ${PTx.till.pick(lang)}, ${PTx.then.pick(lang)} ${next.tithi.pick(lang)}" else "") + "."
@@ -410,12 +327,35 @@ private fun Panchang.festName(d: LocalDate, lang: String): String =
     festsOn(d).joinToString(" · ") { it.name.pick(lang) }.ifEmpty { day(d)?.events?.firstOrNull { it.major }?.t?.pick(lang).orEmpty() }
 
 /** The 7 pm reminder the evening before a belled festival, or null (also null when the morning message already said it). */
-fun Panchang.eveningNotice(today: LocalDate, bells: Set<LocalDate>, lang: String, force: Boolean = false): PNotice? {
+fun Panchang.eveningNotice(today: LocalDate, bells: Set<LocalDate>, lang: String, force: Boolean = false, everyDay: Boolean = false): PNotice? {
     val tm = today.plusDays(1)
     if (tm !in bells) return null
-    if (!force && day(today)?.events?.any { it.major } == true) return null
+    if (!force && morningSentFor(today, bells, everyDay)) return null
     val name = festName(tm, lang).ifEmpty { return null }
     val info = FEST_INFO[tm]
     val body = info?.steps?.joinToString(" · ") { it.first.pick(lang) } ?: "${day(tm)?.weekday?.pick(lang).orEmpty()}, ${dateLabel(tm, lang, true)} · ${day(tm)?.tithi?.pick(lang).orEmpty()}"
     return PNotice("${PTx.tomorrow.pick(lang)}: $name 🪔", body, tm, true)
 }
+
+/** True when the 6 am message of [today] is sent and already carries tomorrow's festival. */
+private fun Panchang.morningSentFor(today: LocalDate, bells: Set<LocalDate>, everyDay: Boolean): Boolean =
+    (everyDay || day(today)?.events?.any { it.major } == true) && today.plusDays(1) in bells
+
+/**
+ * Caution windows (भद्रा, पंचक) of a day as minutes from its midnight: a window that runs past
+ * midnight ends after 1440, one carried over from yesterday starts before 0.
+ */
+data class PCaution(val e: PEvent, val start: Int, val end: Int)
+
+fun PDay.cautions(): List<PCaution> = events.filter { it.c == "caution" }.mapNotNull { e ->
+    val a = e.at
+    when {
+        e.k == "range" && a.size >= 2 -> PCaution(e, a[0], if (a[1] < a[0]) a[1] + 1440 else a[1])
+        e.k == "from" && a.isNotEmpty() -> PCaution(e, a[0], 1440 + 600)
+        e.k == "to" && a.isNotEmpty() -> PCaution(e, -600, a[0])
+        else -> null
+    }
+}
+
+/** How full the moon is on this tithi: 0 at अमावस्या, 1 at पूर्णिमा. */
+val PDay.lit: Float get() = if (tithiN == 30) 0f else if (shukla) min(tithiN, 15) / 15f else 1f - min(tithiN, 15) / 15f

@@ -25,11 +25,40 @@ class PanchangDataTest {
     }
 
     @Test fun answers() {
-        assertTrue(p.answer("मकर संक्रांति कब है?", today, "hi").day == LocalDate.of(2027, 1, 15))
-        assertTrue(p.answer("holi kab hai", today, "en").text.contains("Holi", ignoreCase = true))
-        assertNotNull(p.answer("अगली एकादशी", today, "hi").day)
-        assertTrue(p.answer("आज भद्रा कब है?", today, "hi").text.contains("भद्रा"))
-        assertTrue(p.answer("नई दुकान के लिए कौन सी पूजा?", today, "hi").offerPandit)
+        assertEquals(LocalDate.of(2027, 1, 15), p.ask("मकर संक्रांति कब है?", today, "hi").date)
+        val holi = p.ask("holli kab hai", today, "en")
+        assertEquals(PKind.FEST, holi.kind)
+        assertTrue("typo fixed", holi.tags.any { it.fixed })
+        val ek = p.ask("अगली एकादशी कब है?", today, "hi")
+        assertEquals(PKind.VRAT, ek.kind)
+        val ctx = nextCtx(ek, null, "अगली एकादशी कब है?")
+        val after = p.ask("उसके बाद वाली?", today, "hi", ctx)
+        assertTrue(after.date!!.isAfter(ek.date))
+        val parana = p.ask("उसका पारण कब?", today, "hi", ctx)
+        assertEquals(PKind.DAY, parana.kind)
+        assertTrue(!parana.date!!.isBefore(ek.date))
+        assertEquals(PKind.CAUT, p.ask("आज भद्रा कब है?", today, "hi").kind)
+        val wed = p.ask("shaadi ka muhurat february", today, "en")
+        assertTrue(wed.muhDates.isNotEmpty() && wed.muhDates.all { it.monthValue == 2 })
+        assertEquals(PKind.NONE, p.ask("नई दुकान के लिए कौन सी पूजा?", today, "hi").kind)
+        assertEquals(1, editDistance("holli", "holi"))
+    }
+
+    @Test fun dayBar() {
+        val x = p.day(today)!!
+        assertEquals(x.tithiEnd, x.tithiEndAbs)
+        assertTrue(x.cautions().isNotEmpty())
+        assertTrue(x.lit > 0.9f && x.shukla)
+        assertEquals(Glyph.TRISHUL, x.lord.glyph)
+    }
+
+    /** With "morning panchang every day" on, every day has its 6 am message and still never two. */
+    @Test fun everyDay() {
+        for (d in p.days.keys) {
+            val m = p.morningNotice(d, emptySet(), "hi", everyDay = true)
+            assertNotNull(m)
+            assertTrue(p.eveningNotice(d, setOf(d.plusDays(1)), "hi", everyDay = true) == null)
+        }
     }
 
     /** Every day, every language: at most one message a day, and none outside festival/vrat days or bells. */

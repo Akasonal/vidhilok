@@ -35,6 +35,10 @@ object PanchangPrefs {
         prefs(c).edit().putStringSet("bells", bells.map { it.toString() }.toSet()).apply()
     }
 
+    /** The last day of "morning panchang every day" (set for a month from the calendar), or null. */
+    fun dailyUntil(c: Context): LocalDate? = prefs(c).getString("daily_until", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    fun setDailyUntil(c: Context, d: LocalDate?) { prefs(c).edit().putString("daily_until", d?.toString()).apply() }
+
     fun lang(c: Context): String = prefs(c).getString("lang", "hi") ?: "hi"
     fun setLang(c: Context, lang: String) {
         if (lang != lang(c)) prefs(c).edit().putString("lang", lang).apply()
@@ -82,9 +86,10 @@ object PanchangAlarms {
         val lang = PanchangPrefs.lang(c)
         val bells = PanchangPrefs.bells(c)
         val today = LocalDate.now()
+        val daily = PanchangPrefs.dailyUntil(c)?.let { !today.isAfter(it) } == true
         val notice = when (action) {
-            MORNING -> p.morningNotice(today, bells, lang)
-            EVENING -> p.eveningNotice(today, bells, lang)
+            MORNING -> p.morningNotice(today, bells, lang, daily)
+            EVENING -> p.eveningNotice(today, bells, lang, everyDay = daily)
             else -> null
         } ?: return
         show(c, notice, lang, if (action == MORNING) 601 else 1901)

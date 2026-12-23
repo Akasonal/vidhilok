@@ -8,21 +8,31 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -35,30 +45,37 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale as dsScale
+import androidx.compose.ui.graphics.drawscope.rotate as dsRotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -66,9 +83,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vidhilok.core.designsystem.MuktaFamily
@@ -79,21 +99,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
- * Panchang (design v1, design/panchang-v1.html) on the Mithila Panchang 1434 data:
- * Today first (week strip, moon and tithi, sun path, what today is, coming festivals, muhurat,
- * the full panchang in tiles), then the month, one festival, muhurat dates and "Ask the Panchang".
- * Colours mean the same everywhere: orange पर्व, violet व्रत, green मुहूर्त, gold सावधानी.
+ * Panchang, design v4 (design/panchang-v4.html), on the Mithila Panchang 1434 data. One scrolling
+ * screen: a light day card where the moon glides along its path from yesterday's place to today's
+ * and a pop-up tells when the tithi changes, with a day bar of tappable timings; a calm calendar of
+ * big dates (peach = पर्व, purple dot = व्रत, tiny moon = पूर्णिमा/अमावस्या) with a pop-up per date;
+ * this month's events as slim cards; muhurat as "the next good day" plus a small calendar; and the
+ * v3 chat "Ask the Panchang", which answers offline from the same data.
  */
 
 private val PNight = Color(0xFF0F1E4A)
-private val PAkash = Color(0xFF1D4699)
 private val Page = Color(0xFFF6F9FC)
 private val PInk = Color(0xFF141C38)
 private val PInk2 = Color(0xFF454E6A)
@@ -105,17 +127,46 @@ private val PMuh = Color(0xFF1F9A55)
 private val PCaut = Color(0xFFC98A0B)
 private val PSnan = Color(0xFF1C8FB8)
 private val PGold = Color(0xFFFFD98A)
-private val PSky = Color(0xFF1A1550)
+private val PDeep = Color(0xFF1A1550)
+private val PSaffron = Color(0xFFF07B2B)
+private val PSunday = Color(0xFFD9534F)
 
-private sealed interface PScreen {
-    data class Today(val sel: LocalDate) : PScreen
-    data class Month(val ref: LocalDate, val sel: LocalDate? = null) : PScreen
-    data class Fest(val d: LocalDate, val back: PScreen) : PScreen
-    data class Muhurat(val type: String, val sel: LocalDate? = null) : PScreen
-    data object Ask : PScreen
+/** [c] mixed into white at [k] (CSS color-mix). */
+private fun mix(c: Color, k: Float, base: Color = Color.White) = lerp(base, c, k)
+
+private fun catColor(c: String) = when (c) {
+    "fest", "puja" -> PFestC
+    "vrat" -> PVrat
+    "muhurat" -> PMuh
+    "caution" -> PCaut
+    "snan" -> PSnan
+    else -> Color.White
 }
 
-/** The Panchang tab. [today] and [nowMinutes] can be fixed for screen checks. */
+private fun bold(s: String, color: Color? = null): AnnotatedString = buildAnnotatedString {
+    s.split("**").forEachIndexed { i, part ->
+        if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = color ?: Color.Unspecified)) { append(part) } else append(part)
+    }
+}
+
+/** Places a child at ([x], [y]) px of its parent, aligned by its own fractions; it takes no room. */
+private fun Modifier.placeAt(x: Float, y: Float, ax: Float, ay: Float) = layout { m, _ ->
+    val p = m.measure(Constraints())
+    layout(0, 0) { p.place((x - p.width * ax).roundToInt(), (y - p.height * ay).roundToInt()) }
+}
+
+private fun Modifier.hScroll() = composed { horizontalScroll(rememberScrollState()) }
+
+/** The chat stays while the app runs, as people move between tabs. */
+private data class CMsg(val me: Boolean, val text: String = "", val reply: PReply? = null, val asked: Boolean = false)
+private val chatLog = mutableStateListOf<CMsg>()
+private var chatCtx: PAskCtx? = null
+
+private const val I_CAL = 2
+private const val I_MONTH = 4
+private const val I_MUH = 5
+
+/** The Panchang tab. [today] and [nowMinutes] can be fixed for screen checks; [start] opens a part. */
 @Composable
 fun PanchangTab(
     onOpenPujas: () -> Unit,
@@ -131,109 +182,1184 @@ fun PanchangTab(
         val p = data ?: return@Box
         val lang = appLanguage()
         val day0 = p.clamp(today)
-        var screen by remember {
-            mutableStateOf<PScreen>(
-                when (start) {
-                    "month" -> PScreen.Month(LocalDate.of(2027, 1, 15), LocalDate.of(2027, 1, 15))
-                    "fest" -> PScreen.Fest(LocalDate.of(2027, 1, 15), PScreen.Today(day0))
-                    "muhurat" -> PScreen.Muhurat("विवाह")
-                    "ask" -> PScreen.Ask
-                    else -> PScreen.Today(day0)
-                },
-            )
+        val jan15 = LocalDate.of(2027, 1, 15)
+        val nowMin by produceState(nowMinutes ?: LocalTime.now().let { it.hour * 60 + it.minute }, nowMinutes) {
+            while (nowMinutes == null) { delay(30_000); value = LocalTime.now().let { it.hour * 60 + it.minute } }
         }
+
+        var sel by remember { mutableStateOf(day0) }
+        var selDir by remember { mutableIntStateOf(0) }
+        var cm by remember { mutableStateOf(if (start == "cal" || start == "month") YearMonth.from(jan15) else YearMonth.from(day0)) }
+        var flt by remember { mutableStateOf(if (start == "cal") "fest" else "all") }
+        var pop by remember { mutableStateOf(if (start == "cal") jan15 else null) }
+        var open by remember { mutableStateOf<LocalDate?>(if (start == "month") jan15 else null) }
+        var muh by remember { mutableStateOf(if (start == "muhurat2") "मुण्डन" else "विवाह") }
+        var chatOpen by remember { mutableStateOf(start == "ask") }
+        var toast by remember { mutableStateOf<String?>(null) }
+        var dailyUntil by remember { mutableStateOf(PanchangPrefs.dailyUntil(ctx)) }
+        val list = rememberLazyListState(
+            initialFirstVisibleItemIndex = when (start) { "cal" -> I_CAL; "month" -> I_MONTH; "muhurat", "muhurat2" -> I_MUH; else -> 0 },
+        )
+        val scope = rememberCoroutineScope()
+
+        var bells by remember { mutableStateOf(PanchangPrefs.bells(ctx)) }
+        var asked by remember { mutableStateOf(false) }
+        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        val askPermission = {
+            if (Build.VERSION.SDK_INT >= 33 && !PanchangAlarms.canNotify(ctx) && !asked) {
+                asked = true
+                runCatching { permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+            }
+        }
+        val setBells: (Set<LocalDate>) -> Unit = { b ->
+            val adding = b.size > bells.size
+            bells = b
+            PanchangPrefs.setBells(ctx, b)
+            PanchangAlarms.schedule(ctx)
+            if (adding) askPermission()
+        }
+        val toggleBell: (LocalDate) -> Unit = { d -> setBells(if (d in bells) bells - d else bells + d) }
+        LaunchedEffect(lang) { PanchangPrefs.setLang(ctx, lang) }
+        LaunchedEffect(toast) { if (toast != null) { delay(2100); toast = null } }
+
         // A tapped notification opens its day.
         val link = PanchangLink.date.value
         LaunchedEffect(link) {
             if (link != null) {
-                screen = if (FEST_INFO.containsKey(link) || p.festsOn(link).isNotEmpty()) PScreen.Fest(link, PScreen.Today(day0)) else PScreen.Today(p.clamp(link))
+                sel = p.clamp(link); cm = YearMonth.from(sel); chatOpen = false
+                list.scrollToItem(0)
                 PanchangLink.date.value = null
             }
         }
-        var bells by remember { mutableStateOf(PanchangPrefs.bells(ctx)) }
-        var pendingBell by remember { mutableStateOf<LocalDate?>(null) }
-        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-            pendingBell = null
-        }
-        val toggleBell: (LocalDate) -> Unit = { d ->
-            val adding = d !in bells
-            bells = if (adding) bells + d else bells - d
-            PanchangPrefs.setBells(ctx, bells)
-            PanchangAlarms.schedule(ctx)
-            if (adding && Build.VERSION.SDK_INT >= 33 && !PanchangAlarms.canNotify(ctx) && pendingBell == null) {
-                pendingBell = d
-                runCatching { permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
-            }
-        }
-        LaunchedEffect(lang) { PanchangPrefs.setLang(ctx, lang) }
+        if (chatOpen || pop != null) BackHandler { if (chatOpen) chatOpen = false else pop = null }
 
-        if (screen !is PScreen.Today) BackHandler {
-            screen = when (val s = screen) {
-                is PScreen.Fest -> s.back
-                is PScreen.Month -> if (s.sel != null) s.copy(sel = null) else PScreen.Today(day0)
-                else -> PScreen.Today(day0)
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 26.dp)) {
+            item { TopBar(lang) { chatOpen = true } }
+            item {
+                AnimatedContent(
+                    sel, label = "day",
+                    transitionSpec = { (slideInHorizontally { w -> w / 3 * selDir } + fadeIn()) togetherWith fadeOut(tween(120)) },
+                ) { d ->
+                    p.day(d)?.let { x ->
+                        DayCard(
+                            p, x, lang, isToday = d == day0, nowMin = nowMin, belled = d in bells, onBell = { toggleBell(d) },
+                            onStep = { dx -> val n = d.plusDays(dx.toLong()); if (p.day(n) != null) { selDir = dx; sel = n } },
+                        )
+                    }
+                }
             }
+            item { Sec2(P4.glance.pick(lang), P4.swipeM.pick(lang)) }
+            item {
+                Calendar(
+                    p, lang, day0, cm, flt, pop, bells,
+                    onMonth = { m -> if (p.days.keys.any { YearMonth.from(it) == m }) { cm = m; pop = null } },
+                    onFilter = { flt = it }, onPop = { pop = if (pop == it) null else it },
+                    onBell = { d -> if (d !in bells) setBells(bells + d) },
+                    onSeeDay = { d -> selDir = 0; sel = d; pop = null; scope.launch { list.animateScrollToItem(0) } },
+                )
+            }
+            item {
+                ThisMonth(
+                    p, lang, day0, cm, bells, open, daily = dailyUntil?.let { !it.isBefore(cm.atEndOfMonth()) } == true,
+                    onOpen = { open = if (open == it) null else it }, onBell = toggleBell,
+                    onAll = { items, on ->
+                        setBells(if (on) bells + items else bells - items.toSet())
+                        if (on) toast = P4.toastR(monthName(cm.monthValue, lang), lang)
+                    },
+                    onDaily = { on ->
+                        val until = if (on) cm.atEndOfMonth() else null
+                        dailyUntil = until
+                        PanchangPrefs.setDailyUntil(ctx, until)
+                        PanchangAlarms.schedule(ctx)
+                        if (on) { toast = P4.toastDaily.pick(lang); askPermission() }
+                    },
+                )
+            }
+            item { Sec2(P4.sanskar.pick(lang), P4.pick.pick(lang)) }
+            item { Ceremonies(p, lang, muh) { muh = it } }
+            item { MuhuratPanel(p, lang, day0, muh, start == "muhurat2", onBook = onOpenPujas) }
         }
 
-        when (val s = screen) {
-            is PScreen.Today -> TodayScreen(
-                p, lang, day0, s.sel, nowMinutes, bells, toggleBell,
-                onDay = { screen = PScreen.Today(it) },
-                onMonth = { screen = PScreen.Month(s.sel) },
-                onFest = { screen = PScreen.Fest(it, s) },
-                onMuhurat = { screen = PScreen.Muhurat("विवाह") },
-                onAsk = { screen = PScreen.Ask },
+        AnimatedVisibility(
+            toast != null, enter = fadeIn() + slideInVertically { it }, exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp),
+        ) {
+            Text(
+                toast.orEmpty(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 16.dp).clip(CircleShape).background(PDeep).padding(horizontal = 14.dp, vertical = 6.dp),
             )
-            is PScreen.Month -> MonthScreen(
-                p, lang, day0, s.ref, s.sel, bells, toggleBell,
-                onBack = { screen = PScreen.Today(day0) },
-                onRef = { screen = PScreen.Month(it) },
-                onSel = { screen = s.copy(sel = it) },
-                onOpenDay = { screen = PScreen.Today(it) },
-                onFest = { screen = PScreen.Fest(it, s.copy(sel = null)) },
+        }
+
+        AnimatedVisibility(chatOpen, enter = slideInVertically(tween(450)) { it }, exit = slideOutVertically(tween(350)) { it }) {
+            ChatSheet(
+                p, lang, day0, bells, toggleBell,
+                preset = if (start == "ask") listOf(P4.sg[1].first.pick(lang), P4.fu[PKind.VRAT]!![0].pick(lang), "holli kab hai") else emptyList(),
+                onClose = { chatOpen = false }, onAskPandit = onAskPandit,
+                onCalendar = { d ->
+                    chatOpen = false; cm = YearMonth.from(d); pop = d; flt = "all"
+                    scope.launch { delay(300); list.animateScrollToItem(I_CAL) }
+                },
             )
-            is PScreen.Fest -> FestScreen(p, lang, day0, s.d, bells = bells, onBell = toggleBell, onBack = { screen = s.back }, onPandit = onOpenPujas, onBook = onOpenBook)
-            is PScreen.Muhurat -> MuhuratScreen(p, lang, day0, s.type, s.sel, onBack = { screen = PScreen.Today(day0) }, onPick = { t, d -> screen = PScreen.Muhurat(t, d) }, onBookPandit = onOpenPujas)
-            PScreen.Ask -> AskScreen(p, lang, day0, onBack = { screen = PScreen.Today(day0) }, onDay = { screen = PScreen.Today(it) }, onAskPandit = onAskPandit)
         }
     }
 }
 
-// ───────────────────────── small parts ─────────────────────────
+// ───────────────────────── top: title and the ask pill ─────────────────────────
 
-private enum class PI_(val d: String) {
-    BELL("M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"),
-    DIYA("M3 13c2 5 16 5 18 0zM12 3c2.2 2.6 2.2 4.8 0 7-2.2-2.2-2.2-4.4 0-7z"),
-    LOTUS("M12 20c-4-3-4-9 0-14 4 5 4 11 0 14zM12 20c-5 0-9-4-10-9 5 0 8 3 10 6M12 20c5 0 9-4 10-9-5 0-8 3-10 6"),
-    WARN("M12 3 2 20h20zM12 10v4M12 17v.1"),
-    DROP("M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"),
-    GRID("M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"),
-    BACK("m15 5-7 7 7 7"),
-    RING("M4 14a5 5 0 1 0 10 0a5 5 0 1 0-10 0M10 14a5 5 0 1 0 10 0a5 5 0 1 0-10 0M10 6l2-3 2 3"),
-    MIC("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"),
-    USER("M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c1.2-4 4.6-6 8-6s6.8 2 8 6"),
-    BOOK("M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20"),
+@Composable
+private fun TopBar(lang: String, onAsk: () -> Unit) {
+    var i by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { delay(2600); i = (i + 1) % PTx.askRot.size } }
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(PTx.title.pick(lang), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = PNight)
+        Spacer(Modifier.width(10.dp))
+        Row(
+            Modifier.weight(1f).shadow(2.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(Color.White).clickable(onClick = onAsk)
+                .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlyphView(Glyph.DIYA, Color(0xFFE8941C), 18.dp)
+            Spacer(Modifier.width(8.dp))
+            AnimatedContent(i, Modifier.weight(1f), label = "rot", transitionSpec = { (slideInVertically { it } + fadeIn()) togetherWith fadeOut() }) { k ->
+                Text(PTx.askRot[k].pick(lang), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = PMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Box(Modifier.size(28.dp).clip(CircleShape).background(PDeep), contentAlignment = Alignment.Center) { GlyphView(Glyph.MIC, PGold, 15.dp) }
+        }
+    }
 }
 
 @Composable
-private fun PIcon(icon: PI_, color: Color, size: Dp, modifier: Modifier = Modifier) {
-    val path = remember(icon) { PathParser().parsePathString(icon.d).toPath() }
-    Canvas(modifier.size(size)) {
-        val k = this.size.minDimension / 24f
-        scale(k, Offset.Zero) { drawPath(path, color, style = Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
+private fun Sec2(title: String, small: String) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+        Text(title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = PNight, modifier = Modifier.weight(1f))
+        Text(small, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PMuted)
     }
 }
 
+@Composable
+private fun Arw(text: String, bg: Color, onClick: () -> Unit) {
+    Box(
+        Modifier.size(30.dp).shadow(if (bg == Color.White) 1.dp else 0.dp, CircleShape).clip(CircleShape).background(bg).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, fontSize = 18.sp, color = PNight, lineHeight = 18.sp) }
+}
 
-private fun Modifier.card(r: Dp = 20.dp, color: Color = Color.White, elevation: Dp = 3.dp) =
-    shadow(elevation, RoundedCornerShape(r), ambientColor = PNight.copy(alpha = 0.25f), spotColor = PNight.copy(alpha = 0.25f))
-        .clip(RoundedCornerShape(r)).background(color)
+// ───────────────────────── the day card ─────────────────────────
 
-/** The moon in the real phase of the tithi. */
+private const val SKY_W = 312f
+private const val SKY_H = 150f
+private fun skyPath(l: Float) = Offset(26f + l * 258f, 124f - 96f * sin(l * PI / 2).toFloat())
+private val EaseOutCubic = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
+
+private data class Tm(val k: String, val m: Int, val s: Int?, val f: Int?, val label: String, val glyph: Glyph, val c: Color, val ex: String)
+
+private fun timings(p: Panchang, x: PDay, lang: String): List<Tm> {
+    val next = p.day(x.date.plusDays(1))?.tithi?.pick(lang).orEmpty()
+    val out = mutableListOf(Tm("sr", x.sunrise, null, null, "${PTx.sunrise.pick(lang)} ${clockText(x.sunrise, lang)}", Glyph.SUN, Color(0xFFE8941C), P4.exSr.pick(lang)))
+    x.tithiEndAbs?.takeIf { it in 0 until 1440 }?.let { en ->
+        out += Tm("t", en, null, null, "${P4.tStart(next, lang)} ${clockText(en, lang)}", Glyph.FULLMOON, Color(0xFF7A5AF0), P4.exT(next, lang))
+    }
+    x.cautions().filter { it.end > 0 && it.start < 1440 }.forEach { c ->
+        val s = maxOf(0, c.start)
+        val f = minOf(1440, c.end)
+        out += Tm("c", (s + f) / 2, s, f, "${c.e.n?.pick(lang).orEmpty()} ${cautionText(c.e, lang)}", Glyph.CAUTION, PCaut, P4.exC.pick(lang))
+    }
+    out += Tm("ss", x.sunset, null, null, "${PTx.sunset.pick(lang)} ${clockText(x.sunset, lang)}", Glyph.SUN, Color(0xFFD2601A), P4.exSs.pick(lang))
+    return out.sortedBy { it.s ?: it.m }
+}
+
+@Composable
+private fun DayCard(p: Panchang, x: PDay, lang: String, isToday: Boolean, nowMin: Int, belled: Boolean, onBell: () -> Unit, onStep: (Int) -> Unit) {
+    val lord = x.lord
+    val tc = lord.color
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp).fillMaxWidth()
+            .shadow(10.dp, shape, ambientColor = lerp(tc, PDeep, 0.4f), spotColor = lerp(tc, PDeep, 0.4f)).clip(shape)
+            .background(Brush.verticalGradient(0f to mix(tc, 0.13f), 0.62f to Color(0xFFFFFDF9), 1f to Color.White))
+            .border(1.dp, mix(tc, 0.18f), shape),
+    ) {
+        // Swipe left or right on the top part for another day.
+        Column(
+            Modifier.pointerInput(x.date) {
+                var dx = 0f
+                detectHorizontalDragGestures(onDragStart = { dx = 0f }, onDragEnd = { if (abs(dx) > 50.dp.toPx()) onStep(if (dx < 0) 1 else -1) }) { _, d -> dx += d }
+            },
+        ) {
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Arw("‹", Color.White) { onStep(-1) }
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    if (isToday) Text(
+                        PTx.today.pick(lang), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                        modifier = Modifier.padding(end = 5.dp).clip(CircleShape).background(PSaffron).padding(horizontal = 8.dp, vertical = 1.dp),
+                    )
+                    Text("${x.weekday.pick(lang)}, ${dateLabel(x.date, lang, true)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PInk2)
+                }
+                Arw("›", Color.White) { onStep(1) }
+            }
+            Sky(p, x, lang, tc)
+            Column(Modifier.fillMaxWidth().offset(y = (-6).dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(x.tithi.pick(lang), fontFamily = TiroFamily, fontSize = 36.sp, lineHeight = 40.sp, color = PNight)
+                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(22.dp).clip(CircleShape).background(tc), contentAlignment = Alignment.Center) { GlyphView(lord.glyph, Color.White, 13.dp) }
+                    Spacer(Modifier.width(6.dp))
+                    Text("${x.paksha.pick(lang).short()} · ${P4.lordOf.pick(lang)}: ${lord.name.pick(lang)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PInk2)
+                }
+                val n = x.tithiN
+                Text(
+                    bold(if (x.shukla && n != 30) P4.grow(n, lang) else P4.wane(n, lang), tc), fontSize = 12.sp, color = PMuted,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 3.dp, start = 12.dp, end = 12.dp),
+                )
+            }
+        }
+        val order = listOf("fest", "vrat", "snan", "puja")
+        x.events.filter { it.c in order }.sortedBy { order.indexOf(it.c) }.take(2).forEach { e ->
+            val a = evArt(e)
+            Row(
+                Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp).fillMaxWidth()
+                    .shadow(3.dp, RoundedCornerShape(16.dp), spotColor = a.c2).clip(RoundedCornerShape(16.dp)).background(Color.White)
+                    .border(1.5.dp, mix(a.c2, 0.35f), RoundedCornerShape(16.dp)).padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(30.dp).clip(RoundedCornerShape(10.dp)).background(mix(a.c2, 0.14f)), contentAlignment = Alignment.Center) { GlyphView(a.glyph, a.c2, 18.dp) }
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(P4.cat[e.c]?.pick(lang).orEmpty(), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = PMuted, lineHeight = 13.sp)
+                    Text(e.t.pick(lang), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PInk, lineHeight = 17.sp)
+                }
+                BellBtn(belled, 30.dp, PFestC, onBell)
+            }
+        }
+        Timings(p, x, lang, isToday, nowMin)
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+            listOf(PTx.nakshatra to x.nakshatra, PTx.moonRashi to x.moonRashi, PTx.month to x.month).forEach { (k, v) ->
+                Text(
+                    buildAnnotatedString { append(k.pick(lang) + " "); withStyle(SpanStyle(color = PInk2)) { append(v.pick(lang).short()) } },
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PMuted,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BellBtn(on: Boolean, size: Dp, onColor: Color, onClick: () -> Unit, filled: Boolean = false) {
+    val ring = remember { Animatable(1f) }
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(on) { if (on && !first) { ring.snapTo(0f); ring.animateTo(1f, tween(500)) }; first = false }
+    val rot = 18f * sin(ring.value * 3 * PI).toFloat() * (1 - ring.value)
+    Box(
+        Modifier.size(size).clip(CircleShape)
+            .background(if (on) (if (filled) onColor else Color(0xFFFFEFE4)) else if (filled) Color.White else Color(0xFFF4F6FA)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { GlyphView(Glyph.BELL, if (on) (if (filled) Color.White else onColor) else PMuted, size * 0.5f, Modifier.rotate(rot)) }
+}
+
+/** The moon path from अमावस्या (left) to पूर्णिमा (right); the moon glides from yesterday's place to today's. */
+@Composable
+private fun Sky(p: Panchang, x: PDay, lang: String, tc: Color) {
+    val l1 = x.lit
+    val prev = p.day(x.date.minusDays(1))
+    val l0 = if (prev != null && prev.shukla == x.shukla) prev.lit else if (x.shukla) 0f else 1f
+    val anim = remember(x.date) { Animatable(l0) }
+    var done by remember(x.date) { mutableStateOf(false) }
+    var popOn by remember(x.date) { mutableStateOf(true) }
+    LaunchedEffect(x.date) { anim.animateTo(l1, tween(1500, easing = EaseOutCubic)); done = true }
+    val breathe by rememberInfiniteTransition(label = "br").animateFloat(1f, 1.1f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "b")
+    val popA by animateFloatAsState(if (done && popOn) 1f else 0f, tween(300), label = "pop")
+    val next = p.day(x.date.plusDays(1))?.tithi?.pick(lang).orEmpty()
+    val en = x.tithiEndAbs
+    val popText = if (en != null && en < 1440) {
+        if (lang == "en") "**$next** from ${clockText(en, lang)}" else "${clockText(en, lang)} ${PTx.from.pick(lang)} **$next**"
+    } else P4.allDay.pick(lang)
+
+    BoxWithConstraints(Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(150.dp)) {
+        val dens = LocalDensity.current
+        val wPx = with(dens) { maxWidth.toPx() }
+        val hPx = with(dens) { 150.dp.toPx() }
+        val sx = wPx / SKY_W
+        val sy = hPx / SKY_H
+        Canvas(Modifier.fillMaxSize()) {
+            val path = Path()
+            for (i in 0..40) {
+                val o = skyPath(i / 40f)
+                if (i == 0) path.moveTo(o.x * sx, o.y * sy) else path.lineTo(o.x * sx, o.y * sy)
+            }
+            drawPath(path, mix(tc, 0.35f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f * sx, 6f * sx))))
+            // The trail behind the moon.
+            var l = if (x.shukla) 0f else 1f
+            while (if (x.shukla) l < l1 - 0.04f else l > l1 + 0.04f) {
+                val o = skyPath(l)
+                drawCircle(tc.copy(alpha = 0.45f), 2.6f * sx, Offset(o.x * sx, o.y * sy))
+                l += if (x.shukla) 0.06f else -0.06f
+            }
+            val a0 = skyPath(0f)
+            val a1 = skyPath(1f)
+            drawCircle(Color(0xFFE2E5F0), 7f * sx, Offset(a0.x * sx, a0.y * sy))
+            drawCircle(Color(0xFFC9CEDF), 7f * sx, Offset(a0.x * sx, a0.y * sy), style = Stroke(1.5f * sx))
+            drawCircle(Color(0xFFFFE7A0), 7f * sx, Offset(a1.x * sx, a1.y * sy))
+            drawCircle(Color(0xFFF1C25B), 7f * sx, Offset(a1.x * sx, a1.y * sy), style = Stroke(1.5f * sx))
+        }
+        val a0 = skyPath(0f)
+        val a1 = skyPath(1f)
+        Text(P4.newM.pick(lang), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF8A93A8), modifier = Modifier.placeAt(a0.x * sx, (a0.y + 10f) * sy, 0.5f, 0f))
+        Text(P4.fullM.pick(lang), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB7791F), modifier = Modifier.placeAt(a1.x * sx, (a1.y + 26f) * sy, 0.5f, 0f))
+
+        val m = skyPath(anim.value)
+        val mx = m.x * sx
+        val my = m.y * sy
+        Box(Modifier.placeAt(mx, my, 0.5f, 0.5f).size(80.dp).scale(breathe).background(Brush.radialGradient(listOf(Color(0x70FFE9A8), Color.Transparent))))
+        Box(Modifier.placeAt(mx, my, 0.5f, 0.5f).clickable(remember { MutableInteractionSource() }, null) { popOn = !popOn }) {
+            LightMoon(anim.value, x.shukla, 52.dp)
+        }
+        val right = m.x < 150f
+        val gap = with(dens) { 32.dp.toPx() }
+        Row(
+            Modifier.placeAt(if (right) mx + gap else mx - gap, my, if (right) 0f else 1f, 0.5f).alpha(popA),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (right) Tri(PNight, left = true)
+            Text(
+                bold(popText, PGold), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(PNight).padding(horizontal = 10.dp, vertical = 5.dp),
+            )
+            if (!right) Tri(PNight, left = false)
+        }
+    }
+}
+
+/** A small pointer of a pop-up: left, right, or down when [down]. */
+@Composable
+private fun Tri(c: Color, left: Boolean = false, down: Boolean = false) {
+    Canvas(Modifier.size(if (down) 10.dp else 5.dp, if (down) 5.dp else 10.dp)) {
+        val p = Path()
+        when {
+            down -> { p.moveTo(0f, 0f); p.lineTo(size.width, 0f); p.lineTo(size.width / 2, size.height) }
+            left -> { p.moveTo(size.width, 0f); p.lineTo(0f, size.height / 2); p.lineTo(size.width, size.height) }
+            else -> { p.moveTo(0f, 0f); p.lineTo(size.width, size.height / 2); p.lineTo(0f, size.height) }
+        }
+        p.close()
+        drawPath(p, c)
+    }
+}
+
+/** The day bar: night, the sunlit hours, the caution band, the timing markers and "now", with chips below. */
+@Composable
+private fun Timings(p: Panchang, x: PDay, lang: String, isToday: Boolean, nowMin: Int) {
+    val tm = remember(x.date, lang) { timings(p, x, lang) }
+    val cs = remember(x.date) { x.cautions() }
+    var act by remember(x.date) { mutableIntStateOf(if (isToday) -1 else tm.indexOfFirst { it.k == "t" }.let { if (it >= 0) it else 0 }) }
+    val pulse by rememberInfiniteTransition(label = "now").animateFloat(0f, 1f, infiniteRepeatable(tween(1800)), label = "n")
+    Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
+        Text((if (isToday) P4.timesT else P4.dayT).pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = PMuted)
+        Spacer(Modifier.height(44.dp))
+        BoxWithConstraints(Modifier.fillMaxWidth().height(10.dp)) {
+            val dens = LocalDensity.current
+            val w = with(dens) { maxWidth.toPx() }
+            val px = { m: Int -> m.coerceIn(0, 1440) / 1440f * w }
+            val sr = x.sunrise / 1440f
+            val ss = x.sunset / 1440f
+            Canvas(Modifier.fillMaxSize()) {
+                val night = Color(0xFFDCD9F2)
+                drawRoundRect(
+                    Brush.horizontalGradient(
+                        0f to night, sr to night, (sr + 0.03f) to Color(0xFFFFE9B8), 0.5f to Color(0xFFFFF5D6), (ss - 0.03f) to Color(0xFFFFE2B8), ss to night, 1f to night,
+                    ),
+                    cornerRadius = CornerRadius(9.dp.toPx()),
+                )
+                tm.filter { it.k == "c" }.forEach { c ->
+                    val l = px(c.s!!)
+                    val r = px(c.f!!)
+                    val top = -3.dp.toPx()
+                    val h = size.height + 6.dp.toPx()
+                    drawRoundRect(Color(0x33F2B234), Offset(l, top), Size(r - l, h), CornerRadius(6.dp.toPx()))
+                    clipRect(l, top, r, top + h) {
+                        var k = l - h
+                        while (k < r) {
+                            drawLine(Color(0x88F2B234), Offset(k, top + h), Offset(k + h, top), 2.dp.toPx())
+                            k += 4.dp.toPx()
+                        }
+                    }
+                    drawRoundRect(Color(0x88E9A80C), Offset(l, top), Size(r - l, h), CornerRadius(6.dp.toPx()), style = Stroke(1.dp.toPx()))
+                }
+                tm.forEachIndexed { i, o ->
+                    if (o.k == "c") return@forEachIndexed
+                    val on = i == act
+                    val r = 6.dp.toPx() * if (on) 1.45f else 1f
+                    val ctr = Offset(px(o.m), size.height / 2)
+                    drawCircle(if (on) o.c else Color.White, r, ctr)
+                    drawCircle(o.c, r - 1.25.dp.toPx(), ctr, style = Stroke(2.5.dp.toPx()))
+                }
+                if (isToday) {
+                    val ctr = Offset(px(nowMin), size.height / 2)
+                    drawCircle(PSaffron.copy(alpha = 0.55f * (1 - pulse)), 5.dp.toPx() + 8.dp.toPx() * pulse, ctr)
+                    drawCircle(PSaffron, 5.dp.toPx(), ctr)
+                }
+            }
+            // Tap targets on the markers and on "now".
+            tm.forEachIndexed { i, o ->
+                if (o.k != "c") Box(Modifier.placeAt(px(o.m), with(dens) { 5.dp.toPx() }, 0.5f, 0.5f).size(26.dp).clip(CircleShape).clickable { act = i })
+            }
+            if (isToday) Box(Modifier.placeAt(px(nowMin), with(dens) { 5.dp.toPx() }, 0.5f, 0.5f).size(22.dp).clip(CircleShape).clickable { act = -1 })
+            // The pop-up on the bar.
+            val isNow = act == -1
+            val it0 = tm.getOrNull(act)
+            val m = if (isNow) nowMin else it0?.m ?: 0
+            val warn = if (isNow) cs.any { m >= it.start && m <= it.end } else it0?.k == "c"
+            val txt = if (isNow) "**${P4.nowL.pick(lang)} ${clockText(m, lang)}** · ${if (warn) P4.nowBh.pick(lang) else x.tithi.pick(lang)}"
+            else "**${it0?.label.orEmpty()}** · ${it0?.ex.orEmpty()}"
+            BarBubble(txt, if (warn) Color(0xFF9A5B00) else PNight, px(m), w, with(dens) { (-10).dp.toPx() })
+        }
+        Row(Modifier.padding(top = 12.dp).fillMaxWidth().hScroll(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            tm.forEachIndexed { i, o ->
+                val on = i == act
+                Row(
+                    Modifier.clip(CircleShape).background(if (on) o.c else Color.White).border(1.5.dp, if (on) o.c else mix(o.c, 0.3f), CircleShape)
+                        .clickable { act = i }.padding(start = 5.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(if (on) Color.White.copy(alpha = 0.2f) else mix(o.c, 0.15f)), contentAlignment = Alignment.Center) {
+                        GlyphView(o.glyph, if (on) Color.White else o.c, 13.dp)
+                    }
+                    Spacer(Modifier.width(5.dp))
+                    Text(o.label, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else PInk2, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** A dark bubble above a bar, centred on [x] but kept inside [w]; its pointer stays on [x]. */
+@Composable
+private fun BarBubble(text: String, bg: Color, x: Float, w: Float, bottom: Float) {
+    val dens = LocalDensity.current
+    val six = with(dens) { 6.dp.toPx() }
+    val five = with(dens) { 5.dp.toPx() }
+    var bw by remember { mutableIntStateOf(0) }
+    val left = (x - bw / 2f).coerceIn(-six, maxOf(-six, w - bw + six))
+    Column(
+        Modifier.layout { m, _ ->
+            val pl = m.measure(Constraints())
+            layout(0, 0) { pl.place(left.roundToInt(), (bottom - pl.height).roundToInt()) }
+        },
+    ) {
+        Text(
+            bold(text), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1,
+            modifier = Modifier.layout { m, c -> val pl = m.measure(c); bw = pl.width; layout(pl.width, pl.height) { pl.place(0, 0) } }
+                .clip(RoundedCornerShape(12.dp)).background(bg).padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+        Box(Modifier.offset { IntOffset((x - left - five).roundToInt(), 0) }) { Tri(bg, down = true) }
+    }
+}
+
+// ───────────────────────── the calm calendar ─────────────────────────
+
+private fun Panchang.cats4(x: PDay): Set<String> {
+    val s = mutableSetOf<String>()
+    if (festsOn(x.date).isNotEmpty() || x.events.any { it.c == "fest" }) s += "fest"
+    if (x.events.any { it.c == "vrat" }) s += "vrat"
+    if ((x.tithiN == 15 && x.shukla) || x.tithiN == 30) s += "moon"
+    return s
+}
+
+private fun monthCells(m: YearMonth): List<LocalDate> {
+    val first = m.atDay(1)
+    val start = first.minusDays(first.sundayIndex().toLong())
+    val cells = List(42) { start.plusDays(it.toLong()) }
+    return if (cells.drop(35).all { YearMonth.from(it) != m }) cells.take(35) else cells
+}
+
+@Composable
+private fun Calendar(
+    p: Panchang, lang: String, today: LocalDate, cm: YearMonth, flt: String, pop: LocalDate?, bells: Set<LocalDate>,
+    onMonth: (YearMonth) -> Unit, onFilter: (String) -> Unit, onPop: (LocalDate) -> Unit, onBell: (LocalDate) -> Unit, onSeeDay: (LocalDate) -> Unit,
+) {
+    val muhOn = remember(p) { p.muhurat.flatMap { m -> m.dates.map { it to m } }.groupBy({ it.first }, { it.second }) }
+    Column(
+        Modifier.padding(horizontal = 12.dp).fillMaxWidth().shadow(1.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White)
+            .padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 10.dp),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Arw("‹", Color(0xFFEEF2F8)) { onMonth(cm.minusMonths(1)) }
+            Text("${monthName(cm.monthValue, lang)} ${cm.year}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = PNight, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            Arw("›", Color(0xFFEEF2F8)) { onMonth(cm.plusMonths(1)) }
+        }
+        // The lunar months inside this month: "पौष 1–14 · माघ 15–31".
+        val segs = remember(cm, lang) {
+            val out = mutableListOf<Triple<String, LocalDate, LocalDate>>()
+            p.days.values.filter { YearMonth.from(it.date) == cm }.sortedBy { it.date }.forEach { x ->
+                val n = x.month.pick(lang).short()
+                if (out.isNotEmpty() && out.last().first == n) out[out.size - 1] = out.last().copy(third = x.date) else out += Triple(n, x.date, x.date)
+            }
+            out
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            LightMoon(0.35f, true, 12.dp)
+            Spacer(Modifier.width(4.dp))
+            Text(segs.joinToString("  ·  ") { "${it.first} ${it.second.dayOfMonth}–${it.third.dayOfMonth}" }, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PMuted)
+        }
+        Row(Modifier.fillMaxWidth().hScroll().padding(start = 2.dp, end = 2.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(Triple("all", PDeep, P4.fA), Triple("fest", PFestC, P4.fF), Triple("vrat", PVrat, P4.fV), Triple("moon", Color(0xFFC9A227), P4.fM)).forEach { (k, c, l) ->
+                val on = flt == k
+                Row(
+                    Modifier.clip(CircleShape).background(if (on) mix(c, 0.12f) else Color.White).border(1.5.dp, if (on) c else mix(c, 0.28f), CircleShape)
+                        .clickable { onFilter(k) }.padding(horizontal = 10.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(c))
+                    Spacer(Modifier.width(5.dp))
+                    Text(l.pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = if (on) PNight else PInk2)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+            weekShort(lang).forEachIndexed { i, w ->
+                Text(w, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = if (i == 0) PSunday else PMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f), maxLines = 1)
+            }
+        }
+        val cells = remember(cm) { monthCells(cm) }
+        Column(
+            Modifier.pointerInput(cm) {
+                var dx = 0f
+                detectHorizontalDragGestures(onDragStart = { dx = 0f }, onDragEnd = { if (abs(dx) > 60.dp.toPx()) onMonth(if (dx < 0) cm.plusMonths(1) else cm.minusMonths(1)) }) { _, d -> dx += d }
+            },
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            cells.chunked(7).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEachIndexed { k, d ->
+                        val x = p.day(d)
+                        val out = YearMonth.from(d) != cm
+                        val c = x?.let { p.cats4(it) } ?: emptySet()
+                        val dim = flt != "all" && flt !in c
+                        DateCell(d, x, k == 0, out, c, d == today, d == pop, dim, Modifier.weight(1f)) { if (x != null && !out) onPop(d) }
+                    }
+                }
+                val popHere = pop?.takeIf { it in row && YearMonth.from(it) == cm }
+                AnimatedVisibility(popHere != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                    val d = popHere ?: return@AnimatedVisibility
+                    val x = p.day(d) ?: return@AnimatedVisibility
+                    DayPop(x, lang, row.indexOf(d), d in bells, muhOn[d].orEmpty(), onClose = { onPop(d) }, onBell = { onBell(d) }, onSee = { onSeeDay(d) })
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            Legend({ Box(Modifier.size(14.dp).clip(CircleShape).background(Color(0xFFFFE6D6))) }, P4.fF.pick(lang))
+            Legend({ Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF9A6BE0))) }, P4.fV.pick(lang))
+            Legend({ LightMoon(1f, true, 12.dp) }, P4.fullM.pick(lang))
+            Legend({ Box(Modifier.size(14.dp).clip(CircleShape).background(PSaffron)) }, P4.lgT.pick(lang))
+        }
+    }
+}
+
+@Composable
+private fun Legend(mark: @Composable () -> Unit, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        mark()
+        Spacer(Modifier.width(5.dp))
+        Text(text, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = PMuted)
+    }
+}
+
+@Composable
+private fun DateCell(d: LocalDate, x: PDay?, sunday: Boolean, out: Boolean, c: Set<String>, isToday: Boolean, isSel: Boolean, dim: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val a by animateFloatAsState(if (out) 0.25f else if (dim) 0.2f else 1f, tween(250), label = "a")
+    Box(modifier.height(46.dp).alpha(a).clickable(remember { MutableInteractionSource() }, null, onClick = onClick), contentAlignment = Alignment.Center) {
+        val fest = "fest" in c
+        val bg = when { isToday -> PSaffron; fest -> Color(0xFFFFE6D6); else -> Color.Transparent }
+        val fg = when { isToday -> Color.White; fest -> Color(0xFFC2410C); sunday -> PSunday; else -> PInk }
+        Box(
+            Modifier.size(38.dp)
+                .then(if (isSel) Modifier.border(2.dp, PNight, CircleShape).padding(4.dp) else Modifier)
+                .then(if (isToday) Modifier.shadow(4.dp, CircleShape, spotColor = PSaffron) else Modifier)
+                .clip(CircleShape).background(bg),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("${d.dayOfMonth}", fontSize = if (isSel) 15.sp else 17.sp, fontWeight = if (fest || isToday) FontWeight.ExtraBold else FontWeight.Bold, color = fg)
+        }
+        if ("vrat" in c) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp).size(5.dp).clip(CircleShape).background(Color(0xFF9A6BE0)))
+        if ("moon" in c && x != null) LightMoon(x.lit, x.shukla, 11.dp, Modifier.align(Alignment.TopEnd).padding(top = 1.dp, end = 3.dp))
+    }
+}
+
+/** The dark pop-up under a tapped date. */
+@Composable
+private fun DayPop(x: PDay, lang: String, col: Int, belled: Boolean, muh: List<PMuhurat>, onClose: () -> Unit, onBell: () -> Unit, onSee: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 4.dp)) {
+        val cellW = maxWidth / 7
+        val cx = cellW * col + cellW / 2
+        val cardW = min(250f, maxWidth.value).dp
+        val left = (cx - cardW / 2).coerceIn(0.dp, maxWidth - cardW)
+        Column(Modifier.padding(start = left).width(cardW)) {
+            Box(Modifier.padding(start = cx - left - 6.dp)) {
+                Canvas(Modifier.size(12.dp, 6.dp)) {
+                    val t = Path(); t.moveTo(0f, size.height); t.lineTo(size.width / 2, 0f); t.lineTo(size.width, size.height); t.close(); drawPath(t, PNight)
+                }
+            }
+            Column(Modifier.shadow(14.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(PNight).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LightMoon(x.lit, x.shukla, 34.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("${x.weekday.pick(lang)}, ${dateLabel(x.date, lang, true)}", fontSize = 10.5.sp, color = Color.White.copy(alpha = 0.8f))
+                        Text(x.tithi.pick(lang), fontFamily = TiroFamily, fontSize = 19.sp, color = Color.White, lineHeight = 23.sp)
+                    }
+                    Box(Modifier.align(Alignment.Top).size(22.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                        Text("✕", fontSize = 10.sp, color = Color.White)
+                    }
+                }
+                x.events.filter { it.c in setOf("fest", "vrat", "snan", "puja", "muhurat", "caution") }.take(4).forEach { e ->
+                    PopLine(catColor(e.c), if (e.c == "caution") "${e.n?.pick(lang).orEmpty()} ${cautionText(e, lang)}" else e.t.pick(lang))
+                }
+                if (muh.isNotEmpty()) PopLine(PMuh, "${P4.muhDay.pick(lang)}: ${muh.joinToString(", ") { it.name.pick(lang).short() }}")
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.1f)).clickable(onClick = onBell).padding(vertical = 5.dp),
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GlyphView(Glyph.BELL, if (belled) PGold else Color.White, 13.dp)
+                        Spacer(Modifier.width(4.dp))
+                        Text((if (belled) PTx.reminded else PTx.remind).pick(lang), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    }
+                    Text(
+                        "${P4.seeDay.pick(lang)} ↑", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = PNight, textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(PGold).clickable(onClick = onSee).padding(vertical = 5.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PopLine(c: Color, text: String) {
+    Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(c))
+        Spacer(Modifier.width(6.dp))
+        Text(text, fontSize = 12.sp, color = Color.White, lineHeight = 16.sp)
+    }
+}
+
+// ───────────────────────── this month: slim cards ─────────────────────────
+
+@Composable
+private fun ThisMonth(
+    p: Panchang, lang: String, today: LocalDate, cm: YearMonth, bells: Set<LocalDate>, open: LocalDate?, daily: Boolean,
+    onOpen: (LocalDate) -> Unit, onBell: (LocalDate) -> Unit, onAll: (List<LocalDate>, Boolean) -> Unit, onDaily: (Boolean) -> Unit,
+) {
+    val from = if (cm == YearMonth.from(today)) today else cm.atDay(1)
+    val items = remember(cm, today) {
+        p.days.values.filter { YearMonth.from(it.date) == cm && !it.date.isBefore(from) }.sortedBy { it.date }
+            .map { it to it.events.filter { e -> e.major || e.c == "snan" } }.filter { it.second.isNotEmpty() }
+    }
+    val allOn = items.isNotEmpty() && items.all { it.first.date in bells }
+    Column(Modifier.padding(top = 12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
+            Text("${P4.thisMonth.pick(lang)} · ${monthName(cm.monthValue, lang)}", fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = PNight, modifier = Modifier.weight(1f))
+            Text("${items.size}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PMuted)
+        }
+        FlowRow(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ToggleChip(Glyph.BELL, P4.all1.pick(lang), allOn) { onAll(items.map { it.first.date }, !allOn) }
+            ToggleChip(Glyph.SUN, P4.all2.pick(lang), daily) { onDaily(!daily) }
+        }
+        if (items.isEmpty()) Text(P4.nothingLeft.pick(lang), fontSize = 12.sp, color = PMuted, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        else LazyRow(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(items, key = { it.first.date.toString() }) { (x, evs) ->
+                EventCard(x, evs, lang, today, x.date == open, x.date in bells, { onOpen(x.date) }, { onBell(x.date) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToggleChip(g: Glyph, text: String, on: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.clip(CircleShape).background(Color.White).border(1.5.dp, PLine, CircleShape).clickable(onClick = onClick).padding(start = 11.dp, end = 5.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GlyphView(g, if (on) PMuh else PMuted, 14.dp)
+        Spacer(Modifier.width(5.dp))
+        Text(text, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = PInk2)
+        Spacer(Modifier.width(7.dp))
+        val k by animateFloatAsState(if (on) 1f else 0f, tween(250), label = "tg")
+        Box(Modifier.size(34.dp, 20.dp).clip(CircleShape).background(lerp(Color(0xFFD5DCE7), PMuh, k)), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.padding(start = 3.dp).offset(x = 14.dp * k).size(14.dp).shadow(1.dp, CircleShape).clip(CircleShape).background(Color.White))
+        }
+    }
+}
+
+@Composable
+private fun EventCard(x: PDay, evs: List<PEvent>, lang: String, today: LocalDate, open: Boolean, belled: Boolean, onOpen: () -> Unit, onBell: () -> Unit) {
+    val a = evArt(evs[0])
+    val ec = a.c2
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        Modifier.animateContentSize().width(if (open) 220.dp else 136.dp).heightIn(min = 96.dp)
+            .shadow(4.dp, shape, spotColor = ec).clip(shape).background(Brush.verticalGradient(listOf(Color.White, mix(ec, 0.08f))))
+            .border(1.5.dp, mix(ec, 0.3f), shape).clickable(onClick = onOpen).padding(horizontal = 10.dp, vertical = 9.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("${x.date.dayOfMonth}", fontSize = 20.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, color = ec)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                "${monthName(x.date.monthValue, lang).take(if (lang == "en") 3 else 5)}\n${weekShort(lang)[x.date.sundayIndex()]}",
+                fontSize = 10.sp, lineHeight = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = PMuted, modifier = Modifier.weight(1f),
+            )
+            GlyphView(a.glyph, ec, 18.dp)
+        }
+        Text(
+            evs.joinToString(" · ") { it.t.pick(lang) }, fontSize = 12.sp, lineHeight = 15.6.sp, fontWeight = FontWeight.Bold, color = PInk,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp),
+        )
+        if (open) {
+            val info = FEST_INFO[x.date]
+            Column(
+                Modifier.padding(top = 5.dp).fillMaxWidth().drawBehind {
+                    drawLine(mix(ec, 0.3f), Offset.Zero, Offset(size.width, 0f), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
+                }.padding(top = 5.dp),
+            ) {
+                val lines = info?.steps?.mapIndexed { k, (t, d) -> "**${k + 1}.** ${t.pick(lang)}: ${d.pick(lang)}" }
+                    ?: x.events.filter { it.c != "info" }.take(3).map { e -> "• " + if (e.c == "caution") "${e.n?.pick(lang).orEmpty()} ${cautionText(e, lang)}" else e.t.pick(lang) }
+                lines.forEach { Text(bold(it), fontSize = 11.sp, lineHeight = 15.4.sp, color = PInk2) }
+            }
+        }
+        Row(Modifier.padding(top = 6.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(PTx.inDays(daysBetween(today, x.date), lang), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = PMuted, modifier = Modifier.weight(1f))
+            Box(Modifier.shadow(1.dp, CircleShape)) { BellBtn(belled, 26.dp, ec, onBell, filled = true) }
+        }
+    }
+}
+
+// ───────────────────────── muhurat: the next good day, then a small calendar ─────────────────────────
+
+@Composable
+private fun Ceremonies(p: Panchang, lang: String, sel: String, onPick: (String) -> Unit) {
+    LazyRow(contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(CEREMONIES) { c ->
+            val on = c.key == sel
+            val lift by animateFloatAsState(if (on) -3f else 0f, tween(300), label = "lift")
+            val shape = RoundedCornerShape(22.dp)
+            Column(
+                Modifier.width(96.dp).offset(y = lift.dp)
+                    .then(if (on) Modifier.shadow(8.dp, shape, spotColor = c.c2) else Modifier)
+                    .clip(shape)
+                    .background(if (on) Brush.linearGradient(listOf(c.c1, c.c2)) else Brush.linearGradient(listOf(Color.White, Color.White)))
+                    .then(if (on) Modifier else Modifier.border(1.5.dp, mix(c.c2, 0.25f), shape))
+                    .clickable { onPick(c.key) }.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Medal(c.glyph, c.c2, 58.dp, petals = if (on) Color.White else mix(c.c2, 0.35f))
+                Text(
+                    p.muhurat.firstOrNull { it.key == c.key }?.name?.pick(lang)?.short() ?: c.key, fontFamily = TiroFamily, fontSize = 15.sp, lineHeight = 18.sp,
+                    color = if (on) Color.White else PNight, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MuhuratPanel(p: Panchang, lang: String, today: LocalDate, key: String, pickFeb18: Boolean, onBook: () -> Unit) {
+    val ctx = LocalContext.current
+    val c = CEREMONIES.first { it.key == key }
+    val m = p.muhurat.firstOrNull { it.key == key }
+    val mc = c.c2
+    val fut = remember(key, today) { m?.dates?.filter { !it.isBefore(today) }.orEmpty() }
+    var pick by remember(key) { mutableStateOf(fut.firstOrNull { pickFeb18 && it == LocalDate.of(2027, 2, 18) } ?: fut.firstOrNull()) }
+    var mm by remember(key) { mutableStateOf(pick?.let { YearMonth.from(it) }) }
+    Column(
+        Modifier.padding(horizontal = 12.dp).fillMaxWidth().shadow(1.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(12.dp),
+    ) {
+        val pk = pick
+        if (pk == null || m == null) {
+            Text(P4.none.pick(lang), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            return@Column
+        }
+        val x = p.day(pk)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(mix(mc, 0.12f), Color.White)))
+                .border(1.5.dp, mix(mc, 0.3f), RoundedCornerShape(18.dp)).padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                Modifier.width(62.dp).heightIn(min = 66.dp).shadow(6.dp, RoundedCornerShape(16.dp), spotColor = mc).clip(RoundedCornerShape(16.dp)).background(mc).padding(top = 6.dp, bottom = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("${pk.dayOfMonth}", fontSize = 28.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(monthName(pk.monthValue, lang), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(if (pk == fut.first()) P4.nextShubh.pick(lang) else m.name.pick(lang).short(), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = mc)
+                Text("${x?.weekday?.pick(lang).orEmpty()}, ${dateLabel(pk, lang, true)}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PNight)
+                if (x != null) Text("${x.tithi.pick(lang)} · ${x.nakshatra.pick(lang)}", fontSize = 11.5.sp, color = PInk2)
+                Text(
+                    PTx.inDays(daysBetween(today, pk), lang), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                    modifier = Modifier.padding(top = 3.dp).clip(CircleShape).background(mc).padding(horizontal = 8.dp, vertical = 1.dp),
+                )
+            }
+        }
+        val months = fut.map { YearMonth.from(it) }.distinct()
+        Row(Modifier.padding(top = 12.dp, bottom = 6.dp).fillMaxWidth().hScroll(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            months.forEach { mo ->
+                val on = mo == mm
+                Text(
+                    monthName(mo.monthValue, lang), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else PInk2,
+                    modifier = Modifier.clip(CircleShape).background(if (on) mc else Color.White).border(1.5.dp, if (on) mc else mix(mc, 0.25f), CircleShape)
+                        .clickable { mm = mo }.padding(horizontal = 11.dp, vertical = 4.dp),
+                )
+            }
+        }
+        mm?.let { ym ->
+            val set = m.dates.toSet()
+            Row(Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
+                weekShort(lang).forEach { w -> Text(w.take(if (lang == "en") 2 else 3), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = PMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                monthCells(ym).chunked(7).forEach { row ->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEach { d ->
+                            Box(Modifier.weight(1f).height(34.dp), contentAlignment = Alignment.Center) {
+                                if (YearMonth.from(d) == ym) {
+                                    val ok = d in set
+                                    val past = d.isBefore(today)
+                                    val isPick = d == pk
+                                    Box(
+                                        Modifier.size(30.dp).scale(if (isPick) 1.08f else 1f).clip(CircleShape)
+                                            .background(if (isPick) mc else if (ok) mix(mc, 0.16f) else Color.Transparent)
+                                            .then(if (ok && !isPick) Modifier.border(1.5.dp, mix(mc, 0.45f), CircleShape) else Modifier)
+                                            .then(if (ok && !past) Modifier.clickable { pick = d } else Modifier),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            "${d.dayOfMonth}", fontSize = 13.5.sp, fontWeight = if (ok) FontWeight.ExtraBold else FontWeight.Bold,
+                                            color = if (isPick) Color.White else if (ok) mc else Color(0xFFB5BDCB),
+                                            textDecoration = if (past) TextDecoration.LineThrough else null,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text(P4.tapGreen.pick(lang), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                P4.book.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(mc).clickable(onClick = onBook).padding(vertical = 8.dp),
+            )
+            Text(
+                P4.share.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = PNight, textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF1F4F9)).clickable {
+                    val text = "${m.name.pick(lang).short()}: ${x?.weekday?.pick(lang).orEmpty()}, ${dateLabel(pk, lang, true)}" +
+                        (x?.let { " · ${it.tithi.pick(lang)} · ${it.nakshatra.pick(lang)}" } ?: "") + "\n${PTx.src.pick(lang)}"
+                    runCatching { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) }
+                }.padding(vertical = 8.dp),
+            )
+        }
+    }
+}
+
+// ───────────────────────── chat: Ask the Panchang (as v3) ─────────────────────────
+
+@Composable
+private fun ChatSheet(
+    p: Panchang, lang: String, today: LocalDate, bells: Set<LocalDate>, onBell: (LocalDate) -> Unit, preset: List<String>,
+    onClose: () -> Unit, onAskPandit: () -> Unit, onCalendar: (LocalDate) -> Unit,
+) {
+    var input by remember { mutableStateOf("") }
+    var typing by remember { mutableIntStateOf(0) }
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val send: (String, Boolean) -> Unit = { raw, instant ->
+        val q = raw.trim()
+        if (q.isNotEmpty()) {
+            chatLog += CMsg(true, q)
+            input = ""
+            val r = p.ask(q, today, lang, chatCtx)
+            chatCtx = nextCtx(r, chatCtx, q)
+            if (instant) chatLog += CMsg(false, reply = r)
+            else scope.launch {
+                typing++
+                runCatching { list.animateScrollToItem(chatLog.size + 1) }
+                delay(750)
+                chatLog += CMsg(false, reply = r)
+                typing--
+                runCatching { list.animateScrollToItem(chatLog.size) }
+            }
+        }
+    }
+    LaunchedEffect(Unit) { if (preset.isNotEmpty() && chatLog.isEmpty()) preset.forEach { send(it, true) } }
+    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { send(it, false) }
+    }
+    val shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+    Column(
+        Modifier.fillMaxSize().padding(top = 28.dp).shadow(16.dp, shape).clip(shape)
+            .background(Brush.verticalGradient(0f to Color(0xFFFFF6EA), 0.6f to Color(0xFFF7F1FF), 1f to Color(0xFFEEF3FF)))
+            .clickable(remember { MutableInteractionSource() }, null) {}.imePadding(),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(30.dp).shadow(1.dp, CircleShape).clip(CircleShape).background(Color.White).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                GlyphView(Glyph.BACK, PNight, 16.dp)
+            }
+            Spacer(Modifier.width(10.dp))
+            DiyaAvatar()
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(P4.chatT.pick(lang), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PNight)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF22C06A)))
+                    Spacer(Modifier.width(4.dp))
+                    Text(P4.chatS.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = PMuted)
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x10000000)))
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { Hello(lang) { send(it, false) } }
+            itemsIndexed(chatLog) { i, m ->
+                if (m.me) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                    Text(
+                        m.text, fontSize = 13.sp, lineHeight = 19.5.sp, color = Color.White,
+                        modifier = Modifier.fillMaxWidth(0.88f).wrapContentWidth(Alignment.End).clip(RoundedCornerShape(18.dp, 18.dp, 6.dp, 18.dp)).background(PDeep).padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                } else m.reply?.let { r ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BotCard(p, r, lang, today, bells, onBell, onCalendar, asked = m.asked, onAskPandit = { chatLog[i] = m.copy(asked = true); onAskPandit() })
+                        val fu = P4.fu[r.kind].orEmpty()
+                        if (fu.isNotEmpty() && i == chatLog.lastIndex) FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            fu.forEach { q ->
+                                Text(
+                                    q.pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2F8F),
+                                    modifier = Modifier.clip(CircleShape).background(Color.White).border(1.5.dp, Color(0xFFCFC6FF), CircleShape)
+                                        .clickable { send(q.pick(lang), false) }.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            if (typing > 0) item { TypingDots() }
+        }
+        Row(Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f).shadow(3.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(Color.White).padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    if (input.isEmpty()) Text(P4.typeQ.pick(lang), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = PMuted, maxLines = 1)
+                    BasicTextField(
+                        input, { input = it }, singleLine = true,
+                        textStyle = TextStyle(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = PInk, fontFamily = MuktaFamily),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send(input, false) }),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Box(Modifier.size(34.dp).clip(CircleShape).background(PSaffron).clickable { send(input, false) }, contentAlignment = Alignment.Center) {
+                    GlyphView(Glyph.SEND, Color.White, 16.dp, width = 2f)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(PDeep).clickable {
+                    val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang == "en") "en-IN" else "hi-IN")
+                        .putExtra(RecognizerIntent.EXTRA_PROMPT, P4.listening.pick(lang))
+                    try { speech.launch(i) } catch (_: ActivityNotFoundException) { }
+                },
+                contentAlignment = Alignment.Center,
+            ) { GlyphView(Glyph.MIC, PGold, 18.dp) }
+        }
+    }
+}
+
+@Composable
+private fun DiyaAvatar() {
+    val f by rememberInfiniteTransition(label = "flick").animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "f")
+    val flame = remember { PathParser().parsePathString("M12 3c1.9 2.5 3 4 3 6a3 3 0 0 1-6 0c0-2 1.1-3.5 3-6z").toPath() }
+    val core = remember { PathParser().parsePathString("M12 7c.8 1 1.2 1.7 1.2 2.4a1.2 1.2 0 0 1-2.4 0c0-.7.4-1.4 1.2-2.4z").toPath() }
+    val bowl = remember { PathParser().parsePathString("M3.5 14h17c-1 4-4.3 6-8.5 6s-7.5-2-8.5-6z").toPath() }
+    Box(
+        Modifier.size(46.dp).border(3.dp, Color(0x55FFD98A), CircleShape).padding(3.dp).clip(CircleShape)
+            .background(Brush.radialGradient(listOf(Color(0xFF3A2F8F), PDeep))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(26.dp)) {
+            dsScale(size.minDimension / 24f, Offset.Zero) {
+                drawPath(bowl, Color(0xFFE8941C))
+                dsRotate(-2f + 5f * f, Offset(12f, 12f)) {
+                    dsScale(1f + 0.08f * f, 1f - 0.06f * f, Offset(12f, 12f)) {
+                        drawPath(flame, Color(0xFFFFC94D))
+                        drawPath(core, Color(0xFFFFF3C4))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Hello(lang: String, onAsk: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth(0.88f).clip(RoundedCornerShape(18.dp, 18.dp, 18.dp, 6.dp))
+            .background(Brush.linearGradient(listOf(PDeep, Color(0xFF3A2F8F)))).padding(horizontal = 11.dp, vertical = 9.dp),
+    ) {
+        Text(P4.hello.pick(lang), fontSize = 13.sp, lineHeight = 19.5.sp, color = Color.White)
+        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            P4.sg.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    row.forEach { (q, g, c) ->
+                        Row(
+                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.1f)).clickable { onAsk(q.pick(lang)) }.padding(horizontal = 7.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)).background(Color(c)), contentAlignment = Alignment.Center) { GlyphView(g, Color.White, 15.dp) }
+                            Spacer(Modifier.width(6.dp))
+                            Text(q.pick(lang), fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BotCard(
+    p: Panchang, r: PReply, lang: String, today: LocalDate, bells: Set<LocalDate>, onBell: (LocalDate) -> Unit, onCalendar: (LocalDate) -> Unit,
+    asked: Boolean, onAskPandit: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth(0.88f).shadow(3.dp, RoundedCornerShape(18.dp, 18.dp, 18.dp, 6.dp)).clip(RoundedCornerShape(18.dp, 18.dp, 18.dp, 6.dp))
+            .background(Color.White).padding(horizontal = 11.dp, vertical = 9.dp),
+    ) {
+        if (r.kind == PKind.NONE) {
+            Text(P4.notFound.pick(lang), fontSize = 13.sp, lineHeight = 19.5.sp, color = PInk)
+            if (!asked) ActBtn(P4.sendP.pick(lang) + " ›", Color(0xFFE3F6F4), Color(0xFF0A6E6B), Modifier.padding(top = 8.dp).fillMaxWidth(), null, onAskPandit)
+            return@Column
+        }
+        FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(P4.understood.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = PMuted)
+            r.tags.forEach { t ->
+                Text(
+                    t.text, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = if (t.fixed) Color(0xFF0E6A38) else Color(0xFF3A2F8F),
+                    modifier = Modifier.clip(CircleShape).background(if (t.fixed) Color(0xFFE3F6EA) else Color(0xFFEFEBFF)).padding(horizontal = 8.dp, vertical = 1.dp),
+                )
+            }
+        }
+        when (r.kind) {
+            PKind.MUH -> {
+                val name = p.muhurat.firstOrNull { it.key == r.muhKey }?.name?.pick(lang)?.short().orEmpty()
+                Text(P4.muhNext(name, lang), fontSize = 13.sp, color = PInk)
+                if (r.muhDates.isEmpty()) Text(P4.none.pick(lang), fontSize = 12.sp, color = PMuted, modifier = Modifier.padding(top = 6.dp))
+                FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    r.muhDates.forEachIndexed { i, d ->
+                        Column(
+                            Modifier.clip(RoundedCornerShape(12.dp)).background(if (i == 0) PMuh else Color(0xFFE3F6EA)).padding(horizontal = 8.dp, vertical = 3.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            val fg = if (i == 0) Color.White else Color(0xFF0E6A38)
+                            Text("${d.dayOfMonth} ${monthName(d.monthValue, lang).take(if (lang == "en") 3 else 5)}", fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold, color = fg)
+                            Text(p.day(d)?.weekday?.pick(lang).orEmpty(), fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold, color = fg.copy(alpha = 0.8f))
+                        }
+                    }
+                }
+                r.date?.let { d -> ActBtn(P4.inCal.pick(lang), Color(0xFFF1F4F9), PNight, Modifier.padding(top = 8.dp).fillMaxWidth(), Glyph.CALENDAR) { onCalendar(d) } }
+            }
+            PKind.CAUT -> {
+                Text(bold((if (r.cautions.isNotEmpty()) "**${PTx.bhadraToday.pick(lang)}** " else "") + r.title), fontSize = 13.sp, lineHeight = 19.sp, color = PInk)
+                if (r.cautions.isNotEmpty()) {
+                    val now = LocalTime.now().let { it.hour * 60 + it.minute }
+                    Canvas(Modifier.padding(top = 8.dp, bottom = 2.dp).fillMaxWidth().height(16.dp)) {
+                        val w = size.width
+                        drawRoundRect(
+                            Brush.horizontalGradient(0f to Color(0xFF2B2A78), 0.3f to Color(0xFF8EC5F0), 0.65f to Color(0xFF8EC5F0), 1f to Color(0xFF2B2A78)),
+                            cornerRadius = CornerRadius(8.dp.toPx()),
+                        )
+                        r.cautions.forEach { c ->
+                            val l = maxOf(0, c.start) / 1440f * w
+                            val rr = minOf(1440, c.end) / 1440f * w
+                            clipRect(l, 0f, rr, size.height) {
+                                var k = l - size.height
+                                while (k < rr) { drawLine(Color(0xFFFFC94D), Offset(k, size.height), Offset(k + size.height, 0f), 1.5.dp.toPx()); k += 3.dp.toPx() }
+                            }
+                        }
+                        if (r.date == today) {
+                            val x = now / 1440f * w
+                            drawLine(PNight, Offset(x, -3f), Offset(x, size.height + 3f), 4f)
+                            drawLine(Color.White, Offset(x, -3f), Offset(x, size.height + 3f), 2f)
+                        }
+                    }
+                    Text(P4.avoid.pick(lang), fontSize = 11.sp, color = PMuted)
+                }
+            }
+            else -> {
+                val d = r.date ?: return@Column
+                val y = p.day(d)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Brush.linearGradient(listOf(Color(0xFFFFF4E8), Color(0xFFFFE6D2)))).padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        Modifier.width(50.dp).shadow(3.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(vertical = 3.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text("${d.dayOfMonth}", fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = PFestC)
+                        Text(monthName(d.monthValue, lang), fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold, color = PInk2, maxLines = 1)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    if (y != null) { LightMoon(y.lit, y.shukla, 38.dp); Spacer(Modifier.width(10.dp)) }
+                    Column {
+                        Text(r.title, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = PInk)
+                        if (r.sub.isNotEmpty()) Text(r.sub, fontSize = 11.sp, lineHeight = 15.sp, color = PInk2)
+                        Text(
+                            PTx.inDays(daysBetween(today, d), lang), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                            modifier = Modifier.padding(top = 3.dp).clip(CircleShape).background(PFestC).padding(horizontal = 8.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+                val on = d in bells
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ActBtn((if (on) PTx.reminded else PTx.remind).pick(lang), if (on) Color(0xFFFFEFE4) else Color(0xFFF1F4F9), if (on) PFestC else PNight, Modifier.weight(1f), Glyph.BELL) { onBell(d) }
+                    ActBtn(P4.inCal.pick(lang), Color(0xFFF1F4F9), PNight, Modifier.weight(1f), Glyph.CALENDAR) { onCalendar(d) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActBtn(text: String, bg: Color, fg: Color, modifier: Modifier, glyph: Glyph?, onClick: () -> Unit) {
+    Row(
+        modifier.clip(RoundedCornerShape(12.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (glyph != null) { GlyphView(glyph, fg, 13.dp); Spacer(Modifier.width(4.dp)) }
+        Text(text, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = fg, maxLines = 1)
+    }
+}
+
+@Composable
+private fun TypingDots() {
+    val t = rememberInfiniteTransition(label = "dots")
+    Row(Modifier.clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        (0..2).forEach { i ->
+            val y by t.animateFloat(0f, 1f, infiniteRepeatable(tween(500, delayMillis = i * 150), RepeatMode.Reverse), label = "d$i")
+            Box(Modifier.size(7.dp).graphicsLayer { translationY = -4.dp.toPx() * y; alpha = 0.4f + 0.6f * y }.clip(CircleShape).background(Color(0xFF8A7FD8)))
+        }
+    }
+}
+
+// ───────────────────────── Home strip ─────────────────────────
+
+/** The moon in the real phase of the tithi, on a night sky (Home strip). */
 @Composable
 private fun Moon(x: PDay, size: Dp, modifier: Modifier = Modifier) {
-    val n = x.tithiN
-    val lit = if (n == 30) 0f else if (x.shukla) min(n, 15) / 15f else 1f - min(n, 15) / 15f
+    val lit = x.lit
     Canvas(modifier.size(size)) {
         val r = this.size.minDimension / 2f * (40f / 46f)
         val c = center
@@ -258,903 +1384,6 @@ private fun Moon(x: PDay, size: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-private fun dotColors(x: PDay): List<Color> {
-    val s = linkedSetOf<Color>()
-    x.events.forEach { e ->
-        when (e.c) { "fest", "puja" -> s += PFestC; "vrat" -> s += PVrat; "muhurat" -> s += PMuh; "caution" -> s += PCaut }
-    }
-    return s.toList()
-}
-
-@Composable
-private fun Dots(x: PDay) {
-    Row(Modifier.height(5.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        dotColors(x).forEach { Box(Modifier.size(5.dp).clip(CircleShape).background(it)) }
-    }
-}
-
-@Composable
-private fun Header(title: String, onBack: (() -> Unit)?, trailing: (@Composable () -> Unit)? = null, bg: Color = Page) {
-    Row(
-        Modifier.fillMaxWidth().background(bg).windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (onBack != null) {
-            RoundBtn(onBack) { PIcon(PI_.BACK, PInk2, 18.dp) }
-            Spacer(Modifier.width(10.dp))
-        }
-        Text(title, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = PNight, modifier = Modifier.weight(1f))
-        trailing?.invoke()
-    }
-}
-
-@Composable
-private fun RoundBtn(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.size(34.dp).card(17.dp, elevation = 2.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) { content() }
-}
-
-@Composable
-private fun Sec(title: String, link: String? = null, onLink: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
-        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PNight, modifier = Modifier.weight(1f))
-        if (link != null) Text(link, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PAkash, modifier = Modifier.clickable(onClick = onLink))
-    }
-}
-
-/** A slow shine sweeping across a bright card. */
-private fun Modifier.sweep(x: Float) = drawWithContent {
-    drawContent()
-    val cx = size.width * x
-    drawRect(
-        Brush.linearGradient(
-            0f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.19f), 1f to Color.Transparent,
-            start = Offset(cx - size.width * 0.15f, 0f), end = Offset(cx + size.width * 0.15f, size.height * 0.4f),
-        ),
-    )
-}
-
-@Composable
-private fun sweepX(): Float {
-    val t = rememberInfiniteTransition(label = "sweep")
-    val x by t.animateFloat(1.5f, -0.6f, infiniteRepeatable(keyframes { durationMillis = 6000; 1.5f at 0; -0.6f at 3600; -0.6f at 6000 }), label = "x")
-    return x
-}
-
-// ───────────────────────── what a day is ─────────────────────────
-
-@Composable
-private fun EventCards(p: Panchang, x: PDay, lang: String, belled: Boolean, onBell: () -> Unit) {
-    val festNames = p.festsOn(x.date).mapNotNull { it.name.hi }
-    val big = x.events.filter { it.major }.sortedByDescending { e -> if (festNames.any { e.t.hi.orEmpty().contains(it) }) 1 else 0 }
-    val pj = x.events.filter { it.c == "puja" || it.c == "snan" }
-    val cau = x.events.filter { it.c == "caution" }
-    val minis = x.events.filter { it.c == "travel" || it.c == "parana" || it.c == "muhurat" }
-    val m = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp).fillMaxWidth()
-
-    if (big.isEmpty() && pj.isEmpty()) {
-        val u = p.upcoming(x.date.plusDays(1), 1).firstOrNull()
-        Column(m.card().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(PTx.calm.pick(lang), fontSize = 13.sp, color = PInk2, textAlign = TextAlign.Center)
-            if (u != null) Text(
-                "${PTx.next.pick(lang)}: ${u.name.pick(lang)} · ${PTx.inDays(daysBetween(x.date, u.date), lang)}",
-                fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PFestC, textAlign = TextAlign.Center,
-            )
-        }
-    }
-    big.forEachIndexed { i, e ->
-        val col = if (e.c == "vrat") PVrat else PFestC
-        if (i == 0) {
-            val colors = if (e.c == "vrat") listOf(Color(0xFF5B2A9E), Color(0xFF9A5BE0)) else listOf(PFestC, Color(0xFFFF9A3C))
-            val sx = sweepX()
-            Row(
-                m.shadow(10.dp, RoundedCornerShape(20.dp), spotColor = col).clip(RoundedCornerShape(20.dp))
-                    .background(Brush.linearGradient(colors)).sweep(sx).padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                    PIcon(if (e.c == "vrat") PI_.DIYA else PI_.LOTUS, Color.White, 24.dp)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(e.t.pick(lang), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 19.sp)
-                    Text("${x.month.pick(lang)} · ${x.tithi.pick(lang)}", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.92f), lineHeight = 15.sp)
-                }
-                Box(
-                    Modifier.size(34.dp).clip(CircleShape).background(if (belled) Color.White else Color.White.copy(alpha = 0.18f)).clickable(onClick = onBell),
-                    contentAlignment = Alignment.Center,
-                ) { PIcon(PI_.BELL, if (belled) col else Color.White, 18.dp) }
-            }
-        } else {
-            Row(
-                m.card().drawWithContent { drawContent(); drawRect(col, size = Size(3.dp.toPx(), size.height)) }.padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(if (e.c == "vrat") Color(0xFFF1E9FB) else Color(0xFFFFEFE4)), contentAlignment = Alignment.Center) {
-                    PIcon(if (e.c == "vrat") PI_.DIYA else PI_.LOTUS, col, 22.dp)
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(e.t.pick(lang), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PInk, modifier = Modifier.weight(1f))
-            }
-        }
-    }
-    pj.forEach { e ->
-        val snan = e.c == "snan"
-        Row(m.card().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(if (snan) Color(0xFFE2F4FA) else Color(0xFFFFEFE4)), contentAlignment = Alignment.Center) {
-                PIcon(if (snan) PI_.DROP else PI_.LOTUS, if (snan) PSnan else PFestC, 22.dp)
-            }
-            Spacer(Modifier.width(12.dp))
-            Text(e.t.pick(lang), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PInk, modifier = Modifier.weight(1f))
-        }
-    }
-    cau.forEach { e ->
-        Row(
-            m.clip(RoundedCornerShape(20.dp)).background(Color(0xFFFFF8E6)).border(1.dp, Color(0xFFF2D58A), RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFCE9B8)), contentAlignment = Alignment.Center) { PIcon(PI_.WARN, Color(0xFFB07A06), 22.dp) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text("${e.n?.pick(lang).orEmpty()} · ${cautionText(e, lang)}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PInk, lineHeight = 19.sp)
-                Text(PTx.avoid.pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = PMuted, lineHeight = 15.sp)
-            }
-        }
-    }
-    if (minis.isNotEmpty()) {
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            minis.forEach { e ->
-                val c = when (e.c) { "muhurat" -> PMuh; "parana" -> PVrat; else -> Color(0xFF5A6680) }
-                Row(Modifier.card(99.dp, elevation = 1.dp).padding(horizontal = 11.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(c))
-                    Spacer(Modifier.width(6.dp))
-                    Text(e.t.pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = PInk2, lineHeight = 15.sp)
-                }
-            }
-        }
-    }
-}
-
-// ───────────────────────── Today ─────────────────────────
-
-@Composable
-private fun TodayScreen(
-    p: Panchang, lang: String, today: LocalDate, sel: LocalDate, nowMinutes: Int?, bells: Set<LocalDate>, onBell: (LocalDate) -> Unit,
-    onDay: (LocalDate) -> Unit, onMonth: () -> Unit, onFest: (LocalDate) -> Unit, onMuhurat: () -> Unit, onAsk: () -> Unit,
-) {
-    val x = p.day(sel) ?: return
-    val strip = (-5..9).map { sel.plusDays(it.toLong()) }.filter { p.day(it) != null }
-    val tm = p.day(sel.plusDays(1))
-    var open by remember(sel) { mutableStateOf(-1) }
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
-            item {
-                Header(PTx.title.pick(lang), null, trailing = { RoundBtn(onMonth) { PIcon(PI_.GRID, PInk2, 18.dp) } })
-            }
-            item {
-                val ls = rememberLazyListState(max(0, strip.indexOf(sel) - 3))
-                LazyRow(state = ls, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(strip, key = { it.toString() }) { d -> WeekDay(p.day(d)!!, lang, d == sel, d == today) { onDay(d) } }
-                }
-            }
-            item { Hero(x, p.day(sel.plusDays(1)), lang, sel == today, if (sel == today) (nowMinutes ?: LocalTime.now().let { it.hour * 60 + it.minute }) else 12 * 60) }
-            item { Sec(PTx.todayIs.pick(lang)) }
-            item { Column { EventCards(p, x, lang, sel in bells) { onBell(sel) } } }
-            if (tm != null) item {
-                Row(
-                    Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFEEF2FB)).clickable { onDay(tm.date) }.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Moon(tm, 30.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text("${PTx.tomorrow.pick(lang)} · ${tm.tithi.pick(lang)}", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = PNight)
-                        val ev = tm.events.filter { it.c !in setOf("info", "caution", "travel") }.take(2).joinToString(" · ") { it.t.pick(lang) }.ifEmpty { tm.paksha.pick(lang) }
-                        Text(ev, fontSize = 12.5.sp, color = PInk2, lineHeight = 16.sp)
-                    }
-                }
-            }
-            item { Sec(PTx.upcoming.pick(lang), PTx.seeAll.pick(lang), onMonth) }
-            item {
-                Column(Modifier.padding(horizontal = 12.dp).card(22.dp).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                    val ups = p.upcoming(sel.plusDays(1), 5)
-                    ups.forEachIndexed { i, u -> UpcomingRow(p, u, lang, sel, u.date in bells, { onBell(u.date) }, { onFest(u.date) }, last = i == ups.lastIndex) }
-                }
-            }
-            item { Sec(PTx.muhurat.pick(lang), PTx.seeAll.pick(lang), onMuhurat) }
-            item {
-                Column(
-                    Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF0E7A47), Color(0xFF22A85E), Color(0xFF7CCB5A)))).clickable(onClick = onMuhurat).padding(horizontal = 14.dp, vertical = 12.dp),
-                ) {
-                    Text(PTx.muhSub.pick(lang), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Spacer(Modifier.height(8.dp))
-                    @OptIn(ExperimentalLayoutApi::class)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("विवाह", "मुण्डन", "गृहप्रवेश").forEach { k ->
-                            val m = p.muhurat.firstOrNull { it.key == k } ?: return@forEach
-                            val d = m.dates.firstOrNull { !it.isBefore(sel) } ?: return@forEach
-                            Text(
-                                "${m.name.pick(lang).short()} · ${dateLabel(d, lang)}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                                modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = 3.dp),
-                            )
-                        }
-                    }
-                }
-            }
-            item { Sec(PTx.details.pick(lang)) }
-            item { DetailTiles(x, lang, open) { open = if (open == it) -1 else it } }
-        }
-        AskBar(lang, onAsk, Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 10.dp))
-    }
-}
-
-@Composable
-private fun WeekDay(x: PDay, lang: String, sel: Boolean, today: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    Column(
-        Modifier.width(44.dp).graphicsLayer { translationY = if (sel) -2.dp.toPx() else 0f }
-            .then(if (sel) Modifier.shadow(8.dp, shape, spotColor = PFestC) else Modifier.shadow(1.dp, shape))
-            .clip(shape)
-            .background(if (sel) Brush.linearGradient(listOf(Color(0xFFFF9A3C), PFestC)) else Brush.linearGradient(listOf(Color.White, Color.White)))
-            .then(if (today && !sel) Modifier.border(1.5.dp, Saffron, shape) else Modifier)
-            .clickable(onClick = onClick).padding(top = 6.dp, bottom = 5.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(weekShort(lang)[x.date.sundayIndex()], fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else PMuted, maxLines = 1, lineHeight = 12.sp)
-        Text("${x.date.dayOfMonth}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else PInk, lineHeight = 20.sp)
-        Spacer(Modifier.height(2.dp))
-        Dots(x)
-    }
-}
-
-@Composable
-private fun Hero(x: PDay, next: PDay?, lang: String, isToday: Boolean, nowMin: Int) {
-    val t = rememberInfiniteTransition(label = "sky")
-    val tw by t.animateFloat(1f, 0.15f, infiniteRepeatable(tween(1300), RepeatMode.Reverse), label = "tw")
-    val halo by t.animateFloat(1f, 1.08f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "halo")
-    val pulse by t.animateFloat(11f, 15f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "pulse")
-    val shape = RoundedCornerShape(26.dp)
-    Column(
-        Modifier.padding(horizontal = 12.dp).fillMaxWidth().shadow(16.dp, shape, spotColor = PSky).clip(shape)
-            .background(Brush.radialGradient(0f to Color(0xFF3A2F8F), 0.55f to PSky, 1f to Color(0xFF0E0B33), center = Offset(70f, 40f), radius = 1100f))
-            .drawWithContent {
-                // Stars twinkle in two groups.
-                for (i in 0 until 18) {
-                    val a = if (i % 2 == 0) tw else 1.15f - tw
-                    drawCircle(Color.White.copy(alpha = a.coerceIn(0.1f, 1f)), 1.dp.toPx(), Offset(((i * 61) % 330).dp.toPx(), ((i * 29) % 110 + 6).dp.toPx()))
-                }
-                drawContent()
-            },
-    ) {
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier.size(106.dp).graphicsLayer { scaleX = halo; scaleY = halo }
-                        .background(Brush.radialGradient(listOf(Color(0x60FFF3C4), Color.Transparent)), CircleShape),
-                )
-                Moon(x, 86.dp)
-            }
-            Spacer(Modifier.width(14.dp))
-            Column {
-                Text("${if (isToday) PTx.today.pick(lang) + " · " else ""}${x.weekday.pick(lang)}, ${dateLabel(x.date, lang, true)}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.85f))
-                Text(x.tithi.pick(lang), fontFamily = TiroFamily, fontSize = 30.sp, lineHeight = 36.sp, color = Color.White)
-                Text("${x.paksha.pick(lang)} · ${x.month.pick(lang)}", fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.95f), lineHeight = 16.sp)
-                if (x.tithiEnd != null) Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(color = PGold, fontWeight = FontWeight.Bold)) { append("${clockText(x.tithiEnd, lang)} ${PTx.till.pick(lang)}") }
-                        append(", ${PTx.then.pick(lang)} ${next?.tithi?.pick(lang).orEmpty()}")
-                    },
-                    fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.95f), lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp),
-                )
-            }
-        }
-        SunPath(x, lang, nowMin, pulse)
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
-            Text(PTx.year.pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.92f), modifier = Modifier.weight(1f))
-            Text("${PTx.nakshatra.pick(lang)}: ${x.nakshatra.pick(lang)}", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.92f))
-        }
-    }
-}
-
-/** The sun's path from sunrise to sunset, with the sun where it is now. */
-@Composable
-private fun SunPath(x: PDay, lang: String, nowMin: Int, pulse: Float) {
-    val sr = x.sunrise
-    val ss = x.sunset
-    val f = ((nowMin - sr).toFloat() / (ss - sr)).coerceIn(0f, 1f)
-    val day = nowMin in sr..ss
-    Box(Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 12.dp).fillMaxWidth().height(74.dp)) {
-        Canvas(Modifier.fillMaxSize()) {
-            val k = size.width / 332f
-            val y0 = size.height * 62f / 74f
-            val arc = Path().apply { moveTo(10 * k, y0); quadraticTo(166 * k, -42f / 74f * size.height, 322 * k, y0) }
-            drawPath(arc, Color.White.copy(alpha = 0.19f), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx()))))
-            drawLine(Color.White.copy(alpha = 0.15f), Offset(0f, y0), Offset(size.width, y0), 1f)
-            if (day) {
-                val pm = PathMeasure().apply { setPath(arc, false) }
-                val done = Path()
-                pm.getSegment(0f, pm.length * f, done, true)
-                drawPath(done, PGold, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
-                val pos = pm.getPosition(pm.length * f)
-                drawCircle(PGold.copy(alpha = 0.25f), pulse.dp.toPx(), pos)
-                drawCircle(Color(0xFFFFC94D), 7.5.dp.toPx(), pos)
-            }
-        }
-        Column(Modifier.align(Alignment.BottomStart)) {
-            Text(PTx.sunrise.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.9f), lineHeight = 12.sp)
-            Text(clockText(sr, lang), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 15.sp)
-        }
-        Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.End) {
-            Text(PTx.sunset.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.9f), lineHeight = 12.sp)
-            Text(clockText(ss, lang), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White, lineHeight = 15.sp)
-        }
-        val left = ss - nowMin
-        Text(
-            if (day) PTx.toSunset(left / 60, left % 60, lang) else "${PTx.night.pick(lang)} ${clockText(sr, lang)}",
-            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PGold, maxLines = 1,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp),
-        )
-    }
-}
-
-@Composable
-private fun UpcomingRow(p: Panchang, u: PUpcoming, lang: String, from: LocalDate, belled: Boolean, onBell: () -> Unit, onOpen: () -> Unit, last: Boolean) {
-    val col = if (u.vrat) PVrat else PFestC
-    val bg = if (u.vrat) Color(0xFFF1E9FB) else Color(0xFFFFEFE4)
-    val y = p.day(u.date)
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen)
-            .drawWithContent {
-                drawContent()
-                if (!last) drawLine(PLine, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
-            }
-            .padding(vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.width(44.dp).clip(RoundedCornerShape(12.dp)).background(bg).padding(vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${u.date.dayOfMonth}", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = col, lineHeight = 20.sp)
-            Text(monthName(u.date.monthValue, lang).take(if (lang == "en") 3 else 5), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = col, lineHeight = 12.sp, maxLines = 1)
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(u.name.pick(lang), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (y != null) Text("${y.weekday.pick(lang)} · ${y.tithi.pick(lang)}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = PMuted, lineHeight = 14.sp)
-        }
-        Text(
-            PTx.inDays(daysBetween(from, u.date), lang), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = col, maxLines = 1,
-            modifier = Modifier.clip(CircleShape).background(bg).padding(horizontal = 9.dp, vertical = 2.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Box(
-            Modifier.size(30.dp).clip(CircleShape).background(if (belled) Saffron else Color.Transparent).clickable(onClick = onBell),
-            contentAlignment = Alignment.Center,
-        ) { PIcon(PI_.BELL, if (belled) Color.White else PMuted, 17.dp) }
-    }
-}
-
-@Composable
-private fun DetailTiles(x: PDay, lang: String, open: Int, onTap: (Int) -> Unit) {
-    val tiles = listOf(
-        "tithi" to x.tithi.pick(lang), "paksha" to x.paksha.pick(lang).short(), "month" to x.month.pick(lang).short(),
-        "nakshatra" to x.nakshatra.pick(lang), "moonRashi" to x.moonRashi.pick(lang).short(), "solar" to "${x.solarDay}",
-    )
-    val label = mapOf("tithi" to PTx.tithi, "paksha" to PTx.paksha, "month" to PTx.month, "nakshatra" to PTx.nakshatra, "moonRashi" to PTx.moonRashi, "solar" to PTx.solar)
-    // Rows of three; an opened tile takes a whole row of its own to explain itself.
-    val rows = mutableListOf<List<Int>>()
-    var cur = mutableListOf<Int>()
-    tiles.indices.forEach { i ->
-        if (i == open) {
-            if (cur.isNotEmpty()) rows += cur
-            rows += listOf(i); cur = mutableListOf()
-        } else {
-            cur += i
-            if (cur.size == 3) { rows += cur; cur = mutableListOf() }
-        }
-    }
-    if (cur.isNotEmpty()) rows += cur
-    Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        rows.forEach { r ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                r.forEach { i ->
-                    val (k, v) = tiles[i]
-                    val isOpen = i == open
-                    Box(
-                        Modifier.weight(if (isOpen) 3f else 1f).card(16.dp, if (isOpen) Color(0xFFFFF6EC) else Color.White, 1.dp).clickable { onTap(i) }.padding(horizontal = 10.dp, vertical = 9.dp),
-                    ) {
-                        Column {
-                            Text(label[k]!!.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = PMuted, maxLines = 1, lineHeight = 13.sp)
-                            Text(v, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = PInk, lineHeight = 17.sp)
-                            if (isOpen) Text(PTx.ex[k]!!.pick(lang), fontSize = 12.sp, color = PInk2, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp))
-                        }
-                        Text(
-                            "?", fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = PMuted, textAlign = TextAlign.Center, lineHeight = 15.sp,
-                            modifier = Modifier.align(Alignment.TopEnd).size(15.dp).clip(CircleShape).background(Color(0xFFEEF2F7)),
-                        )
-                    }
-                }
-                repeat(if (r.size < 3 && r.none { it == open }) 3 - r.size else 0) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AskBar(lang: String, onAsk: () -> Unit, modifier: Modifier) {
-    var i by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(2600); i = (i + 1) % PTx.askRot.size } }
-    Row(
-        modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(18.dp), spotColor = PSky).clip(RoundedCornerShape(18.dp)).background(PSky)
-            .clickable(onClick = onAsk).padding(start = 12.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) { PIcon(PI_.DIYA, PGold, 17.dp) }
-        Spacer(Modifier.width(10.dp))
-        Text(PTx.ask.pick(lang) + " ", fontSize = 13.sp, color = Color.White.copy(alpha = 0.9f), maxLines = 1)
-        AnimatedContent(i, transitionSpec = { (fadeIn() + slideInVertically { it / 2 }) togetherWith fadeOut() }, label = "rot", modifier = Modifier.weight(1f)) { k ->
-            Text(PTx.askRot[k].pick(lang), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PGold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Box(Modifier.size(30.dp).clip(CircleShape).background(PGold), contentAlignment = Alignment.Center) { Text("➤", color = PSky, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
-    }
-}
-
-// ───────────────────────── Month ─────────────────────────
-
-@Composable
-private fun MonthScreen(
-    p: Panchang, lang: String, today: LocalDate, ref: LocalDate, sel: LocalDate?, bells: Set<LocalDate>, onBell: (LocalDate) -> Unit,
-    onBack: () -> Unit, onRef: (LocalDate) -> Unit, onSel: (LocalDate?) -> Unit, onOpenDay: (LocalDate) -> Unit, onFest: (LocalDate) -> Unit,
-) {
-    val first = ref.withDayOfMonth(1)
-    val start = first.minusDays(first.sundayIndex().toLong())
-    val cells = (0 until 42).map { start.plusDays(it.toLong()) }
-    val inMonth = cells.filter { it.monthValue == ref.monthValue && p.day(it) != null }
-    val lunar = inMonth.map { p.day(it)!!.month.pick(lang).short() }.distinct().joinToString(" – ")
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Header(PTx.title.pick(lang), onBack)
-            Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val prev = first.minusMonths(1)
-                val next = first.plusMonths(1)
-                Arrow("‹", p.day(prev.plusDays(27)) != null || p.day(prev.withDayOfMonth(prev.lengthOfMonth())) != null) { onRef(prev) }
-                Text("${monthName(ref.monthValue, lang)} ${ref.year}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = PNight, modifier = Modifier.padding(horizontal = 8.dp))
-                Arrow("›", p.day(next) != null) { onRef(next) }
-                Spacer(Modifier.weight(1f))
-                Text(lunar, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PMuted, maxLines = 1)
-            }
-            Column(Modifier.padding(horizontal = 10.dp).card(22.dp).padding(8.dp)) {
-                Row {
-                    weekShort(lang).forEach { Text(it, Modifier.weight(1f).padding(top = 2.dp, bottom = 6.dp), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = PMuted, textAlign = TextAlign.Center, maxLines = 1) }
-                }
-                cells.chunked(7).forEach { week ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.padding(bottom = 3.dp)) {
-                        week.forEach { d -> Cell(p.day(d), d, lang, out = d.monthValue != ref.monthValue, isToday = d == today, isSel = d == sel, Modifier.weight(1f)) { if (p.day(d) != null) onSel(d) } }
-                    }
-                }
-            }
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(PFestC, PVrat, PMuh, PCaut).forEachIndexed { i, c ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(8.dp).clip(CircleShape).background(c))
-                        Spacer(Modifier.width(4.dp))
-                        Text(PTx.legend[i].pick(lang), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk2)
-                    }
-                }
-            }
-            Sec(PTx.upcoming.pick(lang))
-            val fs = p.fests.filter { it.date.monthValue == ref.monthValue && it.date.year == ref.year }
-            Column(Modifier.padding(horizontal = 12.dp).card(22.dp).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                if (fs.isEmpty()) Text("—", color = PMuted, modifier = Modifier.padding(10.dp))
-                fs.forEachIndexed { i, f ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { onFest(f.date) }.drawWithContent {
-                            drawContent()
-                            if (i < fs.lastIndex) drawLine(PLine, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f)))
-                        }.padding(vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.width(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFFFEFE4)).padding(vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${f.date.dayOfMonth}", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PFestC, lineHeight = 20.sp)
-                            Text(weekShort(lang)[f.date.sundayIndex()], fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, color = PFestC, lineHeight = 12.sp, maxLines = 1)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(f.name.pick(lang), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(f.tithi.pick(if (lang == "mai") "mai" else "en"), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = PMuted)
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(if (sel != null) 340.dp else 20.dp))
-        }
-        val sx = sel?.let { p.day(it) }
-        androidx.compose.animation.AnimatedVisibility(
-            sx != null, Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically { it }, exit = androidx.compose.animation.slideOutVertically { it },
-        ) {
-            val y = sx ?: return@AnimatedVisibility
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 460.dp).shadow(24.dp, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), spotColor = PNight)
-                    .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Color.White).verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 12.dp),
-            ) {
-                Box(Modifier.fillMaxWidth().clickable { onSel(null) }.padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(40.dp, 4.dp).clip(CircleShape).background(Color(0xFFD5DCE7)))
-                }
-                Row(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Moon(y, 46.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("${y.weekday.pick(lang)}, ${dateLabel(y.date, lang, true)}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = PInk)
-                        Text("${y.tithi.pick(lang)} · ${y.paksha.pick(lang).short()} · ${y.month.pick(lang).short()}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = PMuted)
-                    }
-                }
-                EventCards(p, y, lang, y.date in bells) { onBell(y.date) }
-                Box(
-                    Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFEEF2FB)).clickable { onOpenDay(y.date) }.padding(10.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text("${PTx.details.pick(lang)} ›", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = PNight) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Arrow(t: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.size(30.dp).card(15.dp, elevation = 2.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Text(t, fontWeight = FontWeight.ExtraBold, color = PInk2, fontSize = 16.sp) }
-}
-
-@Composable
-private fun Cell(x: PDay?, d: LocalDate, lang: String, out: Boolean, isToday: Boolean, isSel: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Box(
-        modifier.height(56.dp).clip(shape).background(if (isSel) Color(0xFFFFE9D6) else Color.Transparent)
-            .then(if (isToday) Modifier.border(1.5.dp, Saffron, shape) else Modifier)
-            .graphicsLayer { alpha = if (out || x == null) 0.3f else 1f }
-            .clickable(enabled = x != null, onClick = onClick),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            val fest = x?.events?.any { it.c == "fest" } == true
-            Text("${d.dayOfMonth}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (fest) PFestC else PInk, lineHeight = 17.sp)
-            if (x != null) {
-                val en = lang == "en"
-                val tl = when (x.tithiN) {
-                    30 -> if (en) "Amavas" else "अमा"
-                    15 -> if (en) "Purnima" else "पूर्णि"
-                    else -> (if (x.shukla) (if (en) "S" else "शु") else (if (en) "K" else "कृ")) + x.tithiN
-                }
-                Text(tl, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = PMuted, maxLines = 1, lineHeight = 11.sp)
-                Spacer(Modifier.height(2.dp))
-                Dots(x)
-            }
-        }
-        if (x != null && (x.tithiN == 15 || x.tithiN == 30)) {
-            Canvas(Modifier.align(Alignment.TopEnd).padding(3.dp).size(10.dp)) {
-                if (x.tithiN == 15) drawCircle(Color(0xFFF2C86A), size.minDimension / 2 * 0.9f) else drawCircle(Color(0xFF2B2668), size.minDimension / 2 * 0.8f)
-            }
-        }
-    }
-}
-
-// ───────────────────────── Festival ─────────────────────────
-
-@Composable
-private fun FestScreen(
-    p: Panchang, lang: String, today: LocalDate, d: LocalDate, bells: Set<LocalDate>, onBell: (LocalDate) -> Unit,
-    onBack: () -> Unit, onPandit: () -> Unit, onBook: (String) -> Unit,
-) {
-    val x = p.day(d) ?: return
-    val info = FEST_INFO[d]
-    val f = p.festsOn(d).firstOrNull()
-    val name = f?.name?.pick(lang) ?: (x.events.firstOrNull { e -> e.major } ?: x.events.firstOrNull())?.t?.pick(lang) ?: x.tithi.pick(lang)
-    val n = daysBetween(today, d)
-    val belled = d in bells
-    val kite = rememberInfiniteTransition(label = "kite")
-    val k by kite.animateFloat(0f, 1f, infiniteRepeatable(tween(2500), RepeatMode.Reverse), label = "k")
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(
-            Modifier.fillMaxWidth().background(Brush.linearGradient(0f to Color(0xFFFF8A3D), 0.55f to PFestC, 1f to Color(0xFF9C2A0C), start = Offset(0f, 0f), end = Offset(400f, 1100f)))
-                .windowInsetsPadding(WindowInsets.statusBars).height(250.dp),
-        ) {
-            // Sun rays in the corner.
-            Canvas(Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = (-30).dp).size(200.dp).graphicsLayer { alpha = 0.25f }) {
-                val c = center
-                drawCircle(Color(0xFFFFE38A), size.width * 0.22f, c)
-                for (i in 0 until 16) rotate(i * 22.5f, c) { drawLine(Color(0xFFFFE38A), Offset(c.x, size.height * 0.1f), Offset(c.x, size.height * 0.24f), 3.dp.toPx()) }
-            }
-            if (d == LocalDate.of(2027, 1, 15)) {
-                listOf(Triple(230, 30, Color(0xFFFFD24D)), Triple(290, 80, Color(0xFF4FC3F7)), Triple(190, 96, Color(0xFFF05A7E))).forEachIndexed { i, (l, tp, c) ->
-                    val ph = if (i % 2 == 0) k else 1 - k
-                    Canvas(
-                        Modifier.offset(l.dp, tp.dp).size(40.dp, 64.dp).graphicsLayer { translationX = -10.dp.toPx() * ph; translationY = -8.dp.toPx() * ph; rotationZ = -6f * ph },
-                    ) {
-                        val s = size.width / 40f
-                        val kp = Path().apply { moveTo(20 * s, 2 * s); lineTo(38 * s, 22 * s); lineTo(20 * s, 42 * s); lineTo(2 * s, 22 * s); close() }
-                        drawPath(kp, c)
-                        drawLine(Color.White.copy(alpha = 0.55f), Offset(20 * s, 2 * s), Offset(20 * s, 42 * s), 1.2f * s)
-                        drawLine(Color.White.copy(alpha = 0.55f), Offset(2 * s, 22 * s), Offset(38 * s, 22 * s), 1.2f * s)
-                        val tail = Path().apply { moveTo(20 * s, 42 * s); cubicTo(16 * s, 48 * s, 24 * s, 52 * s, 20 * s, 58 * s); quadraticTo(24 * s, 62 * s, 22 * s, 64 * s) }
-                        drawPath(tail, Color.White, style = Stroke(1.2f * s))
-                    }
-                }
-            }
-            Box(Modifier.padding(start = 14.dp, top = 8.dp).size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                PIcon(PI_.BACK, Color.White, 18.dp)
-            }
-            Column(Modifier.align(Alignment.BottomStart).padding(start = 18.dp, end = 18.dp, bottom = 18.dp)) {
-                Text("${x.weekday.pick(lang)}, ${dateLabel(d, lang, true)} · ${x.tithi.pick(lang)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.92f))
-                Text(name, fontFamily = TiroFamily, fontSize = 30.sp, lineHeight = 36.sp, color = Color.White)
-                if (info != null) Text(info.alt.pick(lang), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.92f))
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (n >= 0) CountBox("$n", PTx.dayLeft.pick(lang))
-                    CountBox(x.month.pick(lang).short(), PTx.month.pick(lang))
-                    CountBox(x.paksha.pick(lang).short().replace(" पक्ष", "").replace("पक्ष", "").replace(" paksha", ""), PTx.paksha.pick(lang))
-                }
-            }
-        }
-        if (info != null) {
-            Sec(PTx.steps.pick(lang))
-            Column(Modifier.padding(horizontal = 12.dp).card(22.dp).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                info.steps.forEachIndexed { i, (a, b) ->
-                    Row(Modifier.padding(vertical = 10.dp)) {
-                        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFFFE9D6)), contentAlignment = Alignment.Center) {
-                            Text("${i + 1}", fontWeight = FontWeight.ExtraBold, color = PFestC, fontSize = 14.sp)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(a.pick(lang), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PInk)
-                            Text(b.pick(lang), fontSize = 12.sp, color = PInk2, lineHeight = 17.sp)
-                        }
-                    }
-                    if (i < info.steps.lastIndex) Box(Modifier.fillMaxWidth().height(1.dp).background(PLine))
-                }
-            }
-            Column(
-                Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFF3EC))
-                    .border(1.dp, Color(0xFFF3B48A), RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PIcon(PI_.LOTUS, PFestC, 16.dp)
-                    Spacer(Modifier.width(6.dp))
-                    Text(PTx.mith.pick(lang), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7A2E0C))
-                }
-                Text(info.mithila.pick(lang), fontSize = 12.5.sp, color = Color(0xFF7A2E0C), lineHeight = 19.sp)
-            }
-        } else {
-            Sec(PTx.todayIs.pick(lang))
-            EventCards(p, x, lang, belled) { onBell(d) }
-        }
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Act(PI_.BELL, if (belled) PTx.reminded.pick(lang) else PTx.remind.pick(lang), if (belled) PFestC else Color(0xFFFFEFE4), if (belled) Color.White else PFestC, Modifier.weight(1f)) { onBell(d) }
-                Act(PI_.USER, PTx.pandit.pick(lang), Color(0xFFE3F6F4), Color(0xFF0A6E6B), Modifier.weight(1f), onPandit)
-            }
-            if (info?.bookId != null) Act(PI_.BOOK, "${PTx.read.pick(lang)}: ${if (lang == "en") "Aditya Hridayam" else "आदित्य हृदयम्"}", Color(0xFFFFF6DE), Color(0xFF8A5A06), Modifier.fillMaxWidth()) { onBook(info.bookId) }
-        }
-        Spacer(Modifier.height(24.dp))
-    }
-}
-
-@Composable
-private fun CountBox(big: String, small: String) {
-    Column(Modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(big, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, lineHeight = 22.sp, maxLines = 1)
-        Text(small, fontSize = 10.sp, color = Color.White, lineHeight = 12.sp, maxLines = 1)
-    }
-}
-
-@Composable
-private fun Act(icon: PI_, text: String, bg: Color, fg: Color, modifier: Modifier, onClick: () -> Unit) {
-    Row(modifier.clip(RoundedCornerShape(18.dp)).background(bg).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-        PIcon(icon, fg, 18.dp)
-        Spacer(Modifier.width(8.dp))
-        Text(text, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-// ───────────────────────── Muhurat ─────────────────────────
-
-@Composable
-private fun MuhuratScreen(p: Panchang, lang: String, today: LocalDate, type: String, sel0: LocalDate?, onBack: () -> Unit, onPick: (String, LocalDate?) -> Unit, onBookPandit: () -> Unit) {
-    val m = p.muhurat.firstOrNull { it.key == type } ?: p.muhurat.first()
-    val up = m.dates.filter { !it.isBefore(today) }
-    val sel = sel0 ?: up.firstOrNull()
-    val x = sel?.let { p.day(it) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Header(PTx.muhurat.pick(lang), onBack)
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 10.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            p.muhurat.forEach { mm ->
-                val on = mm.key == m.key
-                Text(
-                    mm.name.pick(lang).short(), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else PInk2,
-                    modifier = Modifier.card(99.dp, if (on) PMuh else Color.White, 2.dp).clickable { onPick(mm.key, null) }.padding(horizontal = 13.dp, vertical = 6.dp),
-                )
-            }
-        }
-        if (x != null && sel != null) {
-            Box(
-                Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF0E7A47), Color(0xFF22A85E), Color(0xFF7CCB5A)))).padding(14.dp),
-            ) {
-                val ring = m.key == "विवाह" || m.key == "द्विरागमन"
-                PIcon(if (ring) PI_.RING else PI_.LOTUS, Color.White.copy(alpha = 0.25f), 110.dp, Modifier.align(Alignment.BottomEnd).offset(x = 10.dp, y = 14.dp))
-                Column {
-                    Text("${if (sel == up.firstOrNull()) PTx.nextDate.pick(lang) + " · " else ""}${m.name.pick(lang)}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.9f))
-                    Text("${x.weekday.pick(lang)}, ${dateLabel(sel, lang, true)}", fontFamily = TiroFamily, fontSize = 24.sp, lineHeight = 30.sp, color = Color.White)
-                    Text(
-                        "${x.tithi.pick(lang)} · ${x.paksha.pick(lang).short()} · ${PTx.nakshatra.pick(lang)}: ${x.nakshatra.pick(lang)} · ${PTx.inDays(daysBetween(today, sel), lang)}",
-                        fontSize = 12.sp, color = Color.White.copy(alpha = 0.95f), lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp),
-                    )
-                    Text(
-                        PTx.book.pick(lang), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0E6A38),
-                        modifier = Modifier.padding(top = 10.dp).clip(CircleShape).background(Color.White).clickable(onClick = onBookPandit).padding(horizontal = 14.dp, vertical = 6.dp),
-                    )
-                }
-            }
-        } else {
-            Text(PTx.noMore.pick(lang), fontSize = 13.sp, color = PInk2, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 12.dp).fillMaxWidth().card().padding(14.dp))
-        }
-        up.groupBy { it.withDayOfMonth(1) }.forEach { (mon, ds) ->
-            Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp).fillMaxWidth().card(20.dp).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                Text("${monthName(mon.monthValue, lang)} ${mon.year}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PMuted)
-                Spacer(Modifier.height(6.dp))
-                @OptIn(ExperimentalLayoutApi::class)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ds.forEach { d ->
-                        val on = d == sel
-                        Column(
-                            Modifier.width(52.dp).graphicsLayer { scaleX = if (on) 1.06f else 1f; scaleY = if (on) 1.06f else 1f }
-                                .clip(RoundedCornerShape(14.dp)).background(if (on) PMuh else Color(0xFFEAF7EF)).clickable { onPick(m.key, d) }.padding(vertical = 5.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text("${d.dayOfMonth}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else Color(0xFF0E6A38), lineHeight = 19.sp)
-                            Text(weekShort(lang)[d.sundayIndex()], fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else Color(0xFF3F7A57), lineHeight = 12.sp, maxLines = 1)
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-    }
-}
-
-// ───────────────────────── Ask the Panchang ─────────────────────────
-
-private data class Msg(val me: Boolean, val text: String, val answer: PAnswer? = null)
-
-/** The chat stays while the app is open. */
-private val chatLog = mutableStateListOf<Msg>()
-
-@Composable
-private fun AskScreen(p: Panchang, lang: String, today: LocalDate, onBack: () -> Unit, onDay: (LocalDate) -> Unit, onAskPandit: () -> Unit) {
-    var input by remember { mutableStateOf("") }
-    var typing by remember { mutableIntStateOf(0) }
-    val list = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    // Each question is answered from the data at once; the answer shows after a short "typing" pause.
-    val send: (String) -> Unit = { raw ->
-        val q = raw.trim()
-        if (q.isNotEmpty()) {
-            chatLog += Msg(true, q)
-            input = ""
-            val a = p.answer(q, today, lang)
-            scope.launch {
-                typing++
-                runCatching { list.animateScrollToItem(chatLog.size + 1) }
-                delay(700)
-                chatLog += Msg(false, "", a)
-                typing--
-                runCatching { list.animateScrollToItem(chatLog.size) }
-            }
-        }
-    }
-    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let(send)
-    }
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xFFF1EEFF), 0.4f to Page)).imePadding()) {
-        Header(PTx.ask.pick(lang).removeSuffix("…"), onBack, bg = Color(0xFFF1EEFF))
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Bubble(false) { Text(PTx.hello.pick(lang), fontSize = 13.5.sp, color = PInk, lineHeight = 20.sp) } }
-            itemsIndexed(chatLog) { _, m ->
-                if (m.me) Bubble(true) { Text(m.text, fontSize = 13.5.sp, color = Color.White, lineHeight = 20.sp) }
-                else m.answer?.let { a -> Bubble(false) { AnswerView(p, a, lang, today, onDay, onAskPandit) } }
-            }
-            if (typing > 0) item { Bubble(false) { TypingDots() } }
-        }
-        LazyRow(Modifier.background(Page), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(PTx.sugg) { s ->
-                Text(
-                    s.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A2F8F),
-                    modifier = Modifier.card(99.dp, elevation = 2.dp).clickable { send(s.pick(lang)) }.padding(horizontal = 11.dp, vertical = 5.dp),
-                )
-            }
-        }
-        Row(Modifier.background(Page).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).card(20.dp, elevation = 2.dp).clickable {
-                    val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang == "en") "en-IN" else "hi-IN")
-                    try { speech.launch(i) } catch (_: ActivityNotFoundException) { onAskPandit() }
-                },
-                contentAlignment = Alignment.Center,
-            ) { PIcon(PI_.MIC, PSky, 18.dp) }
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f).card(16.dp, elevation = 2.dp).padding(horizontal = 14.dp, vertical = 11.dp)) {
-                if (input.isEmpty()) Text(PTx.ask.pick(lang), fontSize = 14.sp, color = PMuted, maxLines = 1)
-                BasicTextField(
-                    input, { input = it }, singleLine = true,
-                    textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = PInk, fontFamily = MuktaFamily),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { send(input) }),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.size(40.dp).clip(CircleShape).background(PSky).clickable { send(input) }, contentAlignment = Alignment.Center) {
-                Text("➤", color = PGold, fontSize = 16.sp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Bubble(me: Boolean, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = if (me) Alignment.CenterEnd else Alignment.CenterStart) {
-        val shape = if (me) RoundedCornerShape(18.dp, 18.dp, 6.dp, 18.dp) else RoundedCornerShape(18.dp, 18.dp, 18.dp, 6.dp)
-        Box(
-            Modifier.fillMaxWidth(0.86f).wrapContentWidth(if (me) Alignment.End else Alignment.Start)
-                .then(if (me) Modifier.clip(shape).background(PSky) else Modifier.shadow(2.dp, shape).clip(shape).background(Color.White))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
-        ) { content() }
-    }
-}
-
-private fun bold(s: String): AnnotatedString = buildAnnotatedString {
-    s.split("**").forEachIndexed { i, part -> if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part) }
-}
-
-@Composable
-private fun AnswerView(p: Panchang, a: PAnswer, lang: String, today: LocalDate, onDay: (LocalDate) -> Unit, onAskPandit: () -> Unit) {
-    Column {
-        Text(bold(a.text), fontSize = 13.5.sp, color = PInk, lineHeight = 20.sp)
-        a.day?.let { p.day(it) }?.let { y ->
-            Row(
-                Modifier.padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF3EC)).clickable { onDay(y.date) }.padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Moon(y, 34.dp)
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text("${y.weekday.pick(lang)}, ${dateLabel(y.date, lang, true)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PInk)
-                    Text("${y.tithi.pick(lang)} · ${PTx.inDays(daysBetween(today, y.date), lang)}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PMuted)
-                }
-            }
-        }
-        if (a.source) Text(PTx.src.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = PMuted, modifier = Modifier.padding(top = 6.dp))
-        if (a.offerPandit) Text(
-            PTx.askPandit.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
-            modifier = Modifier.padding(top = 8.dp).clip(CircleShape).background(Color(0xFF0A6E6B)).clickable(onClick = onAskPandit).padding(horizontal = 12.dp, vertical = 4.dp),
-        )
-    }
-}
-
-@Composable
-private fun TypingDots() {
-    val t = rememberInfiniteTransition(label = "dots")
-    Row(Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        (0..2).forEach { i ->
-            val y by t.animateFloat(0f, 1f, infiniteRepeatable(tween(500, delayMillis = i * 150), RepeatMode.Reverse), label = "d$i")
-            Box(Modifier.size(7.dp).graphicsLayer { translationY = -4.dp.toPx() * y; alpha = 1f - 0.6f * y }.clip(CircleShape).background(Color(0xFF8A7FD8)))
-        }
-    }
-}
-
-// ───────────────────────── Home strip ─────────────────────────
-
 /** One line on Home: "आज: चतुर्दशी · पूर्णिमा व्रत". Tapping it opens the Panchang. */
 @Composable
 fun PanchangStrip(onOpen: () -> Unit, modifier: Modifier = Modifier, today: LocalDate = LocalDate.now()) {
@@ -1164,7 +1393,7 @@ fun PanchangStrip(onOpen: () -> Unit, modifier: Modifier = Modifier, today: Loca
     val lang = appLanguage()
     val ev = x.events.filter { it.major }.joinToString(" · ") { it.t.pick(lang) }
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Brush.linearGradient(listOf(Color(0xFF2A2170), PSky))).clickable(onClick = onOpen)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Brush.linearGradient(listOf(Color(0xFF2A2170), PDeep))).clickable(onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
