@@ -89,6 +89,7 @@ fun MainScreen(
     lastChapterOf: (String) -> Int = { -1 },
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
+    var searchNext by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val soonText = stringResource(R.string.opening_soon_message)
@@ -103,11 +104,14 @@ fun MainScreen(
                 when (tab) {
                     MainTab.HOME -> HomeTab(
                         user, onOpenPujas, showSoon, library, onLoadLibrary, open, onOpenMithila,
-                        lastBook, lastChapterOf, started, onOpenLibrary = { tab = MainTab.LIBRARY },
+                        lastBook, lastChapterOf, onSearch = { searchNext = true; tab = MainTab.LIBRARY },
                     )
                     MainTab.PANCHANG -> ComingSoonTab(Tattva.AKASH, R.string.tab_panchang, R.string.panchang_soon, onOpenPujas.takeIf { !user.isPanditji })
                     MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
-                    MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started)
+                    MainTab.LIBRARY -> LibraryTab(
+                        library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started,
+                        startSearch = searchNext, onSearchStarted = { searchNext = false },
+                    )
                     MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
                 }
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(12.dp))
@@ -156,8 +160,8 @@ private fun BottomBar(selected: MainTab, onSelect: (MainTab) -> Unit) {
 // ───────────────────────── Home tab ─────────────────────────
 
 /**
- * Home (design v6): a slim top bar; the day's paath as covers to swipe; continue reading; the book
- * shelf; then the Panditji services, booking a puja at home first; and the Mithila festivals.
+ * Home (design v11): a slim top bar with search; the day dial; continue reading; then the
+ * Panditji services, booking a puja at home first; and the Mithila festival wheel.
  */
 @Composable
 private fun HomeTab(
@@ -170,30 +174,23 @@ private fun HomeTab(
     onOpenMithila: () -> Unit,
     lastBook: String?,
     lastChapterOf: (String) -> Int,
-    started: (String) -> Boolean,
-    onOpenLibrary: () -> Unit,
+    onSearch: () -> Unit,
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
     val lang = appLanguage()
     val p = Vidhilok.palette
     val bookable = user.cityTier != null && user.cityTier != "other"
-    val books = (library as? Load.Ready)?.value.orEmpty().sortedBy { BOOK_ORDER.indexOf(it.id).let { i -> if (i < 0) 99 else i } }
+    val books = (library as? Load.Ready)?.value.orEmpty()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { TopBar(user) }
+        item { TopBar(user, onSearch) }
         if (books.isNotEmpty()) {
-            item { DayStage(books, onOpenBook, Modifier.padding(horizontal = 12.dp)) }
+            item { DayDial(books, onOpenBook, Modifier.padding(horizontal = 12.dp)) }
             books.firstOrNull { it.id == lastBook }?.let { b ->
                 item { ResumeCard(b, lastChapterOf(b.id), { onOpenBook(b.id) }, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) }
             }
-            item { SectionRow(Tx.title.pick(lang), "${Tx.all.pick(lang)} ${num(books.size, lang)} ›", onOpenLibrary) }
-            item {
-                // The last book opened first, then the designed order.
-                val shelf = (books.filter { it.id == lastBook } + books.filter { it.id != lastBook }).take(4)
-                ShelfWall(Modifier.padding(horizontal = 12.dp)) { Shelf(shelf, started, onOpenBook) }
-            }
         }
 
-        item { SectionRow(stringResource(R.string.section_need_panditji)) }
+        item { SectionRow(HomeTx.services.pick(lang), HomeTx.allPujas.pick(lang), onOpenPujas) }
         if (user.isPanditji) {
             item {
                 PaperCard(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), color = p.agni.tint) {
@@ -206,26 +203,7 @@ private fun HomeTab(
                 }
             }
         }
-        item {
-            Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MainServiceCard(stringResource(R.string.service_home_puja), stringResource(R.string.service_home_puja_line), onOpenPujas)
-                val soon = stringResource(R.string.badge_soon)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SmallServiceCard(
-                        stringResource(R.string.service_consult), stringResource(R.string.service_consult_line),
-                        Emblem.ASK, Color(0xFFE3F6F4), Color(0xFF0E8A86), soon, showSoon, Modifier.weight(1f),
-                    )
-                    SmallServiceCard(
-                        stringResource(R.string.service_group_puja), stringResource(R.string.service_group_puja_line),
-                        Emblem.GROUP, Color(0xFFEEF2FB), Color(0xFF3A5BB0), soon, showSoon, Modifier.weight(1f),
-                    )
-                }
-                SmallServiceCard(
-                    stringResource(R.string.service_brahman_bhoj), stringResource(R.string.service_brahman_bhoj_line),
-                    Emblem.LEAF, Color(0xFFE8F6EC), Color(0xFF2C8A50), soon, showSoon, Modifier.fillMaxWidth(),
-                )
-            }
-        }
+        item { PanditServices(onBook = onOpenPujas, onSoon = showSoon) }
         if (!bookable) {
             item {
                 Text(
@@ -240,9 +218,14 @@ private fun HomeTab(
     }
 }
 
+private object HomeTx {
+    val services = Localized("पंडित जी सेवा", "पंडित जी सेवा", "Panditji services")
+    val allPujas = Localized("सब पूजा ›", "सब पूजा ›", "All pujas ›")
+}
+
 /** Slim top bar: the name of the app and the person's city. */
 @Composable
-private fun TopBar(user: HomeUser) {
+private fun TopBar(user: HomeUser, onSearch: () -> Unit) {
     val p = Vidhilok.palette
     val lang = appLanguage()
     Row(
@@ -257,6 +240,11 @@ private fun TopBar(user: HomeUser) {
         Spacer(Modifier.width(8.dp))
         Text(Tx.brand.pick(lang), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = p.ink, modifier = Modifier.weight(1f))
         if (user.cityName != null) Text("◉ " + user.cityName, style = MaterialTheme.typography.labelLarge, color = p.muted, maxLines = 1)
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier.size(34.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(p.paper).clickable(onClick = onSearch),
+            contentAlignment = Alignment.Center,
+        ) { LineIconView(LineIcon.SEARCH, p.muted, Modifier.size(18.dp)) }
     }
 }
 

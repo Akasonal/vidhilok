@@ -8,6 +8,10 @@ import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.vidhilok.core.designsystem.VidhilokTheme
@@ -36,7 +40,8 @@ class ScreenshotTest {
         "shiv-chalisa" to "शिव चालीसा", "shiv-stuti" to "शिव स्तुति", "durga-saptashati" to "दुर्गा सप्तशती",
         "ganesh-stuti" to "गणेश स्तुति", "aditya-hridayam" to "आदित्य हृदयम्", "vishnu-sahasranama" to "विष्णु सहस्रनाम",
         "satyanarayan-katha" to "सत्यनारायण कथा", "sama-chakeva" to "सामा–चकेवा", "jitiya-vrat-katha" to "जितिया व्रत कथा",
-    ).map { (id, t) -> BookSummary(id, l(t), 43, mithila = id in setOf("sama-chakeva", "jitiya-vrat-katha")) }
+        "madhushravani" to "मधुश्रावणी व्रत कथा",
+    ).map { (id, t) -> BookSummary(id, l(t), 43, mithila = id in setOf("sama-chakeva", "jitiya-vrat-katha", "madhushravani")) }
 
     /** The first paath of today, as the Home stage shows it. */
     private val DAY_BOOKS_TITLE get() = books.first { it.id == DAY_BOOKS[java.time.LocalDate.now().dayOfWeek.value - 1].first() }.title.hi!!
@@ -58,7 +63,7 @@ class ScreenshotTest {
 
     private fun main(tab: MainTab) = @Composable {
         MainScreen(
-            user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.7.0",
+            user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.8.0",
             library = Load.Ready(books), onLoadLibrary = {}, onOpenBook = {}, onOpenMithila = {}, initialTab = tab,
             lastBook = "hanuman-chalisa", lastChapterOf = { if (it == "durga-saptashati") 14 else -1 },
         )
@@ -77,6 +82,57 @@ class ScreenshotTest {
     }
 
     @Test fun library() = shot("library", main(MainTab.LIBRARY))
+
+    @Test fun services() {
+        shot("services-pre", main(MainTab.HOME))
+        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(3)
+        rule.mainClock.advanceTimeBy(1500)
+        save("services")
+    }
+
+    @Test fun libraryScrolled() {
+        shot("library-pre", main(MainTab.LIBRARY))
+        rule.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst().performTouchInput { swipeUp(startY = bottom * 0.9f, endY = bottom * 0.25f, durationMillis = 600) }
+        rule.mainClock.advanceTimeBy(1500)
+        save("library-scrolled")
+    }
+
+    @Test fun libraryMithila() {
+        shot("mithila-pre", main(MainTab.LIBRARY))
+        repeat(3) { rule.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst().performTouchInput { swipeUp(startY = bottom * 0.9f, endY = bottom * 0.1f, durationMillis = 400) } }
+        rule.mainClock.advanceTimeBy(1500)
+        save("library-mithila")
+    }
+
+    private fun search(name: String, q: String) = shot(name) {
+        LibraryTab(Load.Ready(books), onLoad = {}, onOpen = {}, onOpenMithila = {}, initialQuery = q)
+    }
+
+    @Test fun searchChalisa() = search("search-chalisa", "chalisa")
+    @Test fun searchTypo() = search("search-typo", "sundrkand")
+    @Test fun searchMadhu() = search("search-madhu", "madhu")
+
+    private val chalisa = Book(
+        "hanuman-chalisa", l("हनुमान चालीसा"), l("## परिचय\nहनुमान चालीसा"), checked = true,
+        chapters = listOf(
+            Chapter(1, l("दोहा"), listOf(Verse("d1", 1, "doha", "श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि।\nबरनउँ रघुबर बिमल जसु, जो दायकु फल चारि॥", l("गुरु के चरणों की धूल से मन रूपी दर्पण को साफ़ करके मैं श्री राम के निर्मल यश का वर्णन करता हूँ।")))),
+            Chapter(2, l("चौपाई"), (1..12).map { Verse("c$it", it, "chaupai", "जय हनुमान ज्ञान गुन सागर।\nजय कपीस तिहुँ लोक उजागर॥ $it ॥", l("हे हनुमान जी, आपकी जय हो! आप ज्ञान और गुणों के सागर हैं।")) }),
+        ),
+    )
+
+    @Test fun reader() {
+        shot("reader") { BookScreen(Load.Ready(chalisa), onRetry = {}, onBack = {}, showMeaning = false) }
+        rule.onAllNodes(hasText("जय हनुमान", substring = true))[0].performClick()
+        rule.mainClock.advanceTimeBy(800)
+        save("reader-tap")
+    }
+
+    @Test fun readerEnd() {
+        shot("reader-end-pre") { BookScreen(Load.Ready(chalisa), onRetry = {}, onBack = {}, showMeaning = true) }
+        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(16)
+        rule.mainClock.advanceTimeBy(1500)
+        save("reader-end")
+    }
 
     @Test fun durga() {
         val chapters = (0 until 39).map { i ->
