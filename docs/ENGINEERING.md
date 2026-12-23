@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | **1.1** |
-| Date | 22 Dec 2026 |
+| Version | **1.2** |
+| Date | 23 Dec 2026 |
 | Owner | Akhil Anand |
 | Status | Baseline for the build. Follows PRD v1.0. Replaces the earlier "Technical plan" draft. |
 | Related | [Product Requirements (PRD)](PRD.md) · [Database Design](DATABASE.md) · [API Design](API.md) · [Design System](DESIGN.md) |
@@ -191,7 +191,7 @@ Notifications are written to `notifications_log` with a unique key, so the same 
 |---|---|---|---|
 | F1 | Onboarding, login, role | Credential Manager + Firebase; consent versions stored; Panditji 18+; under-18 parent consent flow (parent approves from their own Google account via a one-time link) | Built, except parent-consent approval and phone/birth year (asked before first booking) |
 | F2 | Home | Cached, loads < 1 s; switches decide "coming soon" tiles | Temporary home built |
-| F3 | Panchang and festivals | Astronomy Engine on phone; Mithila festival rules as data in `festivals.rule`; test set checked against Vishwavidyalaya Panchang for one year (R-PAN-1) | Planned |
+| F3 | Panchang and festivals | Mithila edition comes from the printed Mithila Panchang 1434 (`content/panchangs/mithila-1434`: 354 days, 64 festivals, muhurat dates, in Maithili, Hindi and English), bundled in the app and refreshed through the content API. Ghati times are converted to clock times with that day's sunrise. "Ask the Panchang" answers on the phone from the same data (section 9.2). Astronomy Engine stays the plan for the Hindi-belt edition; test set checked against Vishwavidyalaya Panchang (R-PAN-1) | Data ready; screen design v1 (`design/panchang-v1.html`) |
 | F4 | Shubhkamna card | Templates from content DB; image drawn on phone and shared | Planned |
 | F5 | Library | Books → chapters → verses with permanent IDs; full-text search (FTS5) in Devanagari and Roman | Schema ready; screens planned |
 | F6 | Free consultation | Slots, 1 per family per month (checked on server), WebRTC call, summary within 2 h, 2 follow-ups max | Schema ready |
@@ -248,6 +248,35 @@ Every change writes a `booking_events` row (who, from, to, when). A change that 
 - Text is chosen on the server in the user's saved language.
 - Transactional messages (bookings, payments, verification) can't be turned off; festival reminders and follow-ups can (PRD section 10).
 - At most 1 non-transactional push per day; no marketing without opt-in (R-NOTIF-1).
+
+### 9.1 Panchang and festival notifications (plan, to build after the Panchang screens)
+
+**Data.** `content/panchangs/<edition>/panchang_daily.json`, `festivals.json` and `muhurat.json`. The Mithila 1434 edition covers 30 Jul 2026 to 18 Jul 2027. A compact copy (about 300 KB) ships inside the app, so every Panchang notification is built on the phone, offline and at no cost.
+
+| ID | Notification | When | Who gets it | What it says |
+|---|---|---|---|---|
+| N1 | Morning message | 6:00 am, on days with a festival or vrat (default); a setting allows every day | Everyone who allowed notifications | Today's festival or vrat, the tithi and when it changes, and any caution window (भद्रा, पंचक) in clock time. Example: "आज: पूर्णिमा व्रत · चतुर्दशी सुबह 10:25 तक, फिर पूर्णिमा. भद्रा: सुबह 10:21 से रात 9:13 तक." |
+| N2 | Evening before | 7:00 pm the day before | Festivals the person has belled (🔔); all big festivals if they turn on "all festivals" | Festival name, the three short steps, buttons "खोलें" and "पंडित जी बुलाएँ". Example: "कल: मकर संक्रांति 🪔 · सुबह स्नान · तिल का दान · चूड़ा-दही" |
+| N3 | Date corrected | When the content team corrects a festival date | People who belled that festival | The new date. Sent by the server through FCM. |
+
+**Rules**
+- **One message a day at most** (R-NOTIF-1). If tomorrow has a belled festival, the 7 pm reminder is sent. If today also has its own festival, the 6 am message carries a "कल: …" line instead and no 7 pm message is sent.
+- **Language:** the text is built on the phone at the moment it is shown, in the app's current language (मैथिली, हिन्दी, English), from the data's own `mai`/`hi`/`en` fields.
+- **Scheduling:** a daily WorkManager job (just after midnight) schedules that day's messages with AlarmManager in a ±10 minute window. It runs again after a reboot, a time-zone or language change, a new bell, and a data update.
+- **Server push (FCM)** is used only for N3 and announcements. Those are written to `notifications_log` with a unique key, as in section 6.2.
+- **Permission:** Android 13+ notification permission is asked the first time the person taps 🔔 or turns on the morning message, with a reason screen (E-APP-5).
+- **Settings:** morning message (festival days / every day / off), include vrats (एकादशी, पूर्णिमा, चतुर्थी, प्रदोष), evening reminders (on/off).
+- **Tap opens:** N1 opens Panchang → Today for that date; N2 and N3 open the festival page. Deep links: `vidhilok://panchang/day/2027-01-15` and `vidhilok://panchang/festival/2027-01-15`.
+- **What counts:** events of kind festival and vrat, and caution windows. Astrology lines (planet entries, rashiphal) are never sent.
+- **Times:** ghati converts to clock time as sunrise + ghati × 24 minutes. Sunrise is the printed page average for the panchang's place (probably Darbhanga), so times are approximate. The Panchang screen and the notification use the same conversion.
+- **Edition change:** the next edition must be in the app before 18 Jul 2027. If the data runs out, Panchang notifications stop and the daily usage job alerts the admin.
+- **Tests:** a unit test builds N1 and N2 for all 354 days in all three languages, and checks that no day produces more than one message.
+
+### 9.2 "Ask the Panchang" (पंचांग से पूछें)
+- Typed or spoken questions are answered on the phone from the panchang data, so no server, no AI cost, and it works offline.
+- It understands questions in Maithili, Hindi, English and Roman Hindi ("holi kab hai") about: today and tomorrow; the next एकादशी, पूर्णिमा, अमावस्या, चतुर्थी or प्रदोष; a festival's date (by name or common alias); muhurat dates for विवाह, मुंडन, उपनयन, द्विरागमन, गृह प्रवेश; and today's भद्रा or पंचक.
+- Every answer names its source ("मिथिला पंचांग १४३४") and shows a small card that opens that day.
+- If the panchang has no answer, it offers "पंडित जी से पूछें" (the free question flow). The question is sent only when the person taps it.
 
 ---
 
@@ -372,5 +401,6 @@ Fixed costs: Google Play developer account (one time); a domain for the privacy 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 23 Dec 2026 | Panchang: Mithila 1434 data as the source for F3; plan for Panchang and festival notifications (9.1) and "Ask the Panchang" (9.2). |
 | 1.1 | 22 Dec 2026 | Modules and build status updated for app 0.3.0 (new design, `feature:home`). |
 | 1.0 | 22 Dec 2026 | Replaces the "Technical plan" draft (21 Dec). Aligned with PRD v1.0: no SOS, no daily quote, no profession concessions, no age limit with parent consent, admin assigns Panditji, balance before the puja via Vidhilok QR, UPI only, Aadhaar last 4 + knowledge check. Records the stack as built (AGP 9.5, compileSdk 37.2, OkHttp + serialization, manual wiring) and the build status. |
