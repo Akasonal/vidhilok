@@ -39,6 +39,11 @@ object PanchangPrefs {
     fun dailyUntil(c: Context): LocalDate? = prefs(c).getString("daily_until", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     fun setDailyUntil(c: Context, d: LocalDate?) { prefs(c).edit().putString("daily_until", d?.toString()).apply() }
 
+    /** Festival days marked "मैंने मनाया" (a diya lit on the card). */
+    fun lit(c: Context): Set<LocalDate> =
+        prefs(c).getStringSet("lit", null)?.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }?.toSet() ?: emptySet()
+    fun setLit(c: Context, lit: Set<LocalDate>) { prefs(c).edit().putStringSet("lit", lit.map { it.toString() }.toSet()).apply() }
+
     fun lang(c: Context): String = prefs(c).getString("lang", "hi") ?: "hi"
     fun setLang(c: Context, lang: String) {
         if (lang != lang(c)) prefs(c).edit().putString("lang", lang).apply()

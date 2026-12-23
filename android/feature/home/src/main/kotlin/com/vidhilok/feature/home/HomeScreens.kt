@@ -90,6 +90,7 @@ fun MainScreen(
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var searchNext by remember { mutableStateOf(false) }
+    var libDeity by remember { mutableStateOf<Deity?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val soonText = stringResource(R.string.opening_soon_message)
@@ -111,12 +112,14 @@ fun MainScreen(
                         user, onOpenPujas, showSoon, library, onLoadLibrary, open, onOpenMithila,
                         lastBook, lastChapterOf, onSearch = { searchNext = true; tab = MainTab.LIBRARY },
                         onOpenPanchang = { tab = MainTab.PANCHANG },
+                        onOpenLibrary = { d -> libDeity = d; tab = MainTab.LIBRARY },
                     )
                     MainTab.PANCHANG -> PanchangTab(onOpenPujas = onOpenPujas, onOpenBook = open, onAskPandit = showSoon)
                     MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
                     MainTab.LIBRARY -> LibraryTab(
                         library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started,
                         startSearch = searchNext, onSearchStarted = { searchNext = false },
+                        openDeity = libDeity, onDeityOpened = { libDeity = null },
                     )
                     MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
                 }
@@ -182,8 +185,11 @@ private fun HomeTab(
     lastChapterOf: (String) -> Int,
     onSearch: () -> Unit,
     onOpenPanchang: () -> Unit = {},
+    onOpenLibrary: (Deity) -> Unit = {},
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var coach by remember { mutableStateOf(!HomePrefs.swiped(ctx)) }
     val lang = appLanguage()
     val p = Vidhilok.palette
     val bookable = user.cityTier != null && user.cityTier != "other"
@@ -192,7 +198,17 @@ private fun HomeTab(
         item { TopBar(user, onSearch) }
         item { PanchangStrip(onOpenPanchang, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) }
         if (books.isNotEmpty()) {
-            item { DayDial(books, onOpenBook, Modifier.padding(horizontal = 12.dp)) }
+            item {
+                androidx.compose.animation.AnimatedVisibility(coach, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(450)) + androidx.compose.animation.fadeOut()) {
+                    SwipeCoach(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
+                }
+            }
+            item {
+                DayDial(
+                    books, onOpenBook, Modifier.padding(horizontal = 12.dp), onLibrary = onOpenLibrary, coach = coach,
+                    onLearned = { HomePrefs.setSwiped(ctx); scopeDelay { coach = false } },
+                )
+            }
             books.firstOrNull { it.id == lastBook }?.let { b ->
                 item { ResumeCard(b, lastChapterOf(b.id), { onOpenBook(b.id) }, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) }
             }
@@ -434,4 +450,9 @@ fun HomeError(noNetwork: Boolean, onRetry: () -> Unit, onSignOut: () -> Unit) {
             }
         }
     }
+}
+
+/** Runs [block] a little later (the hint fades once the swipe has settled). */
+private fun scopeDelay(block: () -> Unit) {
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(block, 600)
 }

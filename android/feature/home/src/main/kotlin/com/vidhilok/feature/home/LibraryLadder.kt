@@ -70,8 +70,9 @@ import com.vidhilok.core.designsystem.Vidhilok
 import kotlinx.coroutines.launch
 
 /*
- * Granth Sangrah (design v11): a search box, then one card per deity stacked like a ladder: as you
- * scroll, the cards already passed stay at the top as steps; tap a step to go back to it.
+ * Granth Sangrah (design/vidhilok-final-design.html, from arrows-v4): a search box, then one light
+ * card per deity in its colour. Tap a deity and its books grow out of the name on a vine — upward
+ * for one deity, downward for the next — with a comet running along each branch.
  * Search finds a book by its name in Hindi or English letters, by other common names, by deity or
  * by day, and forgives small spelling mistakes.
  */
@@ -86,6 +87,8 @@ private object LibTx {
     val recent = Localized("हालमे खोजल", "हाल में खोजा", "RECENT")
     val popular = Localized("सब पढ़ैत छथि", "सब पढ़ते हैं", "POPULAR")
     val read = Localized("पढ़ू", "पढ़ें", "Read")
+    val hint = Localized("देवताकेँ छुऊ — ग्रन्थ कखनो ऊपर, कखनो नीचाँ फुलायत", "देवता को छुएँ — ग्रंथ कभी ऊपर, कभी नीचे खिलेंगे", "Tap a deity — books bloom upward for one, downward for the next")
+
     val popularList = listOf(
         Localized("hanuman chalisa", "hanuman chalisa", "hanuman chalisa"),
         Localized("दुर्गा सप्तशती", "दुर्गा सप्तशती", "durga saptashati"),
@@ -191,6 +194,8 @@ fun LibraryTab(
     startSearch: Boolean = false,
     onSearchStarted: () -> Unit = {},
     initialQuery: String = "",
+    openDeity: Deity? = null,
+    onDeityOpened: () -> Unit = {},
 ) {
     LaunchedEffect(Unit) { onLoad() }
     val lang = appLanguage()
@@ -206,13 +211,13 @@ fun LibraryTab(
         if (startSearch) { runCatching { focus.requestFocus() }; onSearchStarted() }
     }
     val scroll = rememberScrollState()
-    var headH by remember { mutableIntStateOf(0) }
-    val density = LocalDensity.current
-    val scope = rememberCoroutineScope()
+    // A row opened from Home ("और ग्रंथ पढ़ने हैं?") starts open; otherwise all start closed.
+    var openRow by rememberSaveable { mutableStateOf(openDeity) }
+    LaunchedEffect(openDeity) { if (openDeity != null) { openRow = openDeity; onDeityOpened() } }
 
     Column(Modifier.fillMaxSize().background(p.ivory).windowInsetsPadding(WindowInsets.statusBars)) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-            Column(Modifier.onSizeChanged { headH = it.height }) {
+            Column {
                 Text(Tx.title.pick(lang), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = p.ink, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
                 SearchBox(query, { query = it }, focused, lang, Modifier.focusRequester(focus).onFocusChanged { focused = it.isFocused }) {
                     query = ""
@@ -235,61 +240,28 @@ fun LibraryTab(
                 )
                 state is Load.Ready -> {
                     val books = state.value
-                    val cards = LADDER.mapNotNull { d -> books.filter { lookOf(it.id).deity == d }.takeIf { it.isNotEmpty() }?.let { d to it } } +
-                        // Books whose deity has no card yet go on a card of their own at the end.
+                    val rows = LADDER.mapNotNull { d -> books.filter { lookOf(it.id).deity == d }.takeIf { it.isNotEmpty() }?.let { d to it } } +
+                        // Books whose deity has no row yet go on a row of their own at the end.
                         books.filter { lookOf(it.id).deity !in LADDER }.groupBy { lookOf(it.id).deity }.toList()
-                    val stepPx = with(density) { STEP_DP.dp.toPx() }
-                    val cardPx = with(density) { (CARD_DP + GAP_DP).dp.toPx() }
-                    Box {
-                        Column {
-                            cards.forEachIndexed { i, (deity, list) ->
-                                LadderCard(
-                                    deity, list, lang, started, onOpen,
-                                    wheel = deity == Deity.MITHILA,
-                                    onHeader = {
-                                        // A card stacked as a step: go back to it. Otherwise the Mithila card opens the festival wheel.
-                                        val back = (headH + i * cardPx - i * stepPx).toInt().coerceAtLeast(0)
-                                        if (scroll.value > back + 4) scope.launch { scroll.animateScrollTo(back) }
-                                        else if (deity == Deity.MITHILA) onOpenMithila()
-                                    },
-                                    modifier = Modifier
-                                        .padding(start = 12.dp, end = 12.dp, bottom = GAP_DP.dp)
-                                        .zIndex(i.toFloat())
-                                        .graphicsLayer {
-                                            // Stick at step i once scrolled past; shrink a little as the next card covers it.
-                                            fun top(k: Int) = headH + k * cardPx
-                                            fun lift(k: Int) = maxOf(0f, scroll.value + k * stepPx - top(k))
-                                            translationY = lift(i)
-                                            if (i + 1 < cards.size) {
-                                                val gap = (top(i + 1) + lift(i + 1)) - (top(i) + lift(i))
-                                                val k = (1 - (gap - stepPx) / (cardPx - stepPx)).coerceIn(0f, 1f)
-                                                scaleX = 1 - k * 0.05f; scaleY = scaleX
-                                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
-                                            }
-                                        },
-                                    dim = {
-                                        if (i + 1 >= cards.size) 0f else {
-                                            fun top(k: Int) = headH + k * cardPx
-                                            fun lift(k: Int) = maxOf(0f, scroll.value + k * stepPx - top(k))
-                                            val gap = (top(i + 1) + lift(i + 1)) - (top(i) + lift(i))
-                                            (1 - (gap - stepPx) / (cardPx - stepPx)).coerceIn(0f, 1f) * 0.18f
-                                        }
-                                    },
-                                )
-                            }
-                            // Room for the last card to rise to its step.
-                            Spacer(Modifier.height(((cards.size - 1) * STEP_DP + 60).dp.coerceAtMost(330.dp)))
-                        }
+                    Text(
+                        "👆 " + LibTx.hint.pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = p.muted,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                    )
+                    rows.forEachIndexed { i, (deity, list) ->
+                        DeityRow(
+                            deity, list, lang, started, onOpen,
+                            down = i % 2 == 1,
+                            open = openRow == deity,
+                            onToggle = { openRow = if (openRow == deity) null else deity },
+                            onMithila = if (deity == Deity.MITHILA) onOpenMithila else null,
+                        )
                     }
+                    Spacer(Modifier.height(120.dp))
                 }
             }
         }
     }
 }
-
-private const val CARD_DP = 176
-private const val GAP_DP = 12
-private const val STEP_DP = 42
 
 @Composable
 private fun SearchBox(value: String, onChange: (String) -> Unit, on: Boolean, lang: String, modifier: Modifier, onClear: () -> Unit) {
@@ -406,7 +378,7 @@ private fun ResultRow(h: Hit, q: String, lang: String, onClick: () -> Unit) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BookObject(b.id, 36.dp, 48.dp, elevation = 4.dp)
+        MithilaCover(b.id, 36.dp, 48.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(marked(b.title.pick(lang), q), fontSize = 14.5.sp, fontWeight = FontWeight.Bold, color = p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -433,84 +405,3 @@ private fun Tag(text: String, bg: Color, fg: Color, marked: Boolean) {
     )
 }
 
-/** One deity's card on the ladder. [wheel]: the Mithila card, whose header opens the festival wheel. */
-@Composable
-private fun LadderCard(
-    deity: Deity,
-    books: List<BookSummary>,
-    lang: String,
-    started: (String) -> Boolean,
-    onOpen: (String) -> Unit,
-    wheel: Boolean,
-    onHeader: () -> Unit,
-    modifier: Modifier,
-    dim: () -> Float,
-) {
-    val shape = RoundedCornerShape(22.dp)
-    val emblem = lookOf(books.first().id).emblem
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(CARD_DP.dp)
-            .shadow(10.dp, shape, spotColor = Color.Black)
-            .clip(shape)
-            .background(Brush.linearGradient(listOf(deity.c3, deity.c2, deity.c1), start = androidx.compose.ui.geometry.Offset(-200f, 0f), end = androidx.compose.ui.geometry.Offset(1400f, 700f)))
-            .drawWithContent { drawContent(); drawRect(Color.Black.copy(alpha = dim())) },
-    ) {
-        EmblemIcon(emblem, Color.White.copy(alpha = 0.16f), Modifier.align(Alignment.BottomEnd).padding().size(150.dp).graphicsLayer { translationX = 18 * density; translationY = 22 * density }, strokeWidth = 2.6f)
-        Column {
-            Row(
-                Modifier.fillMaxWidth().height(44.dp).clickable(onClick = onHeader).padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(Color.White.copy(alpha = 0.17f)), contentAlignment = Alignment.Center) {
-                    EmblemIcon(emblem, Color.White, Modifier.size(17.dp), strokeWidth = 3.4f)
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(deity.title.pick(lang), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-                Text(
-                    if (wheel) "${Tx.wheel.pick(lang)} ›" else "${num(books.size, lang)} ${LibTx.books.pick(lang)}",
-                    fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                    modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.17f)).padding(horizontal = 9.dp, vertical = 1.dp),
-                )
-            }
-            if (books.size > 1) {
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    books.forEach { b ->
-                        Column(Modifier.width(62.dp).clickable(interactionSource = null, indication = null) { onOpen(b.id) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                            BookObject(b.id, 58.dp, 78.dp, ribbon = started(b.id), elevation = 6.dp)
-                            Text(
-                                b.title.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 9.dp),
-                            )
-                        }
-                    }
-                }
-            } else {
-                val b = books.first()
-                Row(
-                    Modifier.fillMaxWidth().clickable { onOpen(b.id) }.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BookObject(b.id, 62.dp, 84.dp, ribbon = started(b.id), elevation = 6.dp)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(b.title.pick(lang), fontFamily = TiroFamily, fontSize = 16.sp, lineHeight = 22.sp, color = Color.White)
-                        Text(
-                            listOfNotNull(BLURBS[b.id]?.pick(lang), bookMeta(b, lang)).joinToString(" · "),
-                            fontSize = 12.sp, lineHeight = 17.sp, color = Color.White.copy(alpha = 0.92f), maxLines = 3,
-                        )
-                        Text(
-                            LibTx.read.pick(lang) + " ›", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = deity.c3,
-                            modifier = Modifier.padding(top = 8.dp).clip(CircleShape).background(Color.White).padding(horizontal = 12.dp, vertical = 4.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}

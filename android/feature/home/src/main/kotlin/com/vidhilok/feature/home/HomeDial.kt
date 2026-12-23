@@ -131,7 +131,14 @@ private const val STEP = 30f
 private const val DIAL_H = 208f
 
 @Composable
-fun DayDial(books: List<BookSummary>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DayDial(
+    books: List<BookSummary>,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onLibrary: (Deity) -> Unit = {},
+    coach: Boolean = false,
+    onLearned: () -> Unit = {},
+) {
     val lang = appLanguage()
     val today = LocalDate.now().dayOfWeek.value - 1
     var saved by rememberSaveable { mutableStateOf(today) }
@@ -139,8 +146,18 @@ fun DayDial(books: List<BookSummary>, onOpen: (String) -> Unit, modifier: Modifi
     val tilt = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val byId = books.associateBy { it.id }
-    var hint by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) { delay(5000); hint = false }
+    // Until the card has been swiped once, it peeks at tomorrow and comes back (twice) while a ghost hand shows the move.
+    val ghost = remember { Animatable(0f) }
+    LaunchedEffect(coach) {
+        if (!coach) return@LaunchedEffect
+        delay(1100)
+        repeat(2) {
+            launch { ghost.snapTo(0f); ghost.animateTo(1f, tween(2400)) }
+            pos.animateTo(today + 0.35f, tween(700)); pos.animateTo(today.toFloat(), tween(700))
+            delay(1000)
+        }
+    }
+    fun learned() { if (coach) onLearned() }
     val spin = rememberInfiniteTransition(label = "dial")
     val rays by spin.animateFloat(0f, 360f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "rays")
     val flame by spin.animateFloat(1f, 1.22f, infiniteRepeatable(tween(450), RepeatMode.Reverse), label = "flame")
@@ -154,7 +171,6 @@ fun DayDial(books: List<BookSummary>, onOpen: (String) -> Unit, modifier: Modifi
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .height(300.dp)
             .shadow(16.dp, RoundedCornerShape(26.dp), spotColor = Color(0xFF0F1E4A))
             .clip(RoundedCornerShape(26.dp))
             .background(Color.White),
@@ -173,15 +189,16 @@ fun DayDial(books: List<BookSummary>, onOpen: (String) -> Unit, modifier: Modifi
         val f = abs(p - j)
 
         // Drag anywhere on the card to turn the dial; one card width is one day.
-        Box(
+        Column(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .pointerInput(wPx) {
                     var last = 0L
                     var vel = 0f
                     detectHorizontalDragGestures(
-                        onDragStart = { hint = false; vel = 0f; last = System.nanoTime() },
+                        onDragStart = { vel = 0f; last = System.nanoTime() },
                         onDragEnd = {
+                            learned()
                             val fling = (-vel / wPx * 0.18f).coerceIn(-1.2f, 1.2f)
                             goTo((pos.value + fling).roundToInt())
                             scope.launch { tilt.animateTo(0f, spring(dampingRatio = 0.4f)) }
@@ -218,7 +235,7 @@ fun DayDial(books: List<BookSummary>, onOpen: (String) -> Unit, modifier: Modifi
                                 val a = Math.toRadians(((hit - pos.value) * STEP).toDouble())
                                 val dx = o.x - (CX + R * sin(a)).toFloat() * u
                                 val dy = o.y - (CY - R * cos(a)).toFloat() * u
-                                if (dx * dx + dy * dy < (34 * u) * (34 * u)) { hint = false; goTo(hit) }
+                                if (dx * dx + dy * dy < (34 * u) * (34 * u)) { learned(); goTo(hit) }
                             }
                         }
                     },
@@ -310,20 +327,38 @@ fun DayDial(books: List<BookSummary>, onOpen: (String) -> Unit, modifier: Modifi
                         textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 2.dp),
                     )
                 }
-                if (hint) TurnHint(Modifier.align(Alignment.TopEnd).padding(10.dp).zIndex(6f), DialTx.turn.pick(lang))
+                if (ghost.value in 0.01f..0.99f) {
+                    val g = ghost.value
+                    val k = (g * 2) % 1f
+                    Text(
+                        "\uD83D\uDC46", fontSize = 30.sp,
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = (70 * uDp).dp).zIndex(7f).graphicsLayer {
+                            translationX = (30 - 60 * k) * density
+                            alpha = if (k < .15f) k / .15f else if (k > .85f) (1 - k) / .15f else 1f
+                        },
+                    )
+                }
+            }
+
+            // ── seven coloured day dots: the chosen one grows into a pill with its name ──
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for (k in 0..6) DayDot(k, on = k == j, isToday = k == today, label = Tx.daysShort[k].pick(lang)) { learned(); goTo(k) }
             }
 
             // ── the day's books: the leaving day turns away as the next turns in ──
+            Box(Modifier.fillMaxWidth().height(70.dp)) {
             for (k in setOf(i0, i1)) {
                 val d = k - p
                 val ad = min(1f, abs(d))
                 if (ad >= 1f) continue
                 Row(
                     Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(((300 - DIAL_H) * uDp).dp)
-                        .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp)
+                        .fillMaxSize()
+                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
                         .zIndex(1 - ad)
                         .graphicsLayer {
                             translationX = d * 40 * u
@@ -340,8 +375,135 @@ fun DayDial(books: List<BookSummary>, onOpen: (String) -> Unit, modifier: Modifi
                     }
                 }
             }
+            }
+
+            // ── the way to the library, inside the card: the day's deity opens there ──
+            Bridge(books.size, books.map { lookOf(it.id).deity }.distinct().size, lang) { onLibrary(dayDeity(j)) }
         }
     }
+}
+
+/** A day's dot under the dial, in its deity's colours; [on]: the chosen day, a pill with its short name. */
+@Composable
+private fun DayDot(day: Int, on: Boolean, isToday: Boolean, label: String, onClick: () -> Unit) {
+    val d = dayDeity(day)
+    val w by androidx.compose.animation.core.animateDpAsState(if (on) 58.dp else 16.dp, spring(dampingRatio = 0.55f), label = "w")
+    val h by androidx.compose.animation.core.animateDpAsState(if (on) 22.dp else 16.dp, spring(dampingRatio = 0.55f), label = "h")
+    Box(contentAlignment = Alignment.BottomCenter) {
+        Row(
+            Modifier
+                .padding(bottom = 5.dp)
+                .size(w, h)
+                .shadow(2.dp, CircleShape, spotColor = d.c3)
+                .clip(CircleShape)
+                .drawBehind {
+                    drawRect(Brush.radialGradient(0f to d.c1, .65f to d.c2, 1f to d.c3, center = Offset(size.width * .35f, size.height * .3f), radius = size.width * .8f))
+                    drawRoundRect(Color.White.copy(alpha = .67f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2), style = Stroke(1.5.dp.toPx()))
+                }
+                .clickable(onClick = onClick),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Canvas(Modifier.size(if (on) 13.dp else 10.dp)) { drawDeityGlyph(d) }
+            if (on && w > 40.dp) Text(label, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, modifier = Modifier.padding(start = 3.dp))
+        }
+        if (isToday) Box(Modifier.size(4.dp).clip(CircleShape).background(Saffron))
+    }
+}
+
+private object BridgeTx {
+    val more = Localized("आर ग्रन्थ पढ़बाक अछि?", "और ग्रंथ पढ़ने हैं?", "Want to read more?")
+    val books = Localized("ग्रन्थ", "ग्रंथ", "books")
+    val gods = Localized("देवता", "देवता", "deities")
+    val go = Localized("पुस्तकालय", "पुस्तकालय", "Library")
+}
+
+/** "और ग्रंथ पढ़ने हैं? 13 ग्रंथ · 8 देवता — पुस्तकालय →", with a little stack of books. */
+@Composable
+private fun Bridge(nBooks: Int, nGods: Int, lang: String, onClick: () -> Unit) {
+    val nudge = rememberInfiniteTransition(label = "nudge")
+    val dx by nudge.animateFloat(0f, 4f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "dx")
+    Row(
+        Modifier
+            .padding(horizontal = 12.dp)
+            .fillMaxWidth()
+            .drawBehind {
+                drawLine(Color(0xFFE4EAF1), Offset.Zero, Offset(size.width, 0f), 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+            }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(38.dp, 28.dp)) {
+            listOf(Deity.SHIV, Deity.DEVI, Deity.VISHNU, Deity.MITHILA).forEachIndexed { i, d ->
+                Box(
+                    Modifier.align(Alignment.BottomStart).offset(x = (i * 8).dp).size(13.dp, (20 + (i % 2) * 6).dp)
+                        .shadow(1.dp, RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp, topEnd = 3.dp, bottomEnd = 3.dp))
+                        .background(Brush.verticalGradient(listOf(d.c2, d.c3)), RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp, topEnd = 3.dp, bottomEnd = 3.dp)),
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(BridgeTx.more.pick(lang), fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF454E6A))
+            Text(
+                "${num(nBooks, lang)} ${BridgeTx.books.pick(lang)} · ${num(nGods, lang)} ${BridgeTx.gods.pick(lang)}",
+                fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF141C38),
+            )
+        }
+        Row(
+            Modifier.clip(CircleShape).background(Color(0xFF0F1E4A)).padding(horizontal = 12.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(BridgeTx.go.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Text("→", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.padding(start = 6.dp).graphicsLayer { translationX = dx * density })
+        }
+    }
+}
+
+private object CoachTx {
+    val title = Localized("कार्डकेँ दहिना-बामा घुसकाउ", "कार्ड को दाएँ-बाएँ सरकाएँ", "Swipe the card left or right")
+    val sub = Localized("सब दिनक देवता आ ओहि दिनक पाठ देखाओत", "हर दिन का देवता और उस दिन का पाठ दिखेगा", "to see each day's deity and its paath")
+}
+
+/** The hint just above the day card, until it has been swiped once. */
+@Composable
+fun SwipeCoach(modifier: Modifier = Modifier) {
+    val lang = appLanguage()
+    val t = rememberInfiniteTransition(label = "coach")
+    val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "ph")
+    val hand = sin(ph * 2 * Math.PI).toFloat() * 8f
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xFFFFF1E4), Color(0xFFFFF8EF))))
+            .drawBehind {
+                drawRoundRect(
+                    Color(0xFFF2B98C), cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()),
+                    style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
+                )
+            }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("‹", fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color(0xFFE36A1E).copy(alpha = if (ph < .5f) 1f else .25f))
+        Spacer(Modifier.width(10.dp))
+        Text("\uD83D\uDC46", fontSize = 22.sp, modifier = Modifier.graphicsLayer { translationX = hand * density })
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(CoachTx.title.pick(lang), fontSize = 12.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8A3A0C))
+            Text(CoachTx.sub.pick(lang), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFB0632E))
+        }
+        Text("›", fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color(0xFFE36A1E).copy(alpha = if (ph >= .5f) 1f else .25f))
+    }
+}
+
+/** Whether the day card has been swiped once, so the hint is not shown again. */
+object HomePrefs {
+    private fun prefs(c: android.content.Context) = c.getSharedPreferences("home", android.content.Context.MODE_PRIVATE)
+    fun swiped(c: android.content.Context) = prefs(c).getBoolean("swiped", false)
+    fun setSwiped(c: android.content.Context) = prefs(c).edit().putBoolean("swiped", true).apply()
 }
 
 /** A day on the dial: a round medal in the deity's colours with the day's emblem, its name below. */
@@ -407,11 +569,11 @@ private fun DayTile(b: BookSummary, lang: String, modifier: Modifier, onClick: (
             .padding(horizontal = 9.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BookObject(b.id, 36.dp, 48.dp, elevation = 4.dp)
+        MithilaCover(b.id, 36.dp, 48.dp)
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
             Text(b.title.pick(lang), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFF141C38), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(bookMeta(b, lang), fontSize = 10.5.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF7D869C), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(leafLine(b, lang), fontSize = 10.5.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF7D869C), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 DialTx.read.pick(lang), fontSize = 10.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
                 modifier = Modifier.padding(top = 3.dp).clip(CircleShape).background(d.c2).padding(horizontal = 9.dp, vertical = 1.dp),
@@ -420,17 +582,3 @@ private fun DayTile(b: BookSummary, lang: String, modifier: Modifier, onClick: (
     }
 }
 
-/** "👆 turn": a small pill with a hand swiping, shown for the first few seconds. */
-@Composable
-private fun TurnHint(modifier: Modifier, text: String) {
-    val t = rememberInfiniteTransition(label = "hint")
-    val x by t.animateFloat(8f, -8f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "hand")
-    Row(
-        modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.82f)).padding(horizontal = 9.dp, vertical = 1.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("👆", fontSize = 10.sp, modifier = Modifier.graphicsLayer { translationX = x * density })
-        Spacer(Modifier.width(6.dp))
-        Text(text, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF454E6A))
-    }
-}

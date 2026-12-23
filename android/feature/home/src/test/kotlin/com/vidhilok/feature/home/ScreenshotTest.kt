@@ -63,7 +63,7 @@ class ScreenshotTest {
 
     private fun main(tab: MainTab) = @Composable {
         MainScreen(
-            user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.10.0",
+            user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.11.0",
             library = Load.Ready(books), onLoadLibrary = {}, onOpenBook = {}, onOpenMithila = {}, initialTab = tab,
             lastBook = "hanuman-chalisa", lastChapterOf = { if (it == "durga-saptashati") 14 else -1 },
         )
@@ -82,6 +82,21 @@ class ScreenshotTest {
     }
 
     @Test fun library() = shot("library", main(MainTab.LIBRARY))
+
+    /** Tap a deity: Hanuman ji's books grow upward, Shiv ji's downward. */
+    @Test fun libraryHanuman() {
+        shot("library-pre", main(MainTab.LIBRARY))
+        rule.onAllNodes(hasText("हनुमान जी"))[0].performClick()
+        rule.mainClock.advanceTimeBy(3000)
+        save("library-hanuman")
+    }
+
+    @Test fun libraryShiv() {
+        shot("library-pre", main(MainTab.LIBRARY))
+        rule.onAllNodes(hasText("शिव जी"))[0].performClick()
+        rule.mainClock.advanceTimeBy(3000)
+        save("library-shiv")
+    }
 
     @Test fun services() {
         shot("services-pre", main(MainTab.HOME))
@@ -143,35 +158,33 @@ class ScreenshotTest {
         shot("durga") { BookScreen(Load.Ready(book), onRetry = {}, onBack = {}, lastChapter = 14) }
     }
 
-    // ── Panchang (design v4), on 23 Dec 2026 at 11 am ──
+    // ── Panchang (design v10), on 23 Dec 2026 at 11 am ──
 
     private val pDay = java.time.LocalDate.of(2026, 12, 23)
 
-    private fun panchang(name: String, start: String? = null, day: java.time.LocalDate = pDay, then: () -> Unit = {}) {
+    private fun panchang(name: String, start: String? = null, day: java.time.LocalDate = pDay, now: Int = 11 * 60, then: () -> Unit = {}) {
         rule.mainClock.autoAdvance = false
-        rule.setContent { VidhilokTheme(darkTheme = false) { PanchangTab({}, {}, {}, today = day, nowMinutes = 11 * 60, start = start) } }
+        rule.setContent { VidhilokTheme(darkTheme = false) { PanchangTab({}, {}, {}, today = day, nowMinutes = now, start = start) } }
         Thread.sleep(1500) // the data loads off the main thread
         rule.mainClock.advanceTimeBy(2000)
         then()
-        rule.mainClock.advanceTimeBy(2000)
+        rule.mainClock.advanceTimeBy(3000)
         save(name)
     }
 
     @Test fun panchangToday() = panchang("panchang-today")
-    @Test fun panchangDwitiya() = panchang("panchang-dwitiya", day = java.time.LocalDate.of(2027, 1, 9))
+    @Test fun panchangEvening() = panchang("panchang-evening", now = 19 * 60 + 40)
+    @Test fun panchangFullMoon() = panchang("panchang-fullmoon", day = java.time.LocalDate.of(2027, 1, 22))
     @Test fun panchangSunrise() = panchang("panchang-sunrise") { rule.onAllNodes(hasText("सूर्योदय", substring = true))[0].performClick() }
-    @Test fun panchangMoving() {
-        rule.mainClock.autoAdvance = false
-        rule.setContent { VidhilokTheme(darkTheme = false) { PanchangTab({}, {}, {}, today = pDay, nowMinutes = 11 * 60) } }
-        Thread.sleep(1500)
-        rule.mainClock.advanceTimeBy(2000)
-        rule.onAllNodes(hasText("›"))[0].performClick()
-        rule.mainClock.advanceTimeBy(500)
-        save("panchang-moving")
-    }
     @Test fun panchangCalendar() = panchang("panchang-calendar", "cal")
-    @Test fun panchangMonth() = panchang("panchang-month", "month")
+    @Test fun panchangDeck() = panchang("panchang-deck", "deck")
     @Test fun panchangMuhurat() = panchang("panchang-muhurat", "muhurat")
-    @Test fun panchangMundan() = panchang("panchang-mundan", "muhurat2")
+    @Test fun panchangShare() = panchang("panchang-share") {
+        rule.onRoot().captureToImage() // draws the page once, as a phone would before any tap
+        rule.onAllNodes(hasText("भेजें", substring = true))[0].performClick()
+        rule.mainClock.advanceTimeBy(800)
+        rule.onAllNodes(hasText("पूरा चित्र", substring = true))[0].performClick()
+    }
+    @Test fun panchangShareMuhurat() = panchang("panchang-sharemu", "sharemu")
     @Test fun panchangAsk() = panchang("panchang-ask", "ask")
 }
