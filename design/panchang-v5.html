@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Panchang design v5: the day as a game board</title>
+<style>
+:root{--ink:#141C38;--ink2:#454E6A;--muted:#7D869C;--line:#E4EAF1;--page:#F6F9FC;--saf:#F07B2B;--night:#0F1E4A}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEF2F7;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:30px 0 6px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.6;max-width:1060px;margin:0 0 14px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:var(--ink2);font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}
+.langs a.on{background:var(--night);color:#fff}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:360px;height:760px;border-radius:40px;background:var(--page);box-shadow:0 30px 60px -30px #0F1E4A66,0 0 0 10px #1B2238,0 0 0 11px #3A4466;overflow:hidden;position:relative;flex:none}
+.phone .scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:24px}
+.phone .scr::-webkit-scrollbar{display:none}
+.cap{width:360px;font-size:12.5px;color:var(--ink2);line-height:1.5;margin-top:12px}
+.cap b{color:var(--ink)}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--night);color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:4px}
+.notes{font-size:14px;line-height:1.65;color:var(--ink2);max-width:1060px}
+.notes b{color:var(--ink)}.notes li{margin-bottom:6px}
+.status{height:30px}
+
+/* ── the card ── */
+.pc{margin:2px 12px 0;border-radius:28px;background:linear-gradient(180deg,#F3EEFF,#FFFDF9 34%,#fff);border:1px solid #E6DEFF;box-shadow:0 14px 30px -18px #3A2A8A88;overflow:hidden;position:relative}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}
+.hd .mn{width:46px;height:46px;flex:none;filter:drop-shadow(0 3px 6px #E9B94A88)}
+.hd .tt{flex:1;min-width:0}
+.hd .dt{font-size:11px;font-weight:800;color:var(--muted)}
+.hd .dt b{background:var(--saf);color:#fff;border-radius:99px;padding:0 7px;margin-right:4px;font-size:10px}
+.hd .tn{font-family:"Tiro Devanagari Hindi",serif;font-size:27px;line-height:1.15;color:var(--night);transition:color .3s}
+.hd .ps{font-size:11px;font-weight:700;color:var(--ink2)}
+.streak{flex:none;text-align:center;font-size:10px;font-weight:800;color:#B0632E;background:#FFF3E3;border:1px solid #F7D9B0;border-radius:14px;padding:4px 7px;line-height:1.2}
+.streak b{display:block;font-size:15px;color:#8A3A0C}
+/* main event */
+.main{display:flex;align-items:center;gap:9px;margin:8px 12px 0;padding:8px 10px;border-radius:16px;background:linear-gradient(100deg,#FFF1C9,#FFF9E8);border:1.5px solid #F4D27A;cursor:pointer;position:relative;overflow:hidden}
+.main::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,transparent,#ffffffcc,transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60px}100%{left:110%}}
+.main .st{font-size:18px;animation:twk 1.6s ease-in-out infinite}
+@keyframes twk{50%{transform:scale(1.25) rotate(15deg)}}
+.main .mt{flex:1;font-size:11px;font-weight:700;color:#9A6A00;line-height:1.3}
+.main .mt b{display:block;font-size:13.5px;color:#6E4508}
+.main .go{font-size:11px;font-weight:800;color:#fff;background:#D0921E;border-radius:99px;padding:4px 10px;white-space:nowrap}
+/* information, always readable */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 12px 0}
+.fc{display:flex;gap:6px;align-items:center;padding:6px 8px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer;min-width:0}
+.fc i{font-style:normal;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;flex:none;color:#fff;background:var(--fc)}
+.fc span{font-size:10px;font-weight:700;color:var(--muted);line-height:1.25;min-width:0}
+.fc span b{display:block;font-size:11px;line-height:1.3;color:var(--ink)}
+/* the board */
+.bhd{display:flex;align-items:center;gap:8px;padding:12px 14px 0}
+.bhd b{font-size:12px;font-weight:800;color:var(--ink2);flex:1}
+.bhd span.nowt{background:none;padding:0;color:#C2560F;font-size:12px}
+.bhd span{font-size:10.5px;font-weight:800;color:#8A3A0C;background:#FFF3E3;border-radius:99px;padding:2px 8px}
+.board{position:relative;margin:4px 6px 0}
+.board svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.ctl{display:flex;gap:6px;justify-content:center;margin:2px 0 0}
+.ctl button{font:inherit;font-size:11.5px;font-weight:800;border:0;border-radius:99px;padding:6px 13px;cursor:pointer;background:var(--night);color:#fff;box-shadow:0 4px 10px -6px var(--night)}
+.ctl button.l{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+/* the info panel for the chosen stop */
+.pn{margin:10px 12px 12px;border-radius:18px;background:#fff;border:1.5px solid color-mix(in srgb,var(--ec) 40%,#fff);box-shadow:0 10px 22px -16px var(--ec);padding:10px 12px;transition:border-color .3s;position:relative}
+.pn .top{display:flex;align-items:center;gap:10px}
+.pn .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:#fff;background:var(--ec);flex:none;font-weight:900}
+.pn .nm{flex:1;min-width:0}
+.pn .nm small{display:block;font-size:10.5px;font-weight:800;color:var(--ec)}
+.pn .nm b{display:block;font-size:15px;line-height:1.25}
+.pn .bell{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#F4F6FA;cursor:pointer;flex:none;color:#9AA3B8;transition:all .25s}
+.pn .bell.on{background:var(--ec);color:#fff;animation:ring .6s}
+@keyframes ring{20%{transform:rotate(18deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(9deg)}80%{transform:rotate(-5deg)}}
+.pn .bell svg{width:16px;height:16px}
+.pn .do{margin-top:8px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.pn .why{font-size:11.5px;color:var(--ink2);line-height:1.45;margin-top:2px}
+.pn .sts{display:inline-block;margin-top:7px;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:color-mix(in srgb,var(--ec) 14%,#fff);color:var(--ec)}
+.pn .act{display:inline-block;margin:7px 0 0 6px;font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 9px;background:#1F9A55;color:#fff;cursor:pointer}
+.pn.pop{animation:pnp .4s ease}
+@keyframes pnp{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:none}}
+.toast{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:#fff;border-radius:99px;padding:4px 12px;white-space:nowrap;pointer-events:none;z-index:5;animation:toast 1.6s ease forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.petal{position:absolute;top:-10px;width:9px;height:9px;border-radius:50% 0 50% 50%;pointer-events:none;z-index:30;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{transform:translateY(600px) rotate(540deg);opacity:.2}}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a href="?lang=hi" id="lhi">हिन्दी</a><a href="?lang=en" id="len">English</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<div class="row">
+ <div><div class="phone"><div class="scr" id="p1"></div></div><div class="cap" id="c1"></div></div>
+ <div><div class="phone"><div class="scr" id="p2"></div></div><div class="cap" id="c2"></div></div>
+ <div><div class="phone"><div class="scr" id="p3"></div></div><div class="cap" id="c3"></div></div>
+</div>
+<h2 id="s2"></h2>
+<div class="notes" id="n2"></div>
+<h2 id="s3"></h2>
+<div class="notes" id="n3"></div>
+</div>
+<script>
+const QP=new URLSearchParams(location.search);
+if(QP.get('still'))document.documentElement.classList.add('still');
+const LANG=QP.get('lang')==='en'?'en':'hi';
+document.getElementById(LANG==='en'?'len':'lhi').classList.add('on');
+const T=(hi,en)=>LANG==='en'?en:hi;
+const hm=(h,m)=>h*60+m;
+const clock=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=String(m%60).padStart(2,'0'),h12=h%12||12;
+ return LANG==='en'?`${h12}:${mm} ${h<12?'am':'pm'}`:`${h<4?'रात':h<12?'सुबह':h<16?'दोपहर':h<19?'शाम':'रात'} ${h12}:${mm}`};
+
+/* 23 Dec 2026, Mithila Panchang 1434 p.15: sunrise 6:47, Rohini ends 2:32 ghati (≈7:48), Bhadra 8:54–36:04 ghati (≈10:20 am–9:12 pm),
+   चतुर्दशी ends 10:25 → पूर्णिमा (till 8:09 am tomorrow), पूर्णिमा व्रत, sunset 5:13 pm, moon enters मिथुन 7:05 pm. */
+const EV=[
+ {m:hm(6,47),k:'sr',c:'#E8941C',g:'☀',t:T('सूर्योदय','Sunrise'),d:T('सूर्य को जल दें','Offer water to the sun'),x:T('पंचांग का दिन सूर्योदय से गिना जाता है।','A Panchang day is counted from sunrise.')},
+ {m:hm(7,48),k:'nk',c:'#2C9C8F',g:'✦',t:T('मृगशिरा नक्षत्र शुरू','Mrigashira nakshatra begins'),d:T('रोहिणी पूरा, चंद्रमा अगले नक्षत्र में','Rohini ends, the moon moves on'),x:T('नक्षत्र = चंद्रमा किस तारा-समूह में है।','Nakshatra = the star group the moon is in.')},
+ {m:hm(10,20),k:'bs',c:'#C98A0B',g:'⚠',t:T('भद्रा शुरू','Bhadra begins'),d:T('अब से शुभ काम शुरू न करें','Don’t start auspicious work from now'),x:T('विवाह, गृह-प्रवेश, नई ख़रीद भद्रा में टालें। रात 9:12 तक।','Put off weddings, griha pravesh, new purchases. Till 9:12 pm.')},
+ {m:hm(10,25),k:'t',c:'#B7791F',g:'●',main:1,t:T('पूर्णिमा शुरू','Purnima begins'),d:T('आज पूर्णिमा व्रत · सत्यनारायण कथा · शाम को चंद्र दर्शन','Purnima vrat today · Satyanarayan katha · see the moon in the evening'),x:T('चतुर्दशी 10:25 पर पूरी, पूर्णिमा कल सुबह 8:09 तक।','Chaturdashi ends 10:25; Purnima lasts till 8:09 am tomorrow.')},
+ {m:hm(17,13),k:'ss',c:'#D2601A',g:'☀',t:T('सूर्यास्त','Sunset'),d:T('संध्या दीप जलाएँ','Light the evening lamp'),x:T('सूर्यास्त के बाद संध्या-आरती का समय।','After sunset is the time for sandhya aarti.')},
+ {m:hm(19,5),k:'mr',c:'#3A5FB8',g:'☾',t:T('चंद्रमा मिथुन राशि में','Moon enters Mithun'),d:T('वृष से मिथुन राशि','From Vrish to Mithun'),x:T('राशिफल चंद्र-राशि से देखा जाता है।','Daily rashifal follows the moon’s rashi.')},
+ {m:hm(21,12),k:'be',c:'#1F9A55',g:'✓',t:T('भद्रा समाप्त','Bhadra ends'),d:T('अब शुभ काम कर सकते हैं','Auspicious work is fine again'),x:T('भद्रा सुबह 10:20 से रात 9:12 तक रही।','Bhadra ran from 10:20 am to 9:12 pm.')},
+];
+const BS=hm(10,20),BE=hm(21,12),TCH=hm(10,25),START=hm(5,0),END=hm(24,0);
+const hexmix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function moonPath(cx,cy,r,f){if(f>=.995)return `M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;if(f<=.005)return '';
+ const rx=Math.abs(2*f-1)*r;return `M${cx} ${cy-r}A${r} ${r} 0 0 1 ${cx} ${cy+r}A${rx.toFixed(2)} ${r} 0 0 ${f>.5?1:0} ${cx} ${cy-r}Z`}
+const BELL='<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="currentColor"/><path d="M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+const left=d=>d<60?T(`${d} मिनट`,`${d} min`):T(`${Math.floor(d/60)} घं ${d%60} मि`,`${Math.floor(d/60)}h ${d%60}m`);
+
+/* The board: the day from 5 am to midnight as a winding road in three rows — morning, afternoon & evening, night.
+   Each event is a stop on the road; the diya is "now". */
+const W=312, ROWS=[54,140,226], RR=43, X0=RR+10, X1=W-RR-10, RL=X1-X0, TL=Math.PI*RR;
+const ROAD=`M${X0} ${ROWS[0]} H${X1} A${RR} ${RR} 0 0 1 ${X1} ${ROWS[1]} H${X0} A${RR} ${RR} 0 0 0 ${X0} ${ROWS[2]} H${X1}`;
+
+function Placard(root,opt){
+ const S={now:opt.now,real:opt.now,sel:null,belled:new Set(opt.bells||[]),lit:null};
+ root.innerHTML=`<div class="status"></div>
+ <div class="pc">
+  <div class="hd"><svg class="mn" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#DCDFEB"/><path class="lit" fill="#FFD66B"/></svg>
+   <div class="tt"><div class="dt"><b>${T('आज','Today')}</b>${T('बुधवार, 23 दिसंबर','Wednesday, 23 December')}</div><div class="tn"></div><div class="ps"></div></div>
+   <div class="streak">🪔<b>3</b>${T('दिन लगातार','days')}</div></div>
+  <div class="main"><span class="st">★</span><div class="mt">${T('आज का मुख्य','Today’s main')}<b>${T('पूर्णिमा व्रत · सुबह 10:25 से','Purnima vrat · from 10:25 am')}</b></div><span class="go">${T('कथा पढ़ें ›','Read katha ›')}</span></div>
+  <div class="facts">
+   <div class="fc" data-k="t" style="--fc:#B7791F"><i>●</i><span>${T('तिथि','Tithi')}<b>${T('चतुर्दशी → पूर्णिमा 10:25','Chaturdashi → Purnima 10:25')}</b></span></div>
+   <div class="fc" data-k="nk" style="--fc:#2C9C8F"><i>✦</i><span>${T('नक्षत्र','Nakshatra')}<b>${T('रोहिणी → मृगशिरा 7:48','Rohini → Mrigashira 7:48')}</b></span></div>
+   <div class="fc" data-k="sr" style="--fc:#E8941C"><i>☀</i><span>${T('सूर्योदय · सूर्यास्त','Sunrise · sunset')}<b>${T('6:47 · 5:13','6:47 am · 5:13 pm')}</b></span></div>
+   <div class="fc" data-k="bs" style="--fc:#C98A0B"><i style="background:repeating-linear-gradient(45deg,#F2A51E 0 3px,#FFD36B 3px 6px);color:#7A4A00">⚠</i><span>${T('भद्रा (सावधान)','Bhadra (caution)')}<b>${T('10:20 – रात 9:12','10:20 am – 9:12 pm')}</b></span></div>
+  </div>
+  <div class="bhd"><b>${T('दिन की यात्रा','The day’s journey')} · <span class="nowt"></span><br><small style="font-weight:700;color:var(--muted)">${T('दीप खिसकाएँ, पड़ाव छुएँ','drag the diya, tap a stop')}</small></b><span class="cnt"></span></div>
+  <div class="board"><svg viewBox="0 0 ${W} 268"></svg></div>
+  <div class="ctl"><button class="play">▶ ${T('पूरा दिन चलाएँ','Play the day')}</button><button class="l back">↺ ${T('अभी','Now')}</button></div>
+  <div class="pn"></div>
+ </div>`;
+ const svg=root.querySelector('.board svg');
+ // static layers: sky bands, the road, hour marks; then live layers drawn on top
+ svg.innerHTML=`<defs>
+   <linearGradient id="sk${opt.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D6"/><stop offset=".33" stop-color="#FFF8E6"/><stop offset=".5" stop-color="#FFE9CC"/><stop offset=".68" stop-color="#E6E0FA"/><stop offset="1" stop-color="#D8D3F4"/></linearGradient>
+   <pattern id="hz${opt.id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#FFD36B"/><rect width="3" height="7" fill="#F2A51E"/></pattern>
+   <radialGradient id="gl${opt.id}"><stop offset="0" stop-color="#FFE08A" stop-opacity=".9"/><stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient></defs>
+  <rect x="2" y="12" width="${W-4}" height="250" rx="22" fill="url(#sk${opt.id})"/>
+  <text x="16" y="28" font-size="9.5" font-weight="800" fill="#C08A2E">${T('☀ सुबह','☀ MORNING')}</text>
+  <text x="16" y="114" font-size="9.5" font-weight="800" fill="#C0682E">${T('☀ दोपहर · शाम','☀ AFTERNOON · EVENING')}</text>
+  <text x="${W-16}" y="200" font-size="9.5" font-weight="800" fill="#6A5FB0" text-anchor="end">${T('रात ☾','NIGHT ☾')}</text>
+  <path class="road" d="${ROAD}" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+  <path d="${ROAD}" fill="none" stroke="#EADFCB" stroke-width="20" stroke-linecap="round" opacity=".55"/>
+  <path class="hz" d="${ROAD}" fill="none" stroke="url(#hz${opt.id})" stroke-width="20" opacity=".55"/>
+  <path class="done" d="${ROAD}" fill="none" stroke="#F07B2B" stroke-width="7" stroke-linecap="round"/>
+  <path d="${ROAD}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="1.5 7" opacity=".9"/>
+  <g class="hrs"></g><g class="stops"></g><g class="tok"></g>`;
+ const road=svg.querySelector('.road'), L=road.getTotalLength();
+ // each row is one block of time (morning 5–12, afternoon–evening 12–7, night 7–12); the turns are only the way round
+ const lenAt=m=>{m=Math.max(START,Math.min(END,m));if(m<=720)return (m-300)/420*RL;if(m<=1140)return RL+TL+(m-720)/420*RL;return 2*RL+2*TL+(m-1140)/300*RL};
+ const ptAt=m=>road.getPointAtLength(lenAt(m));
+ const samples=Array.from({length:229},(_,i)=>{const m=START+i*5;const p=ptAt(m);return {m,x:p.x,y:p.y}});
+ // the Bhadra stretch of road, striped: a caution zone, like on a game road
+ const hz=svg.querySelector('.hz');hz.setAttribute('stroke-dasharray',`0 ${lenAt(BS)} ${lenAt(BE)-lenAt(BS)} ${L}`);
+ svg.querySelector('.hrs').innerHTML=[6,9,12,15,18,21].map(h=>{const p=ptAt(h*60);return `<text x="${p.x}" y="${p.y+22}" font-size="8" font-weight="800" fill="#A99A86" text-anchor="middle">${LANG==='en'?(h%12||12)+(h<12?'a':'p'):(h%12||12)}</text>`}).join('');
+ // where the bhadra zone starts, a small sign
+ const bsp=ptAt(BS);
+ 
+
+ function draw(fx){
+  const now=S.now, inB=now>=BS&&now<BE, full=now>=TCH;
+  const dl=lenAt(now);svg.querySelector('.done').setAttribute('stroke-dasharray',`${dl} ${L}`);
+  // stops
+  let h='';const nextI=EV.findIndex(e=>e.m>now);
+  EV.forEach((e,i)=>{const p=ptAt(e.m),got=e.m<=now,sel=S.sel===i,r=e.main?17:12;
+   const off=(e.k==='bs')?-24:(e.k==='t'?24:0);   // Bhadra and Purnima are 5 min apart: lift one above the road, drop one below
+   const cx=p.x+(e.k==='bs'?-6:e.k==='t'?6:0), cy=p.y+off;
+   if(off)h+=`<line x1="${p.x}" y1="${p.y}" x2="${cx}" y2="${cy}" stroke="${e.c}" stroke-width="1.6" stroke-dasharray="2 2"/>`;
+   if(e.main){h+=`<g transform="translate(${cx} ${cy})"><g>${Array.from({length:12},(_,k)=>`<path d="M0 -${r+3}L2.2 -${r+9}L-2.2 -${r+9}Z" transform="rotate(${k*30})" fill="#F4C752"/>`).join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="12s" repeatCount="indefinite"/></g></g>`;
+    h+=`<circle cx="${cx}" cy="${cy}" r="${r+10}" fill="url(#gl${opt.id})"/>`;}
+   if(i===nextI)h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${e.c}" stroke-width="2"><animate attributeName="r" values="${r};${r+10}" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.6s" repeatCount="indefinite"/></circle>`;
+   h+=`<g class="stop" data-i="${i}" style="cursor:pointer">`;
+   if(e.main){const f=full?1:.93;h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#DCDFEB" stroke="${sel?'#141C38':'#E0A72E'}" stroke-width="${sel?3:2.5}"/><path d="${moonPath(cx,cy,r-2,f)}" fill="#FFD66B"/>`;
+    if(!got)h+=`<text x="${cx}" y="${cy+4}" font-size="11" text-anchor="middle">🔒</text>`;}
+   else h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${got?e.c:'#fff'}" stroke="${sel?'#141C38':e.c}" stroke-width="${sel?3:2.2}" ${got?'':'stroke-dasharray="3 2.4"'}/><text x="${cx}" y="${cy+4.2}" font-size="12" font-weight="900" text-anchor="middle" fill="${got?'#fff':e.c}">${got?e.g:'?'}</text>`;
+   h+=`</g>`;
+   if(e.k==='sr'||e.k==='ss')h+=`<text x="${cx}" y="${cy-16}" font-size="8" font-weight="900" text-anchor="middle" fill="${e.c}">${e.k==='sr'?'↑':'↓'}</text>`;
+  });
+  svg.querySelector('.stops').innerHTML=h;
+  // the diya token: flickering flame, amber halo inside the Bhadra zone
+  const p=ptAt(now);
+  svg.querySelector('.tok').innerHTML=`<g transform="translate(${p.x} ${p.y})"><circle r="17" fill="${inB?'#F2A51E':'#F07B2B'}" opacity=".25"><animate attributeName="r" values="13;19;13" dur="1.6s" repeatCount="indefinite"/></circle>
+   <circle r="11" fill="#fff" stroke="${inB?'#C98A0B':'#F07B2B'}" stroke-width="2.5"/><path d="M-7 2c2 5 12 5 14 0z" fill="#C8642A"/>
+   <path d="M0 0c-2.6-2.6-2.6-5.4 0-9 2.6 3.6 2.6 6.4 0 9z" fill="#FFB000"><animateTransform attributeName="transform" type="scale" values="1 1;.88 1.12;1 1" dur=".8s" repeatCount="indefinite"/></path>
+   </g>`;
+  // header moon + tithi follow the diya
+  const f=full?1:.86;
+  root.querySelector('.hd .lit').setAttribute('d',moonPath(23,23,20,f));
+  root.querySelector('.hd .tn').textContent=full?T('पूर्णिमा','Purnima'):T('चतुर्दशी','Chaturdashi');
+  root.querySelector('.hd .tn').style.color=full?'#9A6A00':'#0F1E4A';
+  root.querySelector('.hd .ps').textContent=full?T('शुक्ल पक्ष · अगहन · पूरा चाँद','Shukla paksha · Agahan · full moon'):T('शुक्ल पक्ष · अगहन · 10:25 के बाद पूर्णिमा','Shukla paksha · Agahan · Purnima after 10:25');
+  const got=EV.filter(e=>e.m<=now).length;
+  root.querySelector('.cnt').textContent=nextI<0?T(`सब ${EV.length} पड़ाव पूरे ✓`,`All ${EV.length} stops done ✓`):T(`${got}/${EV.length} पड़ाव · अगला ${left(EV[nextI].m-now)} में`,`${got}/${EV.length} stops · next in ${left(EV[nextI].m-now)}`);
+  root.querySelector('.nowt').textContent=(now===S.real?T('अभी ','now '):'')+clock(now);root.querySelector('.nowt').style.color=inB?'#9A5B00':'#C2560F';
+  root.querySelector('.back').style.visibility=now===S.real?'hidden':'visible';
+  panel(fx);
+ }
+ function panel(fx){
+  const nextI=EV.findIndex(e=>e.m>S.now);
+  const i=S.sel??(nextI<0?EV.length-1:nextI), e=EV[i], got=e.m<=S.now, pn=root.querySelector('.pn');
+  pn.style.setProperty('--ec',e.c);
+  const st=got?(S.now-e.m<30?T('अभी-अभी','just now'):T('बीत गया ✓','done ✓')):(i===nextI?T(`अगला · ${left(e.m-S.now)} में`,`next · in ${left(e.m-S.now)}`):T(`${left(e.m-S.now)} में`,`in ${left(e.m-S.now)}`));
+  pn.innerHTML=`<div class="top"><div class="ic">${e.main?'🌕':e.g}</div><div class="nm"><small>${clock(e.m)}${e.main?' · '+T('मुख्य','main'):''}</small><b>${e.t}</b></div>
+   ${got?'':`<span class="bell${S.belled.has(i)?' on':''}">${BELL}</span>`}</div>
+   <div class="do">${e.d}</div><div class="why">${e.x}</div><span class="sts">${st}</span>${e.main?`<span class="act">${T('सत्यनारायण कथा ›','Satyanarayan katha ›')}</span>`:''}${S.belled.has(i)&&!got?`<span class="sts" style="margin-left:6px">🔔 ${T('15 मिनट पहले','15 min before')}</span>`:''}`;
+  if(fx){pn.classList.remove('pop');void pn.offsetWidth;pn.classList.add('pop')}
+  const b=pn.querySelector('.bell');if(b)b.onclick=()=>{S.belled.has(i)?S.belled.delete(i):S.belled.add(i);panel(true)};
+ }
+ function toast(e){const t=document.createElement('span');t.className='toast';t.style.background=e.c;t.textContent=`${e.main?'🌕':e.g}  ${e.t}`;root.querySelector('.board').appendChild(t);setTimeout(()=>t.remove(),1700)}
+ function petals(){const ph=root.closest('.phone');const cols=['#FFB000','#F07B2B','#E8541C','#FFD45E','#C8321A'];
+  for(let i=0;i<24;i++){const p=document.createElement('span');p.className='petal';p.style.left=(6+Math.random()*88)+'%';p.style.background=cols[i%5];p.style.animationDelay=(Math.random()*.5)+'s';ph.appendChild(p);setTimeout(()=>p.remove(),2600)}}
+ function setNow(m,fx=true){const from=S.now;m=Math.max(START,Math.min(END-5,m));
+  const passed=EV.map((e,i)=>({e,i})).filter(({e})=>m>from&&e.m>from&&e.m<=m);
+  S.now=m;if(passed.length){S.sel=passed[passed.length-1].i;passed.forEach(({e})=>toast(e));if(passed.some(({e})=>e.main))petals()}
+  draw(passed.length>0&&fx)}
+ // drag the diya along the road
+ let drag=false;
+ const near=ev=>{const b=svg.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*W,y=(ev.clientY-b.top)/b.height*268;
+  let best=samples[0],bd=1e9;samples.forEach(s=>{const d=(s.x-x)**2+(s.y-y)**2;if(d<bd){bd=d;best=s}});return {m:best.m,d:Math.sqrt(bd)}};
+ svg.addEventListener('pointerdown',ev=>{const st=ev.target.closest('.stop');if(st){S.sel=+st.dataset.i;draw(true);return}
+  const n=near(ev);if(n.d>26)return;drag=true;svg.setPointerCapture(ev.pointerId);stop();setNow(n.m)});
+ svg.addEventListener('pointermove',ev=>{if(drag)setNow(near(ev).m)});
+ svg.addEventListener('pointerup',()=>drag=false);
+ let raf=null;const stop=()=>{cancelAnimationFrame(raf);raf=null};
+ const glide=(to,ms)=>{stop();const s0=S.now,t0=performance.now();const go=t=>{const k=Math.min(1,(t-t0)/ms);setNow(Math.round((s0+(to-s0)*k)/5)*5);if(k<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)};
+ root.querySelector('.play').onclick=()=>{S.sel=null;S.now=START;glide(END-5,9000)};
+ root.querySelector('.back').onclick=()=>{S.sel=null;glide(S.real,700)};
+ root.querySelectorAll('.fc').forEach(f=>f.onclick=()=>{S.sel=EV.findIndex(e=>e.k===f.dataset.k);draw(true)});
+ root.querySelector('.main').onclick=()=>{S.sel=EV.findIndex(e=>e.main);draw(true)};
+ S.sel=opt.sel??null;draw(false);
+ return {setNow,S,draw};
+}
+
+/* three phones: now; the moment the diya reaches the main event; evening with a reminder set */
+const A=Placard(document.getElementById('p1'),{id:'a',now:hm(9,40)});
+const B=Placard(document.getElementById('p2'),{id:'b',now:hm(10,0)});
+setTimeout(()=>B.setNow(hm(10,30)),700);
+const C=Placard(document.getElementById('p3'),{id:'c',now:hm(18,30),bells:[5]});
+C.S.sel=5;C.draw(false);
+
+const $=id=>document.getElementById(id);
+$('h1').innerHTML=T('पंचांग डिज़ाइन v5: दिन एक खेल की बिसात<small>सिर्फ़ डिज़ाइन फ़ाइल — ऐप का कोड नहीं बदला · होम और पुस्तकालय arrows-v4.html में</small>','Panchang design v5: the day as a game board<small>Design file only — no app code changed · Home and Library are in arrows-v4.html</small>');
+$('intro').innerHTML=T('v4 में चाँद का घेरा, 15 चाँद, उलटी गिनती, खेल-कार्ड, ठप्पे और समय-धारा — सब अलग-अलग थे और कई बातें दो-तीन बार दिख रही थीं। v5 में <b>एक ही खेलने वाली बिसात</b> है: पूरा दिन (सुबह 5 से रात 12) एक घुमावदार रास्ता, हर घटना उस पर एक पड़ाव, और "अभी" एक दीप। ऊपर पढ़ने वालों के लिए सीधी जानकारी, नीचे चुने हुए पड़ाव का पूरा मतलब। तीन फ़ोन तीन पल दिखाते हैं; हर फ़ोन में दीप खिसकाएँ, पड़ाव छुएँ, या "▶ पूरा दिन चलाएँ"।','In v4 the moon ring, the 15 moons, the countdown, the game card, the stamps and the time stream were all separate, and several things showed two or three times. v5 has <b>one playable board</b>: the whole day (5 am to midnight) as a winding road, each event a stop on it, and "now" a diya. Plain facts above for readers, and the full meaning of the chosen stop below. The three phones show three moments; in each one drag the diya, tap a stop, or press "▶ Play the day".');
+$('c1').innerHTML=`<span class="tag">${T('अभी · सुबह 9:40','NOW · 9:40 am')}</span><br>${T('दीप सुबह की पंक्ति में; सूर्योदय और नक्षत्र के पड़ाव मिल चुके (रंगीन)। अगला पड़ाव (भद्रा) धड़क रहा है, नीचे उसका पूरा मतलब और 🔔। पूर्णिमा का बड़ा सुनहरा पड़ाव 🔒 — 10:25 पर खुलेगा।','The diya is in the morning row; sunrise and nakshatra stops are collected (coloured). The next stop (Bhadra) pulses, with its full meaning and 🔔 below. The big golden Purnima stop is 🔒 — it opens at 10:25.')}`;
+$('c2').innerHTML=`<span class="tag">${T('मुख्य पड़ाव पर पहुँचते ही','REACHING THE MAIN STOP')}</span><br>${T('दीप भद्रा क्षेत्र (धारीदार पीला रास्ता) में घुसता है — दीप का घेरा पीला। 10:25 पर पूर्णिमा का पड़ाव खुलता है: पर्ची उछलती है, गेंदे की पंखुड़ियाँ बरसती हैं, ऊपर नाम «पूर्णिमा» और चाँद पूरा। नीचे: आज पूर्णिमा व्रत, सत्यनारायण कथा का सीधा रास्ता।','The diya enters the Bhadra zone (striped yellow road) — its halo turns amber. At 10:25 the Purnima stop opens: a tag pops, marigold petals fall, the name above turns «Purnima» and the moon is full. Below: Purnima vrat today, with a direct link to the Satyanarayan katha.')}`;
+$('c3').innerHTML=`<span class="tag">${T('शाम 6:30 · याद-घंटी लगी','6:30 pm · REMINDER SET')}</span><br>${T('दीप शाम की पंक्ति में, 5/7 पड़ाव मिले। «चंद्रमा मिथुन में» चुना है और उस पर 🔔 लगी है — 15 मिनट पहले सूचना आएगी। भद्रा अभी चल रही है, रास्ता 9:12 पर हरे «भद्रा समाप्त» पर निकलता है।','The diya is in the evening row, 5/7 stops collected. «Moon enters Mithun» is chosen with a 🔔 set — a notification 15 minutes before. Bhadra is still on; the road leaves it at the green «Bhadra ends» at 9:12.')}`;
+$('s2').textContent=T('क्या बदला, और क्यों','What changed, and why');
+$('n2').innerHTML=`<ul>
+ <li>${T('<b>एक ग्राफ़िक, एक काम:</b> बिसात ही समय-रेखा है, वही उलटी गिनती, वही ठप्पे। चाँद का घेरा, 15 चाँदों की पंक्ति, अलग उलटी-गिनती कार्ड, अलग ठप्पे, अलग समय-धारा — सब हटे।','<b>One graphic, one job:</b> the board is the timeline, the countdown and the stamps. The moon ring, the row of 15 moons, the separate countdown card, the separate stamps and the separate time stream are all gone.')}</li>
+ <li>${T('<b>जानकारी सीधी, बिना खेले:</b> सबसे ऊपर तिथि-नाम और असली चाँद; «आज का मुख्य» पट्टी; फिर चार छोटे खाने — तिथि, नक्षत्र, सूर्योदय-सूर्यास्त, भद्रा — समय के साथ। जो सिर्फ़ जानकारी चाहता है, उसे बिसात छूने की ज़रूरत नहीं।','<b>Facts straight away, no playing needed:</b> at the top the tithi name and a real moon; the «Today’s main» strip; then four small boxes — tithi, nakshatra, sunrise-sunset, Bhadra — with times. Someone who only wants the facts never has to touch the board.')}</li>
+ <li>${T('<b>खेल:</b> रास्ता तीन पंक्तियों में — सुबह, दोपहर-शाम, रात — आसमान का रंग भी वैसा। दीप को उँगली से खिसकाएँ: जो पड़ाव पार हो, वह खुलकर रंगीन हो जाता है और पर्ची उछलती है। आगे के पड़ाव «?» वाले बिंदीदार — छूने पर पता चलता है कितनी देर में खुलेंगे। भद्रा का हिस्सा धारीदार पीला «सावधान क्षेत्र», और दीप उसमें पीला हो जाता है।','<b>The game:</b> the road runs in three rows — morning, afternoon-evening, night — with the sky colour to match. Drag the diya: each stop you pass opens, turns colourful and pops a tag. Stops ahead are dotted with «?» — tap one to see how long until it opens. The Bhadra stretch is a striped yellow «caution zone», and the diya turns amber in it.')}</li>
+ <li>${T('<b>मुख्य घटना सबसे ख़ास:</b> पूर्णिमा का पड़ाव बड़ा सुनहरा चाँद, चारों ओर घूमती किरणें, पहुँचने तक 🔒। पहुँचने पर पंखुड़ियाँ बरसती हैं और कथा पढ़ने का बटन।','<b>The main event is special:</b> the Purnima stop is a big golden moon with turning rays, 🔒 until reached. Reaching it rains petals and offers the katha.')}</li>
+ <li>${T('<b>नीचे एक ही जानकारी-पट्टी:</b> चुना हुआ पड़ाव — समय, क्या करें, एक पंक्ति में मतलब, कितनी देर में/बीत गया, और 🔔। पड़ाव, खाना या मुख्य पट्टी — कुछ भी छुएँ, यही पट्टी बदलती है।','<b>One info panel below:</b> the chosen stop — time, what to do, a one-line meaning, how soon / done, and 🔔. Tap a stop, a box or the main strip — this one panel changes.')}</li>
+ <li>${T('<b>लगातार दिन</b> सिर्फ़ एक छोटा 🪔 चिह्न (3 दिन) — अंक और सवाल हटाए, ताकि भारी न लगे।','<b>Days in a row</b> is just a small 🪔 badge (3 days) — points and the quiz are removed so it doesn’t feel heavy.')}</li>
+ </ul>`;
+$('s3').textContent=T('आपसे सवाल','Questions for you');
+$('n3').innerHTML=`<ol>
+ <li>${T('दिन को खेल का रास्ता (बिसात) बनाना — क्या यही खेल वाली बात आप चाहते थे?','The day as a game road (board) — is this the kind of game you had in mind?')}</li>
+ <li>${T('रास्ता सुबह 5 से रात 12 तक ठीक है, या सूर्योदय से अगले सूर्योदय तक (पंचांग का दिन)?','Road from 5 am to midnight, or sunrise to next sunrise (the Panchang day)?')}</li>
+ <li>${T('रोज़ का सवाल (क्विज़) पूरी तरह हटा दें, या हफ़्ते में एक बार रखें?','Drop the daily quiz completely, or keep it once a week?')}</li>
+ </ol>`;
+</script>
+</body>
+</html>
