@@ -157,9 +157,11 @@ private val P_MONTHS = mapOf(
     "hi" to listOf("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"),
     "mai" to listOf("जनवरी", "फरबरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितम्बर", "अक्टूबर", "नवम्बर", "दिसम्बर"),
     "en" to listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+    "enFull" to listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
 )
 
-internal fun monthName(m: Int, lang: String) = P_MONTHS[lang]!![m - 1]
+/** [lang] is "mai", "hi", "en" (short) or "enFull"; anything else falls back to Hindi rather than failing. */
+internal fun monthName(m: Int, lang: String) = (P_MONTHS[lang] ?: P_MONTHS.getValue("hi"))[m - 1]
 internal fun dateLabel(d: LocalDate, lang: String, year: Boolean = false) = "${d.dayOfMonth} ${monthName(d.monthValue, lang)}${if (year) " ${d.year}" else ""}"
 
 /** Sunday first, as the calendar shows them. */
