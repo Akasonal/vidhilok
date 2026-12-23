@@ -102,6 +102,7 @@ fun LibraryTab(
     onOpen: (String) -> Unit,
     onOpenMithila: () -> Unit,
     lastChapterOf: (String) -> Int = { -1 },
+    started: (String) -> Boolean = { false },
 ) {
     LaunchedEffect(Unit) { onLoad() }
     val lang = appLanguage()
@@ -125,96 +126,76 @@ fun LibraryTab(
             is Load.Ready -> {
                 val books = ordered(state.value)
                 val today = LocalDate.now().dayOfWeek.value - 1
-                books.firstOrNull { it.id == DAY_BOOKS[today].first() }?.let { b ->
-                    item { FeatureBook(b, dayPaathOf(today, lang), lastChapterOf(b.id), onOpen) }
-                }
                 item {
                     val deities = Deity.entries.filter { d -> books.any { lookOf(it.id).deity == d } }
                     Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 6.dp),
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         DeityTab(Tx.all.pick(lang), null, deity == null) { deity = null }
                         deities.forEach { d -> DeityTab(d.title.pick(lang), d, deity == d) { deity = d } }
                     }
                 }
+                books.firstOrNull { it.id == DAY_BOOKS[today].first() }?.let { b ->
+                    item { TodayStrip(b, dayPaathOf(today, lang), lastChapterOf(b.id), onOpen) }
+                }
                 val shown = books.filter { deity == null || lookOf(it.id).deity == deity }
-                shown.chunked(3).forEach { row ->
-                    item(key = "row_" + row.first().id) {
-                        Row(Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            row.forEach { b ->
-                                Column(Modifier.weight(1f).clickable { onOpen(b.id) }) {
-                                    BookCover(
-                                        b.id, Modifier.fillMaxWidth().aspectRatio(0.75f),
-                                        progress = readingSpot(b.id, lastChapterOf(b.id), lang)?.second, elevation = 9.dp,
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                    Text(b.title.pick(lang), style = MaterialTheme.typography.labelLarge, color = p.ink, maxLines = 1)
-                                    Text(bookMeta(b, lang), style = MaterialTheme.typography.labelSmall, color = p.muted, maxLines = 1)
-                                }
-                            }
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
+                item {
+                    ShelfWall(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) {
+                        shown.chunked(4).forEach { row -> Shelf(row, started, onOpen) }
                     }
                 }
-                item { MithilaEntry(onOpenMithila, Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp)) }
+                item { MithilaEntry(onOpenMithila, Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp)) }
             }
         }
     }
 }
 
-/** Today's book: a large cover on its deity's colours, and read / continue. */
+/** Today's book: a slim strip in its deity's colours. */
 @Composable
-private fun FeatureBook(b: BookSummary, label: String, lastChapter: Int, onOpen: (String) -> Unit) {
+private fun TodayStrip(b: BookSummary, label: String, lastChapter: Int, onOpen: (String) -> Unit) {
     val lang = appLanguage()
     val d = lookOf(b.id).deity
     val spot = readingSpot(b.id, lastChapter, lang)
     Row(
         Modifier
-            .padding(start = 12.dp, end = 12.dp, top = 12.dp)
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp)
             .fillMaxWidth()
-            .shadow(16.dp, RoundedCornerShape(26.dp), spotColor = d.c3)
-            .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(d.c3, d.c2, d.c1)))
+            .shadow(10.dp, RoundedCornerShape(18.dp), spotColor = d.c3)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Brush.linearGradient(0f to d.c3, 0.75f to d.c2, 1f to d.c1))
             .clickable { onOpen(b.id) }
-            .padding(16.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BookCover(b.id, Modifier.size(104.dp, 140.dp), ribbon = Tx.today.pick(lang), progress = spot?.second, elevation = 14.dp)
-        Spacer(Modifier.width(16.dp))
+        BookObject(b.id, 44.dp, 58.dp, elevation = 8.dp)
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp, color = Color.White.copy(alpha = 0.9f))
-            Text(b.title.pick(lang), fontFamily = TiroFamily, fontSize = 22.sp, lineHeight = 28.sp, color = Color.White, modifier = Modifier.padding(vertical = 4.dp))
-            Text(bookMeta(b, lang) + (spot?.let { " · " + it.first } ?: ""), fontSize = 12.5.sp, color = Color.White.copy(alpha = 0.92f))
-            Text(
-                "▶  " + (if (spot != null) Tx.continueAt else Tx.read).pick(lang),
-                fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF0F1E4A),
-                modifier = Modifier.padding(top = 10.dp).clip(CircleShape).background(Color.White).padding(horizontal = 14.dp, vertical = 7.dp),
-            )
+            Text(label, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.6.sp, color = Color.White.copy(alpha = 0.9f))
+            Text(b.title.pick(lang), fontFamily = TiroFamily, fontSize = 18.sp, lineHeight = 24.sp, color = Color.White)
+            Text(bookMeta(b, lang) + (spot?.let { " · " + it.first } ?: ""), fontSize = 11.5.sp, color = Color.White.copy(alpha = 0.9f), maxLines = 1)
         }
+        PageTurnIcon(Color.White)
     }
 }
 
 @Composable
 private fun DeityTab(text: String, deity: Deity?, on: Boolean, onClick: () -> Unit) {
     val p = Vidhilok.palette
-    val dot = if (deity == null) {
-        Brush.sweepGradient(Deity.entries.map { it.c1 } + Deity.entries.first().c1)
-    } else {
-        Brush.radialGradient(listOf(deity.c1, deity.c2))
-    }
     Row(
         Modifier
-            .shadow(3.dp, CircleShape)
+            .shadow(2.dp, CircleShape)
             .clip(CircleShape)
             .background(if (on) Color(0xFF0F1E4A) else p.paper)
             .clickable(onClick = onClick)
-            .padding(start = 5.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
+            .padding(horizontal = 11.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(24.dp).clip(CircleShape).background(dot))
-        Spacer(Modifier.width(6.dp))
-        Text(text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else p.ink, maxLines = 1)
+        if (deity != null) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(deity.c2))
+            Spacer(Modifier.width(5.dp))
+        }
+        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (on) Color.White else p.ink, maxLines = 1)
     }
 }
 
@@ -370,7 +351,7 @@ internal fun BookHeader(book: Book?, meta: String?, onBack: () -> Unit, trailing
             }
             Row(Modifier.padding(start = 6.dp, top = 2.dp), verticalAlignment = Alignment.Bottom) {
                 if (book != null) {
-                    BookCover(book.id, Modifier.size(52.dp, 70.dp), elevation = 8.dp)
+                    BookObject(book.id, 52.dp, 70.dp, elevation = 8.dp)
                     Spacer(Modifier.width(14.dp))
                 }
                 Column {

@@ -45,11 +45,6 @@ class AppContainer(context: Context) {
     var lastBook: String?
         get() = uiFlags.getString("last_book", null)
         set(value) { uiFlags.edit().putString("last_book", value).apply() }
-
-    /** Home's day covers have shown, once, that they can be swiped. */
-    var swipeHintSeen: Boolean
-        get() = uiFlags.getBoolean("swipe_hint_seen", false)
-        set(value) { uiFlags.edit().putBoolean("swipe_hint_seen", value).apply() }
 }
 
 val Context.appContainer: AppContainer

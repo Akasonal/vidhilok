@@ -152,8 +152,6 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                         onOpenMithila = { nav.next(Routes.MITHILA) },
                         lastBook = container.lastBook,
                         lastChapterOf = container::lastChapter,
-                        swipeHintSeen = container.swipeHintSeen,
-                        onSwipeHintSeen = { container.swipeHintSeen = true },
                         user = account.account.toHomeUser(cities),
                         onOpenPujas = { nav.next(Routes.PUJAS) },
                         onEditProfile = { nav.next(Routes.PROFILE_EDIT) },

@@ -74,6 +74,13 @@ private val MITHILA_RED = Color(0xFFB8322A)
  */
 @Composable
 fun MithilaScreen(library: Load<List<BookSummary>>, onLoadLibrary: () -> Unit, onOpenBook: (String) -> Unit, onBack: () -> Unit) {
+    val lang = appLanguage()
+    val titles = (library as? Load.Ready)?.value.orEmpty().associate { it.id to it.title }
+    BookOpenerHost({ titles[it]?.pick(lang).orEmpty() }, onOpenBook) { open -> MithilaContent(library, onLoadLibrary, open, onBack) }
+}
+
+@Composable
+private fun MithilaContent(library: Load<List<BookSummary>>, onLoadLibrary: () -> Unit, onOpenBook: (String) -> Unit, onBack: () -> Unit) {
     LaunchedEffect(Unit) { onLoadLibrary() }
     val lang = appLanguage()
     val p = Vidhilok.palette
@@ -165,7 +172,7 @@ fun MithilaScreen(library: Load<List<BookSummary>>, onLoadLibrary: () -> Unit, o
                         Modifier.fillMaxWidth().clickable { onOpenBook(b.id) }.padding(horizontal = 20.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        BookCover(b.id, Modifier.size(42.dp, 56.dp), elevation = 4.dp)
+                        BookObject(b.id, 42.dp, 56.dp, elevation = 4.dp)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(b.title.pick(lang), style = MaterialTheme.typography.titleMedium, color = p.ink)

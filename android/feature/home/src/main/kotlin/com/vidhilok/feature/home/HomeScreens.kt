@@ -87,8 +87,6 @@ fun MainScreen(
     initialTab: MainTab = MainTab.HOME,
     lastBook: String? = null,
     lastChapterOf: (String) -> Int = { -1 },
-    swipeHintSeen: Boolean = true,
-    onSwipeHintSeen: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val snackbar = remember { SnackbarHostState() }
@@ -96,21 +94,26 @@ fun MainScreen(
     val soonText = stringResource(R.string.opening_soon_message)
     val showSoon: () -> Unit = { scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(soonText) } }
 
-    Column(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
-        Box(Modifier.weight(1f)) {
-            when (tab) {
-                MainTab.HOME -> HomeTab(
-                    user, onOpenPujas, showSoon, library, onLoadLibrary, onOpenBook, onOpenMithila,
-                    lastBook, lastChapterOf, swipeHintSeen, onSwipeHintSeen, onOpenLibrary = { tab = MainTab.LIBRARY },
-                )
-                MainTab.PANCHANG -> ComingSoonTab(Tattva.AKASH, R.string.tab_panchang, R.string.panchang_soon, onOpenPujas.takeIf { !user.isPanditji })
-                MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
-                MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, onOpenBook, onOpenMithila, lastChapterOf)
-                MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
+    val titles = (library as? Load.Ready)?.value.orEmpty().associate { it.id to it.title }
+    val lang = appLanguage()
+    val started: (String) -> Boolean = { lastChapterOf(it) >= 0 || it == lastBook }
+    BookOpenerHost(titleOf = { titles[it]?.pick(lang).orEmpty() }, onOpenBook = onOpenBook) { open ->
+        Column(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
+            Box(Modifier.weight(1f)) {
+                when (tab) {
+                    MainTab.HOME -> HomeTab(
+                        user, onOpenPujas, showSoon, library, onLoadLibrary, open, onOpenMithila,
+                        lastBook, lastChapterOf, started, onOpenLibrary = { tab = MainTab.LIBRARY },
+                    )
+                    MainTab.PANCHANG -> ComingSoonTab(Tattva.AKASH, R.string.tab_panchang, R.string.panchang_soon, onOpenPujas.takeIf { !user.isPanditji })
+                    MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
+                    MainTab.LIBRARY -> LibraryTab(library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started)
+                    MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
+                }
+                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(12.dp))
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(12.dp))
+            BottomBar(tab) { tab = it }
         }
-        BottomBar(tab) { tab = it }
     }
 }
 
@@ -167,8 +170,7 @@ private fun HomeTab(
     onOpenMithila: () -> Unit,
     lastBook: String?,
     lastChapterOf: (String) -> Int,
-    swipeHintSeen: Boolean,
-    onSwipeHintSeen: () -> Unit,
+    started: (String) -> Boolean,
     onOpenLibrary: () -> Unit,
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
@@ -179,12 +181,16 @@ private fun HomeTab(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { TopBar(user) }
         if (books.isNotEmpty()) {
-            item { TodayStage(books, onOpenBook, swipeHintSeen, onSwipeHintSeen, Modifier.padding(horizontal = 12.dp)) }
+            item { DayStage(books, onOpenBook, Modifier.padding(horizontal = 12.dp)) }
             books.firstOrNull { it.id == lastBook }?.let { b ->
-                item { ResumeCard(b, lastChapterOf(b.id), { onOpenBook(b.id) }, Modifier.padding(start = 12.dp, end = 12.dp, top = 14.dp)) }
+                item { ResumeCard(b, lastChapterOf(b.id), { onOpenBook(b.id) }, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) }
             }
             item { SectionRow(Tx.title.pick(lang), "${Tx.all.pick(lang)} ${num(books.size, lang)} ›", onOpenLibrary) }
-            item { BookShelf(books, lastChapterOf, onOpenBook) }
+            item {
+                // The last book opened first, then the designed order.
+                val shelf = (books.filter { it.id == lastBook } + books.filter { it.id != lastBook }).take(4)
+                ShelfWall(Modifier.padding(horizontal = 12.dp)) { Shelf(shelf, started, onOpenBook) }
+            }
         }
 
         item { SectionRow(stringResource(R.string.section_need_panditji)) }

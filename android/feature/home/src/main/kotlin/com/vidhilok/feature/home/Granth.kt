@@ -149,13 +149,9 @@ object Tx {
     val title = L("ग्रन्थ संग्रह", "ग्रंथ संग्रह", "Scriptures")
     val all = L("सब", "सब", "All")
     val brand = L("विधिलोक", "विधिलोक", "Vidhilok")
-    val dailyPaath = L("दैनिक पाठ", "दैनिक पाठ", "Daily paath")
-    val swipeHint = L("दिन बदलबाक लेल घुसकाउ", "दिन बदलने के लिए सरकाएँ", "Swipe to change the day")
     val resume = L("जारी राखू", "जारी रखें", "Continue")
-    val dayOf = L("दिनक पाठ", "का पाठ", "paath")
     val choosePuja = L("पूजा चुनू ›", "पूजा चुनें ›", "Choose a puja ›")
-    val free = L("निःशुल्क", "मुफ़्त", "Free")
-    val daysShort = listOf(L("सोम", "सोम", "Mon"), L("मंगल", "मंगल", "Tue"), L("बुध", "बुध", "Wed"), L("बृहस्पति", "गुरु", "Thu"), L("शुक्र", "शुक्र", "Fri"), L("शनि", "शनि", "Sat"), L("रवि", "रवि", "Sun"))
+    val daysShort = listOf(L("सोम", "सोम", "Mon"), L("मंगल", "मंगल", "Tue"), L("बुध", "बुध", "Wed"), L("गुरु", "गुरु", "Thu"), L("शुक्र", "शुक्र", "Fri"), L("शनि", "शनि", "Sat"), L("रवि", "रवि", "Sun"))
     val daysFull = listOf(
         L("सोम दिन", "सोमवार", "Monday"), L("मंगल दिन", "मंगलवार", "Tuesday"), L("बुध दिन", "बुधवार", "Wednesday"),
         L("बृहस्पति दिन", "गुरुवार", "Thursday"), L("शुक्र दिन", "शुक्रवार", "Friday"), L("शनि दिन", "शनिवार", "Saturday"), L("रवि दिन", "रविवार", "Sunday"),
@@ -173,8 +169,6 @@ object Tx {
     val show = L("देखाउ", "दिखाएँ", "Show")
     val hide = L("नुकाउ", "छुपाएँ", "Hide")
     val peek = L("अर्थ देखू ▾", "अर्थ देखें ▾", "Show meaning ▾")
-    val meaningOn = L("आब सब ग्रन्थमे अर्थ देखाएत", "अर्थ अब हर ग्रंथ में दिखेगा", "Meanings now show in every book")
-    val meaningOff = L("आब सब ग्रन्थमे अर्थ नुकाएल रहत", "अर्थ अब हर ग्रंथ में छुपा रहेगा", "Meanings now hidden in every book")
     val verses = L("पद", "पद", "verses")
     val shlokas = L("श्लोक", "श्लोक", "shlokas")
     val chapter = L("अध्याय", "अध्याय", "Chapter")
@@ -190,9 +184,7 @@ object Tx {
     val plan = L("नवरात्रि पाठ-क्रम", "नवरात्रि पाठ-क्रम", "Navratri reading plan")
     val day = L("दिन", "दिन", "Day")
     val fullPaath = L("पूरा पाठ", "पूरा पाठ", "Full paath")
-    val start = L("शुरू करू", "शुरू करें", "Start")
     val minutes = L("मिनट", "मिनट", "min")
-    val daily = L("सब दिन पहिने: कवच · अर्गला · कीलक", "हर दिन पहले: कवच · अर्गला · कीलक", "Every day first: Kavach · Argala · Kilak")
     val before = L("पाठसँ पहिने", "पाठ से पहले", "Before the paath")
     val after = L("पाठक बाद", "पाठ के बाद", "After the paath")
     val thirteen = L("13 अध्याय", "13 अध्याय", "13 chapters")

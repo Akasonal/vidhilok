@@ -295,7 +295,7 @@ private fun SectionSheet(
                 }
             }
             Text(
-                "▶  ${Tx.readAll.pick(lang)} · ~${num(minutesFor(verses), lang)} ${Tx.minutes.pick(lang)}",
+                "${Tx.readAll.pick(lang)} · ~${num(minutesFor(verses), lang)} ${Tx.minutes.pick(lang)}",
                 style = MaterialTheme.typography.labelLarge, color = Color.White, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 12.dp).fillMaxWidth().clip(CircleShape).background(accent).clickable { onOpen(all.first()) }.padding(vertical = 12.dp),
             )
@@ -401,7 +401,7 @@ private fun ContinueCard(label: String, title: String, sub: String, onPlay: () -
                 Text(sub, style = MaterialTheme.typography.labelSmall, color = p.muted, maxLines = 2)
             }
             Spacer(Modifier.width(10.dp))
-            PlayButton(onPlay)
+            PageTurnIcon(Saffron)
         }
     }
 }
@@ -436,9 +436,9 @@ private fun DayChip(title: String, sub: String, on: Boolean, accent: Color, onCl
     val p = Vidhilok.palette
     Column(
         Modifier
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(14.dp))
             .background(if (on) accent else p.paper)
-            .border(1.dp, if (on) accent else p.line, CircleShape)
+            .border(1.dp, if (on) accent else p.line, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 5.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
