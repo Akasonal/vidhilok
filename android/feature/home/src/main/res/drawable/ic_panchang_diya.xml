@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A diya: the small icon of Panchang notifications -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2.5,12.5h19c-1.2,5.5 -17.8,5.5 -19,0z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,2.5c2.4,2.8 2.4,5.2 0,7.6c-2.4,-2.4 -2.4,-4.8 0,-7.6z" />
+</vector>

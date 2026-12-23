@@ -63,7 +63,7 @@ class ScreenshotTest {
 
     private fun main(tab: MainTab) = @Composable {
         MainScreen(
-            user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.8.0",
+            user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.9.0",
             library = Load.Ready(books), onLoadLibrary = {}, onOpenBook = {}, onOpenMithila = {}, initialTab = tab,
             lastBook = "hanuman-chalisa", lastChapterOf = { if (it == "durga-saptashati") 14 else -1 },
         )
@@ -141,5 +141,38 @@ class ScreenshotTest {
         }
         val book = Book("durga-saptashati", l("दुर्गा सप्तशती"), null, checked = true, chapters = chapters)
         shot("durga") { BookScreen(Load.Ready(book), onRetry = {}, onBack = {}, lastChapter = 14) }
+    }
+
+    // ── Panchang (design v1), on 23 Dec 2026 at 11 am ──
+
+    private val pDay = java.time.LocalDate.of(2026, 12, 23)
+
+    private fun panchang(name: String, start: String? = null, then: () -> Unit = {}) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { VidhilokTheme(darkTheme = false) { PanchangTab({}, {}, {}, today = pDay, nowMinutes = 11 * 60, start = start) } }
+        Thread.sleep(1500) // the data loads off the main thread
+        rule.mainClock.advanceTimeBy(1500)
+        then()
+        rule.mainClock.advanceTimeBy(1500)
+        save(name)
+    }
+
+    @Test fun panchangToday() = panchang("panchang-today")
+    @Test fun panchangScrolled() = panchang("panchang-scrolled") {
+        rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction())[0].performScrollToIndex(7)
+    }
+    @Test fun panchangDetails() = panchang("panchang-details") {
+        rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction())[0].performScrollToIndex(11)
+        rule.mainClock.advanceTimeBy(500)
+        rule.onAllNodes(hasText("नक्षत्र"))[0].performClick()
+    }
+    @Test fun panchangMonth() = panchang("panchang-month", "month")
+    @Test fun panchangFest() = panchang("panchang-fest", "fest")
+    @Test fun panchangMuhurat() = panchang("panchang-muhurat", "muhurat")
+    @Test fun panchangAsk() = panchang("panchang-ask", "ask") {
+        rule.onAllNodes(hasText("आज कौन सा पर्व है?"))[0].performClick()
+        rule.mainClock.advanceTimeBy(1200)
+        rule.onAllNodes(hasText("मकर संक्रांति कब है?"))[0].performClick()
+        rule.mainClock.advanceTimeBy(1200)
     }
 }

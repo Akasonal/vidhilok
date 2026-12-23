@@ -98,6 +98,11 @@ fun MainScreen(
     val titles = (library as? Load.Ready)?.value.orEmpty().associate { it.id to it.title }
     val lang = appLanguage()
     val started: (String) -> Boolean = { lastChapterOf(it) >= 0 || it == lastBook }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Panchang messages are set up on the phone each time the app opens; a tapped one opens its day.
+    androidx.compose.runtime.LaunchedEffect(Unit) { PanchangAlarms.schedule(ctx) }
+    val panchangLink = PanchangLink.date.value
+    androidx.compose.runtime.LaunchedEffect(panchangLink) { if (panchangLink != null) tab = MainTab.PANCHANG }
     BookOpenerHost(titleOf = { titles[it]?.pick(lang).orEmpty() }, onOpenBook = onOpenBook) { open ->
         Column(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
             Box(Modifier.weight(1f)) {
@@ -105,8 +110,9 @@ fun MainScreen(
                     MainTab.HOME -> HomeTab(
                         user, onOpenPujas, showSoon, library, onLoadLibrary, open, onOpenMithila,
                         lastBook, lastChapterOf, onSearch = { searchNext = true; tab = MainTab.LIBRARY },
+                        onOpenPanchang = { tab = MainTab.PANCHANG },
                     )
-                    MainTab.PANCHANG -> ComingSoonTab(Tattva.AKASH, R.string.tab_panchang, R.string.panchang_soon, onOpenPujas.takeIf { !user.isPanditji })
+                    MainTab.PANCHANG -> PanchangTab(onOpenPujas = onOpenPujas, onOpenBook = open, onAskPandit = showSoon)
                     MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
                     MainTab.LIBRARY -> LibraryTab(
                         library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started,
@@ -175,6 +181,7 @@ private fun HomeTab(
     lastBook: String?,
     lastChapterOf: (String) -> Int,
     onSearch: () -> Unit,
+    onOpenPanchang: () -> Unit = {},
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
     val lang = appLanguage()
@@ -183,6 +190,7 @@ private fun HomeTab(
     val books = (library as? Load.Ready)?.value.orEmpty()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { TopBar(user, onSearch) }
+        item { PanchangStrip(onOpenPanchang, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) }
         if (books.isNotEmpty()) {
             item { DayDial(books, onOpenBook, Modifier.padding(horizontal = 12.dp)) }
             books.firstOrNull { it.id == lastBook }?.let { b ->
