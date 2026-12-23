@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Panchang design v6: sky dome, festival garland, muhurat at a glance, send to family</title>
+<style>
+:root{--ink:#141C38;--ink2:#454E6A;--muted:#7D869C;--line:#E4EAF1;--page:#F6F9FC;--saf:#F07B2B;--night:#0F1E4A;--fest:#E8541C;--vrat:#7A3FC0;--snan:#1C8FB8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEF2F7;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:30px 0 6px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.6;max-width:1080px;margin:0 0 14px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:var(--ink2);font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}
+.langs a.on{background:var(--night);color:#fff}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:360px;height:760px;border-radius:40px;background:var(--page);box-shadow:0 30px 60px -30px #0F1E4A66,0 0 0 10px #1B2238,0 0 0 11px #3A4466;overflow:hidden;position:relative;flex:none}
+.scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:30px;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.scr::-webkit-scrollbar{display:none}
+.cap{width:360px;font-size:12.5px;color:var(--ink2);line-height:1.5;margin-top:12px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--night);color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:4px}
+.ctlrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ctlrow button{font:inherit;font-size:11.5px;font-weight:700;border:0;border-radius:99px;padding:5px 11px;background:#fff;cursor:pointer;box-shadow:0 1px 3px #0002}
+.ctlrow button:hover{background:var(--night);color:#fff}
+.notes{font-size:14px;line-height:1.65;color:var(--ink2);max-width:1080px}
+.notes b{color:var(--ink)}.notes li{margin-bottom:6px}
+.status{height:30px}
+.bar{display:flex;align-items:center;gap:8px;padding:2px 14px 8px}
+.bar b{flex:1;font-size:19px}
+.bar .bk{font-size:12px;font-weight:800;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer}
+.sec{display:flex;align-items:baseline;gap:8px;padding:18px 16px 6px}
+.sec b{font-size:15px}.sec span{font-size:11px;font-weight:700;color:var(--muted)}
+
+/* ── home (only to show the way in) ── */
+.home{position:absolute;inset:0;background:var(--page);transition:transform .45s cubic-bezier(.3,.8,.3,1);z-index:2}
+.home.away{transform:translateX(-100%)}
+.strip{margin:6px 12px;border-radius:18px;background:linear-gradient(100deg,#EEE8FF,#FFF7E8);border:1.5px solid #E2D8FF;padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer;box-shadow:0 8px 18px -12px #3A2A8A}
+.strip .t{flex:1;font-size:11px;font-weight:700;color:var(--muted)}.strip .t b{display:block;font-size:14px;color:var(--ink)}
+.strip .go{font-size:18px;color:#5B45C8;animation:nud 1.2s ease-in-out infinite}
+@keyframes nud{50%{transform:translateX(4px)}}
+.ph{margin:10px 12px;height:150px;border-radius:20px;background:repeating-linear-gradient(135deg,#fff,#fff 10px,#F7F9FC 10px,#F7F9FC 20px);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:12px;font-weight:700}
+
+/* ── 1 · the day: one sky, three lines ── */
+.hero{margin:0 12px;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 16px 30px -18px #1A1550aa;background:#fff}
+.hero .top{position:relative;padding:12px 14px 8px;background:#fff;display:flex;align-items:flex-start;gap:8px;z-index:2}
+.hero .top .dt{font-size:11px;font-weight:800;opacity:.85}
+.hero .top .tn{font-family:"Tiro Devanagari Hindi",serif;font-size:30px;line-height:1.1}
+.hero .top .nx{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin-top:2px}
+.hero .top .sh{margin-left:auto;font-size:11px;font-weight:800;border-radius:99px;padding:5px 10px;cursor:pointer;background:#E8F6EE;color:#14663A;box-shadow:0 2px 6px -2px #0004;white-space:nowrap}
+.hero svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.say{padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.st{display:flex;align-items:center;gap:8px;border-radius:14px;padding:8px 10px;font-size:13px;font-weight:800;transition:background .3s,color .3s}
+.st i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-size:13px}
+.st small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.st.ok{background:#E8F6EE;color:#14663A}.st.ok i{background:#1F9A55}
+.st.warn{background:#FFF3DC;color:#7A4A00}.st.warn i{background:#E9A80C}
+.st.nt{background:#ECEBFA;color:#2D2770}.st.nt i{background:#5B45C8}
+.nxl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink2);padding:0 4px}
+.nxl b{color:var(--ink)}.nxl .cd{margin-left:auto;font-weight:900;color:var(--saf)}
+.mainc{display:flex;align-items:center;gap:8px;border-radius:14px;padding:8px 10px;background:linear-gradient(100deg,#FFF1C9,#FFF9E8);border:1.5px solid #F4D27A;cursor:pointer;font-size:12.5px;font-weight:800;color:#6E4508;position:relative;overflow:hidden}
+.mainc::after{content:"";position:absolute;top:0;bottom:0;width:36px;left:-50px;background:linear-gradient(90deg,transparent,#fffc,transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-50px}100%{left:110%}}
+.mainc span{margin-left:auto;font-size:11px;color:#B7791F}
+.bub{position:absolute;z-index:3;font-size:11px;font-weight:800;color:#fff;border-radius:12px;padding:4px 9px;white-space:nowrap;transform:translate(-50%,-130%);pointer-events:none;box-shadow:0 6px 14px -6px #0006}
+.bub::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:inherit}
+
+/* ── 2 · calendar (calm, from v4) ── */
+.cal{margin:0 12px;border-radius:22px;background:#fff;border:1px solid var(--line);padding:10px 8px 8px}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px}
+.ch b{font-size:14px}.ch span{cursor:pointer;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#F4F6FA;font-weight:900}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cg .w{font-size:10px;font-weight:800;color:var(--muted);padding:2px 0}
+.cg .w.su{color:#D9534F}
+.cg .d{position:relative;height:38px;display:grid;place-items:center;cursor:pointer}
+.cg .d em{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--ink);transition:transform .2s}
+.cg .d.su em{color:#D9534F}
+.cg .d.f em{background:#FFE3D3}
+.cg .d.v::after{content:"";position:absolute;bottom:1px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:var(--vrat)}
+.cg .d.s::before{content:"";position:absolute;bottom:1px;left:50%;margin-left:4px;width:6px;height:6px;border-radius:50%;background:var(--snan)}
+.cg .d.today em{background:var(--saf);color:#fff}
+.cg .d.sel em{box-shadow:0 0 0 2.5px var(--night);transform:scale(1.08)}
+.cg .d.o em{color:#C9CFDB}
+.lg{display:flex;justify-content:center;gap:12px;font-size:10px;font-weight:700;color:var(--muted);padding-top:6px}
+.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+
+/* ── 3 · festival garland ── */
+.mala{position:relative;margin:0 6px}
+.mala svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;cursor:grab}
+.pend{margin:-4px 12px 0;border-radius:22px;background:#fff;border:2px solid color-mix(in srgb,var(--ec) 45%,#fff);box-shadow:0 14px 26px -16px var(--ec);padding:12px;position:relative;transform-origin:50% -20px}
+.pend.swing{animation:swing .7s ease}
+@keyframes swing{0%{transform:rotate(5deg)}35%{transform:rotate(-3deg)}65%{transform:rotate(1.5deg)}100%{transform:none}}
+.pend .h{display:flex;gap:10px;align-items:center}
+.pend .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;color:#fff;background:var(--ec);flex:none;font-weight:900}
+.pend .nm{flex:1;min-width:0}
+.pend .nm small{display:block;font-size:11px;font-weight:800;color:var(--ec)}
+.pend .nm b{display:block;font-size:16px;line-height:1.25}
+.pend .when{text-align:center;flex:none;border-radius:12px;background:color-mix(in srgb,var(--ec) 12%,#fff);padding:4px 8px;font-size:10px;font-weight:800;color:var(--ec);line-height:1.2}
+.pend .when b{display:block;font-size:18px}
+.steps{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.steps div{display:flex;gap:8px;align-items:flex-start;font-size:12px;font-weight:600;color:var(--ink2);line-height:1.4}
+.steps div i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;background:var(--ec);margin-top:1px}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts span{flex:1;text-align:center;font-size:11.5px;font-weight:800;border-radius:12px;padding:7px 4px;cursor:pointer;background:#F4F6FA;color:var(--ink)}
+.acts span.on{background:var(--ec);color:#fff}
+.acts span.fam{background:#1F9A55;color:#fff}
+
+/* ── 4 · muhurat at a glance ── */
+.mu{margin:0 12px 8px;border-radius:20px;background:#fff;border:1.5px solid color-mix(in srgb,var(--mc) 30%,#fff);padding:10px 12px 8px;position:relative}
+.mu .h{display:flex;align-items:center;gap:10px}
+.mu .ic{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,var(--mc2),var(--mc))}
+.mu .ic svg{width:24px;height:24px}
+.mu .nm{flex:1;min-width:0;font-size:11px;font-weight:700;color:var(--muted)}
+.mu .nm b{display:block;font-size:14.5px;color:var(--ink)}
+.mu .nd{text-align:right;font-size:10px;font-weight:800;color:var(--mc);line-height:1.25}
+.mu .nd b{display:block;font-size:15px;color:var(--ink)}
+.rib{position:relative;margin-top:8px;height:40px;touch-action:none;cursor:pointer}
+.rib svg{display:block;width:100%;height:40px}
+.mbub{position:absolute;bottom:42px;transform:translateX(-50%);background:var(--night);color:#fff;font-size:10.5px;font-weight:700;border-radius:10px;padding:5px 8px;white-space:nowrap;z-index:4;pointer-events:none;display:none}
+.mbub b{color:#FFD98A}
+.rib.on .mbub{display:block}
+.mpick{display:none;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--ink);align-items:center;gap:6px}
+.mpick.show{display:flex}
+.mpick span{margin-left:auto;font-size:11px;font-weight:800;border-radius:99px;padding:4px 10px;background:#1F9A55;color:#fff;cursor:pointer}
+
+/* ── send to family: a screenshot-style card ── */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -20px 40px -20px #0006;padding:10px 14px 18px;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,1,.3,1)}
+.sheet.show{transform:none}
+.dim{position:absolute;inset:0;z-index:19;background:#0F1E4A66;opacity:0;pointer-events:none;transition:opacity .3s}
+.dim.show{opacity:1;pointer-events:auto}
+.flash{position:absolute;inset:0;z-index:25;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .45s ease}
+@keyframes flash{0%{opacity:0}20%{opacity:.95}100%{opacity:0}}
+.grab{width:40px;height:4px;border-radius:9px;background:#D7DDE8;margin:0 auto 8px}
+.sheet h3{margin:0 0 8px;font-size:14px}
+.post{border-radius:16px;overflow:hidden;box-shadow:0 10px 24px -12px #0007;transform:rotate(-1.5deg);animation:drop .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes drop{from{transform:scale(1.25) rotate(0);opacity:.3}to{transform:rotate(-1.5deg);opacity:1}}
+.post .pb{background:repeating-linear-gradient(45deg,#C8321A 0 3px,#F6A291 3px 6px);padding:6px}
+.post .pi{background:#FFF8EA;border:1.5px solid #8A2E0C;border-radius:10px;padding:10px 12px;text-align:center}
+.post .pi small{display:block;font-size:10px;font-weight:800;color:#8A2E0C;letter-spacing:.4px}
+.post .pi .big{font-family:"Tiro Devanagari Hindi",serif;font-size:24px;line-height:1.2;color:#5C150F;margin:2px 0}
+.post .pi .ln{font-size:11.5px;font-weight:700;color:#454E6A;line-height:1.5}
+.post .pi .ln b{color:#141C38}
+.post .pi .ft{margin-top:6px;font-size:9.5px;font-weight:800;color:#B0632E}
+.who{display:flex;gap:8px;margin:12px 0 10px;overflow-x:auto}
+.who span{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--ink2);cursor:pointer}
+.who span i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;transition:transform .2s}
+.who span.on i{box-shadow:0 0 0 3px #fff,0 0 0 5px #1F9A55;transform:scale(1.05)}
+.sbtn{display:flex;gap:8px}
+.sbtn span{flex:1;text-align:center;font-size:12.5px;font-weight:800;border-radius:14px;padding:10px;cursor:pointer}
+.sbtn .wa{background:#25A35A;color:#fff}.sbtn .sv{background:#F4F6FA;color:var(--ink)}
+.sent{display:none;text-align:center;font-size:13px;font-weight:800;color:#1F9A55;padding:8px 0 0}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a href="?lang=hi" id="lhi">हिन्दी</a><a href="?lang=en" id="len">English</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<div class="row">
+ <div><div class="phone" id="P1"></div><div class="cap" id="c1"></div></div>
+ <div><div class="phone" id="P2"></div><div class="cap" id="c2"></div></div>
+ <div><div class="phone" id="P3"></div><div class="cap" id="c3"></div></div>
+</div>
+<h2 id="s2"></h2><div class="notes" id="n2"></div>
+<h2 id="s3"></h2><div class="notes" id="n3"></div>
+</div>
+<script>
+const QP=new URLSearchParams(location.search);
+if(QP.get('still'))document.documentElement.classList.add('still');
+const LANG=QP.get('lang')==='en'?'en':'hi';
+document.getElementById(LANG==='en'?'len':'lhi').classList.add('on');
+const T=(hi,en)=>LANG==='en'?en:hi;
+const hm=(h,m)=>h*60+m;
+const clock=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=String(m%60).padStart(2,'0'),h12=h%12||12;
+ return LANG==='en'?`${h12}:${mm} ${h<12?'am':'pm'}`:`${h<4?'रात':h<12?'सुबह':h<16?'दोपहर':h<19?'शाम':'रात'} ${h12}:${mm}`};
+const left=d=>d<60?T(`${d} मिनट`,`${d} min`):T(`${Math.floor(d/60)} घं ${d%60} मि`,`${Math.floor(d/60)}h ${d%60}m`);
+const TODAY=new Date(2026,11,23);
+const MON=LANG==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+const MS=LANG==='en'?MON:['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'];
+const WD=LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'];
+const dOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysTo=s=>Math.round((dOf(s)-TODAY)/864e5);
+const dLabel=s=>{const d=dOf(s);return LANG==='en'?`${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`:`${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`};
+const inDays=n=>n===0?T('आज','today'):n===1?T('कल','tomorrow'):T(`${n} दिन बाद`,`in ${n} days`);
+
+/* ── today, from the Mithila Panchang 1434 (p.15) ── */
+const SR=hm(6,47),SS=hm(17,13),BS=hm(10,20),BE=hm(21,12),TCH=hm(10,25);
+const EV=[
+ {m:SR,c:'#E8941C',g:'☀',t:T('सूर्योदय','Sunrise')},
+ {m:hm(7,48),c:'#2C9C8F',g:'✦',t:T('मृगशिरा नक्षत्र','Mrigashira nakshatra')},
+ {m:BS,c:'#C98A0B',g:'⚠',t:T('भद्रा शुरू','Bhadra begins')},
+ {m:TCH,c:'#B7791F',g:'●',t:T('पूर्णिमा शुरू','Purnima begins'),main:1},
+ {m:SS,c:'#D2601A',g:'☀',t:T('सूर्यास्त','Sunset')},
+ {m:hm(19,5),c:'#3A5FB8',g:'☾',t:T('चंद्रमा मिथुन में','Moon into Mithun')},
+ {m:BE,c:'#1F9A55',g:'✓',t:T('भद्रा समाप्त','Bhadra ends')},
+];
+
+/* ── this month's events (Panchang 1434, 23 Dec – 31 Jan); c: fest / vrat / snan ── */
+const FE=[
+ {d:'2026-12-23',c:'vrat',g:'●',t:T('पूर्णिमा व्रत','Purnima vrat'),s:[T('दिन भर व्रत, शाम को चंद्र दर्शन','Fast through the day, see the moon in the evening'),T('सत्यनारायण कथा सुनें','Listen to the Satyanarayan katha'),T('भद्रा (10:20 से) में नया शुभ काम न शुरू करें','No new auspicious work in Bhadra (from 10:20)')]},
+ {d:'2026-12-24',c:'snan',g:'≈',t:T('अगहन पूर्णिमा · स्नान-दान','Agahan Purnima · bath & charity'),s:[T('सुबह नदी या घर पर स्नान','Morning bath, at a river or at home'),T('अन्न, वस्त्र या तिल का दान','Give grain, clothes or sesame'),T('हरिहरक्षेत्र (सोनपुर) में स्नान का विशेष दिन','A special day for the bath at Harihar Kshetra (Sonpur)')]},
+ {d:'2026-12-25',c:'snan',g:'≈',t:T('कोसी (कौशिकी) स्नान','Kosi (Kaushiki) bath'),s:[T('पौष में कोसी नदी में स्नान','A bath in the Kosi river in Paush'),T('स्नान के बाद दान','Charity after the bath')]},
+ {d:'2026-12-27',c:'vrat',g:'◆',t:T('लम्बोदर चतुर्थी व्रत','Lambodar Chaturthi vrat'),s:[T('गणेश जी की पूजा, दूर्वा और मोदक','Ganesh ji puja, durva and modak'),T('चंद्रोदय के बाद अर्घ्य देकर व्रत खोलें','Break the fast after moonrise with an arghya')]},
+ {d:'2027-01-03',c:'vrat',g:'✿',t:T('सफला एकादशी व्रत','Saphala Ekadashi vrat'),s:[T('विष्णु भगवान की पूजा, तुलसी','Lord Vishnu puja, tulsi'),T('अन्न न खाएँ, फलाहार','No grain, fruit only'),T('पारण 4 जनवरी सुबह','Parana on 4 Jan morning')]},
+ {d:'2027-01-05',c:'vrat',g:'☾',t:T('प्रदोष व्रत','Pradosh vrat'),s:[T('शाम (प्रदोष काल) में शिव पूजा','Shiv puja in the evening (pradosh kaal)'),T('बेलपत्र और जल चढ़ाएँ','Offer bel leaves and water')]},
+ {d:'2027-01-07',c:'snan',g:'○',t:T('पौष अमावस्या · स्नान-दान','Paush Amavasya · bath & charity'),s:[T('सुबह स्नान, पितरों को जल','Morning bath, water to the ancestors'),T('दान-पुण्य','Charity')]},
+ {d:'2027-01-11',c:'vrat',g:'◆',t:T('गणेश चतुर्थी व्रत','Ganesh Chaturthi vrat'),s:[T('गणेश जी की पूजा','Ganesh ji puja'),T('शाम को चंद्र-अर्घ्य','Evening moon arghya')]},
+ {d:'2027-01-15',c:'fest',g:'☀',t:T('तिल संक्रान्ति (मकर संक्रान्ति)','Til Sankranti (Makar Sankranti)'),s:[T('सुबह स्नान, तिल-गुड़ का दान','Morning bath, give sesame and jaggery'),T('मिथिला में दही-चूड़ा और तिलकुट','Dahi-chura and tilkut in Mithila'),T('माघ स्नान आज से शुरू','Magh snan begins today')]},
+ {d:'2027-01-17',c:'fest',g:'⚒',t:T('विश्वकर्मा अर्चना','Vishwakarma archana'),s:[T('औज़ार और मशीनों की पूजा','Puja of tools and machines'),T('कर्म दशमी','Karma Dashami')]},
+ {d:'2027-01-18',c:'vrat',g:'✿',t:T('पुत्रदा एकादशी व्रत','Putrada Ekadashi vrat'),s:[T('गृहस्थों के लिए आज, वैष्णवों के लिए कल','Today for householders, tomorrow for Vaishnavas'),T('विष्णु पूजा, फलाहार','Vishnu puja, fruit only')]},
+ {d:'2027-01-22',c:'fest',g:'●',t:T('पौष पूर्णिमा','Paush Purnima'),s:[T('पूर्णिमा व्रत, सत्यनारायण कथा','Purnima vrat, Satyanarayan katha'),T('कोसी स्नान','Kosi bath')]},
+ {d:'2027-01-25',c:'vrat',g:'◆',t:T('भालचन्द्र चतुर्थी व्रत','Bhalchandra Chaturthi vrat'),s:[T('श्री गणेश पूजा','Shri Ganesh puja'),T('चंद्र-अर्घ्य से पारण','Break with the moon arghya')]},
+ {d:'2027-01-26',c:'fest',g:'★',t:T('गणतंत्र दिवस','Republic Day'),s:[T('राष्ट्रीय पर्व','National day')]},
+];
+const CC={fest:'#E8541C',vrat:'#7A3FC0',snan:'#1C8FB8'};
+const CN={fest:T('पर्व','Festival'),vrat:T('व्रत','Vrat'),snan:T('स्नान-दान','Holy bath')};
+
+/* ── muhurat (muhurat.json, Panchang 1434) ── */
+const MI={
+ ring:'<circle cx="9" cy="13" r="5.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="15" cy="13" r="5.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M15 5.5l1.5-2h-3z" fill="#fff"/>',
+ thread:'<circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.6"/><path d="M7 6.5l10 11" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+ doli:'<path d="M5 10h14l-2 7H7z" fill="#fff"/><path d="M3 9h18M12 5v4M8 17v3M16 17v3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 5c-2 0-3 1-3 2h6c0-1-1-2-3-2z" fill="#fff"/>',
+ kid:'<circle cx="12" cy="10" r="5" fill="#fff"/><path d="M6 21c0-4 3-6 6-6s6 2 6 6" fill="#fff"/><path d="M12 2.5v3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+};
+const MU=[
+ {k:'vivah',n:T('विवाह','Vivah (wedding)'),ic:'ring',c:'#C8321A',c2:'#F27A5A',d:['2027-01-18','2027-01-24','2027-01-28','2027-01-29','2027-01-31','2027-02-07','2027-02-10','2027-02-11','2027-02-15','2027-02-21','2027-02-22','2027-02-24','2027-02-25','2027-02-28','2027-03-01','2027-03-03','2027-03-04','2027-03-10','2027-03-11','2027-04-16','2027-04-21','2027-04-23','2027-04-25','2027-04-28','2027-04-29','2027-05-02','2027-05-03','2027-05-07','2027-05-09','2027-05-13','2027-05-17','2027-05-20','2027-05-21','2027-05-23','2027-05-24','2027-05-26','2027-05-27','2027-05-30','2027-05-31','2027-06-02','2027-06-04','2027-06-09','2027-06-10','2027-06-13','2027-06-14','2027-06-18','2027-06-23','2027-06-24']},
+ {k:'upanayan',n:T('उपनयन (जनेऊ)','Upanayan (janeu)'),ic:'thread',c:'#B7791F',c2:'#F2C45A',d:['2027-02-09','2027-02-11','2027-02-16','2027-02-17','2027-03-17','2027-03-18','2027-04-11','2027-05-10','2027-06-07','2027-06-09','2027-06-13','2027-06-14']},
+ {k:'dvi',n:T('द्विरागमन (गौना)','Dviragaman (gauna)'),ic:'doli',c:'#B8304F',c2:'#F7A0AE',d:['2027-02-15','2027-02-17','2027-02-18','2027-02-19','2027-02-22','2027-02-24','2027-02-25','2027-03-10','2027-03-11','2027-04-18','2027-04-19','2027-04-21','2027-04-23','2027-04-25','2027-04-26','2027-05-09','2027-05-10','2027-05-12']},
+ {k:'mundan',n:T('मुंडन','Mundan'),ic:'kid',c:'#2C9459',c2:'#A6E09A',d:['2027-01-20','2027-01-27','2027-02-08','2027-02-11','2027-02-18','2027-02-19','2027-02-22','2027-02-25','2027-03-10','2027-03-11','2027-05-12','2027-05-17','2027-05-21','2027-06-07','2027-06-14','2027-06-21','2027-06-23','2027-06-24']},
+];
+const RIB_M=[[2027,0],[2027,1],[2027,2],[2027,3],[2027,4],[2027,5]];   // Jan–Jun 2027
+
+const hexmix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function moonPath(cx,cy,r,f){if(f>=.995)return `M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;const rx=Math.abs(2*f-1)*r;return `M${cx} ${cy-r}A${r} ${r} 0 0 1 ${cx} ${cy+r}A${rx.toFixed(2)} ${r} 0 0 ${f>.5?1:0} ${cx} ${cy-r}Z`}
+
+function App(P,opt){
+ const S={now:opt.now,real:hm(9,40),cm:[2026,11],sel:opt.ev??0,muSel:{},bells:new Set(),who:new Set(['fam'])};
+ P.innerHTML=`<div class="home${opt.home?'':' away'}"><div class="status"></div><div class="bar"><b>${T('विधिलोक','Vidhilok')}</b></div>
+   <div class="strip"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="#DCDFEB"/><path d="${moonPath(17,17,14,.9)}" fill="#FFD66B"/></svg>
+    <div class="t">${T('आज का पंचांग','Today’s Panchang')}<b>${T('चतुर्दशी · पूर्णिमा व्रत','Chaturdashi · Purnima vrat')}</b></div><span class="go">›</span></div>
+   <div class="ph">${T('दिन का पहिया (जैसा है)','Day dial (unchanged)')}</div><div class="ph">${T('पंडित जी सेवा (जैसी है)','Panditji services (unchanged)')}</div></div>
+  <div class="scr"></div><div class="dim"></div><div class="sheet"></div><div class="flash"></div>`;
+ const scr=P.querySelector('.scr');
+ scr.innerHTML=`<div class="status"></div>
+  <div class="bar"><span class="bk">‹ ${T('होम','Home')}</span><b>${T('पंचांग','Panchang')}</b></div>
+  <div class="hero"><div class="top"><div><div class="dt"></div><div class="tn"></div><span class="nx"></span></div><span class="sh">📷 ${T('परिवार को भेजें','Send to family')}</span></div>
+   <svg viewBox="0 0 312 190"></svg>
+   <div class="say"><div class="st"></div><div class="nxl"></div><div class="mainc">★ ${T('आज पूर्णिमा व्रत · सत्यनारायण कथा','Purnima vrat today · Satyanarayan katha')}<span>${T('देखें ›','See ›')}</span></div></div></div>
+  <div class="sec"><b>${T('कैलेंडर','Calendar')}</b><span>${T('तारीख़ छुएँ — नीचे उस दिन का पर्व','tap a date — its festival shows below')}</span></div>
+  <div class="cal"></div>
+  <div class="sec" id="mala-${opt.id}"><b>${T('पर्व-माला','Festival garland')}</b><span>${T('माला घुमाएँ — हर मनका एक पर्व','turn the garland — each bead is a festival')}</span></div>
+  <div class="mala"><svg viewBox="0 0 312 104"></svg></div><div class="pend"></div>
+  <div class="sec" id="mu-${opt.id}"><b>${T('शुभ मुहूर्त','Auspicious muhurat')}</b><span>${T('अगला शुभ दिन सीधे · पट्टी पर उँगली फिराएँ','next good day at once · run a finger on the strip')}</span></div>
+  <div class="mus"></div>`;
+ const $=q=>P.querySelector(q);
+ $('.home .strip').onclick=()=>$('.home').classList.add('away');
+ $('.bar .bk').onclick=()=>$('.home').classList.remove('away');
+
+ /* ═══ 1 · the day: one sky ═══
+    Sunrise on the left, sunset on the right; the sun rides the arc by day, the moon by night. Drag either. */
+ const sv=$('.hero svg'),CX=156,CY=168,R=128;
+ const isDay=m=>m>=SR&&m<SS;
+ const tOf=m=>isDay(m)?(m-SR)/(SS-SR):(((m-SS+1440)%1440)/(SR+1440-SS));
+ const ptT=t=>{const a=Math.PI*(1-t);return [CX+R*Math.cos(a),CY-R*Math.sin(a)]};
+ const arc=(t0,t1)=>{const [x0,y0]=ptT(t0),[x1,y1]=ptT(t1);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`};
+ function sky(m){
+  const day=isDay(m),t=tOf(m),inB=m>=BS&&m<BE,full=m>=TCH;
+  const top=day?(t<.12?hexmix('#F6B26B','#9FD0F5',t/.12):t>.85?hexmix('#9FD0F5','#F08A4B',(t-.85)/.15):'#9FD0F5'):'#1E1B4B';
+  const bot=day?(t<.12||t>.85?'#FFE2B8':'#FFF6DE'):'#3B3577';
+  let h=`<defs><linearGradient id="sg${opt.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient>
+   <radialGradient id="sun${opt.id}"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".55" stop-color="#FFC93C"/><stop offset="1" stop-color="#FFC93C" stop-opacity="0"/></radialGradient></defs>
+   <rect width="312" height="190" fill="url(#sg${opt.id})"/>`;
+  if(!day)[[30,40],[80,22],[140,50],[210,30],[270,46],[250,90],[60,90],[180,96],[110,110],[290,120]].forEach(([x,y],i)=>h+=`<circle cx="${x}" cy="${y}" r="${i%3?1:1.6}" fill="#fff"><animate attributeName="opacity" values=".3;1;.3" dur="${2+i%3}s" repeatCount="indefinite"/></circle>`);
+  // the arc, and the Bhadra stretch of it in amber
+  h+=`<path d="${arc(0,1)}" fill="none" stroke="#ffffff" stroke-opacity="${day?.75:.35}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  const b0=day?Math.max(0,tOf(BS)):0, b1=day?1:Math.min(1,tOf(BE));
+  if((day&&BS<SS)||(!day))h+=`<path d="${arc(b0,b1)}" fill="none" stroke="#FFB020" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/>`;
+  // the ground: a soft Mithila village line
+  h+=`<path d="M0 168 Q60 160 120 166 T240 164 T312 166 V190 H0Z" fill="${day?'#BFE3B0':'#2B2A5E'}"/>
+   <path d="M30 168v-10l8-7 8 7v10zM250 166v-9l7-6 7 6v9zM270 167v-7l5-5 5 5v7z" fill="${day?'#E9C08A':'#45428A'}"/><path d="M28 158l10-9 10 9M248 157l9-8 9 8" stroke="${day?'#8A4B1C':'#6A66B8'}" stroke-width="2" fill="none"/>`;
+  // today's events of this half (day / night) as beads on the arc
+  EV.forEach((e,i)=>{if(isDay(e.m)!==day)return;const [x,y]=ptT(tOf(e.m)),got=e.m<=m;
+   const dy=e.main?16:0;
+   h+=`<g class="evb" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y+dy}" r="${e.main?11:8.5}" fill="${got?e.c:'#fff'}" stroke="${e.c}" stroke-width="2" ${got?'':'stroke-dasharray="2.5 2"'}/>
+    <text x="${x}" y="${y+dy+3.8}" font-size="${e.main?11:9.5}" font-weight="900" text-anchor="middle" fill="${got?'#fff':e.c}">${e.g}</text></g>`;});
+  // the sun or the moon at "now"
+  const [nx,ny]=ptT(t);
+  h+=day?`<circle cx="${nx}" cy="${ny}" r="30" fill="url(#sun${opt.id})"><animate attributeName="r" values="26;32;26" dur="2.4s" repeatCount="indefinite"/></circle><circle cx="${nx}" cy="${ny}" r="13" fill="#FFD23F" stroke="#fff" stroke-width="2.5"/>`
+   :`<circle cx="${nx}" cy="${ny}" r="24" fill="#FFF1B8" opacity=".18"/><circle cx="${nx}" cy="${ny}" r="13" fill="#C9CCE0"/><path d="${moonPath(nx,ny,13,full?1:.9)}" fill="#FFE9A0"/>`;
+  if(inB)h+=`<text x="${nx}" y="${ny-20}" font-size="11" text-anchor="middle">⚠</text>`;
+  h+=`<text x="${ptT(0)[0]}" y="184" font-size="9" font-weight="800" text-anchor="middle" fill="${day?'#5E7A3A':'#A8A4E0'}">${day?T('सूर्योदय 6:47','sunrise 6:47'):T('सूर्यास्त','sunset')}</text>
+   <text x="${ptT(1)[0]}" y="184" font-size="9" font-weight="800" text-anchor="middle" fill="${day?'#5E7A3A':'#A8A4E0'}">${day?T('सूर्यास्त 5:13','sunset 5:13'):T('सूर्योदय','sunrise')}</text>`;
+  sv.innerHTML=h;
+  // the three lines that carry the information
+  
+  $('.hero .dt').textContent=T('बुधवार, 23 दिसंबर','Wednesday, 23 December')+(m===S.real?' · '+T('अभी','now')+' '+clock(m):' · '+clock(m));
+  $('.hero .tn').textContent=full?T('पूर्णिमा','Purnima'):T('चतुर्दशी','Chaturdashi');
+  const nx2=$('.hero .nx');nx2.textContent=full?T('कल सुबह 8:09 तक','till 8:09 am tomorrow'):T('10:25 से पूर्णिमा','Purnima from 10:25');
+  nx2.style.background='#FFF1C9';nx2.style.color='#6E4508';
+  const st=$('.st');
+  if(inB){st.className='st warn';st.innerHTML=`<i>⚠</i><div>${T('भद्रा चल रही है — शुभ काम न करें','Bhadra is on — avoid auspicious work')}<small>${T('रात 9:12 तक','till 9:12 pm')}</small></div>`}
+  else if(m>=BE||m<SR){st.className='st nt';st.innerHTML=`<i>☾</i><div>${T('भद्रा ख़त्म — शुभ काम कर सकते हैं','Bhadra is over — auspicious work is fine')}<small>${T('पूर्णिमा की रात · चंद्र दर्शन','Purnima night · see the moon')}</small></div>`}
+  else{st.className='st ok';st.innerHTML=`<i>✓</i><div>${T('शुभ समय — काम शुरू कर सकते हैं','A good time — you can begin work')}<small>${T('सुबह 10:20 से भद्रा','Bhadra from 10:20 am')}</small></div>`}
+  const ni=EV.findIndex(e=>e.m>m);
+  $('.nxl').innerHTML=ni<0?T('आज की सब घटनाएँ पूरी ✓','All of today’s events are done ✓'):`${T('अगला','Next')}: <b>${EV[ni].g} ${EV[ni].t}</b> · ${clock(EV[ni].m)}<span class="cd">${left(EV[ni].m-m)}</span>`;
+  sv.querySelectorAll('.evb').forEach(g=>g.onclick=ev=>{ev.stopPropagation();bubble(EV[+g.dataset.i])});
+ }
+ function bubble(e){$('.hero .bub')?.remove();const [x,y]=ptT(tOf(e.m)),k=sv.getBoundingClientRect().width/312||1;
+  const b=document.createElement('span');b.className='bub';b.style.background=e.c;b.style.borderTopColor=e.c;b.style.left=(x*k)+'px';b.style.top=((y+(e.main?16:0))*k+$('.hero .top').offsetHeight*0+0)+'px';
+  b.textContent=`${e.t} · ${clock(e.m)}`;$('.hero').appendChild(b);b.style.top=(sv.getBoundingClientRect().top-$('.hero').getBoundingClientRect().top+(y+(e.main?16:0))*k)+'px';setTimeout(()=>b.remove(),2200)}
+ let drag=false;
+ const mAt=ev=>{const b=sv.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*312-CX,y=CY-(ev.clientY-b.top)/b.height*190;
+  const t=Math.max(0,Math.min(1,1-Math.atan2(Math.max(y,0),x)/Math.PI));
+  return Math.round((isDay(S.now)?SR+t*(SS-SR):(SS+t*(SR+1440-SS))%1440)/5)*5};
+ sv.addEventListener('pointerdown',ev=>{if(ev.target.closest('.evb'))return;drag=true;sv.setPointerCapture(ev.pointerId);S.now=mAt(ev);sky(S.now)});
+ sv.addEventListener('pointermove',ev=>{if(!drag)return;S.now=mAt(ev);sky(S.now)});
+ sv.addEventListener('pointerup',()=>drag=false);
+ sky(S.now);
+
+ /* ═══ 2 · calendar ═══ */
+ function cal(){
+  const [y,mo]=S.cm,first=new Date(y,mo,1),start=new Date(y,mo,1-first.getDay());
+  const sd=FE[S.sel]?.d;
+  let h=`<div class="ch"><span class="pv">‹</span><b>${MON[mo]} ${y}</b><span class="nxm">›</span></div><div class="cg">${WD.map((w,i)=>`<div class="w${i===0?' su':''}">${w}</div>`).join('')}`;
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);
+   const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+   const evs=FE.filter(e=>e.d===key),cl=['d'];
+   if(d.getMonth()!==mo)cl.push('o');if(d.getDay()===0)cl.push('su');
+   if(evs.some(e=>e.c==='fest'))cl.push('f');if(evs.some(e=>e.c==='vrat'))cl.push('v');if(evs.some(e=>e.c==='snan'))cl.push('s');
+   if(+d===+TODAY)cl.push('today');if(key===sd)cl.push('sel');
+   h+=`<div class="${cl.join(' ')}" data-k="${key}"><em>${d.getDate()}</em></div>`;}
+  h+=`</div><div class="lg"><span><i style="background:#FFE3D3;border:1px solid #F6B99A"></i>${CN.fest}</span><span><i style="background:var(--vrat)"></i>${CN.vrat}</span><span><i style="background:var(--snan)"></i>${CN.snan}</span></div>`;
+  const c=$('.cal');c.innerHTML=h;
+  c.querySelector('.pv').onclick=()=>{S.cm=[2026,11];cal()};c.querySelector('.nxm').onclick=()=>{S.cm=[2027,0];cal()};
+  c.querySelectorAll('.d').forEach(d=>d.onclick=()=>{const k=d.dataset.k;let i=FE.findIndex(e=>e.d===k);if(i<0)i=FE.findIndex(e=>e.d>k);if(i>=0)pick(i,true)});
+ }
+
+ /* ═══ 3 · festival garland ═══
+    The month's festivals are beads on a hanging mala. Drag the mala sideways (or tap a bead) and the bead in the
+    middle drops its card below, swinging a little. */
+ const ms=$('.mala svg');let off=S.sel,anim=null;
+ const curve=x=>16+46*Math.sin(Math.PI*Math.max(0,Math.min(312,x))/312);
+ function mala(){
+  let h=`<path d="M-4 ${curve(0)} ${Array.from({length:33},(_,i)=>{const x=i*10;return `L${x} ${curve(x).toFixed(1)}`}).join(' ')}" fill="none" stroke="#C99A55" stroke-width="2"/>`;
+  h+=`<circle cx="-2" cy="14" r="5" fill="#C99A55"/><circle cx="314" cy="14" r="5" fill="#C99A55"/>`;
+  FE.forEach((e,i)=>{const x=156+(i-off)*46;if(x<-30||x>342)return;const y=curve(x),near=Math.max(0,1-Math.abs(i-off)),r=11+near*9,col=CC[e.c],dd=dOf(e.d);
+   // little marigold spacers between beads
+   const xs=x+23;if(xs>0&&xs<312)h+=`<circle cx="${xs}" cy="${curve(xs)}" r="3.4" fill="#FFB000"/><circle cx="${xs}" cy="${curve(xs)}" r="1.4" fill="#E36A1E"/>`;
+   h+=`<g class="bead" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r+4}" fill="${col}" opacity="${.18*near}"/>
+    <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/><circle cx="${x-r*.35}" cy="${y-r*.35}" r="${r*.25}" fill="#fff" opacity=".35"/>
+    <text x="${x}" y="${y+(near>.5?1:4)}" font-size="${10+near*5}" font-weight="900" text-anchor="middle" fill="#fff">${dd.getDate()}</text>
+    ${near>.5?`<text x="${x}" y="${y+12}" font-size="8" font-weight="800" text-anchor="middle" fill="#fff">${MS[dd.getMonth()]}</text>`:''}</g>`;});
+  // the thread down from the middle bead to its card
+  h+=`<line x1="156" y1="${curve(156)+20}" x2="156" y2="104" stroke="${CC[FE[Math.round(off)].c]}" stroke-width="2"/>`;
+  ms.innerHTML=h;
+  ms.querySelectorAll('.bead').forEach(b=>b.onclick=()=>pick(+b.dataset.i,true));
+ }
+ function card(sw){
+  const e=FE[S.sel],n=daysTo(e.d),p=$('.pend');p.style.setProperty('--ec',CC[e.c]);
+  p.innerHTML=`<div class="h"><div class="ic">${e.g}</div><div class="nm"><small>${CN[e.c]} · ${dLabel(e.d)}</small><b>${e.t}</b></div><div class="when"><b>${n<=1?inDays(n):n}</b>${n>1?T('दिन बाद','days'):''}</div></div>
+   <div class="steps">${e.s.map((s,i)=>`<div><i>${i+1}</i>${s}</div>`).join('')}</div>
+   <div class="acts"><span class="bl${S.bells.has(S.sel)?' on':''}">🔔 ${S.bells.has(S.sel)?T('याद रहेगा','Reminder on'):T('याद दिलाएँ','Remind me')}</span><span class="fam">📷 ${T('परिवार को भेजें','Send to family')}</span></div>`;
+  p.querySelector('.bl').onclick=()=>{S.bells.has(S.sel)?S.bells.delete(S.sel):S.bells.add(S.sel);card(false)};
+  p.querySelector('.fam').onclick=()=>share('ev');
+  if(sw){p.classList.remove('swing');void p.offsetWidth;p.classList.add('swing')}
+ }
+ function pick(i,sw){S.sel=Math.max(0,Math.min(FE.length-1,i));const d=dOf(FE[S.sel].d);S.cm=[d.getFullYear(),d.getMonth()];
+  cancelAnimationFrame(anim);const s0=off,t0=performance.now();
+  const go=t=>{const k=Math.min(1,(t-t0)/450),ez=1-Math.pow(1-k,3);off=s0+(S.sel-s0)*ez;mala();if(k<1)anim=requestAnimationFrame(go)};anim=requestAnimationFrame(go);
+  card(sw);cal()}
+ let mx=null,mo0=0;
+ ms.addEventListener('pointerdown',ev=>{if(ev.target.closest('.bead'))return;mx=ev.clientX;mo0=off;ms.setPointerCapture(ev.pointerId)});
+ ms.addEventListener('pointermove',ev=>{if(mx===null)return;off=Math.max(-.4,Math.min(FE.length-.6,mo0-(ev.clientX-mx)/46*(312/ms.getBoundingClientRect().width)));mala()});
+ ms.addEventListener('pointerup',()=>{if(mx===null)return;mx=null;pick(Math.round(off),true)});
+ $('.mainc').onclick=()=>{pick(0,true);P.querySelector('.scr').scrollTo({top:$(`#mala-${opt.id}`).offsetTop-40,behavior:'smooth'})};
+
+ /* ═══ 4 · muhurat at a glance ═══
+    Every ceremony shows its next good day straight away. Under it a strip of six months, one dot per good day:
+    run a finger along it and a bubble lists that month's dates; tap a dot to pick a date. */
+ function mus(){
+  $('.mus').innerHTML=MU.map((u,ui)=>{const nx=u.d.find(d=>daysTo(d)>=0),n=daysTo(nx);
+   return `<div class="mu" data-u="${ui}" style="--mc:${u.c};--mc2:${u.c2}"><div class="h"><div class="ic"><svg viewBox="0 0 24 24">${MI[u.ic]}</svg></div>
+    <div class="nm">${u.n}<b>${T(`${u.d.length} शुभ दिन`,`${u.d.length} good days`)} · ${T('जन–जून','Jan–Jun')}</b></div>
+    <div class="nd">${T('अगला शुभ दिन','next good day')}<b>${dLabel(nx)}</b>${inDays(n)}</div></div>
+    <div class="rib"><svg viewBox="0 0 312 40" preserveAspectRatio="none"></svg><div class="mbub"></div></div>
+    <div class="mpick"></div></div>`}).join('');
+  P.querySelectorAll('.mu').forEach(el=>ribbon(el,MU[+el.dataset.u]));
+ }
+ function ribbon(el,u){
+  const sv=el.querySelector('.rib svg'),W=312/6;
+  const draw=(hot,pk)=>{let h='';
+   RIB_M.forEach(([y,mo],i)=>{const x0=i*W,ds=u.d.filter(d=>{const q=dOf(d);return q.getFullYear()===y&&q.getMonth()===mo});
+    h+=`<rect x="${x0+2}" y="6" width="${W-4}" height="22" rx="8" fill="${i===hot?u.c:'#F4F6FA'}" opacity="${i===hot?.14:1}"/>`;
+    ds.forEach(d=>{const dd=dOf(d).getDate(),x=x0+4+(dd-1)/30*(W-8),on=d===pk;
+     h+=`<circle cx="${x}" cy="17" r="${on?5.5:3.6}" fill="${u.c}" stroke="#fff" stroke-width="${on?2:1}"/>`});
+    h+=`<text x="${x0+W/2}" y="38" font-size="8.5" font-weight="800" text-anchor="middle" fill="${ds.length?'#454E6A':'#B5BCCB'}">${MS[mo]}${ds.length?'':' –'}</text>`});
+   sv.innerHTML=h};
+  draw(-1,S.muSel[u.k]);
+  const rib=el.querySelector('.rib'),bub=el.querySelector('.mbub');
+  const at=ev=>{const b=sv.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*312;return {i:Math.max(0,Math.min(5,Math.floor(x/W))),x,px:ev.clientX-b.left}};
+  const show=ev=>{const a=at(ev),[y,mo]=RIB_M[a.i],ds=u.d.filter(d=>{const q=dOf(d);return q.getFullYear()===y&&q.getMonth()===mo});
+   rib.classList.add('on');bub.style.left=Math.max(60,Math.min(rib.offsetWidth-60,a.px))+'px';
+   bub.innerHTML=ds.length?`${MON[mo]}: <b>${ds.map(d=>dOf(d).getDate()).join(', ')}</b>`:`${MON[mo]}: ${T('कोई शुभ दिन नहीं','no good day')}`;draw(a.i,S.muSel[u.k]);return {a,ds}};
+  let down=false;
+  rib.addEventListener('pointerdown',ev=>{down=true;rib.setPointerCapture(ev.pointerId);show(ev)});
+  rib.addEventListener('pointermove',ev=>{if(down)show(ev)});
+  rib.addEventListener('pointerup',ev=>{down=false;const {a,ds}=show(ev);
+   if(ds.length){const best=ds.reduce((p,d)=>{const x=a.i*W+4+(dOf(d).getDate()-1)/30*(W-8);return Math.abs(x-a.x)<Math.abs(p.x-a.x)?{d,x}:p},{d:ds[0],x:1e9}).d;setMu(el,u,best)}
+   setTimeout(()=>{rib.classList.remove('on');draw(-1,S.muSel[u.k])},1500)});
+  if(S.muSel[u.k])setMu(el,u,S.muSel[u.k]);
+ }
+ function setMu(el,u,d){S.muSel[u.k]=d;const pk=el.querySelector('.mpick');pk.classList.add('show');
+  pk.innerHTML=`✓ ${dLabel(d)} · ${inDays(daysTo(d))}<span>📷 ${T('भेजें','Send')}</span>`;pk.querySelector('span').onclick=()=>share('mu',u,d)}
+
+ /* ═══ send to family: a screenshot-style picture ═══ */
+ function share(kind,u,d){
+  const fl=$('.flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+  let body;
+  if(kind==='day')body=`<small>${T('आज का पंचांग','TODAY’S PANCHANG')}</small><div class="big">${T('चतुर्दशी → पूर्णिमा','Chaturdashi → Purnima')}</div>
+    <div class="ln">${T('बुधवार, 23 दिसंबर 2026','Wednesday, 23 December 2026')}<br><b>★ ${T('पूर्णिमा व्रत','Purnima vrat')}</b> · ${T('पूर्णिमा 10:25 से','Purnima from 10:25')}<br>⚠ ${T('भद्रा 10:20 – रात 9:12','Bhadra 10:20 am – 9:12 pm')}<br>☀ ${T('6:47 · सूर्यास्त 5:13','6:47 am · sunset 5:13 pm')}</div>`;
+  else if(kind==='ev'){const e=FE[S.sel];body=`<small>${CN[e.c].toUpperCase?CN[e.c]:''} · ${dLabel(e.d)}</small><div class="big">${e.t}</div><div class="ln">${e.s.map(s=>'• '+s).join('<br>')}</div>`}
+  else body=`<small>${T('शुभ मुहूर्त','AUSPICIOUS MUHURAT')}</small><div class="big">${u.n}</div><div class="ln"><b>${dLabel(d)} 2027</b><br>${T('मिथिला पंचांग 1434 के अनुसार','as per the Mithila Panchang 1434')}</div>`;
+  const sh=$('.sheet');
+  sh.innerHTML=`<div class="grab"></div><h3>📷 ${T('परिवार को भेजें — यह चित्र जाएगा','Send to family — this picture goes')}</h3>
+   <div class="post"><div class="pb"><div class="pi">${body}<div class="ft">🪔 ${T('विधिलोक पंचांग से','from Vidhilok Panchang')}</div></div></div></div>
+   <div class="who">${[['fam',T('परिवार ग्रुप','Family group'),'#25A35A','👪'],['maa',T('माँ','Maa'),'#E8541C','म'],['papa',T('पापा','Papa'),'#3A5FB8','प'],['didi',T('दीदी','Didi'),'#B8304F','दी'],['bhaiya',T('भैया','Bhaiya'),'#7A3FC0','भ']].map(([k,n,c,i])=>`<span data-k="${k}" class="${S.who.has(k)?'on':''}"><i style="background:${c}">${i}</i>${n}</span>`).join('')}</div>
+   <div class="sbtn"><span class="sv">⬇ ${T('चित्र सहेजें','Save picture')}</span><span class="wa">${T('WhatsApp पर भेजें','Send on WhatsApp')}</span></div><div class="sent">✓ ${T('भेज दिया','Sent')}</div>`;
+  sh.querySelectorAll('.who span').forEach(s=>s.onclick=()=>{const k=s.dataset.k;S.who.has(k)?S.who.delete(k):S.who.add(k);s.classList.toggle('on')});
+  sh.querySelector('.wa').onclick=()=>{sh.querySelector('.sent').style.display='block';setTimeout(close,1100)};
+  setTimeout(()=>{sh.classList.add('show');$('.dim').classList.add('show')},200);
+ }
+ const close=()=>{$('.sheet').classList.remove('show');$('.dim').classList.remove('show')};
+ $('.dim').onclick=close;
+ $('.hero .sh').onclick=()=>share('day');
+
+ cal();mala();card(false);mus();
+ return {S,sky,pick,share,setMu:(k,d)=>{const ui=MU.findIndex(u=>u.k===k);setMu(P.querySelectorAll('.mu')[ui],MU[ui],d);ribbonRedraw()},scrollTo:q=>{const el=$(q);scr.scrollTop=el.offsetTop-40},$};
+ function ribbonRedraw(){P.querySelectorAll('.mu').forEach(el=>ribbon(el,MU[+el.dataset.u]))}
+}
+
+const A=App(document.getElementById('P1'),{id:'a',now:hm(9,40)});
+const B=App(document.getElementById('P2'),{id:'b',now:hm(9,40),ev:8});
+B.setMu('vivah','2027-02-11');setTimeout(()=>B.scrollTo('#mala-b'),50);
+const C=App(document.getElementById('P3'),{id:'c',now:hm(19,40)});
+setTimeout(()=>C.share('day'),300);
+
+const $=id=>document.getElementById(id);
+$('h1').innerHTML=T('पंचांग डिज़ाइन v6: एक आसमान · पर्व-माला · एक नज़र में मुहूर्त · परिवार को भेजें<small>सिर्फ़ डिज़ाइन फ़ाइल — ऐप का कोड नहीं बदला</small>','Panchang design v6: one sky · festival garland · muhurat at a glance · send to family<small>Design file only — no app code changed</small>');
+$('intro').innerHTML=T('v5 में बहुत कुछ पढ़ना पड़ता था। v6 में हर हिस्सा <b>एक चित्र + दो-तीन पंक्तियाँ</b>: (1) आज — एक आसमान जिसमें सूरज/चाँद चलता है, और नीचे सिर्फ़ «अभी कैसा समय है» और «अगला क्या है»। (2) कैलेंडर — शांत, तारीख़ छुएँ। (3) पर्व-माला — महीने के पर्व माला के मनके, माला घुमाएँ और बीच वाले मनके का कार्ड नीचे झूल जाता है। (4) मुहूर्त — हर संस्कार का अगला शुभ दिन बिना कुछ छुए दिखता है; पट्टी पर उँगली फिराकर महीने के दिन। (5) 📷 परिवार को भेजें — सुंदर चित्र बनकर WhatsApp पर। होम की पंचांग पट्टी छूते ही यही पन्ना खुलता है (पहले फ़ोन में «‹ होम» से देखें)।','v5 had too much to read. In v6 every part is <b>one picture + two or three lines</b>: (1) Today — one sky where the sun/moon moves, and below it only «what kind of time is it now» and «what’s next». (2) Calendar — calm, tap a date. (3) Festival garland — the month’s festivals are beads on a mala; turn it and the middle bead’s card swings down below. (4) Muhurat — every ceremony’s next good day shows without a tap; run a finger on the strip for a month’s days. (5) 📷 Send to family — made into a neat picture for WhatsApp. Tapping the Panchang strip on Home opens this page (try «‹ Home» in the first phone).');
+$('c1').innerHTML=`<span class="tag">${T('आज · सुबह 9:40','TODAY · 9:40 am')}</span><br>${T('आसमान में सूरज सुबह की जगह पर; पीली धारी = भद्रा का समय। हरी पट्टी: «शुभ समय», फिर «अगला: भद्रा शुरू · 40 मिनट»। सूरज को उँगली से खिसकाएँ — 10:20 पार करते ही पट्टी पीली «भद्रा चल रही है»। मनके छुएँ तो एक पंक्ति का नाम-समय।','The sun sits in its morning place; the amber stretch = Bhadra. Green line: «A good time», then «Next: Bhadra begins · 40 min». Drag the sun — past 10:20 the line turns amber «Bhadra is on». Tap a bead for a one-line name and time.')}
+ <div class="ctlrow"><button onclick="A.$('.home').classList.remove('away')">${T('होम से खोलें','Open from Home')}</button><button onclick="A.S.now=hm(14,0);A.sky(A.S.now)">${T('दोपहर 2 बजे','2 pm')}</button><button onclick="A.S.now=hm(21,40);A.sky(A.S.now)">${T('रात 9:40','9:40 pm')}</button><button onclick="A.S.now=A.S.real;A.sky(A.S.now)">${T('अभी','Now')}</button></div>`;
+$('c2').innerHTML=`<span class="tag">${T('पर्व-माला और मुहूर्त','GARLAND AND MUHURAT')}</span><br>${T('माला घुमाकर «तिल संक्रान्ति» बीच में — उसका कार्ड नीचे झूलता है: कब (23 दिन बाद), क्या करें (3 छोटी बातें), 🔔 और 📷। नीचे हर संस्कार का अगला शुभ दिन सीधे दिख रहा है; विवाह की पट्टी से 11 फ़रवरी चुना है।','The garland turned to «Til Sankranti» — its card swings below: when (in 23 days), what to do (3 short points), 🔔 and 📷. Below, every ceremony’s next good day shows at once; 11 Feb is picked on the Vivah strip.')}
+ <div class="ctlrow"><button onclick="B.pick(0,true)">${T('पूर्णिमा व्रत','Purnima vrat')}</button><button onclick="B.pick(1,true)">${T('स्नान-दान','Bath & charity')}</button><button onclick="B.pick(4,true)">${T('एकादशी','Ekadashi')}</button><button onclick="B.scrollTo('#mu-b')">${T('मुहूर्त देखें','See muhurat')}</button></div>`;
+$('c3').innerHTML=`<span class="tag">${T('📷 परिवार को भेजें','📷 SEND TO FAMILY')}</span><br>${T('छूते ही स्क्रीन पर कैमरे जैसी चमक, फिर आज का सुंदर चित्र (मिथिला किनारी, तिथि, मुख्य पर्व, भद्रा, सूर्योदय) — किसे भेजना है चुनें, WhatsApp पर एक बटन। पर्व-कार्ड और मुहूर्त से भी यही चित्र बनता है। (पीछे रात का आसमान — शाम 7:40।)','A tap gives a camera-like flash, then a neat picture of today (Mithila border, tithi, main festival, Bhadra, sunrise) — choose who gets it, one button for WhatsApp. Festival cards and muhurat make the same kind of picture. (Behind: the night sky — 7:40 pm.)')}
+ <div class="ctlrow"><button onclick="C.share('day')">${T('आज का चित्र','Today’s picture')}</button><button onclick="C.pick(8,false);C.share('ev')">${T('संक्रान्ति का चित्र','Sankranti picture')}</button><button onclick="C.share('mu',MU[0],'2027-02-11')">${T('मुहूर्त का चित्र','Muhurat picture')}</button></div>`;
+$('s2').textContent=T('क्या बदला, और क्यों','What changed, and why');
+$('n2').innerHTML=`<ul>
+ <li>${T('<b>आज का कार्ड — एक आसमान, तीन पंक्तियाँ:</b> v5 के चार खाने, रास्ता, पड़ाव-गिनती और जानकारी-पट्टी हटे। अब: तिथि का नाम (और कब बदलेगी), आसमान जिसमें सूरज/चाँद अभी की जगह पर, एक रंगीन पट्टी — हरी «शुभ समय», पीली «भद्रा — शुभ काम न करें», नीली «रात» — और एक पंक्ति «अगला: … · 40 मिनट»। मुख्य पर्व की एक सुनहरी पंक्ति, छूने पर माला उसी पर।','<b>Today’s card — one sky, three lines:</b> v5’s four boxes, the road, the stop count and the info panel are gone. Now: the tithi name (and when it changes), a sky with the sun/moon where it is now, one coloured line — green «good time», amber «Bhadra — avoid auspicious work», blue «night» — and one line «Next: … · 40 min». One golden line for the main festival; tapping it turns the garland to it.')}</li>
+ <li>${T('<b>खेल वहीं, जहाँ समझ बढ़े:</b> सूरज को खिसकाएँ तो आसमान का रंग, सूरज से चाँद, और पट्टी का रंग बदलता है — खेलते-खेलते समझ आता है कि भद्रा कब है। आज की घटनाएँ आसमान में मनके; छूने पर सिर्फ़ एक पंक्ति।','<b>Play only where it helps understanding:</b> drag the sun and the sky colour, sun-to-moon, and the line colour change — you learn when Bhadra is just by playing. Today’s events are beads in the sky; a tap gives just one line.')}</li>
+ <li>${T('<b>पर्व-माला</b> (पुस्तकालय की बेल से अलग): पर्व = मनका, रंग से पहचान — पर्व केसरिया, व्रत बैंगनी, स्नान-दान नीला; मनकों के बीच गेंदे। माला घुमाएँ — बीच वाला मनका बड़ा होकर अपना कार्ड नीचे लटकाता है (झूलता है)। कार्ड में बस: कब, क्या करें (2–3 बातें), 🔔, 📷। एक भी अतिरिक्त क्लिक नहीं।','<b>Festival garland</b> (different from the library vine): festival = bead, known by colour — festival saffron, vrat purple, holy bath blue; marigolds between beads. Turn the garland — the middle bead grows and hangs its card below (it swings). The card has only: when, what to do (2–3 points), 🔔, 📷. Not a single extra click.')}</li>
+ <li>${T('<b>कैलेंडर और माला जुड़े:</b> तारीख़ छुएँ — माला उस दिन (या अगले) पर्व पर घूम जाती है; माला घुमाएँ — कैलेंडर में वह तारीख़ घेरे में।','<b>Calendar and garland are linked:</b> tap a date — the garland turns to that day’s (or the next) festival; turn the garland — the calendar rings that date.')}</li>
+ <li>${T('<b>मुहूर्त एक नज़र में:</b> पहले संस्कार चुनना, महीना चुनना, फिर दिन। अब चारों संस्कार एक साथ, हर एक का <b>अगला शुभ दिन सीधे</b>। नीचे जनवरी–जून की पट्टी, हर शुभ दिन एक बिंदु — बिंदु ज़्यादा = महीना अच्छा। उँगली फिराएँ: बुलबुले में उस महीने की तारीख़ें; छोड़ें: पास वाला दिन चुना, साथ में 📷 भेजें।','<b>Muhurat at a glance:</b> before — pick a ceremony, pick a month, then a day. Now all four ceremonies at once, each with its <b>next good day straight away</b>. Below, a Jan–Jun strip with one dot per good day — more dots = a better month. Run a finger: a bubble lists that month’s dates; let go: the nearest day is picked, with 📷 send.')}</li>
+ <li>${T('<b>📷 परिवार को भेजें:</b> स्क्रीनशॉट जैसा — चमक, फिर साफ़ सुंदर चित्र (मिथिला किनारी, ज़रूरी बातें, «विधिलोक पंचांग से»), परिवार के लोग चुनें, WhatsApp। आज का दिन, कोई भी पर्व, या मुहूर्त की तारीख़ — तीनों से।','<b>📷 Send to family:</b> like a screenshot — a flash, then a clean, neat picture (Mithila border, the key facts, «from Vidhilok Panchang»), choose family members, WhatsApp. From today, any festival, or a muhurat date — all three.')}</li>
+ </ul>`;
+$('s3').textContent=T('आपसे सवाल','Questions for you');
+$('n3').innerHTML=`<ol>
+ <li>${T('आज के कार्ड में इतनी ही जानकारी ठीक है (तिथि, अभी कैसा समय, अगला)? नक्षत्र/राशि सिर्फ़ मनके छूने पर — ठीक?','Is this much enough on today’s card (tithi, kind of time now, next)? Nakshatra/rashi only on tapping a bead — fine?')}</li>
+ <li>${T('पर्व-माला में मनके की जगह पर्व का छोटा चिह्न (दीया, कलश, सूर्य) दिखाएँ, या तारीख़ ही ठीक है?','In the garland, show a small festival symbol (diya, kalash, sun) on the bead instead of the date, or is the date right?')}</li>
+ <li>${T('परिवार के चित्र में और क्या हो — जैसे भेजने वाले का नाम («… की ओर से») या शहर?','What else on the family picture — e.g. the sender’s name («from …») or city?')}</li>
+ <li>${T('गृह-प्रवेश का मुहूर्त भी जोड़ें? (पंचांग में जनवरी के कुछ दिन हैं, पूरी सूची नहीं।)','Add griha-pravesh muhurat too? (The Panchang has some January days, not a full list.)')}</li>
+ </ol>`;
+</script>
+</body>
+</html>
