@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Durga Saptashati chapter index, design v1</title>
+<style>
+:root{--ink:#141C38;--ink2:#454E6A;--muted:#7D869C;--line:#E4EAF1;--page:#F6F9FC;--saf:#F07B2B;--night:#0F1E4A;--rose1:#EE8A98;--rose2:#C24660;--rose3:#6E1A30}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEF2F7;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:34px 0 6px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.6;max-width:1000px;margin:0 0 14px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:var(--ink2);font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}
+.langs a.on{background:var(--night);color:#fff}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:360px}
+.cap{font-size:13px;line-height:1.5;color:var(--ink2)}.cap b{color:var(--ink)}
+.phone{width:360px;height:760px;border-radius:40px;background:var(--page);box-shadow:0 30px 60px -30px #0F1E4A66,0 0 0 10px #1B2238,0 0 0 11px #3A4466;overflow:hidden;position:relative;flex:none;margin:11px}
+.phone .scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:30px}
+.phone .scr::-webkit-scrollbar{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:4px 11px}
+.ctl button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px #0002}
+.ctl button:hover{background:var(--night);color:#fff}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--night);color:#fff;border-radius:6px;padding:2px 8px}
+.notes{max-width:1000px;font-size:14px;line-height:1.7;color:var(--ink2)}.notes b{color:var(--ink)}.notes li{margin-bottom:6px}
+
+/* header */
+.hd{background:linear-gradient(160deg,var(--rose1),var(--rose2) 60%,var(--rose3));color:#fff;padding:38px 16px 16px;position:relative;overflow:hidden}
+.hd .bk{font-size:12px;font-weight:700;opacity:.85}
+.hd h3{margin:4px 0 2px;font-family:"Tiro Devanagari Hindi",serif;font-size:26px;font-weight:400}
+.hd .mt{font-size:12px;opacity:.9}
+.hd svg{position:absolute;right:-18px;top:18px;width:130px;height:130px;opacity:.22}
+
+/* continue */
+.go{margin:-10px 12px 0;position:relative;background:#fff;border-radius:20px;box-shadow:0 14px 26px -16px #6E1A3099;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.go .ic{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 30%,#FFD9B8,#F07B2B 70%,#B04A10);box-shadow:0 6px 12px -6px #B04A10}
+.go .t{flex:1;min-width:0}.go .t small{display:block;font-size:11px;font-weight:800;color:var(--saf)}
+.go .t b{display:block;font-size:15.5px;line-height:1.3}.go .t span{font-size:11.5px;color:var(--muted);font-weight:600}
+.go .pl{font-size:13px;font-weight:800;color:#fff;background:var(--saf);border-radius:99px;padding:8px 13px;white-space:nowrap}
+.go .pg{position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:#F3E3D8;overflow:hidden}
+.go .pg i{display:block;height:100%;background:var(--saf)}
+
+/* time chips */
+.sec{margin:16px 12px 6px;font-size:13px;font-weight:800;color:var(--ink);display:flex;align-items:baseline;gap:6px}
+.sec small{font-weight:600;color:var(--muted);font-size:11px}
+.tm{display:flex;flex-wrap:wrap;gap:6px;margin:0 12px}
+.tm b{flex:none;font-size:12px;font-weight:800;padding:7px 11px;border-radius:99px;background:#fff;color:var(--ink2);box-shadow:0 1px 3px #0001;cursor:pointer;border:1.5px solid transparent}
+.tm b.on{background:var(--night);color:#fff}
+.tm b.nv{border-color:#F2B98C;color:#A3460F}.tm b.nv.on{background:#E8541C;color:#fff;border-color:#E8541C}
+.route{margin:8px 12px 0;background:#fff;border-radius:18px;padding:12px;box-shadow:0 8px 18px -14px #0F1E4A88;transition:all .3s}
+.route .hl{font-size:12px;color:var(--ink2);font-weight:600;line-height:1.4;margin-bottom:8px}
+.route .hl b{color:var(--ink)}
+.beads{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.bd{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 9px 5px 5px;border-radius:99px;background:var(--b1);color:var(--b3);animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.bd i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;background:var(--b2);color:#fff;font-weight:800}
+.ar{color:#C9CFDB;font-size:11px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.route .ft{display:flex;align-items:center;margin-top:10px;gap:8px}
+.route .ft span{flex:1;font-size:12px;font-weight:700;color:var(--muted)}
+.route .ft button{font:inherit;font-size:12.5px;font-weight:800;border:0;border-radius:99px;padding:8px 16px;background:var(--rose2);color:#fff;cursor:pointer}
+/* navratri days */
+.nd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.nd div{text-align:center;border-radius:12px;padding:6px 0 5px;background:#F6F1EE;cursor:pointer;position:relative}
+.nd div em{display:block;font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted)}
+.nd div b{font-size:15px}
+.nd div.ok{background:#E9F6EC}.nd div.ok::after{content:"✓";position:absolute;top:-4px;right:-2px;font-size:10px;background:#2E9E57;color:#fff;border-radius:50%;width:14px;height:14px;line-height:14px}
+.nd div.on{background:#E8541C;color:#fff}.nd div.on em{color:#FFE1CF}
+.nd div.td::before{content:"आज";position:absolute;bottom:-14px;left:0;right:0;font-size:9px;font-weight:800;color:#E8541C}
+body.en .nd div.td::before{content:"today"}
+
+/* charitra cards */
+.ch3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 12px}
+.cc{border-radius:18px;padding:10px 8px 9px;color:#fff;cursor:pointer;position:relative;overflow:hidden;background:linear-gradient(170deg,var(--c1),var(--c2) 55%,var(--c3));box-shadow:0 10px 18px -12px var(--c3);transition:transform .25s}
+.cc.on{transform:translateY(-3px);box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--c2),0 14px 22px -12px var(--c3)}
+.cc .gd{font-size:10px;font-weight:700;opacity:.85}
+.cc b{display:block;font-size:13.5px;line-height:1.25;margin:2px 0}
+.cc .em{font-size:30px;line-height:1;margin:6px 0 4px;filter:drop-shadow(0 3px 3px #0004)}
+.cc .rg{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700}
+.cc svg.ring{width:24px;height:24px;flex:none}
+.cc .st{font-size:10px;opacity:.85;line-height:1.3}
+.cc::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg);opacity:0}
+.cc.on::after{opacity:1}
+
+/* expanded chapters (vine) */
+.vine{margin:10px 12px 0;background:#fff;border-radius:20px;padding:10px 10px 6px 0;position:relative;box-shadow:0 8px 18px -14px #0F1E4A88;overflow:hidden;max-height:0;opacity:0;transition:max-height .45s ease,opacity .3s,padding .3s}
+.vine.open{max-height:900px;opacity:1}
+.vine .ln{position:absolute;left:31px;top:20px;bottom:24px;width:3px;border-radius:3px;background:linear-gradient(var(--c1),var(--c2))}
+.vh{font-size:11.5px;color:var(--ink2);font-weight:600;padding:2px 4px 8px 52px;line-height:1.4}
+.vh b{color:var(--ink)}
+.cp{display:flex;align-items:center;gap:10px;padding:5px 4px 5px 14px;position:relative;cursor:pointer;border-radius:14px}
+.cp:hover{background:#F6F8FB}
+.cp .n{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px;z-index:1;background:#fff;color:var(--c2);box-shadow:inset 0 0 0 2.5px var(--c2)}
+.cp.rdr .n{background:var(--c2);color:#fff;box-shadow:none}
+.cp.nx .n{background:var(--saf);color:#fff;box-shadow:0 0 0 4px #F07B2B33;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #F07B2B11}}
+.cp .e{font-size:22px;width:28px;text-align:center;flex:none}
+.cp .x{flex:1;min-width:0}
+.cp .x b{display:block;font-size:13.5px;line-height:1.25}
+.cp .x span{font-size:11px;color:var(--muted);font-weight:600}
+.cp .m{font-size:11px;font-weight:800;color:var(--ink2);background:#F1F4F8;border-radius:99px;padding:3px 8px;white-space:nowrap}
+.cp.nx .m{background:#FFE7D6;color:#B04A10}
+.cp.rdr .m{background:#E9F6EC;color:#2E7D4A}
+
+/* quick strip */
+.qs{display:flex;justify-content:space-between;margin:2px 12px 0;background:#fff;border-radius:16px;padding:9px 8px;box-shadow:0 6px 14px -12px #0F1E4A88}
+.qs i{width:21px;height:21px;border-radius:50%;font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center;cursor:pointer;background:#fff;color:var(--c2);box-shadow:inset 0 0 0 2px var(--c2);transition:transform .2s}
+.qs i:hover{transform:scale(1.25)}
+.qs i.rd{background:var(--c2);color:#fff;box-shadow:none}
+.qs i.nx{background:var(--saf);color:#fff;box-shadow:none}
+.qs i.gap{margin-left:7px}
+
+/* shelves */
+.sh{margin:8px 12px 0;background:#fff;border-radius:16px;box-shadow:0 6px 14px -12px #0F1E4A88;overflow:hidden}
+.sh .hh{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.sh .hh .e{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--sb)}
+.sh .hh div{flex:1}.sh .hh b{display:block;font-size:13.5px}.sh .hh span{font-size:11px;color:var(--muted);font-weight:600}
+.sh .hh .v{font-size:14px;color:var(--muted);transition:transform .3s}
+.sh.open .hh .v{transform:rotate(180deg)}
+.sh .bb{max-height:0;overflow:hidden;transition:max-height .4s}
+.sh.open .bb{max-height:400px}
+.sh .bb .it{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 56px;font-size:12.5px;font-weight:700;border-top:1px solid var(--line);cursor:pointer}
+.sh .bb .it span{flex:1}.sh .bb .it em{font-style:normal;font-size:10.5px;color:var(--muted);font-weight:700}
+.sh .bb .it .must{font-size:9.5px;font-weight:800;color:#fff;background:var(--rose2);border-radius:5px;padding:1px 5px}
+
+/* reader overlay */
+.rdr{position:absolute;inset:0;background:#FFFDF9;z-index:5;transform:translateY(102%);transition:transform .4s cubic-bezier(.3,1,.4,1);display:flex;flex-direction:column}
+.rdr.on{transform:none}
+.rdr .rt{background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff;padding:36px 14px 12px}
+.rdr .rt a{font-size:12px;font-weight:700;color:#fff;opacity:.9;cursor:pointer}
+.rdr .rt b{display:block;font-size:19px;margin-top:6px}.rdr .rt span{font-size:11.5px;opacity:.9}
+.rdr .bar{height:4px;background:#0001}.rdr .bar i{display:block;height:100%;width:8%;background:var(--saf)}
+.rdr .tx{flex:1;padding:16px 18px;font-family:"Tiro Devanagari Hindi",serif;font-size:17px;line-height:1.9;color:#3A2A20;overflow:hidden}
+.rdr .tx p{margin:0 0 10px}.rdr .tx .sk{height:12px;border-radius:6px;background:#F1E8E0;margin:12px 0}
+.rdr .nb{display:flex;gap:8px;padding:10px 12px 22px;border-top:1px solid var(--line)}
+.rdr .nb button{font:inherit;font-size:12.5px;font-weight:800;border:0;border-radius:14px;padding:10px;cursor:pointer;background:#F1F4F8;color:var(--ink)}
+.rdr .nb button.nx{flex:1;background:var(--saf);color:#fff;text-align:left;padding-left:14px}
+.rdr .nb button.nx small{display:block;font-size:10.5px;opacity:.85;font-weight:700}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="lhi" href="?lang=hi">हिन्दी</a><a id="len" href="?lang=en">English</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+
+<h2 id="s1"></h2>
+<div class="row">
+ <div class="col"><span class="tag" id="t1"></span><div class="phone"><div class="scr" id="A"></div></div><div class="ctl" id="cA"></div><div class="cap" id="c1"></div></div>
+ <div class="col"><span class="tag" id="t2"></span><div class="phone"><div class="scr" id="B"></div></div><div class="ctl" id="cB"></div><div class="cap" id="c2"></div></div>
+ <div class="col"><span class="tag" id="t3"></span><div class="phone"><div class="scr" id="C"></div></div><div class="ctl" id="cC"></div><div class="cap" id="c3"></div></div>
+</div>
+
+<h2 id="s2"></h2>
+<div class="notes" id="n2"></div>
+</div>
+
+<script>
+const Q=new URLSearchParams(location.search), EN=Q.get('lang')==='en', STILL=Q.has('still');
+if(EN)document.body.classList.add('en'); if(STILL)document.body.classList.add('still');
+document.getElementById(EN?'len':'lhi').classList.add('on');
+const T=(h,e)=>EN?e:h;
+const $=id=>document.getElementById(id);
+
+/* three charitras: Mahakali · Mahalakshmi · Mahasaraswati */
+const CH=[
+ {k:'p',hi:'प्रथम चरित्र',en:'First episode',g:T('महाकाली','Mahakali'),e:'🌑',st:T('मधु-कैटभ से रक्षा','Saving the world from Madhu-Kaitabh'),c:['#8C93B8','#3A3F6E','#14172E'],ch:[1]},
+ {k:'m',hi:'मध्यम चरित्र',en:'Middle episode',g:T('महालक्ष्मी','Mahalakshmi'),e:'🌺',st:T('महिषासुर का अंत','The end of Mahishasura'),c:['#F7B267','#D9502B','#7A1E12'],ch:[2,3,4]},
+ {k:'u',hi:'उत्तम चरित्र',en:'Last episode',g:T('महासरस्वती','Mahasaraswati'),e:'🪷',st:T('शुम्भ-निशुम्भ का अंत','The end of Shumbha-Nishumbha'),c:['#9ED3F0','#3C86C6','#173E6B'],ch:[5,6,7,8,9,10,11,12,13]}
+];
+/* 13 chapters: story name in plain words, icon, shlokas (Gita Press count 700) */
+const CP={
+ 1:['मधु-कैटभ वध','Madhu and Kaitabha slain','🐍',104],
+ 2:['देवी का प्रकट होना','The Devi appears','🔥',69],
+ 3:['महिषासुर वध','Mahishasura slain','🐃',44],
+ 4:['देवताओं की स्तुति','The gods praise her','🙏',42],
+ 5:['शुम्भ का दूत लौटा','Shumbha’s messenger returns','📜',129],
+ 6:['धूम्रलोचन वध','Dhumralochana slain','💨',24],
+ 7:['चण्ड-मुण्ड वध','Chanda and Munda slain','⚔️',27],
+ 8:['रक्तबीज वध','Raktabija slain','🩸',63],
+ 9:['निशुम्भ वध','Nishumbha slain','🗡️',41],
+ 10:['शुम्भ वध','Shumbha slain','🔱',32],
+ 11:['देवताओं को वरदान','A boon to the gods','🌸',55],
+ 12:['पाठ की महिमा','Why this paath matters','📖',41],
+ 13:['सुरथ और वैश्य को वर','Boons to Suratha and the merchant','👑',29]
+};
+const mins=n=>Math.max(3,Math.round(CP[n][3]*.27));
+const chOf=n=>CH.find(c=>c.ch.includes(n));
+const cv=c=>`--c1:${c.c[0]};--c2:${c.c[1]};--c3:${c.c[2]}`;
+const nm=n=>T(CP[n][0],CP[n][1]);
+const ANG=[['कवच','Kavach',10],['अर्गला','Argala',5],['कीलक','Kilak',3]];
+const ANGM=18;
+const BEFORE=[['सप्तश्लोकी दुर्गा','Saptashloki Durga',3],['पाठ-विधि','How to do the paath',4],['रात्रिसूक्त (वेदोक्त व तन्त्रोक्त)','Ratri Suktam (two forms)',5],['देवी अथर्वशीर्ष','Devi Atharvashirsha',8],['नवार्ण विधि','Navarna vidhi',7],['सप्तशती न्यास','Saptashati nyasa',4],['108 नाम स्तोत्र','108 names',6]];
+const AFTER=[['उपसंहार','Closing (Upasamhar)',6],['देवी सूक्त','Devi Suktam',6],['तीन रहस्य','The three Rahasyas',22],['क्षमा-प्रार्थना','Prayer for forgiveness',2],['आरती','Aarti',4]];
+const SHORT=[['सप्तश्लोकी दुर्गा','Saptashloki Durga','7 श्लोक में पूरा सार','the whole paath in 7 verses',3],['सिद्धकुंजिका स्तोत्र','Siddha Kunjika Stotra','जब समय कम हो','when time is short',4],['32 नाम माला','32 names','संकट में','in hard times',2],['देवी की आरती','Aarti of the Devi','पाठ के अंत में','at the end',4]];
+const NAV=[[1],[2,3],[4],[5,6,7,8],[9,10],[11],[12,13]];
+const hrs=m=>m<60?T(`${m} मिनट`,`${m} min`):T(`${Math.floor(m/60)} घंटा ${m%60?m%60+' मिनट':''}`,`${Math.floor(m/60)} h ${m%60?m%60+' min':''}`);
+
+function ring(p){const r=10,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="${r}" fill="none" stroke="#ffffff44" stroke-width="3"/><circle cx="12" cy="12" r="${r}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 12 12)"/></svg>`}
+
+function Book(host,ctl,S){
+ // S: {read:Set, open:'u'|null, time:'30'|..., navDay:3}
+ const next=()=>{for(let i=1;i<=13;i++)if(!S.read.has(i))return i;return 1};
+ function plan(){
+  const n=next();
+  if(S.time==='10')return {list:[{b:T('सप्तश्लोकी','Saptashloki'),c:CH[0]},{b:T('कुंजिका','Kunjika'),c:CH[0]}],m:7,h:T('समय कम है? <b>सप्तश्लोकी + कुंजिका</b> — पूरे पाठ का सार।','Short on time? <b>Saptashloki + Kunjika</b>, the heart of the whole paath.')};
+  if(S.time==='nav'){const d=NAV[S.navDay];const m=ANGM+d.reduce((a,x)=>a+mins(x),0);
+   return {list:[...ANG.map(a=>({b:T(a[0],a[1]),ang:1})),...d.map(x=>({b:T(`अध्याय ${x}`,`Ch ${x}`),n:x,c:chOf(x)}))],m,day:1,
+    h:T(`नवरात्र <b>दिन ${S.navDay+1}</b>: ${d.length>1?`अध्याय ${d[0]}–${d[d.length-1]}`:`अध्याय ${d[0]}`}। कवच, अर्गला, कीलक हर दिन पहले अपने आप जुड़ते हैं।`,`Navratri <b>day ${S.navDay+1}</b>: chapter${d.length>1?`s ${d[0]}–${d[d.length-1]}`:` ${d[0]}`}. Kavach, Argala and Kilak are added first every day.`)}}
+  if(S.time==='full'){const m=ANGM+Object.keys(CP).reduce((a,x)=>a+mins(+x),0)+40;
+   return {list:[...ANG.map(a=>({b:T(a[0],a[1]),ang:1})),{b:T('अध्याय 1–13','Ch 1–13'),c:CH[2],w:1},{b:T('रहस्य, क्षमा, आरती','Rahasya, forgiveness, aarti'),ang:1}],m,h:T('<b>पूरा पाठ</b> एक बैठक में — बीच में रुकें तो वहीं से जारी होगा।','<b>The full paath</b> in one sitting. If you stop, it resumes from there.')}}
+  const B=S.time==='60'?60:30;let m=ANGM,l=[],i=n;
+  while(i<=13&&m+mins(i)<=B+4){l.push(i);m+=mins(i);i++}
+  if(!l.length){l=[n];m+=mins(n)}
+  return {list:[...ANG.map(a=>({b:T(a[0],a[1]),ang:1})),...l.map(x=>({b:T(`अध्याय ${x}`,`Ch ${x}`),n:x,c:chOf(x)}))],m,
+   h:T(`आपके <b>${B} मिनट</b> में: पहले तीन अंग, फिर जहाँ रुके थे वहीं से <b>${l.map(x=>CP[x][0]).join(', ')}</b>।`,`In your <b>${B} min</b>: the three opening parts, then from where you stopped: <b>${l.map(x=>CP[x][1]).join(', ')}</b>.`)}
+ }
+ function draw(){
+  const n=next(),c=chOf(n),done=S.read.size,p=plan();
+  let h=`<div class="hd"><svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="2.2"><path d="M50 8v84M30 22c0 18 40 18 40 0M50 30c-12-6-22 4-22 14M50 30c12-6 22 4 22 14"/><circle cx="50" cy="60" r="16"/><circle cx="50" cy="60" r="28"/></g></svg>
+   <div class="bk">‹ ${T('पुस्तकालय','Library')}</div><h3>${T('दुर्गा सप्तशती','Durga Saptashati')}</h3>
+   <div class="mt">${T('700 श्लोक · 13 अध्याय · 3 चरित्र','700 verses · 13 chapters · 3 episodes')} · ${T(`${done}/13 पढ़े`,`${done}/13 read`)}</div></div>`;
+  h+=`<div class="go" data-open="${n}"><div class="ic">${CP[n][2]}</div><div class="t"><small>${done?T('जहाँ रुके थे, वहीं से','Pick up where you stopped'):T('यहाँ से शुरू करें','Start here')}</small><b>${T(`अध्याय ${n}`,`Chapter ${n}`)} · ${nm(n)}</b><span>${T(c.hi,c.en)} · ${hrs(mins(n))}</span></div><div class="pl">▶ ${T('पढ़ें','Read')}</div><div class="pg"><i style="width:${done/13*100}%"></i></div></div>`;
+  // time
+  const tms=[['10',T('10 मिनट','10 min')],['30',T('30 मिनट','30 min')],['60',T('1 घंटा','1 hour')],['full',T('पूरा पाठ','Full paath')],['nav',T('🪔 नवरात्र 7 दिन','🪔 Navratri, 7 days')]];
+  h+=`<div class="sec">${T('आज कितना समय है?','How much time do you have today?')}<small>${T('बाक़ी ऐप चुन देगा','the app picks the rest')}</small></div>
+   <div class="tm">${tms.map(t=>`<b data-t="${t[0]}" class="${t[0]==='nav'?'nv ':''}${S.time===t[0]?'on':''}">${t[1]}</b>`).join('')}</div>`;
+  if(S.time){
+   h+=`<div class="route">`;
+   if(S.time==='nav')h+=`<div class="nd">${NAV.map((d,i)=>`<div data-d="${i}" class="${i<S.today?'ok ':''}${i===S.navDay?'on ':''}${i===S.today?'td':''}"><em>${T('दिन','Day')}</em><b>${i+1}</b></div>`).join('')}</div>`;
+   h+=`<div class="hl">${p.h}</div><div class="beads">${p.list.map((b,i)=>{const cc=b.ang?{c:['#F6DCE1','#C24660','#6E1A30']}:b.c;return `${i?'<span class="ar">›</span>':''}<span class="bd" style="--b1:${cc.c[0]}55;--b2:${cc.c[1]};--b3:${cc.c[2]};animation-delay:${i*60}ms"><i>${b.n||(b.ang?'✦':'•')}</i>${b.b}</span>`}).join('')}</div>
+   <div class="ft"><span>⏱ ${T('लगभग','about')} ${hrs(p.m)}</span><button data-open="${p.list.find(b=>b.n)?.n||n}">${T('शुरू करें','Start')} ▶</button></div></div>`;
+  }
+  // charitras
+  h+=`<div class="sec">${T('या कथा से चुनें','Or choose by story')}<small>${T('3 चरित्र, 13 अध्याय','3 episodes, 13 chapters')}</small></div><div class="ch3">`;
+  CH.forEach(c=>{const r=c.ch.filter(x=>S.read.has(x)).length;
+   h+=`<div class="cc ${S.open===c.k?'on':''}" data-c="${c.k}" style="${cv(c)}"><div class="gd">${c.g}</div><b>${T(c.hi,c.en)}</b><div class="em">${c.e}</div><div class="st">${c.st}</div>
+   <div class="rg" style="margin-top:6px">${ring(r/c.ch.length)}${T(`अध्याय ${c.ch[0]}${c.ch.length>1?'–'+c.ch[c.ch.length-1]:''}`,`Ch ${c.ch[0]}${c.ch.length>1?'–'+c.ch[c.ch.length-1]:''}`)}</div></div>`});
+  h+=`</div>`;
+  const oc=CH.find(c=>c.k===S.open);
+  h+=`<div class="vine ${oc?'open':''}" style="${oc?cv(oc):''}">`;
+  if(oc){h+=`<div class="ln"></div><div class="vh">${oc.g} · <b>${oc.st}</b> · ${hrs(oc.ch.reduce((a,x)=>a+mins(x),0))}</div>`;
+   oc.ch.forEach(x=>{const cl=S.read.has(x)?'rd':x===n?'nx':'';
+    h+=`<div class="cp ${cl}" data-open="${x}"><div class="n">${S.read.has(x)?'✓':x}</div><div class="e">${CP[x][2]}</div><div class="x"><b>${nm(x)}</b><span>${T(`अध्याय ${x}`,`Chapter ${x}`)} · ${CP[x][3]} ${T('श्लोक','verses')}</span></div><div class="m">${cl==='rd'?T('पढ़ा','read'):cl==='nx'?T('अगला','next'):hrs(mins(x))}</div></div>`});}
+  h+=`</div>`;
+  // quick strip
+  h+=`<div class="sec">${T('सीधे अध्याय पर','Jump to a chapter')}<small>${T('एक टैप','one tap')}</small></div><div class="qs">`;
+  for(let i=1;i<=13;i++){const c=chOf(i);h+=`<i data-open="${i}" class="${S.read.has(i)?'rd':i===n?'nx':''} ${i===2||i===5?'gap':''}" style="${cv(c)}">${i}</i>`}
+  h+=`</div>`;
+  // shelves
+  const shelf=(k,e,bg,t,s,items,must)=>`<div class="sh ${S.shelf===k?'open':''}" data-s="${k}"><div class="hh"><div class="e" style="--sb:${bg}">${e}</div><div><b>${t}</b><span>${s}</span></div><div class="v">⌄</div></div><div class="bb">${items}</div></div>`;
+  h+=`<div class="sec">${T('पाठ के साथ के अंग','Parts that go with the paath')}</div>`;
+  h+=shelf('b','🛡️','#F6DCE1',T('पाठ से पहले','Before the paath'),T('3 ज़रूरी · 7 वैकल्पिक','3 needed · 7 optional'),
+   ANG.map(a=>`<div class="it"><span>${T(a[0],a[1])}</span><b class="must">${T('ज़रूरी','needed')}</b><em>${hrs(a[2])}</em></div>`).join('')+BEFORE.map(a=>`<div class="it"><span>${T(a[0],a[1])}</span><em>${hrs(a[2])}</em></div>`).join(''));
+  h+=shelf('a','🙏','#E7F0FB',T('पाठ के बाद','After the paath'),T('उपसंहार, रहस्य, क्षमा, आरती','Closing, Rahasyas, forgiveness, aarti'),AFTER.map(a=>`<div class="it"><span>${T(a[0],a[1])}</span><em>${hrs(a[2])}</em></div>`).join(''));
+  h+=shelf('s','⏱️','#FFF1DC',T('छोटे पाठ','Short readings'),T('5 मिनट से कम','under 5 minutes each'),SHORT.map(a=>`<div class="it"><span>${T(a[0],a[1])} <em>· ${T(a[2],a[3])}</em></span><em>${hrs(a[4])}</em></div>`).join(''));
+  // reader
+  const rn=S.reading,rc=rn?chOf(rn):c;
+  h+=`<div class="rdr ${rn?'on':''}" style="${cv(rc)}">`;
+  if(rn){const nx=rn<13?rn+1:null;
+   h+=`<div class="rt"><a data-close="1">‹ ${T('सप्तशती','Saptashati')}</a><b>${T(`अध्याय ${rn}`,`Chapter ${rn}`)} · ${nm(rn)}</b><span>${T(rc.hi,rc.en)} · ${rc.g} · ${CP[rn][3]} ${T('श्लोक','verses')} · ${hrs(mins(rn))}</span></div><div class="bar"><i></i></div>
+   <div class="tx"><p>॥ ${T('विनियोग','Viniyoga')} ॥</p><div class="sk" style="width:92%"></div><div class="sk" style="width:84%"></div><div class="sk" style="width:88%"></div><div class="sk" style="width:60%"></div><p style="margin-top:22px">॥ १ ॥</p><div class="sk" style="width:90%"></div><div class="sk" style="width:78%"></div><div class="sk" style="width:86%"></div></div>
+   <div class="nb"><button data-open="${rn>1?rn-1:1}">‹ ${rn>1?rn-1:''}</button>${nx?`<button class="nx" data-open="${nx}" data-mark="${rn}"><small>${T('पूरा हुआ ✓ · अगला','Done ✓ · next')}</small>${T(`अध्याय ${nx}`,`Chapter ${nx}`)} · ${nm(nx)} ›</button>`:`<button class="nx" data-close="1" data-mark="${rn}">${T('पाठ पूरा 🙏 · क्षमा-प्रार्थना, आरती ›','Paath complete 🙏 · forgiveness, aarti ›')}</button>`}</div>`;}
+  h+=`</div>`;
+  host.innerHTML=h;
+ }
+ host.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t],[data-c],[data-open],[data-s],[data-d],[data-close]');if(!t)return;
+  if(t.dataset.mark)S.read.add(+t.dataset.mark);
+  if(t.dataset.t){S.time=S.time===t.dataset.t?null:t.dataset.t}
+  else if(t.dataset.d){S.navDay=+t.dataset.d}
+  else if(t.dataset.c){S.open=S.open===t.dataset.c?null:t.dataset.c}
+  else if(t.dataset.s){S.shelf=S.shelf===t.dataset.s?null:t.dataset.s}
+  else if(t.dataset.close){S.reading=null}
+  else if(t.dataset.open){S.reading=+t.dataset.open; host.scrollTop=0}
+  draw();
+ });
+ const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f();draw()};ctl.appendChild(b)};
+ btn(T('▶ आगे पढ़ें','▶ Continue'),()=>{S.reading=next()});
+ btn(T('30 मिनट','30 min'),()=>{S.reading=null;S.time='30'});
+ btn(T('नवरात्र','Navratri'),()=>{S.reading=null;S.time='nav'});
+ btn(T('उत्तम चरित्र खोलें','Open last episode'),()=>{S.reading=null;S.open='u';S.time=null});
+ btn(T('↺ फिर से','↺ Reset'),()=>{Object.assign(S,JSON.parse(JSON.stringify(S0)),{read:new Set(S0r)})});
+ const S0=JSON.parse(JSON.stringify({...S,read:null})),S0r=[...S.read];
+ draw();
+}
+
+$('h1').innerHTML=T('दुर्गा सप्तशती: अध्याय चुनना आसान <small>डिज़ाइन v1 · केवल नमूना, ऐप का कोड नहीं बदला</small>','Durga Saptashati: choosing a chapter made easy <small>Design v1 · sample only, no app code changed</small>');
+$('intro').innerHTML=T('किताब में 37 हिस्से हैं: 11 पाठ से पहले, 13 अध्याय, 13 पाठ के बाद। इन्हें एक सूची में दिखाने पर पाठक तय नहीं कर पाता कि कहाँ से शुरू करे। इसलिए नया पन्ना पहले यह पूछता है कि <b>आपके पास कितना समय है</b>, और बाक़ी ऐप खुद चुनता है। सूची छिपी रहती है, ज़रूरत हो तो एक टैप में खुलती है।',
+ 'The book has 37 parts: 11 before the paath, 13 chapters and 13 after it. Shown as one list, the reader can’t tell where to start. So the new page asks one thing, <b>how much time you have</b>, and the app picks the rest. The full list stays folded away and opens with one tap when needed.');
+$('s1').textContent=T('तीन फ़ोन, एक ही पन्ना — हर बटन दबाकर देखें','Three phones, one page: try every button');
+$('t1').textContent=T('1 · किताब खोलते ही','1 · When the book opens');
+$('t2').textContent=T('2 · कथा से चुनना','2 · Choosing by story');
+$('t3').textContent=T('3 · नवरात्र का 7 दिन का पाठ','3 · The 7-day Navratri paath');
+$('c1').innerHTML=T('<b>बिना सोचे, एक टैप:</b> सबसे ऊपर "जहाँ रुके थे" कार्ड। नीचे समय चुनें, ऐप रास्ता बना देता है: कवच, अर्गला, कीलक, फिर अगले अध्याय, जितने आपके समय में आएँ।','<b>One tap, no thinking:</b> the "pick up where you stopped" card at the top. Below it, pick your time and the app builds the route: Kavach, Argala, Kilak, then as many next chapters as fit.');
+$('c2').innerHTML=T('<b>कथा से:</b> 13 अध्याय तीन देवी-कार्डों में बँटे हैं, हर अध्याय का नाम उसकी कहानी से ("रक्तबीज वध"), चिह्न, श्लोक और मिनट के साथ। पढ़े अध्याय भरे हुए, अगला केसरिया।','<b>By story:</b> the 13 chapters sit inside three Devi cards. Each chapter is named by its story ("Raktabija slain"), with an icon, verse count and minutes. Read chapters are filled; the next one is saffron.');
+$('c3').innerHTML=T('<b>नवरात्र:</b> 7 दिन की पट्टी, आज वाला दिन चुना हुआ। हर दिन के अध्याय और कुल समय दिखते हैं; कवच, अर्गला, कीलक अपने आप जुड़ते हैं।','<b>Navratri:</b> a 7-day strip with today selected. It shows each day’s chapters and total time; Kavach, Argala and Kilak are added on their own.');
+$('s2').textContent=T('क्या बदला और क्यों','What changed and why');
+$('n2').innerHTML=T(`<ul>
+<li><b>पहले:</b> एक पन्ने पर अध्याय-चक्र, नवरात्र योजना, अध्याय सूची और अंगों की चिप्स, सब एक साथ। पाठक को चार चीज़ों में से चुनना पड़ता था।</li>
+<li><b>अब एक सवाल:</b> "आज कितना समय है?" (10 मिनट · 30 मिनट · 1 घंटा · पूरा पाठ · नवरात्र)। जवाब के हिसाब से ऐप पाठ का क्रम दिखाता है, एक "शुरू करें" बटन के साथ।</li>
+<li><b>क्लिक:</b> आगे पढ़ना 1 टैप · समय चुनकर शुरू करना 2 टैप · कोई भी अध्याय 1 टैप (नंबर पट्टी) या 2 टैप (कथा कार्ड)।</li>
+<li><b>अध्याय का नाम कहानी से:</b> "षष्ठोऽध्यायः" की जगह "धूम्रलोचन वध", चिह्न के साथ। लोग कहानी याद रखते हैं, अध्याय नंबर नहीं।</li>
+<li><b>बाक़ी 24 हिस्से</b> तीन बंद अलमारियों में: पाठ से पहले (3 ज़रूरी चिह्नित), पाठ के बाद, और छोटे पाठ (सप्तश्लोकी, कुंजिका) जो 5 मिनट वालों के लिए हैं।</li>
+<li><b>पढ़ते समय</b> नीचे "पूरा हुआ ✓ · अगला अध्याय" बटन, ताकि वापस सूची में न जाना पड़े।</li>
+<li><b>आपसे सवाल:</b> (1) मिनट अनुमान से हैं (श्लोक × 16 सेकंड); पंडित जी से पूछकर ठीक करें? (2) क्या "पूरा पाठ" में तीनों रहस्य शामिल रहें? (3) छोटे पाठ इसी किताब में रहें या पुस्तकालय में अलग किताब बनें?</li></ul>`,
+`<ul>
+<li><b>Before:</b> one page with a chapter ring, the Navratri plan, a chapter list and chips for the parts, all at once. The reader had to choose among four things.</li>
+<li><b>Now one question:</b> "How much time do you have today?" (10 min · 30 min · 1 hour · full paath · Navratri). The app shows the reading order for that answer, with one Start button.</li>
+<li><b>Taps:</b> continue reading in 1 · pick a time and start in 2 · any chapter in 1 (number strip) or 2 (story cards).</li>
+<li><b>Chapters named by story:</b> "Dhumralochana slain" instead of "Shashtho'dhyayah", with an icon. People remember the story, not the chapter number.</li>
+<li><b>The other 24 parts</b> sit on three folded shelves: before the paath (the 3 needed ones marked), after the paath, and short readings (Saptashloki, Kunjika) for anyone with 5 minutes.</li>
+<li><b>While reading</b>, a "Done ✓ · next chapter" button at the bottom, so there's no going back to the list.</li>
+<li><b>Questions for you:</b> (1) Minutes are estimates (verses × 16 seconds); should a Panditji check them? (2) Should "full paath" include all three Rahasyas? (3) Should short readings stay inside this book or become their own books in the Library?</li></ul>`);
+
+Book($('A'),$('cA'),{read:new Set([1,2,3,4,5]),open:null,time:'30',navDay:3,today:3,shelf:null,reading:Q.get('demo')==='read'?6:null});
+Book($('B'),$('cB'),{read:new Set([1,2,3,4,5]),open:'u',time:null,navDay:3,today:3,shelf:null,reading:null});
+Book($('C'),$('cC'),{read:new Set([1,2,3,4]),open:null,time:'nav',navDay:3,today:3,shelf:'b',reading:null});
+</script>
+</body>
+</html>
