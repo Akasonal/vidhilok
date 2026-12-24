@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Living reader in Durga Saptashati v2 (full lists, full chapter)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEEBE6;color:#1E1B24}
+.wrap{max-width:1640px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:#9A94A3;font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:34px 0 6px}
+.sub{color:#5A5563;font-size:14px;line-height:1.65;max-width:1200px;margin:0 0 12px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:#5A5563;font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}.langs a.on{background:#1E1B24;color:#fff}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:382px}
+.cap{font-size:13px;line-height:1.55;color:#5A5563;padding:0 11px}.cap b{color:#1E1B24}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;background:#1E1B24;color:#fff;border-radius:6px;padding:2px 8px;margin-left:11px}.tag.rec{background:#E8742B}.tag.new{background:#2E7D4F}
+.phone{width:360px;height:740px;border-radius:40px;box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px;background:#15100C}
+.scr{position:absolute;inset:0;overflow:hidden}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:4px 11px}
+.ctl button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:#1E1B24;cursor:pointer;box-shadow:0 1px 3px #0002}.ctl button:hover{background:#1E1B24;color:#fff}
+table.t{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px;background:#fff;border-radius:12px;overflow:hidden;width:100%;max-width:1200px}
+table.t th,table.t td{padding:9px 12px;border-bottom:1px solid #ECE6DF;text-align:left;vertical-align:top}table.t th{background:#F6F2EC;font-size:12px;color:#5A5563}
+.notes{max-width:1200px;font-size:14px;line-height:1.7;color:#5A5563}.notes b{color:#1E1B24}.notes li{margin-bottom:6px}
+@keyframes up{from{opacity:0;transform:translateY(14px);filter:blur(3px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes flk{50%{transform:scale(.9,1.08) rotate(-2deg)}}
+@keyframes wrapoff{to{transform:translateX(120%) rotate(8deg);opacity:0}}
+@keyframes leaf{to{transform:rotateY(-160deg);opacity:0}}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.1);opacity:0}}
+@keyframes halo{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gd) 35%,transparent)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px #E8742B22}}
+
+/* ===== themes ===== */
+.rd{position:absolute;inset:0;color:var(--tx);background:radial-gradient(120% 55% at 50% -5%,var(--glow),transparent 62%),var(--bg);
+ --bg:#15100C;--glow:#3A2416;--tx:#F1E3CC;--mu:#A8957E;--ac:#F0A36B;--gd:#E0B455;--card:#221A14;--line:#3A2D22;--fs:19px;--lh:1.85}
+.rd.kesar{--bg:#2A0F0A;--glow:#7A2A18;--tx:#FCE7C8;--mu:#CFA184;--ac:#FFB37A;--gd:#F2C45C;--card:#3B1810;--line:#5A2A1B}
+.rd.neel{--bg:#0D1230;--glow:#27306A;--tx:#E9E7F6;--mu:#A2A7CB;--ac:#F2B45C;--gd:#D9B15A;--card:#171F47;--line:#2A3468}
+.rd.tulsi{--bg:#0E1C15;--glow:#1F4430;--tx:#E8F1E3;--mu:#97B19F;--ac:#F2B45C;--gd:#D8B85A;--card:#16291F;--line:#264231}
+.rd.paper{--bg:#FBF3E4;--glow:#FFF9EE;--tx:#2A1A12;--mu:#8A7462;--ac:#9E3B24;--gd:#B8862E;--card:#FFF9EE;--line:#EADBC2}
+.rd.chandan{--bg:#F3E3C6;--glow:#FAEFD9;--tx:#3A2210;--mu:#86684A;--ac:#9E3B24;--gd:#A87A26;--card:#FAEFD9;--line:#E2CBA2}
+.rd .pg{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:96px 0 120px;scroll-behavior:smooth}.rd .pg::-webkit-scrollbar{display:none}
+.rd .bar{position:absolute;left:0;right:0;top:0;z-index:5;padding:40px 14px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(var(--bg) 86%,transparent);transition:transform .35s,opacity .35s}
+.rd .bar.hid{transform:translateY(-100%);opacity:0}
+.rd .bar .bk{font-size:20px;color:var(--tx)}
+.rd .bar .tt{flex:1;min-width:0}
+.rd .bar .tt b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:18px;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd .bar .tt span{font-size:10.5px;font-weight:700;color:var(--mu)}
+.rd .bar .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;color:var(--tx)}
+.thread{position:absolute;right:6px;top:110px;bottom:130px;width:3px;border-radius:2px;background:var(--line);z-index:4}
+.thread i{position:absolute;left:0;right:0;top:0;border-radius:2px;background:linear-gradient(var(--gd),var(--ac));height:var(--p,0%)}
+.thread b{position:absolute;left:50%;top:var(--p,0%);width:11px;height:11px;margin:-5px 0 0 -5.5px;border-radius:50%;background:var(--gd);box-shadow:0 0 0 3px var(--bg)}
+.inv{text-align:center;font-family:"Tiro Devanagari Hindi",Georgia,serif;color:var(--ac);font-size:16px;margin:4px 0 6px}
+.orn{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--gd);font-size:10px;margin-bottom:12px}
+.orn i{width:60px;height:1px;background:linear-gradient(90deg,transparent,currentColor)}.orn i:last-child{transform:scaleX(-1)}
+.vs{position:relative;margin:0 18px 14px;padding:14px 16px 12px 18px;border-radius:18px;transition:opacity .4s,transform .4s,background .4s,box-shadow .4s;opacity:.45}
+.vs.in{opacity:.7}
+.vs.focus{opacity:1;background:var(--card);box-shadow:0 0 0 1px var(--line),0 16px 30px -24px #000;transform:scale(1.01)}
+.vs.focus::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:2px;background:linear-gradient(var(--gd),var(--ac))}
+.vs .kd{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--gd);text-transform:uppercase;margin-bottom:4px}
+.vs .kd em{font-style:normal;letter-spacing:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;background:var(--line);color:var(--tx)}
+.vs .kd .bm{margin-left:auto;margin-right:8px;font-size:13px;letter-spacing:0}
+.vs .tx{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:var(--fs);line-height:var(--lh);color:var(--tx)}
+.vs .tx .w{display:inline-block;margin-right:.28em;border-radius:6px;padding:0 2px;cursor:pointer;transition:color .3s,background .3s,box-shadow .3s}
+.vs.in .tx .w{animation:up .55s both;animation-delay:calc(var(--i)*45ms)}
+.vs .tx .w.hasm{border-bottom:1.5px dotted color-mix(in srgb,var(--gd) 75%,transparent)}
+.vs .tx .w.sel{background:color-mix(in srgb,var(--gd) 30%,transparent)}
+.vs .mn{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gd) 12%,var(--bg));font-size:13.5px;line-height:1.6;color:var(--tx);animation:up .4s both}
+.vs .mn small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1px;color:var(--gd);margin-bottom:2px}
+.vs.hlk{background:color-mix(in srgb,#E8742B 18%,var(--bg))}.vs.hlh{background:color-mix(in srgb,#E9B530 18%,var(--bg))}.vs.hlt{background:color-mix(in srgb,#3FA56C 18%,var(--bg))}
+.more{text-align:center;color:var(--mu);font-size:11.5px;font-weight:700;margin:8px 0 14px}
+/* voice read-along */
+.voice .vs .tx .w{color:color-mix(in srgb,var(--tx) 42%,transparent)}
+.voice .vs .tx .w.past{color:var(--tx)}
+.voice .vs .tx .w.cur{color:var(--tx);background:color-mix(in srgb,var(--gd) 26%,transparent);box-shadow:0 0 0 1.5px var(--gd);animation:halo 1.6s ease-in-out infinite}
+.voice.paused .vs .tx .w.cur{animation:none;box-shadow:0 0 0 1.5px var(--ac);background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.vo{position:absolute;left:12px;right:12px;bottom:16px;z-index:6;border-radius:24px;padding:14px;background:color-mix(in srgb,var(--card) 94%,#000);box-shadow:0 0 0 1px var(--line),0 18px 30px -12px #000a;animation:sheet .35s both;color:var(--tx)}
+.vo .r1{display:flex;align-items:center;gap:14px}
+.mic{position:relative;width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(140deg,var(--gd),var(--ac));color:#2A1406;cursor:pointer;border:0}
+.mic i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--gd);animation:ring 1.8s ease-out infinite;pointer-events:none}
+.mic i+i{animation-delay:.9s}
+.paused .mic{background:var(--line);color:var(--tx)}.paused .mic i{display:none}
+.vo b{display:block;font-size:14px}.vo span.s{display:block;font-size:11px;color:var(--mu);font-weight:600;line-height:1.45;margin-top:2px}
+.vo .heard{margin-top:10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--gd) 10%,transparent);font-size:12px;color:var(--mu);font-weight:600;min-height:34px}
+.vo .heard em{font-style:normal;color:var(--tx);font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:14px}
+.vo .r2{display:flex;gap:6px;margin-top:10px}
+.vo .r2 span{flex:1;text-align:center;padding:8px 0;border-radius:12px;background:color-mix(in srgb,var(--gd) 12%,transparent);font-size:11px;font-weight:800;cursor:pointer}
+.cont{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:86px;z-index:5;padding:8px 14px;border-radius:99px;background:var(--tx);color:var(--bg);font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 10px 20px -10px #0008;cursor:pointer}
+/* dock */
+.dock{position:absolute;left:12px;right:12px;bottom:16px;z-index:6;display:flex;gap:6px;padding:7px;border-radius:22px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 0 0 1px var(--line),0 14px 30px -14px #0008;backdrop-filter:blur(10px);transition:transform .35s}
+.dock.hid{transform:translateY(130%)}
+.dock span{flex:1;text-align:center;font-size:11.5px;font-weight:800;color:var(--mu);cursor:pointer;line-height:1.4;padding:5px 0;border-radius:14px}
+.dock span i{display:block;font-style:normal;font-size:17px}
+.dock span.on{color:var(--ac);background:color-mix(in srgb,var(--gd) 16%,transparent)}
+.dock span small{display:block;font-size:9.5px;font-weight:700;opacity:.8;margin-top:1px}
+.dock span i.aa{font-weight:900;font-family:Georgia,serif;font-size:13px;line-height:21px}.dock span i.aa b{font-size:19px}
+.dock span i .sw{display:inline-block;width:19px;height:19px;border-radius:50%;background:conic-gradient(#E8742B,#2C3A7A,#2D6146,#F3E3C6,#9E3B24,#E8742B);box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--gd);vertical-align:-3px}
+.pop{position:absolute;left:12px;right:12px;bottom:96px;z-index:7;border-radius:20px;padding:12px 14px 14px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -14px #000a;animation:sheet .25s both;color:var(--tx)}
+.pop .pt{font-size:12px;font-weight:800;color:var(--mu);margin-bottom:10px}
+.pop .zr{display:flex;align-items:center;gap:10px}.pop .zr span{width:58px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:17px;background:color-mix(in srgb,var(--gd) 16%,transparent);cursor:pointer}
+.pop .zr b{flex:1;text-align:center;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;line-height:46px;overflow:hidden;white-space:nowrap}
+.pop input[type=range]{width:100%;accent-color:#E8742B;margin-top:10px}.pop .hint{font-size:10.5px;color:var(--mu);font-weight:600;text-align:center}
+.coach{position:absolute;inset:0;z-index:5;background:#000b;display:flex;flex-direction:column;justify-content:flex-end;padding:0 12px 92px;cursor:pointer}
+.coach .cb{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 0 0 1px var(--line);color:var(--tx);animation:pop .35s both}
+.coach .cb>b{display:block;font-size:15px;margin-bottom:6px}
+.coach .cr{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.coach .cr i{width:36px;height:36px;border-radius:12px;flex:none;display:grid;place-items:center;font-style:normal;font-size:17px;font-weight:900;font-family:Georgia,serif;background:color-mix(in srgb,var(--gd) 16%,transparent)}
+.coach .cr b{display:block;font-size:13.5px}.coach .cr span{font-size:11.5px;color:var(--mu);font-weight:600}
+.coach .ok{margin-top:10px;text-align:center;padding:11px 0;border-radius:12px;background:var(--ac);color:var(--bg);font-weight:800;font-size:13.5px}
+.coach .arw{display:flex;margin-top:4px}.coach .arw i{flex:1;text-align:center;font-style:normal;color:var(--gd);font-size:18px;font-weight:900}
+/* bubble + verse actions */
+.bub{position:absolute;z-index:7;left:24px;right:24px;padding:12px 14px;border-radius:16px;background:#2A1406;color:#FBEBD0;box-shadow:0 16px 30px -12px #000a,0 0 0 1px #E0B45566;animation:pop .3s both}
+.bub::after{content:"";position:absolute;top:-7px;left:var(--ax,60px);border:8px solid transparent;border-top:0;border-bottom-color:#2A1406}
+.bub b{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:22px;color:#FCE7B2}.bub span{font-size:11px;font-weight:700;opacity:.75;margin-left:8px}
+.bub p{margin:4px 0 0;font-size:13px;line-height:1.5}
+.act{position:absolute;left:12px;right:12px;bottom:16px;z-index:7;border-radius:22px;padding:12px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -14px #000a;animation:sheet .3s both;color:var(--tx)}
+.act .ah{font-size:11px;font-weight:800;color:var(--mu);margin-bottom:8px}
+.act .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act .g span{text-align:center;font-size:11.5px;font-weight:800;padding:10px 0;border-radius:14px;background:color-mix(in srgb,var(--gd) 12%,var(--bg));cursor:pointer}
+.act .g span i{display:block;font-style:normal;font-size:19px;margin-bottom:3px}
+.act .cl{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:11px;font-weight:800;color:var(--mu)}
+.act .cl i{width:24px;height:24px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
+/* layers */
+.seg{display:flex;margin:0 18px 14px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--gd) 14%,var(--bg))}
+.seg b{flex:1;text-align:center;padding:7px 0;font-size:11.5px;font-weight:800;border-radius:11px;color:var(--mu);cursor:pointer}
+.seg b.on{background:var(--card);color:var(--ac);box-shadow:0 2px 6px -3px #0006}
+.tr{font-size:13px;color:var(--mu);font-style:italic;margin-top:4px;line-height:1.5}
+.arth{font-size:15.5px;line-height:1.75;color:var(--tx)}
+/* finish card (small, inside the page) */
+.fin{margin:4px 18px 16px;padding:16px;border-radius:20px;text-align:center;background:radial-gradient(80% 80% at 50% 0%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),var(--card);box-shadow:0 0 0 1px var(--line)}
+.fin svg{width:54px;height:54px;overflow:visible}.fin .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flk 1.4s ease-in-out infinite}
+.fin b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:21px;color:var(--ac);margin-top:2px}
+.fin p{margin:4px 0 10px;font-size:12px;color:var(--mu);font-weight:600}
+.fin .bt{display:flex;gap:8px}.fin .bt span{flex:1;padding:10px 0;border-radius:12px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--gd) 14%,transparent);cursor:pointer}.fin .bt span.p{background:var(--ac);color:var(--bg)}
+/* share */
+.sh{position:absolute;inset:0;background:#120C08;display:flex;flex-direction:column;color:#FBEBD0}
+.sh .top{padding:44px 16px 10px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800}
+.vcard{margin:6px 22px 0;aspect-ratio:4/5;border-radius:22px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:26px 22px;text-align:center;box-shadow:0 26px 40px -20px #000}
+.vcard.paper{background:radial-gradient(70% 50% at 50% 40%,#FFFDF6,transparent 70%),linear-gradient(170deg,#FBF1DC,#EFDDB8);color:#3A1A10}
+.vcard.kesar{background:radial-gradient(70% 50% at 50% 35%,#B5462A,transparent 72%),linear-gradient(180deg,#5A1E12,#2A0F0A);color:#FCE7B2}
+.vcard.neel{background:radial-gradient(70% 50% at 50% 35%,#2C3A7A,transparent 72%),linear-gradient(180deg,#0B0F26,#141B44);color:#F3EAD8}
+.vcard.tulsi{background:radial-gradient(70% 50% at 50% 35%,#2D6146,transparent 72%),linear-gradient(180deg,#0C1A12,#143024);color:#F1EAD0}
+.vcard .ar{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;opacity:.12}
+.vcard small{position:relative;font-size:10.5px;font-weight:800;letter-spacing:1.5px;opacity:.75}
+.vcard p{position:relative;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:21px;line-height:1.7;margin:10px 0}
+.vcard .m{position:relative;font-size:12px;line-height:1.55;opacity:.85}
+.vcard .f{position:absolute;left:0;right:0;bottom:14px;font-size:10px;font-weight:700;opacity:.7}
+.sty{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.sty i{width:44px;height:44px;border-radius:14px;cursor:pointer;box-shadow:0 0 0 2px #ffffff22}.sty i.on{box-shadow:0 0 0 2px #F2B45C,0 0 0 5px #F2B45C44}
+.sh .bt{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:auto 16px 18px}
+.sh .bt span{text-align:center;padding:13px 0;border-radius:14px;font-size:13.5px;font-weight:800;background:#ffffff14}.sh .bt span.wa{background:#25D366;color:#fff}
+.thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thm span{position:relative;height:58px;border-radius:14px;cursor:pointer;display:flex;align-items:flex-end;padding:7px 9px;font-size:11px;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff1c}
+.thm span em{position:absolute;top:8px;left:9px;font-style:normal;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:15px}
+.thm span.on{box-shadow:0 0 0 2px #F2B45C,0 0 0 5px #F2B45C33}
+.thm span.on::after{content:"✓";position:absolute;top:6px;right:8px;font-size:12px}
+/* opening */
+.op{position:absolute;inset:0;background:radial-gradient(70% 40% at 50% 40%,#7A2A18,#140A06);display:grid;place-items:center;overflow:hidden}
+.op .bk{position:relative;width:230px;height:300px;perspective:900px}
+.op .pgs{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,#2A1D14,#221A14 8%);box-shadow:0 30px 50px -20px #000,inset 0 0 0 1px #3A2D22}
+.op .cov{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:linear-gradient(150deg,#C8552B,#7A2A18);transform-origin:left center;box-shadow:inset 0 0 0 6px #7A2A18,inset 0 0 0 7px #F4D58A99;display:grid;place-items:center;color:#FCE7B2;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:24px;text-align:center;animation:leaf 1.1s 1.4s cubic-bezier(.6,0,.3,1) both}
+.op .cloth{position:absolute;left:-14px;right:-14px;top:126px;height:46px;background:linear-gradient(180deg,#B3261E,#7A1410);box-shadow:0 8px 14px -6px #0008;animation:wrapoff .8s .5s ease-in both}
+.op .cloth::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#D9A845}
+.op .in{position:absolute;inset:20px 18px;display:flex;flex-direction:column;justify-content:center;text-align:center;color:#F1E3CC;font-family:"Tiro Devanagari Hindi",Georgia,serif}
+.op .in small{font-size:13px;color:#F0A36B;animation:fade .6s 2.4s both}
+.op .in p{font-size:15px;line-height:1.8;margin:12px 0 0}
+.op .in p .w{display:inline-block;margin-right:.25em;animation:up .5s both;animation-delay:calc(2.8s + var(--i)*110ms)}
+.op .hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:#FBEBD0;font-size:11.5px;font-weight:700;opacity:.75;animation:fade .6s 3.8s both}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+.still .vs .tx .w,.still .op .in p .w,.still .mic i{animation:none!important}.still .mic i{display:none}
+.still .op .cov{transform:rotateY(-160deg);opacity:0}.still .op .cloth{opacity:0}
+/* ===== Durga Saptashati additions ===== */
+@keyframes spin{to{transform:rotate(360deg)}}
+.rd.sindoor{--bg:#22070F;--glow:#6E1530;--tx:#F7E6C4;--mu:#C9A08F;--ac:#F4C06A;--gd:#E7C27A;--card:#33101B;--line:#55202F}
+.rd .bar .tt{cursor:pointer}.rd .bar .tt b small{font-size:14px;color:var(--mu);margin-left:3px;font-family:"Segoe UI",system-ui,sans-serif}
+.vs .kd em{width:auto;min-width:22px;padding:0 7px;border-radius:99px}
+.vs .tx .rf .w{color:var(--gd)}
+.voice .vs .tx .rf .w{color:color-mix(in srgb,var(--tx) 42%,transparent)}
+.voice .vs .tx .rf .w.past{color:var(--tx)}
+/* chapter head */
+.chh{margin:0 18px 16px;padding:16px 14px 14px;border-radius:20px;text-align:center;background:radial-gradient(90% 70% at 50% 0%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),var(--card);box-shadow:0 0 0 1px var(--line);animation:up .6s both}
+.chh small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--gd);text-transform:uppercase}
+.chh h4{margin:4px 0 2px;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:27px;color:var(--ac)}
+.chh .t1{font-size:13px;font-weight:800;color:var(--tx)}
+.chh p{margin:6px 0 0;font-size:12px;line-height:1.55;color:var(--mu);font-weight:600}
+.chm{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.chm>div{display:flex;flex-direction:column;align-items:center;gap:5px}
+.chm .ds{display:flex;gap:3px}
+.chm .ds i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.chm .ds i.dn{background:var(--gd)}.chm .ds i.now{background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent)}
+.chm>div>span{font-size:9px;font-weight:800;color:var(--mu)}
+/* who is speaking */
+.uvs{text-align:center;padding:8px 14px 7px;margin:2px 44px 14px;--sp:var(--gd)}
+.uvs .tx{font-size:calc(var(--fs) - 1px);line-height:1.6}
+.uvs .tx .w{color:var(--sp)}
+.uvs .who{display:inline-flex;align-items:center;gap:6px;margin-top:1px;font-size:10.5px;font-weight:800;color:var(--mu)}
+.uvs .who::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sp)}
+.uvs.focus::before{display:none}.uvs.focus{box-shadow:0 0 0 1px color-mix(in srgb,var(--sp) 55%,transparent);transform:none}
+.uvs .mn,.uvs .arth{text-align:left}
+.sp-deva{--sp:#8FC3C6}.sp-devi{--sp:#F59A78}.sp-doot{--sp:#C4B0E8}
+.rd.paper .sp-deva,.rd.chandan .sp-deva{--sp:#23616A}.rd.paper .sp-devi,.rd.chandan .sp-devi{--sp:#B5462A}.rd.paper .sp-doot,.rd.chandan .sp-doot{--sp:#5B4A8A}
+/* folded viniyog / dhyana */
+.fd{box-shadow:inset 0 0 0 1px var(--line)}
+.fd .kd .fx{cursor:pointer;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--gd)}
+.fmore{margin-top:6px;font-size:11.5px;font-weight:800;color:var(--ac);cursor:pointer}
+.itis{text-align:center}.itis .tx{font-size:14px;line-height:1.7;color:var(--mu)}.itis .tx .w{margin-right:.2em}
+/* samput */
+.samp{margin:-6px 30px 8px;padding:5px 10px;border-radius:10px;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:12.5px;color:var(--gd);background:color-mix(in srgb,var(--gd) 10%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.samp b{font-family:"Segoe UI",system-ui,sans-serif;font-size:9px;letter-spacing:1px;margin-right:6px}
+.sbn{margin:0 18px 14px;padding:9px 12px;border-radius:14px;font-size:11.5px;font-weight:700;color:var(--tx);background:color-mix(in srgb,var(--gd) 14%,var(--bg));display:flex;gap:8px;align-items:center}
+.sbn span{flex:1}.sbn em{font-style:normal;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--line);cursor:pointer}
+/* toast */
+.toast{position:absolute;left:0;right:0;margin:auto;width:max-content;max-width:290px;top:104px;z-index:10;padding:9px 14px;border-radius:14px;background:var(--tx);color:var(--bg);font-size:12px;font-weight:800;text-align:center;line-height:1.45;animation:pop .3s both}
+/* chapter list sheet */
+.shade{position:absolute;inset:0;z-index:8;background:#000a;animation:fade .25s both}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:118px;z-index:9;border-radius:24px 24px 0 0;background:var(--card);box-shadow:0 -1px 0 var(--line);overflow-y:auto;scrollbar-width:none;padding:8px 14px 22px;animation:sheet .3s both;color:var(--tx)}
+.sheet::-webkit-scrollbar{display:none}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.sheet .shh b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:20px;color:var(--ac)}
+.sheet .shh span{font-size:11px;font-weight:700;color:var(--mu)}
+.bar13{display:flex;gap:3px;margin:8px 0 2px}.bar13 i{flex:1;height:5px;border-radius:3px;background:var(--line)}.bar13 i.dn{background:var(--gd)}.bar13 i.now{background:var(--ac)}
+.sg{margin-top:14px}.sg>small{display:block;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--gd);margin-bottom:6px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{padding:6px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:color-mix(in srgb,var(--gd) 12%,transparent);cursor:pointer}.chips span.dn{color:var(--gd)}
+.gh{font-size:10.5px;font-weight:800;color:var(--mu);margin:10px 0 3px 4px}
+.crow{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:12px;cursor:pointer}
+.crow.now{background:color-mix(in srgb,var(--ac) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent)}
+.crow .cn{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;box-shadow:inset 0 0 0 1.5px var(--line)}
+.crow.dn .cn{background:var(--gd);color:var(--bg);box-shadow:none}.crow.now .cn{background:var(--ac);color:var(--bg);box-shadow:none}
+.crow>div{flex:1;min-width:0}.crow b{display:block;font-size:13px}.crow span{font-size:10.5px;color:var(--mu);font-weight:700}
+.crow em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ac);white-space:nowrap}
+.srow{margin-top:16px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--gd) 10%,transparent);font-size:12.5px;font-weight:800;cursor:pointer}
+.srow span{flex:1}.srow small{display:block;font-size:10.5px;color:var(--mu);font-weight:600}.srow em{font-style:normal;font-size:11px;padding:4px 10px;border-radius:99px;background:var(--line)}
+/* chapter end / full paath end */
+.fin .okc{width:46px;height:46px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-size:22px;font-weight:900;background:var(--gd);color:var(--bg);animation:pop .5s both}
+.fin .prog{display:flex;gap:3px;margin:0 0 12px}.fin .prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.fin .prog i.dn{background:var(--gd)}
+.fin .bt span small{display:block;font-size:9.5px;font-weight:700;opacity:.8;margin-top:1px}
+.fin .chp{display:flex;gap:6px;justify-content:center;margin:0 0 8px}.fin .chp span{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--gd) 14%,transparent);color:var(--gd)}
+/* book colour tile in the colour panel */
+.thm span.bk1{grid-column:1/-1;height:44px;align-items:center;padding-left:38px}.thm span.bk1 em{top:11px}
+/* Durga pothi opening */
+.op.dg{background:radial-gradient(70% 40% at 50% 40%,#6E1530,#14050A)}
+.op.dg .cov{background:linear-gradient(150deg,#8E2340,#3A0B1D);box-shadow:inset 0 0 0 6px #3A0B1D,inset 0 0 0 7px #F4D58A99}
+.op.dg .cloth{background:radial-gradient(circle,#F4D58A 1.4px,transparent 1.9px) 0 0/9px 9px,linear-gradient(180deg,#D42A32,#8A1020);border-top:3px solid #E0B455;border-bottom:3px solid #E0B455}
+.op.dg .in small{color:#F4C06A}
+/* book home (same look as the approved durga-chapters v5) */
+.hm{position:absolute;inset:0;overflow-y:auto;background:#FBF8F3;color:#1E1B24;scrollbar-width:none}.hm::-webkit-scrollbar{display:none}
+.hm .htop{position:relative;overflow:hidden;padding:44px 18px 60px;color:#F7E6C4;background:radial-gradient(120% 90% at 85% 0%,#B23A52 0%,transparent 55%),linear-gradient(165deg,#3A0B1D,#6E1530 55%,#8E2340)}
+.hm .htop::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#E7C27A,transparent)}
+.hm .htop .ar{position:absolute;right:-44px;top:6px;width:170px;height:170px;opacity:.2;color:#F4D58A;animation:spin 60s linear infinite}
+.hm .bk{font-size:12.5px;color:#E7C27ACC;font-weight:700;position:relative}
+.hm h3{margin:6px 0 0;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:28px;color:#F4D58A;position:relative;text-shadow:0 2px 10px #0006}
+.hm .mt{font-size:12px;color:#F7E6C4BB;font-weight:600;position:relative}
+.hsr{margin:-44px 16px 0;position:relative;z-index:2;display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 12px;height:44px;box-shadow:0 0 0 1px #E7C27A66,0 12px 22px -14px #3A0B1D99;font-size:13.5px;color:#9A94A3}
+.hcont{margin:10px 16px 0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#fff;box-shadow:inset 3px 0 0 #E8742B,0 0 0 1px #F1E2CC;cursor:pointer}
+.hcont .d{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:#E8742B;flex:none;animation:glow 2s infinite}
+.hcont>div:nth-child(2){flex:1;min-width:0}.hcont small{display:block;font-size:10px;font-weight:800;color:#B25519;letter-spacing:.4px}.hcont b{display:block;font-size:13.5px}.hcont span{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:13px;color:#5A5563}
+.hcont i{font-style:normal;font-size:12px;font-weight:800;color:#F4D58A;background:linear-gradient(160deg,#6E1530,#3A0B1D);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 8px 0}
+.pn{border-radius:16px;background:var(--p);overflow:hidden;box-shadow:0 0 0 1px var(--e);display:flex;flex-direction:column}
+.pn.a{--p:#FBF1DE;--e:#EAD3A6;--h1:#C9A04A;--h2:#8E6A22}.pn.b{--p:#F8E3E6;--e:#E8BCC4;--h1:#8E2340;--h2:#3A0B1D}.pn.c{--p:#E6F0E2;--e:#C3D9BC;--h1:#5E9C5A;--h2:#2F6A3A}
+.ph{padding:8px 4px;text-align:center;color:#fff;background:linear-gradient(160deg,var(--h1),var(--h2))}
+.ph i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffffff33;font-size:10px;font-weight:800}
+.ph b{display:block;font-size:12.5px;margin-top:2px}.ph span{display:block;font-size:9.5px;font-weight:700;opacity:.85}
+.pls{padding:5px 4px 6px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pi{background:#fff;border-radius:10px;padding:6px 6px 5px 7px;cursor:pointer;box-shadow:0 1px 0 var(--e)}
+.pi b{display:block;font-size:11px;line-height:1.25}.pi span{font-size:9.5px;color:#9A94A3;font-weight:700}.pi.dn span{color:#4E8A4A}.pi.nd{box-shadow:inset 3px 0 0 var(--h1),0 1px 0 var(--e)}
+.pm{text-align:center;font-size:10px;font-weight:800;color:var(--h2);opacity:.8;padding:2px 0}
+.cg small{display:block;font-size:9px;font-weight:800;color:var(--h2);margin:2px 2px 3px}
+.ccs{display:flex;flex-wrap:wrap;gap:4px}
+.cc{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:#fff;color:#3A0B1D;box-shadow:0 0 0 1px var(--e);cursor:pointer}
+.cc.dn{background:#8E2340;color:#F4D58A;box-shadow:none}.cc.now{background:#E8742B;color:#fff;box-shadow:0 0 0 3px #E8742B33}
+.hsec{margin:12px 12px 0;border-radius:16px;overflow:hidden;background:var(--p);box-shadow:0 0 0 1px var(--e);padding-bottom:6px}
+.hsec.a{--p:#FBF1DE;--e:#EAD3A6;--h1:#C9A04A;--h2:#8E6A22}.hsec.b{--p:#F8E3E6;--e:#E8BCC4;--h1:#8E2340;--h2:#3A0B1D}.hsec.c{--p:#E6F0E2;--e:#C3D9BC;--h1:#5E9C5A;--h2:#2F6A3A}
+.hsh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 12px;color:#fff;background:linear-gradient(160deg,var(--h1),var(--h2))}.hsh b{font-size:14px}.hsh span{font-size:10.5px;font-weight:700;opacity:.9}
+.hgh{font-size:10px;font-weight:800;color:var(--h2);padding:8px 12px 0}
+.hr{display:flex;align-items:center;gap:10px;margin:5px 8px 0;padding:7px 8px;border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 1px 0 var(--e)}
+.hr .cn{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:var(--h2);box-shadow:inset 0 0 0 1.5px var(--e)}
+.hr.dn .cn{background:var(--h1);color:#fff;box-shadow:none}.hr.now{box-shadow:inset 0 0 0 1.5px #E8742B}.hr.now .cn{background:#E8742B;color:#fff;box-shadow:none}
+.hr>div{flex:1;min-width:0}.hr b{display:block;font-size:12.5px;line-height:1.3}.hr span{font-size:10px;color:#9A94A3;font-weight:700}
+.hr em{font-style:normal;font-size:9.5px;font-weight:800;color:#B25519;background:#FBE7D6;border-radius:99px;padding:2px 7px;white-space:nowrap}
+.hord{margin:10px 16px 0;font-size:11.5px;color:#5A5563;line-height:1.55}.hord b{color:#1E1B24}
+.hrow{margin:10px 16px 18px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #F1E2CC;font-size:12.5px;font-weight:700}
+.hrow span{flex:1}.hrow small{display:block;font-size:10.5px;color:#9A94A3;font-weight:600}.hrow em{font-style:normal;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#F3E8D6;color:#8E6A22}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="len" href="?lang=en">English</a><a id="lhi" href="?lang=hi">हिन्दी</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<div class="notes" id="chg"></div>
+<h2 id="s1"></h2><p class="sub" id="p1"></p><div class="row" id="R1"></div>
+<h2 id="s2"></h2><p class="sub" id="p2"></p><div class="row" id="R2"></div>
+<h2 id="s3"></h2><p class="sub" id="p3"></p><div class="row" id="R3"></div>
+<h2 id="s4"></h2><p class="sub" id="p4"></p><div class="row" id="R4"></div>
+<h2 id="s5"></h2><p class="sub" id="p5"></p><div class="row" id="R5"></div>
+<h2 id="s6"></h2><div class="notes" id="n6"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')==='hi',STILL=Q.has('still');
+if(STILL)document.body.classList.add('still');
+document.getElementById(HI?'lhi':'len').classList.add('on');
+const T=(h,e)=>HI?h:e,$=id=>document.getElementById(id);
+
+/* Shri Durga Saptashati, chapter 5 (Markandeya Purana, public domain Sanskrit), text from content/books/durga-saptashati.txt.
+   Meanings: our own plain wording, not from any published translation. Lines starting with ~ are the refrain. */
+const V=[
+ {id:'vin',k:'fold',lab:T('विनियोग','VINIYOGA'),t:'ॐ अस्य श्रीउत्तरचरित्रस्य रुद्र ऋषिः, महासरस्वती देवता,\nअनुष्टुप् छन्दः, भीमा शक्तिः, भ्रामरी बीजम्, सूर्यस्तत्त्वम्,\nसामवेदः स्वरूपम्, महासरस्वतीप्रीत्यर्थे उत्तरचरित्रपाठे विनियोगः।',
+  m:['इस भाग का परिचय: ऋषि रुद्र, देवी महासरस्वती, छन्द अनुष्टुप्। उत्तम चरित्र का यह पाठ महासरस्वती की प्रसन्नता के लिए किया जाता है।','Introduces this part: the sage is Rudra, the deity Mahasaraswati, the metre Anushtup. The third episode is read to please Mahasaraswati.']},
+ {id:'dhy',k:'fold',lab:T('ध्यान · महासरस्वती','DHYANA · MAHASARASWATI'),t:'ॐ घण्टाशूलहलानि शङ्खमुसले चक्रं धनुः सायकं\nहस्ताब्जैर्दधतीं घनान्तविलसच्छीतांशुतुल्यप्रभाम्।\nगौरीदेहसमुद्भवां त्रिजगतामाधारभूतां महा-\nपूर्वामत्र सरस्वतीमनुभजे शुम्भादिदैत्यार्दिनीम्॥',
+  m:['हम उन महासरस्वती का ध्यान करते हैं जो कमल जैसे हाथों में घंटा, त्रिशूल, हल, शंख, मूसल, चक्र, धनुष और बाण लिए हैं; जिनकी आभा बादलों के बीच चमकते चन्द्रमा जैसी है; जो गौरी के शरीर से प्रकट हुईं, तीनों लोकों का आधार हैं और शुम्भ आदि दैत्यों का नाश करती हैं।','We meditate on Mahasaraswati, who holds in her lotus hands the bell, trident, plough, conch, pestle, discus, bow and arrow; who glows like the moon shining through parting clouds; who came forth from Gauri’s body, holds up the three worlds, and destroys Shumbha and the other demons.']},
+ {"id": "u1", "k": "uv", "sp": "rishi", "n": "1", "t": "ॐ क्लीं ऋषिरुवाच॥", "m": ["मेधा ऋषि ने कहा:", "The sage Medha said:"]},
+ {"id": "s2", "k": "sh", "n": "2", "t": "पुरा शुम्भनिशुम्भाभ्यामसुराभ्यां शचीपतेः।\nत्रैलोक्यं यज्ञभागाश्च हृता मदबलाश्रयात्॥", "m": ["बहुत पहले शुम्भ और निशुम्भ नाम के दो असुरों ने अपने बल के घमंड में इन्द्र से तीनों लोक और यज्ञ के भाग छीन लिए।", "Long ago, two demons, Shumbha and Nishumbha, proud of their strength, took the three worlds and the shares of the yajna away from Indra."]},
+ {"id": "s3", "k": "sh", "n": "3", "t": "तावेव सूर्यतां तद्वदधिकारं तथैन्दवम्।\nकौबेरमथ याम्यं च चक्राते वरुणस्य च॥", "m": ["उन्होंने सूर्य, चन्द्रमा, कुबेर, यम और वरुण के अधिकार भी अपने हाथ में ले लिए।", "They took over the duties of the Sun and the Moon, of Kubera, Yama and Varuna as well."]},
+ {"id": "s4", "k": "sh", "n": "4", "t": "तावेव पवनर्द्धि च चक्रतुर्वह्निकर्म च।\nततो देवा विनिर्धूता भ्रष्टराज्याः पराजिताः॥", "m": ["वायु और अग्नि के काम भी वे ही करने लगे। देवता हारकर अपने राज्य से निकाल दिए गए।", "They did the work of the Wind and of Fire too. The gods were defeated and driven from their kingdoms."]},
+ {"id": "s5", "k": "sh", "n": "5", "t": "हृताधिकारास्त्रिदशास्ताभ्यां सर्वे निराकृताः।\nमहासुराभ्यां तां देवीं संस्मरन्त्यपराजिताम्॥", "m": ["अधिकार छिन जाने पर सब देवताओं ने उन अपराजिता देवी का स्मरण किया, जो कभी नहीं हारतीं।", "Stripped of their rights and pushed aside, all the gods remembered the Devi who is never defeated."]},
+ {"id": "s6", "k": "sh", "n": "6", "t": "तयास्माकं वरो दत्तो यथाऽऽपत्सु स्मृताखिलाः।\nभवतां नाशयिष्यामि तत्क्षणात्परमापदः॥", "m": ["उन्हें याद आया, देवी ने वर दिया था: “संकट में जब भी मुझे याद करोगे, मैं उसी क्षण तुम्हारी बड़ी से बड़ी विपत्ति दूर कर दूँगी।”", "They recalled her boon: “Whenever you remember me in trouble, I will at once destroy your greatest dangers.”"]},
+ {"id": "s7", "k": "sh", "n": "7", "t": "इति कृत्वा मतिं देवा हिमवन्तं नगेश्वरम्।\nजग्मुस्तत्र ततो देवीं विष्णुमायां प्रतुष्टुवुः॥", "m": ["यह सोचकर देवता पर्वतराज हिमालय पर गए और वहाँ विष्णुमाया देवी की स्तुति करने लगे।", "With this in mind the gods went to the Himalaya, king of mountains, and there began to praise the Devi, Vishnu’s Maya."]},
+ {"id": "u8", "k": "uv", "sp": "deva", "n": "8", "t": "देवा ऊचुः॥", "m": ["देवताओं ने कहा:", "The gods said:"]},
+ {"id": "s9", "k": "sh", "n": "9", "t": "नमो देव्यै महादेव्यै शिवायै सततं नमः।\nनमः प्रकृत्यै भद्रायै नियताः प्रणताः स्म ताम्॥", "m": ["देवी को, महादेवी को नमस्कार; कल्याण करने वाली शिवा को सदा नमस्कार। प्रकृति रूपी, मंगलमयी देवी को हम मन लगाकर झुककर प्रणाम करते हैं।", "Salutations to the Devi, the great Devi; always salutations to Shiva, the kind one. To her who is Nature itself, the blessed one, we bow with steady minds."]},
+ {"id": "s10", "k": "sh", "n": "10", "t": "रौद्रायै नमो नित्यायै गौर्यै धात्र्यै नमो नमः।\nज्योत्स्नायै चेन्दुरूपिण्यै सुखायै सततं नमः॥", "m": ["रौद्र रूप वाली, नित्य, गौरी और सबका पालन करने वाली देवी को बार-बार नमस्कार। चाँदनी जैसी, चन्द्रमा के रूप वाली और सुख रूपी देवी को सदा नमस्कार।", "Salutations again and again to the fierce one, the eternal one, to Gauri who sustains all. Always salutations to her who is moonlight, moon-formed, happiness itself."]},
+ {"id": "s11", "k": "sh", "n": "11", "t": "कल्याण्यै प्रणतां वृद्ध्यै सिद्ध्यै कुर्मो नमो नमः।\nनैऋर्त्यै भूभृतां लक्ष्म्यै शर्वाण्यै ते नमो नमः॥", "m": ["झुकने वालों के लिए कल्याण, उन्नति और सिद्धि बनने वाली देवी को हम बार-बार नमस्कार करते हैं। नैर्ऋती, राजाओं की लक्ष्मी और शर्वाणी, आपको बार-बार नमस्कार।", "We bow again and again to her who is welfare, growth and success for those who bow. Salutations to you, Nairriti, fortune of kings, Sharvani."]},
+ {"id": "s12", "k": "sh", "n": "12", "t": "दुर्गायै दुर्गपारायै सारायै सर्वकारिण्यै।\nख्यात्यै तथैव कृष्णायै धूम्रायै सततं नमः॥", "m": ["दुर्गा को, जो कठिनाई से पार लगाती हैं, जो सार हैं, सब कुछ करने वाली हैं, यश हैं, और जो काली व धूम्र वर्ण की भी हैं, उन्हें सदा नमस्कार।", "Always salutations to Durga, who carries us across hardship; who is the essence and the doer of all; who is fame; who is dark, and smoke-coloured too."]},
+ {"id": "s13", "k": "sh", "n": "13", "t": "अतिसौम्यातिरौद्रायै नतास्तस्यै नमो नमः।\nनमो जगत्प्रतिष्ठायै देव्यै कृत्यै नमो नमः॥", "m": ["जो अत्यन्त सौम्य भी हैं और अत्यन्त रौद्र भी, उन्हें हम झुककर बार-बार नमस्कार करते हैं। जगत की नींव और कर्म रूपी देवी को बार-बार नमस्कार।", "We bow again and again to her who is most gentle and most fierce. Salutations again and again to the Devi who is the ground of the world, and action itself."]},
+ {"id": "y1", "k": "sh", "t": "या देवी सर्वभूतेषु विष्णुमायेति शब्दिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "14–16", "m": ["जो देवी सब प्राणियों में “विष्णुमाया” कहलाती हैं, उन्हें नमस्कार, उन्हें नमस्कार, उन्हें बार-बार नमस्कार।", "To the Devi who, in all beings, is called Vishnu’s Maya: salutations to her, salutations to her, salutations to her again and again."]},
+ {"id": "y2", "k": "sh", "t": "या देवी सर्वभूतेषु चेतनेत्यभिधीयते।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "17–19", "m": ["जो देवी सब प्राणियों में “चेतना” के नाम से जानी जाती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who, in all beings, is known as consciousness: salutations to her, again and again."]},
+ {"id": "y3", "k": "sh", "t": "या देवी सर्वभूतेषु बुद्धिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "20–22", "m": ["जो देवी सब प्राणियों में बुद्धि बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as intelligence: salutations to her, again and again."]},
+ {"id": "y4", "k": "sh", "t": "या देवी सर्वभूतेषु निद्रारूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "23–25", "m": ["जो देवी सब प्राणियों में नींद बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as sleep: salutations to her, again and again."]},
+ {"id": "y5", "k": "sh", "t": "या देवी सर्वभूतेषु क्षुधारूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "26–28", "m": ["जो देवी सब प्राणियों में भूख बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as hunger: salutations to her, again and again."]},
+ {"id": "y6", "k": "sh", "t": "या देवी सर्वभूतेषुच्छायारूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "29–31", "m": ["जो देवी सब प्राणियों में छाया बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as their shadow: salutations to her, again and again."]},
+ {"id": "y7", "k": "sh", "t": "या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "32–34", "m": ["जो देवी सब प्राणियों में शक्ति बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as strength: salutations to her, again and again."]},
+ {"id": "y8", "k": "sh", "t": "या देवी सर्वभूतेषु तृष्णारूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "35–37", "m": ["जो देवी सब प्राणियों में प्यास और चाह बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as thirst and longing: salutations to her, again and again."]},
+ {"id": "y9", "k": "sh", "t": "या देवी सर्वभूतेषु क्षान्तिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "38–40", "m": ["जो देवी सब प्राणियों में क्षमा और सहनशीलता बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as patience and forgiveness: salutations to her, again and again."]},
+ {"id": "y10", "k": "sh", "t": "या देवी सर्वभूतेषु जातिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "41–43", "m": ["जो देवी सब प्राणियों में जन्म और कुल बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as birth and lineage: salutations to her, again and again."]},
+ {"id": "y11", "k": "sh", "t": "या देवी सर्वभूतेषु लज्जारूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "44–46", "m": ["जो देवी सब प्राणियों में लज्जा बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as modesty: salutations to her, again and again."]},
+ {"id": "y12", "k": "sh", "t": "या देवी सर्वभूतेषु शान्तिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "47–49", "m": ["जो देवी सब प्राणियों में शान्ति बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as peace: salutations to her, again and again."]},
+ {"id": "y13", "k": "sh", "t": "या देवी सर्वभूतेषु श्रद्धारूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "50–52", "m": ["जो देवी सब प्राणियों में श्रद्धा बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as faith: salutations to her, again and again."]},
+ {"id": "y14", "k": "sh", "t": "या देवी सर्वभूतेषु कान्तिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "53–55", "m": ["जो देवी सब प्राणियों में सुंदरता और चमक बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as beauty and radiance: salutations to her, again and again."]},
+ {"id": "y15", "k": "sh", "t": "या देवी सर्वभूतेषु लक्ष्मीरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "56–58", "m": ["जो देवी सब प्राणियों में लक्ष्मी (समृद्धि) बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as prosperity (Lakshmi): salutations to her, again and again."]},
+ {"id": "y16", "k": "sh", "t": "या देवी सर्वभूतेषु वृत्तिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "59–61", "m": ["जो देवी सब प्राणियों में जीविका और कर्म बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as livelihood and activity: salutations to her, again and again."]},
+ {"id": "y17", "k": "sh", "t": "या देवी सर्वभूतेषु स्मृतिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "62–64", "m": ["जो देवी सब प्राणियों में स्मृति (याद) बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as memory: salutations to her, again and again."]},
+ {"id": "y18", "k": "sh", "t": "या देवी सर्वभूतेषु दयारूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "65–67", "m": ["जो देवी सब प्राणियों में दया बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as compassion: salutations to her, again and again."]},
+ {"id": "y19", "k": "sh", "t": "या देवी सर्वभूतेषु तुष्टिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "68–70", "m": ["जो देवी सब प्राणियों में संतोष बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as contentment: salutations to her, again and again."]},
+ {"id": "y20", "k": "sh", "t": "या देवी सर्वभूतेषु मातृरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "71–73", "m": ["जो देवी सब प्राणियों में माँ बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as the mother: salutations to her, again and again."]},
+ {"id": "y21", "k": "sh", "t": "या देवी सर्वभूतेषु भ्रान्तिरूपेण संस्थिता।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "74–76", "m": ["जो देवी सब प्राणियों में भ्रम बनकर रहती हैं, उन्हें बार-बार नमस्कार।", "To the Devi who lives in all beings as illusion: salutations to her, again and again."]},
+ {"id": "s77", "k": "sh", "n": "77", "t": "इन्द्रियाणामधिष्ठात्री भूतानां चाखिलेषु या।\nभूतेषु सततं तस्यै व्याप्तिदेव्यै नमो नमः॥", "m": ["जो इन्द्रियों की स्वामिनी हैं और सब प्राणियों में सदा व्याप्त रहती हैं, उन व्याप्ति-देवी को बार-बार नमस्कार।", "Salutations again and again to the all-pervading Devi, who rules the senses and lives always in every being."]},
+ {"id": "y22", "k": "sh", "t": "चितिरूपेण या कृत्स्नमेतद् व्याप्य स्थिता जगत्।\n~नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥", "n": "78–80", "m": ["जो चेतना के रूप में इस पूरे जगत में फैलकर स्थित हैं, उन्हें बार-बार नमस्कार।", "To her who, as consciousness, pervades this whole world and abides in it: salutations to her, again and again."]},
+ {"id": "s81", "k": "sh", "n": "81", "t": "स्तुता सुरैः पूर्वमभीष्टसंश्रया-\nत्तथा सुरेन्द्रेण दिनेषु सेविता।\nकरोतु सा नः शुभहेतुरीश्वरी\nशुभानि भद्राण्यभिहन्तु चापदः॥", "m": ["पहले देवताओं ने अपनी इच्छा पूरी होने के लिए जिनकी स्तुति की और इन्द्र ने रोज़ जिनकी सेवा की, वे कल्याण की जड़ ईश्वरी हमें शुभ और मंगल दें और हमारी विपत्तियाँ नष्ट करें।", "Praised by the gods long ago for what they longed for, and served daily by Indra: may that Goddess, root of all good, give us blessings and destroy our troubles."]},
+ {"id": "s82", "k": "sh", "n": "82", "t": "या साम्प्रतं चोद्धतदैत्यतापितै-\nरस्माभिरीशा च सुरैर्नमस्यते।\nया च स्मृता तत्क्षणमेव हन्ति नः\nसर्वापदो भक्तिविनम्रमूर्तिभिः॥", "m": ["घमंडी दैत्यों से सताए हुए हम देवता अभी जिन ईश्वरी को नमस्कार कर रहे हैं, और भक्ति से झुककर याद करने पर जो उसी क्षण हमारी सब विपत्तियाँ मिटा देती हैं (वे हमारी रक्षा करें)।", "She whom we gods, tormented by arrogant demons, now bow to; she who, when remembered by those bowed in devotion, at once ends all our troubles (may she protect us)."]},
+ {"id": "u83", "k": "uv", "sp": "rishi", "n": "83", "t": "ऋषिरुवाच॥", "m": ["मेधा ऋषि ने कहा:", "The sage Medha said:"]},
+ {"id": "s84", "k": "sh", "n": "84", "t": "एवं स्तवादियुक्तानां देवानां तत्र पार्वती।\nस्नातुमभ्याययौ तोये जाह्नव्या नृपनन्दन॥", "m": ["हे राजकुमार, जब देवता इस तरह स्तुति कर रहे थे, तब पार्वती वहाँ गंगा जी के जल में स्नान करने आईं।", "O prince, while the gods were praising her like this, Parvati came there to bathe in the waters of the Ganga."]},
+ {"id": "s85", "k": "sh", "n": "85", "t": "साब्रवीत्तान् सुरान् सुभ्रूर्भवद्भिः स्तूयतेऽत्र का।\nशरीरकोशतश्चास्याः समुद्भूताब्रवीच्छिवा॥", "m": ["सुंदर भौंहों वाली पार्वती ने देवताओं से पूछा, “आप यहाँ किसकी स्तुति कर रहे हैं?” तब उनके शरीर-कोश से प्रकट होकर शिवा देवी बोलीं:", "The lovely-browed one asked the gods, “Whom are you praising here?” Then Shiva, coming forth from the sheath of her body, answered:"]},
+ {"id": "s86", "k": "sh", "n": "86", "t": "स्तोत्रं ममैतत् क्रियते शुम्भदैत्यनिराकृतैः।\nदेवैः समेतैः समरे निशुम्भेन पराजितैः॥", "m": ["“शुम्भ दैत्य द्वारा निकाले गए और युद्ध में निशुम्भ से हारे हुए ये सब देवता मिलकर मेरी ही यह स्तुति कर रहे हैं।”", "“This hymn is to me, sung by the gods together, cast out by the demon Shumbha and beaten in battle by Nishumbha.”"]},
+ {"id": "s87", "k": "sh", "n": "87", "t": "शरीरकोशाद्यत्तस्याः पार्वत्या निःसृताम्बिका।\nकौशिकीति समस्तेषु ततो लोकेषु गीयते॥", "m": ["पार्वती के शरीर-कोश से निकलने के कारण अम्बिका सब लोकों में “कौशिकी” नाम से गाई जाती हैं।", "Because Ambika came forth from the sheath (kosha) of Parvati’s body, all the worlds sing of her as Kaushiki."]},
+ {"id": "s88", "k": "sh", "n": "88", "t": "तस्यां विनिर्गतायां तु कृष्णाभूत्सापि पार्वती।\nकालिकेति समाख्याता हिमाचलकृताश्रया॥", "m": ["उनके निकल जाने पर पार्वती स्वयं काली हो गईं और “कालिका” कहलाईं; वे हिमालय पर रहने लगीं।", "When she had come forth, Parvati herself turned dark and was called Kalika, and she made the Himalaya her home."]},
+ {"id": "s89", "k": "sh", "n": "89", "t": "ततोऽम्बिकां परं रूपं बिभ्राणां सुमनोहरम्।\nददर्श चण्डो मुण्डश्च भृत्यौ शुम्भनिशुम्भयोः॥", "m": ["तब शुम्भ-निशुम्भ के सेवक चण्ड और मुण्ड ने अत्यन्त मनोहर रूप धारण किए अम्बिका को देखा।", "Then Chanda and Munda, servants of Shumbha and Nishumbha, saw Ambika in her supremely lovely form."]},
+ {"id": "s90", "k": "sh", "n": "90", "t": "ताभ्यां शुम्भाय चाख्याता अतीव सुमनोहरा।\nकाप्यास्ते स्त्री महाराज भासयन्ती हिमाचलम्॥", "m": ["उन्होंने शुम्भ से कहा: “महाराज, हिमालय को उजाला करती हुई एक अत्यन्त सुंदर स्त्री वहाँ है।”", "They told Shumbha: “Great king, there is a most beautiful woman there, lighting up the Himalaya.”"]},
+ {"id": "s91", "k": "sh", "n": "91", "t": "नैव तादृक् क्वचिद्रूपं दृष्टं केनचिदुत्तमम्।\nज्ञायतां काप्यसौ देवी गृह्यतां चासुरेश्वर॥", "m": ["“ऐसा उत्तम रूप किसी ने कहीं नहीं देखा। हे असुरराज, पता करें वह देवी कौन है, और उसे ले आएँ।”", "“No one has ever seen such beauty anywhere. Find out who this goddess is, lord of the demons, and take her.”"]},
+ {"id": "s92", "k": "sh", "n": "92", "t": "स्त्रीरत्नमतिचार्वङ्गी द्योतयन्ती दिशस्त्विषा।\nसा तु तिष्ठति दैत्येन्द्र तां भवान् द्रष्टुमर्हति॥", "m": ["“सुंदर अंगों वाली वह स्त्रियों में रत्न है, अपनी आभा से दिशाओं को चमकाती है। हे दैत्यराज, वह वहीं है; आप उसे देखें।”", "“A jewel among women, lovely in every limb, lighting the directions with her glow, she is there, king of demons. You should see her.”"]},
+ {"id": "s93", "k": "sh", "n": "93", "t": "यानि रत्नानि मणयो गजाश्वादीनि वै प्रभो।\nत्रैलोक्ये तु समस्तानि साम्प्रतं भान्ति ते गृहे॥", "m": ["“हे प्रभु, तीनों लोकों के सब रत्न, मणियाँ, हाथी, घोड़े आदि अभी आपके घर में शोभा पा रहे हैं।”", "“Lord, all the gems, jewels, elephants, horses and other treasures of the three worlds now shine in your house.”"]},
+ {"id": "s94", "k": "sh", "n": "94", "t": "ऐरावतः समानीतो गजरत्नं पुरन्दरात्।\nपारिजाततरुश्चायं तथैवोच्चैःश्रवा हयः॥", "m": ["“हाथियों में रत्न ऐरावत इन्द्र से लाया गया है; पारिजात वृक्ष और उच्चैःश्रवा घोड़ा भी।”", "“Airavata, the jewel of elephants, was brought from Indra; so were the Parijata tree and the horse Uchchaihshravas.”"]},
+ {"id": "s95", "k": "sh", "n": "95", "t": "विमानं हंससंयुक्तमेतत्तिष्ठति तेऽङ्गणे।\nरत्नभूतमिहानीतं यदासीद्वेधसोऽद्भुतम्॥", "m": ["“हंसों से जुता ब्रह्मा जी का अद्भुत रत्न जैसा विमान आपके आँगन में खड़ा है।”", "“Brahma’s wondrous chariot yoked with swans, a true treasure, stands in your courtyard.”"]},
+ {"id": "s96", "k": "sh", "n": "96", "t": "निधिरेष महापद्मः समानीतो धनेश्वरात्।\nकिञ्जल्किनीं ददौ चाब्धिर्मालामम्लानपङ्कजाम्॥", "m": ["“कुबेर से महापद्म निधि लाई गई है, और समुद्र ने कभी न मुरझाने वाले कमलों की माला दी है।”", "“The great treasure Mahapadma was brought from Kubera, and the ocean gave a garland of lotuses that never fade.”"]},
+ {"id": "s97", "k": "sh", "n": "97", "t": "छत्रं ते वारुणं गेहे काञ्चनस्रावि तिष्ठति।\nतथायं स्यन्दनवरो यः पुराऽऽसीत्प्रजापतेः॥", "m": ["“सोना बरसाने वाला वरुण का छत्र आपके घर में है, और प्रजापति का श्रेष्ठ रथ भी।”", "“Varuna’s umbrella that showers gold is in your house, and so is the finest chariot, once Prajapati’s.”"]},
+ {"id": "s98", "k": "sh", "n": "98", "t": "मृत्योरुत्क्रान्तिदा नाम शक्तिरीश त्वया हृता।\nपाशः सलिलराजस्य भ्रातुस्तव परिग्रहे॥", "m": ["“हे स्वामी, मृत्यु की “उत्क्रान्तिदा” नाम की शक्ति आपने छीन ली है, और जल के राजा वरुण का पाश आपके भाई के पास है।”", "“Lord, you took Death’s spear called Utkrantida, and the noose of Varuna, king of waters, is with your brother.”"]},
+ {"id": "s99", "k": "sh", "n": "99", "t": "निशुम्भस्याब्धिजाताश्च समस्ता रत्नजातयः।\nवह्निरपि ददौ तुभ्यमग्निशौचे च वाससी॥", "m": ["“समुद्र से पैदा हुए सब तरह के रत्न निशुम्भ के पास हैं, और अग्नि ने भी आपको आग से शुद्ध होने वाले दो वस्त्र दिए हैं।”", "“Every kind of jewel born of the ocean is Nishumbha’s, and Agni himself gave you two garments cleansed by fire.”"]},
+ {"id": "s100", "k": "sh", "n": "100", "t": "एवं दैत्येन्द्र रत्नानि समस्तान्याहृतानि ते।\nस्त्रीरत्नमेषा कल्याणी त्वया कस्मान्न गृह्यते॥", "m": ["“इस तरह हे दैत्यराज, सब रत्न आपने ले लिए हैं। तो स्त्रियों में रत्न इस कल्याणी को आप क्यों नहीं लेते?”", "“So, king of demons, you have taken every treasure. Why not take this auspicious jewel among women as well?”"]},
+ {"id": "u101", "k": "uv", "sp": "rishi", "n": "101", "t": "ऋषिरुवाच॥", "m": ["मेधा ऋषि ने कहा:", "The sage Medha said:"]},
+ {"id": "s102", "k": "sh", "n": "102", "t": "निशम्येति वचः शुम्भः स तदा चण्डमुण्डयोः।\nप्रेषयामास सुग्रीवं दूतं देव्या महासुरम्॥", "m": ["चण्ड-मुण्ड की यह बात सुनकर शुम्भ ने महा-असुर सुग्रीव को दूत बनाकर देवी के पास भेजा।", "Hearing these words of Chanda and Munda, Shumbha sent the great demon Sugriva to the Devi as his messenger."]},
+ {"id": "s103", "k": "sh", "n": "103", "t": "इति चेति च वक्तव्या सा गत्वा वचनान्मम।\nयथा चाभ्येति सम्प्रीत्या तथा कार्यं त्वया लघु॥", "m": ["“जाकर मेरी ओर से उससे ऐसा-ऐसा कहना, और जल्दी वैसा करना जिससे वह ख़ुशी से यहाँ आ जाए।”", "“Go and tell her this and this from me, and quickly do whatever makes her come here gladly.”"]},
+ {"id": "s104", "k": "sh", "n": "104", "t": "स तत्र गत्वा यत्रास्ते शैलोद्देशेऽतिशोभने।\nसा देवी तां ततः प्राह श्लक्ष्णं मधुरया गिरा॥", "m": ["वह पर्वत के उस अत्यन्त सुंदर स्थान पर गया जहाँ देवी थीं, और कोमल, मीठी वाणी में उनसे बोला।", "He went to the lovely place on the mountain where the Devi was, and spoke to her in soft, sweet words."]},
+ {"id": "u105", "k": "uv", "sp": "doot", "n": "105", "t": "दूत उवाच॥", "m": ["दूत ने कहा:", "The messenger said:"]},
+ {"id": "s106", "k": "sh", "n": "106", "t": "देवि दैत्येश्वरः शुम्भस्त्रैलोक्ये परमेश्वरः।\nदूतोऽहं प्रेषितस्तेन त्वत्सकाशमिहागतः॥", "m": ["“हे देवी, दैत्यों के स्वामी शुम्भ तीनों लोकों के परम ईश्वर हैं। मैं उनका भेजा हुआ दूत आपके पास आया हूँ।”", "“Devi, Shumbha, lord of the demons, is supreme ruler of the three worlds. I am the messenger he sent to you.”"]},
+ {"id": "s107", "k": "sh", "n": "107", "t": "अव्याहताज्ञः सर्वासु यः सदा देवयोनिषु।\nनिर्जिताखिलदैत्यारिः स यदाह शृणुष्व तत्॥", "m": ["“देवताओं में कोई उनकी आज्ञा नहीं टालता; उन्होंने दैत्यों के सब शत्रु जीत लिए हैं। वे जो कहते हैं, सुनिए:”", "“No one among the gods refuses his command; he has beaten every enemy of the demons. Hear what he says:”"]},
+ {"id": "s108", "k": "sh", "n": "108", "t": "मम त्रैलोक्यमखिलं मम देवा वशानुगाः।\nयज्ञभागानहं सर्वानुपाश्नामि पृथक् पृथक्॥", "m": ["“तीनों लोक मेरे हैं, देवता मेरे वश में हैं, और यज्ञ के सब भाग मैं अलग-अलग भोगता हूँ।”", "“The three worlds are mine, the gods obey me, and I enjoy every share of the yajnas, one by one.”"]},
+ {"id": "s109", "k": "sh", "n": "109", "t": "त्रैलोक्ये वररत्नानि मम वश्यान्यशेषतः।\nतथैव गजरत्नं च हृत्वा देवेन्द्रवाहनम्॥", "m": ["“तीनों लोकों के श्रेष्ठ रत्न सब मेरे वश में हैं, और इन्द्र का वाहन हाथियों में रत्न भी मैंने ले लिया है।”", "“All the finest treasures of the three worlds are mine, and I took the jewel of elephants that carried Indra.”"]},
+ {"id": "s110", "k": "sh", "n": "110", "t": "क्षीरोदमथनोद्भूतमश्वरत्नं ममामरैः।\nउच्चैःश्रवससंज्ञं तत्प्रणिपत्य समर्पितम्॥", "m": ["“क्षीरसागर के मंथन से निकला घोड़ों में रत्न उच्चैःश्रवा देवताओं ने झुककर मुझे सौंप दिया।”", "“The gods bowed and gave me Uchchaihshravas, the jewel of horses, born from the churning of the milk ocean.”"]},
+ {"id": "s111", "k": "sh", "n": "111", "t": "यानि चान्यानि देवेषु गन्धर्वेषूरगेषु च।\nरत्नभूतानि भूतानि तानि मय्येव शोभने॥", "m": ["“हे सुंदरी, देवताओं, गन्धर्वों और नागों के पास जो भी रत्न जैसी चीज़ें थीं, वे सब मेरे ही पास हैं।”", "“Whatever treasures there were among gods, gandharvas and serpents, beautiful one, all are now with me.”"]},
+ {"id": "s112", "k": "sh", "n": "112", "t": "स्त्रीरत्नभूतां त्वां देवि लोके मन्यामहे वयम्।\nसा त्वमस्मानुपागच्छ यतो रत्नभुजो वयम्॥", "m": ["“हे देवी, हम आपको संसार की स्त्रियों में रत्न मानते हैं। इसलिए आप हमारे पास आइए, क्योंकि रत्नों के भोगी हम ही हैं।”", "“Devi, we take you to be the jewel among women in the world. So come to us, for we are the ones who enjoy jewels.”"]},
+ {"id": "s113", "k": "sh", "n": "113", "t": "मां वा ममानुजं वापि निशुम्भमुरुविक्रमम्।\nभज त्वं चञ्चलापाङ्गि रत्नभूतासि वै यतः॥", "m": ["“हे चंचल नयनों वाली, मुझे या मेरे पराक्रमी छोटे भाई निशुम्भ को अपनाइए, क्योंकि आप सचमुच रत्न हैं।”", "“Choose me, or my mighty younger brother Nishumbha, you of the restless glance, for you truly are a jewel.”"]},
+ {"id": "s114", "k": "sh", "n": "114", "t": "परमैश्वर्यमतुलं प्राप्स्यसे मत्परिग्रहात्।\nएतद् बुद्ध्या समालोच्य मत्परिग्रहतां व्रज॥", "m": ["“मुझसे विवाह करके आपको अतुलनीय ऐश्वर्य मिलेगा। यह बात समझ-सोचकर मेरी पत्नी बनिए।”", "“Marry me and you will gain matchless wealth. Think it over with care, and become my wife.”"]},
+ {"id": "u115", "k": "uv", "sp": "rishi", "n": "115", "t": "ऋषिरुवाच॥", "m": ["मेधा ऋषि ने कहा:", "The sage Medha said:"]},
+ {"id": "s116", "k": "sh", "n": "116", "t": "इत्युक्ता सा तदा देवी गम्भीरान्तःस्मिता जगौ।\nदुर्गा भगवती भद्रा ययेदं धार्यते जगत्॥", "m": ["ऐसा कहे जाने पर वे देवी भीतर ही भीतर गम्भीरता से मुस्कुराईं और बोलीं; वही दुर्गा, कल्याणी भगवती, जिनसे यह जगत टिका है।", "Spoken to thus, the Devi smiled deep within and replied: Durga, the blessed and kind one, who holds up this world."]},
+ {"id": "u117", "k": "uv", "sp": "devi", "n": "117", "t": "देव्युवाच॥", "m": ["देवी ने कहा:", "The Devi said:"]},
+ {"id": "s118", "k": "sh", "n": "118", "t": "सत्यमुक्तं त्वया नात्र मिथ्या किञ्चित्त्वयोदितम्।\nत्रैलोक्याधिपतिः शुम्भो निशुम्भश्चापि तादृशः॥", "m": ["“तुमने सच कहा, इसमें कुछ भी झूठ नहीं। शुम्भ तीनों लोकों का स्वामी है और निशुम्भ भी वैसा ही है।”", "“You have spoken the truth; nothing you said is false. Shumbha is lord of the three worlds, and Nishumbha is his equal.”"]},
+ {"id": "s119", "k": "sh", "n": "119", "t": "किं त्वत्र यत्प्रतिज्ञातं मिथ्या तत्क्रियते कथम्।\nश्रूयतामल्पबुद्धित्वात्प्रतिज्ञा या कृता पुरा॥", "m": ["“पर जो प्रतिज्ञा मैंने की है, उसे झूठा कैसे करूँ? सुनो, अपनी थोड़ी समझ से मैंने पहले जो प्रतिज्ञा की थी:”", "“But how can I break what I have vowed? Hear the vow I made long ago, out of my small understanding:”"]},
+ {"id": "s120", "k": "sh", "n": "120", "t": "यो मां जयति संग्रामे यो मे दर्पं व्यपोहति।\nयो मे प्रतिबलो लोके स मे भर्ता भविष्यति॥", "m": ["“जो मुझे युद्ध में जीत ले, जो मेरा घमंड तोड़ दे, जो संसार में मेरे बराबर बलवान हो, वही मेरा पति होगा।”", "“Whoever defeats me in battle, whoever breaks my pride, whoever matches my strength in the world, he will be my husband.”"]},
+ {"id": "s121", "k": "sh", "n": "121", "t": "तदागच्छतु शुम्भोऽत्र निशुम्भो वा महासुरः।\nमां जित्वा किं चिरेणात्र पाणिं गृह्णतु मे लघु॥", "m": ["“तो शुम्भ या महा-असुर निशुम्भ यहाँ आए। देर किस बात की? मुझे जीतकर जल्दी मेरा हाथ थाम ले।”", "“So let Shumbha, or the great demon Nishumbha, come here. Why delay? Let him defeat me and quickly take my hand.”"]},
+ {"id": "u122", "k": "uv", "sp": "doot", "n": "122", "t": "दूत उवाच॥", "m": ["दूत ने कहा:", "The messenger said:"]},
+ {"id": "s123", "k": "sh", "n": "123", "t": "अवलिप्तासि मैवं त्वं देवि ब्रूहि ममाग्रतः।\nत्रैलोक्ये कः पुमांस्तिष्ठेदग्रे शुम्भनिशुम्भयोः॥", "m": ["“हे देवी, तुम घमंड में हो; मेरे सामने ऐसा मत कहो। तीनों लोकों में कौन पुरुष शुम्भ-निशुम्भ के आगे टिक सकता है?”", "“You are proud, Devi. Do not speak like this before me. Who in the three worlds can stand before Shumbha and Nishumbha?”"]},
+ {"id": "s124", "k": "sh", "n": "124", "t": "अन्येषामपि दैत्यानां सर्वे देवा न वै युधि।\nतिष्ठन्ति सम्मुखे देवि किं पुनः स्त्री त्वमेकिका॥", "m": ["“दूसरे दैत्यों के सामने भी सब देवता युद्ध में नहीं टिकते, हे देवी; फिर तुम तो अकेली स्त्री हो।”", "“Not even all the gods can face the other demons in battle, Devi; and you are a woman alone.”"]},
+ {"id": "s125", "k": "sh", "n": "125", "t": "इन्द्राद्याः सकला देवास्तस्थुर्येषां न संयुगे।\nशुम्भादीनां कथं तेषां स्त्री प्रयास्यसि सम्मुखम्॥", "m": ["“जिन शुम्भ आदि के सामने इन्द्र आदि सब देवता युद्ध में नहीं टिके, उनके सामने तुम स्त्री होकर कैसे जाओगी?”", "“Indra and all the gods could not stand before Shumbha and the rest in battle; how will you, a woman, face them?”"]},
+ {"id": "s126", "k": "sh", "n": "126", "t": "सा त्वं गच्छ मयैवोक्ता पार्श्वं शुम्भनिशुम्भयोः।\nकेशाकर्षणनिर्धूतगौरवा मा गमिष्यसि॥", "m": ["“इसलिए मेरे कहने से तुम शुम्भ-निशुम्भ के पास चलो, ताकि बाल पकड़कर घसीटे जाने का अपमान तुम्हें न सहना पड़े।”", "“So come with me to Shumbha and Nishumbha as I say, so you are not dragged there by your hair and lose your dignity.”"]},
+ {"id": "u127", "k": "uv", "sp": "devi", "n": "127", "t": "देव्युवाच॥", "m": ["देवी ने कहा:", "The Devi said:"]},
+ {"id": "s128", "k": "sh", "n": "128", "t": "एवमेतद् बली शुम्भो निशुम्भश्चातिवीर्यवान्।\nकिं करोमि प्रतिज्ञा मे यदनालोचिता पुरा॥", "m": ["यह सच है कि शुम्भ बलवान है और निशुम्भ भी बड़ा पराक्रमी। पर मैं क्या करूँ? मैंने बिना सोचे पहले ही एक प्रतिज्ञा कर ली है।", "True, Shumbha is mighty and Nishumbha very brave. But what can I do? Long ago I made a vow without thinking it over."]},
+ {"id": "s129", "k": "sh", "n": "129", "t": "स त्वं गच्छ मयोक्तं ते यदेतत्सर्वमादृतः।\nतदाचक्ष्वासुरेन्द्राय स च युक्तं करोतु तत्॥ ॐ॥", "m": ["तो तुम जाओ और मैंने जो कहा, वह सब आदर से असुरराज को बताओ; फिर वह जो उचित समझे, करे।", "So go, and respectfully tell the demon king all that I have said; then let him do what he thinks right."]},
+ {id:'iti',k:'iti',t:'इति श्रीमार्कण्डेयपुराणे सावर्णिके मन्वन्तरे देवीमाहात्म्ये\nदेव्या दूतसंवादो नाम पञ्चमोऽध्यायः॥५॥',m:['यहाँ मार्कण्डेय पुराण के देवी-माहात्म्य का पाँचवाँ अध्याय, “देवी और दूत की बातचीत”, पूरा होता है।','Here ends the fifth chapter, “The Devi and the messenger”, of the Devi Mahatmya in the Markandeya Purana.']}];
+/* the last page of the whole paath: end of the prayer for forgiveness */
+const VE=[
+ {"id": "k1", "k": "sh", "n": "1", "t": "अपराधसहस्राणि क्रियन्तेऽहर्निशं मया।\nदासोऽयमिति मां मत्वा क्षमस्व परमेश्वरि॥", "m": ["दिन-रात मुझसे हज़ारों भूलें होती हैं। मुझे अपना दास मानकर क्षमा करें, हे परमेश्वरी।", "Day and night I make thousands of mistakes. Think of me as your servant and forgive me, Supreme Goddess."]},
+ {"id": "k2", "k": "sh", "n": "2", "t": "आवाहनं न जानामि न जानामि विसर्जनम्।\nपूजां चैव न जानामि क्षम्यतां परमेश्वरि॥", "m": ["मैं न आवाहन जानता हूँ, न विसर्जन, न पूजा की विधि। हे परमेश्वरी, क्षमा करें।", "I do not know how to invite you, nor how to bid you farewell, nor how to worship. Forgive me, Supreme Goddess."]},
+ {"id": "k3", "k": "sh", "n": "3", "t": "मन्त्रहीनं क्रियाहीनं भक्तिहीनं सुरेश्वरि।\nयत्पूजितं मया देवि परिपूर्णं तदस्तु मे॥", "m": ["हे देवी, सुरेश्वरी, मंत्र, विधि और भक्ति की कमी के साथ मैंने जो भी पूजा की, वह पूरी मानी जाए।", "O Devi, queen of the gods, whatever worship I have done, lacking in mantra, in method and in devotion, may it be complete."]},
+ {"id": "k4", "k": "sh", "n": "4", "t": "अपराधशतं कृत्वा जगदम्बेति चोच्चरेत्।\nयां गतिं समवाप्नोति न तां ब्रह्मादयः सुराः॥", "m": ["सौ भूलें करके भी जो “जगदम्बा” पुकारता है, उसे वह गति मिलती है जो ब्रह्मा आदि देवताओं को भी नहीं मिलती।", "One who has made a hundred mistakes and still calls out “Jagadamba” reaches a place not reached even by Brahma and the gods."]},
+ {"id": "k5", "k": "sh", "n": "5", "t": "सापराधोऽस्मि शरणं प्राप्तस्त्वां जगदम्बिके।\nइदानीमनुकम्प्योऽहं यथेच्छसि तथा कुरु॥", "m": ["हे जगदम्बिके, मैं भूलों से भरा आपकी शरण आया हूँ। अब मैं आपकी दया का पात्र हूँ; जैसा चाहें, वैसा करें।", "Jagadambika, full of faults I have come to your refuge. Now I need your mercy; do as you wish."]},
+ {"id": "k6", "k": "sh", "n": "6", "t": "अज्ञानाद्विस्मृतेर्भ्रान्त्या यन्न्यूनमधिकं कृतम्।\nतत्सर्वं क्षम्यतां देवि प्रसीद परमेश्वरि॥", "m": ["अज्ञान, भूल या भ्रम से जो कम या ज़्यादा हुआ हो, हे देवी, वह सब क्षमा करें। प्रसन्न हों, परमेश्वरी।", "Whatever was too little or too much, through ignorance, forgetting or confusion, forgive it all, Devi. Be pleased, Supreme Goddess."]},
+ {"id": "k7", "k": "sh", "n": "7", "t": "कामेश्वरि जगन्मातः सच्चिदानन्दविग्रहे।\nगृहाणार्चामिमां प्रीत्या प्रसीद परमेश्वरि॥", "m": ["हे कामेश्वरी, जगत की माता, सत्-चित्-आनन्द रूप वाली, यह पूजा प्रेम से स्वीकार करें। प्रसन्न हों, परमेश्वरी।", "O Kameshvari, mother of the world, whose form is truth, awareness and bliss, accept this worship with love. Be pleased, Supreme Goddess."]},
+ {id:'k8',k:'sh',n:'8',t:'गुह्यातिगुह्यगोप्त्री त्वं गृहाणास्मत्कृतं जपम्।\nसिद्धिर्भवतु मे देवि त्वत्प्रसादात्सुरेश्वरि॥',m:['आप गुप्त से भी गुप्त की रक्षा करने वाली हैं। हमारा किया हुआ जप स्वीकार करें। हे देवी, आपकी कृपा से यह सफल हो।','You guard the most secret of secrets. Accept the japa we have done. O Devi, by your grace may it bear fruit.']},
+ {id:'arp',k:'iti',t:'श्रीदुर्गार्पणमस्तु।',m:['यह पाठ श्री दुर्गा जी को अर्पित हो।','May this paath be offered to Shri Durga.']}];
+const WM={'सर्वभूतेषु':['सब प्राणियों में','in all beings','sarvabhūteṣu'],'विष्णुमायेति':['विष्णुमाया + इति: “विष्णु की माया” नाम से','called Vishnu’s Maya','viṣṇumāyeti'],'शब्दिता':['कही जाती हैं','is called','śabditā'],'नमस्तस्यै':['उन्हें नमस्कार','salutations to her','namastasyai'],'नमो':['नमस्कार','salutation','namo'],
+ 'चेतनेत्यभिधीयते':['चेतना + इति + अभिधीयते: “चेतना” नाम से जानी जाती हैं','is known as consciousness','cetanetyabhidhīyate'],'संस्थिता':['रहती हैं, बसी हैं','dwells','saṃsthitā'],'बुद्धिरूपेण':['बुद्धि के रूप में','as intelligence','buddhirūpeṇa'],'निद्रारूपेण':['नींद के रूप में','as sleep','nidrārūpeṇa'],'क्षुधारूपेण':['भूख के रूप में','as hunger','kṣudhārūpeṇa'],'शक्तिरूपेण':['शक्ति के रूप में','as strength','śaktirūpeṇa'],'सर्वभूतेषुच्छायारूपेण':['सर्वभूतेषु + छायारूपेण: सब प्राणियों में छाया के रूप में','in all beings, as their shadow','sarvabhūteṣucchāyārūpeṇa'],
+ 'शचीपतेः':['शची के पति, यानी इन्द्र का','of Indra, Shachi’s husband','śacīpateḥ'],'त्रैलोक्यं':['तीनों लोक','the three worlds','trailokyaṃ'],'यज्ञभागाश्च':['और यज्ञ के भाग','and the shares of the yajna','yajñabhāgāśca'],'पराजिताः':['हारे हुए','defeated','parājitāḥ'],'संस्मरन्त्यपराजिताम्':['याद करते हैं + अपराजिता (जो कभी नहीं हारतीं)','remember the one never defeated','saṃsmarantyaparājitām'],'हिमवन्तं':['हिमालय को','to the Himalaya','himavantaṃ'],'नगेश्वरम्':['पर्वतों के राजा','king of mountains','nageśvaram'],'प्रतुष्टुवुः':['स्तुति की','praised','pratuṣṭuvuḥ'],
+ 'महादेव्यै':['महादेवी को','to the Great Devi','mahādevyai'],'शिवायै':['कल्याण करने वाली शिवा को','to Shiva, the kind one','śivāyai'],'सततं':['सदा','always','satataṃ'],'प्रकृत्यै':['प्रकृति रूपी देवी को','to Nature itself','prakṛtyai'],'भद्रायै':['मंगलमयी को','to the blessed one','bhadrāyai'],'प्रणताः':['झुके हुए','bowing','praṇatāḥ'],'ऋषिरुवाच':['ऋषि ने कहा','the sage said','ṛṣiruvāca'],'देव्युवाच':['देवी ने कहा','the Devi said','devyuvāca'],'ऊचुः':['(सबने) कहा','(they) said','ūcuḥ'],'प्रतिज्ञा':['प्रण, वचन','a vow','pratijñā']};
+Object.assign(WM,{"बुद्धिरूपेण": ["बुद्धि के रूप में", "as intelligence", "buddhirūpeṇa"], "निद्रारूपेण": ["नींद के रूप में", "as sleep", "nidrārūpeṇa"], "क्षुधारूपेण": ["भूख के रूप में", "as hunger", "kṣudhārūpeṇa"], "शक्तिरूपेण": ["शक्ति के रूप में", "as strength", "śaktirūpeṇa"], "तृष्णारूपेण": ["प्यास और चाह के रूप में", "as thirst and longing", "tṛṣṇārūpeṇa"], "क्षान्तिरूपेण": ["क्षमा और सहनशीलता के रूप में", "as patience and forgiveness", "kṣāntirūpeṇa"], "जातिरूपेण": ["जन्म और कुल के रूप में", "as birth and lineage", "jātirūpeṇa"], "लज्जारूपेण": ["लज्जा के रूप में", "as modesty", "lajjārūpeṇa"], "शान्तिरूपेण": ["शान्ति के रूप में", "as peace", "śāntirūpeṇa"], "श्रद्धारूपेण": ["श्रद्धा के रूप में", "as faith", "śraddhārūpeṇa"], "कान्तिरूपेण": ["सुंदरता और चमक के रूप में", "as beauty and radiance", "kāntirūpeṇa"], "लक्ष्मीरूपेण": ["लक्ष्मी (समृद्धि) के रूप में", "as prosperity (Lakshmi)", "lakṣmīrūpeṇa"], "वृत्तिरूपेण": ["जीविका और कर्म के रूप में", "as livelihood and activity", "vṛttirūpeṇa"], "स्मृतिरूपेण": ["स्मृति (याद) के रूप में", "as memory", "smṛtirūpeṇa"], "दयारूपेण": ["दया के रूप में", "as compassion", "dayārūpeṇa"], "तुष्टिरूपेण": ["संतोष के रूप में", "as contentment", "tuṣṭirūpeṇa"], "मातृरूपेण": ["माँ के रूप में", "as the mother", "mātṛrūpeṇa"], "भ्रान्तिरूपेण": ["भ्रम के रूप में", "as illusion", "bhrāntirūpeṇa"]});
+const SPK={doot:T('दूत बोला','The messenger speaks'),rishi:T('मेधा ऋषि बोले','The sage Medha speaks'),deva:T('देवता बोले','The gods speak'),devi:T('देवी बोलीं','The Devi speaks')};
+const CH=[[1,'मधु-कैटभ वध','Madhu and Kaitabha slain',104],[2,'देवी प्रकट हुईं','The Devi appears',69],[3,'महिषासुर वध','Mahishasura slain',44],[4,'देवताओं की स्तुति','The gods praise her',42],[5,'शुम्भ का दूत','Shumbha’s messenger',129],[6,'धूम्रलोचन वध','Dhumralochana slain',24],[7,'चण्ड-मुण्ड वध','Chanda and Munda slain',27],[8,'रक्तबीज वध','Raktabija slain',63],[9,'निशुम्भ वध','Nishumbha slain',41],[10,'शुम्भ वध','Shumbha slain',32],[11,'देवताओं को वरदान','A boon to the gods',55],[12,'पाठ की महिमा','Why this paath matters',41],[13,'सुरथ-वैश्य को वर','Boons to Suratha',29]];
+const GRP=[[T('प्रथम चरित्र · महाकाली','First episode · Mahakali'),T('महाकाली','Mahakali'),[1]],[T('मध्यम चरित्र · महालक्ष्मी','Second episode · Mahalakshmi'),T('महालक्ष्मी','Mahalakshmi'),[2,3,4]],[T('उत्तम चरित्र · महासरस्वती','Third episode · Mahasaraswati'),T('महासरस्वती','Mahasaraswati'),[5,6,7,8,9,10,11,12,13]]];
+const PRE=[['देवी कवच','Devi Kavach',56,1],['अर्गला स्तोत्र','Argala Stotra',27,1],['कीलक','Kilak',16,1],['सप्तश्लोकी दुर्गा','Saptashloki Durga',7,0],['पाठ-विधि','How to do the paath',12,0],['रात्रिसूक्त','Ratri Suktam',20,0],['देवी अथर्वशीर्ष','Devi Atharvashirsha',30,0],['नवार्ण मन्त्र विधि','Navarna mantra',20,0],['सप्तशती न्यास','Nyasa',8,0],['108 नाम स्तोत्र','108 names',16,0]];
+const POST=[['उपसंहार','Closing',20,0],['देवी सूक्त','Devi Suktam',22,0],['प्राधानिक रहस्य','Pradhanika Rahasya',30,0],['वैकृतिक रहस्य','Vaikritika Rahasya',39,0],['मूर्ति रहस्य','Murti Rahasya',25,0],['सिद्धकुंजिका स्तोत्र','Siddha Kunjika',14,0],['देवी की आरती','Aarti of the Devi',14,1],['क्षमा-प्रार्थना','Prayer for forgiveness',8,1]];
+const NOW=5,st=n=>n<NOW?'dn':n===NOW?'now':'';
+const THEMES=[['night',T('रात','Night'),'#15100C','#F1E3CC'],['kesar',T('केसरिया','Kesariya'),'#3A140C','#FCE7C8'],['neel',T('नीलकंठ','Neelkanth'),'#141B44','#E9E7F6'],['tulsi',T('तुलसी','Tulsi'),'#143024','#E8F1E3'],['paper',T('काग़ज़','Paper'),'#FBF3E4','#2A1A12'],['chandan',T('चंदन','Sandal'),'#F3E3C6','#3A2210']];
+const BOOKTH=['sindoor',T('सिंदूरी','Sindoori')];
+const SAMP=`<div class="samp"><b>${T('सम्पुट','SAMPUT')}</b>सर्वमङ्गलमङ्गल्ये शिवे सर्वार्थसाधिके। शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते॥</div>`;
+const TOASTS={stop:T('जगह सहेजी: अगली बार अध्याय 6 से शुरू होगा','Place saved: next time it starts at chapter 6'),next:T('नमूने में सिर्फ़ अध्याय 5 है; ऐप में यहीं अध्याय 6 खुलेगा','Only chapter 5 is in this sample; in the app chapter 6 opens right here'),again:T('ऐप में यह कवच से फिर शुरू होगा','In the app this starts again from the Kavach'),other:T('नमूने में सिर्फ़ अध्याय 5 है','Only chapter 5 is in this sample')};
+const clean=w=>w.replace(/[।॥,|]/g,'');
+function words(t){let i=0;return t.split('\n').map(line=>{const rf=line.startsWith('~');if(rf)line=line.slice(1);
+ const h=line.split(/\s+/).filter(x=>x&&x!=='|').map(w=>{const c=clean(w);if(!c)return `<span class="w p" style="--i:${i++}">${w}</span>`;return `<span class="w${WM[c]?' hasm':''}" data-w="${c}" style="--i:${i++}">${w}</span>`}).join('');
+ return rf?`<span class="rf">${h}</span>`:h}).join('<br>')}
+const ARIPAN=(()=>{let p='';for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,b=[180+38*Math.cos(a),180+38*Math.sin(a)],c1=[180+80*Math.cos(a-.36),180+80*Math.sin(a-.36)],c2=[180+80*Math.cos(a+.36),180+80*Math.sin(a+.36)],t=[180+104*Math.cos(a),180+104*Math.sin(a)];p+=`<path d="M${b}Q${c1} ${t}Q${c2} ${b}"/>`}
+ return `<svg class="ar" viewBox="0 0 360 360" fill="none" stroke="currentColor" stroke-width="2">${p}<circle cx="180" cy="180" r="30"/><circle cx="180" cy="180" r="116"/><circle cx="180" cy="180" r="132"/></svg>`})();
+const DIYA=`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#FFC46B" opacity=".16"/><path d="M22 70h76c-4 20-20 30-38 30S26 90 22 70z" fill="#C9A24E"/><g class="fl"><path d="M60 22c12 16 12 28 0 44-12-16-12-28 0-44z" fill="#F2B45C"/><path d="M60 40c5 8 5 14 0 22-5-8-5-14 0-22z" fill="#FFF2D2"/></g></svg>`;
+
+/* --- voice matching: compare what was heard with the next few words of the text --- */
+const norm=w=>w.replace(/[।॥,|.?!\-ऽ]/g,'').replace(/[़]/g,'').replace(/ँ/g,'ं').replace(/ॉ/g,'ा').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const near=(a,b)=>{a=norm(a);b=norm(b);if(!a||!b)return false;return a===b||lev(a,b)<=Math.max(1,Math.floor(Math.max(a.length,b.length)/3))};
+
+let RECOG=null;
+function Reader(host,ctl,S0){
+ let S,sim=null,openT=null;const reset=()=>{stopVoice();S=JSON.parse(JSON.stringify(S0))};
+ const LIST=()=>S.set==='end'?VE:V;
+ const kind=v=>v.k==='sh'?T('श्लोक','SHLOKA'):v.k==='uv'?T('उवाच','UVACHA'):(v.lab||'');
+ const sub=n=>S.set==='end'?T('क्षमा-प्रार्थना · अंत','Prayer for forgiveness · end'):T(`अध्याय 5 · श्लोक ${n} / 129`,`Chapter 5 · verse ${n} / 129`);
+ const mean=v=>v.m?`<div class="mn"><small>${T('सरल अर्थ','SIMPLE MEANING')}</small>${v.m[HI?0:1]}</div>`:'';
+ const verse=(v,i)=>{
+  if(v.k==='gap')return `<div class="more">… ${v.g[HI?0:1]}</div>`;
+  const L=S.mode==='layers',lay=S.lay||'both',fold=v.k==='fold',open=!fold||(S.fo||{})[v.id]||S.mode==='voice';
+  const txt=open?v.t:v.t.split('\n')[0];
+  let body;
+  if(L&&lay==='arth'&&v.m)body=`<div class="arth">${v.m[HI?0:1]}</div>`;
+  else body=`<div class="tx">${words(txt)}${open?'':' <span class="w p">…</span>'}</div>`;
+  const after=(L&&lay==='both'?mean(v):'')+(S.open===i&&!L?mean(v):'');
+  const hl=(S.hl||{})[i]?'hl'+S.hl[i]:'',bm=(S.bm||[]).includes(i);
+  if(v.k==='uv')return `<div class="vs uvs sp-${v.sp} ${hl}" data-v="${i}" data-n="${v.n}">${body}<div class="who">${SPK[v.sp]}</div>${after}</div>`;
+  if(v.k==='iti')return `<div class="vs itis" data-v="${i}">${body}${after}</div>`;
+  let s=`<div class="vs ${fold?'fd':''} ${hl}" data-v="${i}"${v.n?` data-n="${v.n}"`:''}><div class="kd"><span>${kind(v)}</span>${bm?'<span class="bm">🔖</span>':''}${v.n?`<em>${v.n}</em>`:fold?`<em class="fx" data-fold="${v.id}">${open?'▴':'▾'}</em>`:''}</div>${body}${fold&&!open&&!(L&&lay==='arth')?`<div class="fmore" data-fold="${v.id}">${T('पूरा पढ़ें','Read in full')} ▾</div>`:''}${after}</div>`;
+  if(S.samput&&v.k==='sh'){const nx=LIST()[i+1];s=SAMP+s+(nx&&nx.k==='sh'?'':SAMP)}   /* between two verses the strip shows once */
+  return s};
+ const HEAD=()=>`<div class="chh"><small>${T('उत्तम चरित्र · महासरस्वती','Third episode · Mahasaraswati')}</small><h4>पञ्चमोऽध्यायः</h4><div class="t1">${T('अध्याय 5 · देवताओं की स्तुति, शुम्भ का दूत','Chapter 5 · The gods’ praise, Shumbha’s messenger')}</div>
+  <p>${T('हारे हुए देवता हिमालय पर देवी को पुकारते हैं: “या देवी सर्वभूतेषु…”। फिर शुम्भ देवी के पास अपना दूत भेजता है।','The defeated gods call on the Devi in the Himalaya: “Ya Devi sarvabhuteshu…”. Then Shumbha sends his messenger to her.')}</p>
+  <p>${T('129 श्लोक · लगभग 25 मिनट','129 verses · about 25 minutes')}</p>
+  <div class="chm">${GRP.map(g=>`<div><div class="ds">${g[2].map(n=>`<i class="${st(n)}"></i>`).join('')}</div><span>${g[1]}</span></div>`).join('')}</div></div>`;
+ const SHEET=()=>`<div class="shade" data-close="1"></div><div class="sheet"><div class="grab"></div><div class="shh"><b>${T('दुर्गा सप्तशती · कहाँ जाएँ?','Durga Saptashati · go to…')}</b><span>${T('पूरा पाठ: 13 में से 4 अध्याय पूरे','Full paath: 4 of 13 chapters done')}</span></div>
+  <div class="bar13">${CH.map(c=>`<i class="${st(c[0])}"></i>`).join('')}</div>
+  <div class="sg"><small>${T('अध्याय','Chapters')}</small>${GRP.map(g=>`<div class="gh">${g[0]}</div>${g[2].map(n=>{const c=CH[n-1];return `<div class="crow ${st(n)}" data-go="${n}"><span class="cn">${n<NOW?'✓':n}</span><div><b>${T('अध्याय','Chapter')} ${n} · ${T(c[1],c[2])}</b><span>${c[3]} ${T('श्लोक','verses')}${n<NOW?' · '+T('पढ़ा','read'):''}</span></div>${n===NOW?`<em>${T('अभी · श्लोक 14','now · verse 14')}</em>`:''}</div>`}).join('')}`).join('')}</div>
+  <div class="sg"><small>${T('पाठ से पहले','Before the paath')}</small><div class="chips">${PRE.map((x,j)=>`<span class="${j<3?'dn':''}" data-go="0">${j<3?'✓ ':''}${T(x[0],x[1])}</span>`).join('')}</div></div>
+  <div class="sg"><small>${T('पाठ के बाद','After the paath')}</small><div class="chips">${POST.map(x=>`<span data-go="0">${T(x[0],x[1])}</span>`).join('')}</div></div>
+  <div class="srow" data-samp="1"><span>${T('सम्पुट मंत्र','Samput mantra')}<small>${T('हर श्लोक के पहले और बाद एक मंत्र (अपनी इच्छा से)','A mantra before and after each verse (if you wish)')}</small></span><em>${S.samput?T('चालू','On'):T('बंद','Off')}</em></div></div>`;
+ function draw(){const m=S.mode;let h='';const th=S.th||'night';
+  if(m==='open'){h=`<div class="op dg" data-op="1"><div class="bk"><div class="pgs"><div class="in"><small>॥ ॐ नमश्चण्डिकायै ॥</small><p>${'या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता। नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥'.split(/\s+/).map((w,i)=>`<span class="w" style="--i:${i}">${w}</span>`).join('')}</p></div></div><div class="cov">श्री दुर्गा<br>सप्तशती</div><div class="cloth"></div></div><div class="hint">${T('पोथी खुलती है… वहीं से जहाँ आप रुके थे: अध्याय 5','The pothi opens… right where you stopped: chapter 5')}</div></div>`;host.innerHTML=h;
+   clearTimeout(openT);if(S.autoRead&&!STILL)openT=setTimeout(()=>{if(S.mode==='open'){S.mode='read';draw()}},4600);return}
+  if(m==='share'){const sty=S.sty||'kesar';h=`<div class="sh"><div class="top"><span data-m="read" style="cursor:pointer">✕</span>${T('चित्र बनाकर भेजें','Share as an image')}</div>
+   <div class="vcard ${sty}">${ARIPAN}<small>${T('श्री दुर्गा सप्तशती · अध्याय 5','SHRI DURGA SAPTASHATI · CHAPTER 5')}</small><p>या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता।<br>नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥</p><div class="m">${V.find(x=>x.id==='y7').m[HI?0:1]}</div><div class="f">${T('सुनीता झा की ओर से · Vidhilok','From Sunita Jha · Vidhilok')}</div></div>
+   <div class="sty">${[['kesar','linear-gradient(180deg,#B5462A,#2A0F0A)'],['neel','linear-gradient(180deg,#2C3A7A,#0B0F26)'],['tulsi','linear-gradient(180deg,#2D6146,#0C1A12)'],['paper','linear-gradient(170deg,#FBF1DC,#EFDDB8)']].map(x=>`<i data-sty="${x[0]}" class="${sty===x[0]?'on':''}" style="background:${x[1]}"></i>`).join('')}</div>
+   <div class="bt"><span class="wa">✆ ${T('WhatsApp पर भेजें','Send on WhatsApp')}</span><span>⬇ ${T('सहेजें','Save')}</span></div></div>`;host.innerHTML=h;return}
+  /* reading views */
+  const vs=LIST().map(verse).join('');
+  const top=`<div class="bar ${S.barHid?'hid':''}"><span class="bk">←</span><div class="tt" data-sheet="1"><b>श्री दुर्गा सप्तशती <small>▾</small></b><span class="sub">${m==='voice'?T('साथ पढ़ें · बोलकर','Read along · by voice'):sub(S.curN||'1')}</span></div></div>`;
+  const seg=m==='layers'?`<div class="seg">${[['mool',T('मूल','Original')],['both',T('मूल + अर्थ','Both')],['arth',T('सिर्फ़ अर्थ','Meaning only')]].map(x=>`<b data-lay="${x[0]}" class="${(S.lay||'both')===x[0]?'on':''}">${x[1]}</b>`).join('')}</div>`:'';
+  const sbn=S.samput&&S.set!=='end'?`<div class="sbn"><span>⟲ ${T('सम्पुट चालू: हर श्लोक के पहले और बाद','Samput on: before and after every verse')}</span><em data-samp="1">${T('बंद करें','Turn off')}</em></div>`:'';
+  const fin=S.set==='end'
+   ?`<div class="fin">${DIYA}<b>${T('सम्पूर्ण पाठ पूरा','Full paath complete')}</b><p>${T('श्री दुर्गा सप्तशती · कवच से क्षमा-प्रार्थना तक','Shri Durga Saptashati · from Kavach to the forgiveness prayer')}</p><div class="chp"><span>${T('पहले 3 ✓','Before 3 ✓')}</span><span>${T('अध्याय 13 ✓','Chapters 13 ✓')}</span><span>${T('बाद 2 ✓','After 2 ✓')}</span></div><p>${T('कुल समय 2 घंटे 35 मिनट','Total time 2 h 35 min')}</p><div class="bt"><span data-m="share">✆ ${T('परिवार को भेजें','Share with family')}</span><span class="p" data-toast="again">↺ ${T('फिर से शुरू','Start again')}</span></div></div>`
+   :`<div class="fin"><div class="okc">✓</div><b>${T('अध्याय 5 पूरा','Chapter 5 complete')}</b><p>${T('आज 22 मिनट · 13 में से 5 अध्याय पूरे','22 minutes today · 5 of 13 chapters done')}</p><div class="prog">${CH.map(c=>`<i class="${c[0]<=NOW?'dn':''}"></i>`).join('')}</div><div class="bt"><span data-toast="stop">${T('यहीं रुकें','Stop here')}<small>${T('जगह सहेजी जाएगी','your place is saved')}</small></span><span class="p" data-toast="next">${T('अगला: अध्याय 6 ›','Next: chapter 6 ›')}<small>${T('धूम्रलोचन वध · 24 श्लोक','Dhumralochana slain · 24 verses')}</small></span></div></div>`;
+  let bottom='';
+  if(m==='voice'){const p=!!S.paused,heard=S.heard||'';
+   bottom=`<div class="vo"><div class="r1"><button class="mic" data-mic="1">${p?'▶':'🎤'}<i></i><i></i></button><div><b>${p?T('आप रुके हैं · जगह यहीं है','You paused · your place is kept'):T('सुन रहा हूँ… आप बोलकर पढ़ें','Listening… read aloud')}</b><span class="s">${p?T('जब चाहें आगे बोलें, पाठ वहीं से चलेगा','Carry on whenever you like; it moves on from here'):T('जैसे-जैसे आप बोलेंगे, अगला शब्द और श्लोक अपने आप आएगा','As you speak, the next word and verse follow on their own')}</span></div></div>
+    <div class="heard">${T('सुना:','Heard:')} <em>${heard||'…'}</em></div>
+    <div class="r2"><span data-vback="1">↺ ${T('इस श्लोक से','This verse again')}</span><span data-sim="1">▶ ${T('डेमो चलाएँ','Run demo')}</span><span data-m="read">✕ ${T('बंद','Close')}</span></div></div>`}
+  else if(S.act!=null){const A=LIST()[S.act];bottom=`<div class="act"><div class="ah">${kind(A)} ${A.n||''} · ${T('क्या करें?','what would you like?')}</div><div class="g"><span data-mean="${S.act}"><i>📜</i>${T('अर्थ','Meaning')}</span><span data-bm="${S.act}"><i>🔖</i>${(S.bm||[]).includes(S.act)?T('निशान हटाएँ','Remove'):T('निशान','Bookmark')}</span><span data-m="share"><i>🖼</i>${T('चित्र भेजें','Image')}</span></div>
+   <div class="cl">${T('रंग लगाएँ','Highlight')}${[['k','#E8742B',T('कुमकुम','kumkum')],['h','#E9B530',T('हल्दी','haldi')],['t','#3FA56C',T('तुलसी','tulsi')]].map(c=>`<i data-hl="${c[0]}" title="${c[2]}" style="background:${c[1]}"></i>`).join('')}<span style="margin-left:auto;cursor:pointer" data-close="1">${T('बंद','Close')}</span></div></div>`}
+  else{const fs=S.fs||19,thName=th==='sindoor'?BOOKTH[1]:THEMES.find(x=>x[0]===th)[1];
+   const pop=S.pop==='size'?`<div class="pop"><div class="pt">${T('अक्षर छोटे-बड़े करें','Make the text smaller or bigger')}</div><div class="zr"><span data-fsd="-1">A−</span><b class="pv" style="font-size:${fs+4}px">अक्षर</b><span data-fsd="1">A+</span></div><input type="range" min="15" max="30" value="${fs}" data-fs="1"><div class="hint">${T('दो उँगलियों से भी: फैलाएँ तो बड़ा, सिकोड़ें तो छोटा','Pinch works too: spread for bigger, pinch for smaller')}</div></div>`
+    :S.pop==='color'?`<div class="pop"><div class="pt">${T('पन्ने का रंग चुनें','Choose the page colour')}</div><div class="thm"><span data-th="sindoor" class="bk1 ${th==='sindoor'?'on':''}" style="background:linear-gradient(100deg,#6E1530,#22070F);color:#F7E6C4"><em>ॐ</em>${T('इस पोथी का अपना रंग · सिंदूरी','This pothi’s own colour · Sindoori')}</span>${THEMES.map(x=>`<span data-th="${x[0]}" class="${th===x[0]?'on':''}" style="background:radial-gradient(120% 90% at 50% 0%,${x[0]==='paper'||x[0]==='chandan'?'#fff8':'#ffffff18'},transparent 70%),${x[2]};color:${x[3]}"><em>ॐ</em>${x[1]}</span>`).join('')}</div></div>`:'';
+   bottom=`${pop}<div class="dock ${S.barHid&&!S.pop?'hid':''}"><span data-m="layers" class="${m==='layers'?'on':''}"><i>📜</i>${T('अर्थ','Meaning')}<small>${m==='layers'?T('दिख रहा','showing'):T('छिपा','hidden')}</small></span><span data-m="voice"><i>🎤</i>${T('साथ पढ़ें','Read along')}<small>${T('बोलकर','by voice')}</small></span><span data-pop="size" class="${S.pop==='size'?'on':''}"><i class="aa">A<b>A</b></i>${T('अक्षर','Text size')}<small class="fsv">${fs}</small></span><span data-pop="color" class="${S.pop==='color'?'on':''}"><i><em class="sw"></em></i>${T('रंग','Colour')}<small>${thName}</small></span></div>`}
+  const bub=S.word&&WM[S.word]?`<div class="bub"><b>${S.word}</b><span>${WM[S.word][2]}</span><p>${WM[S.word][HI?0:1]}</p></div>`:'';
+  h=`<div class="rd ${th} ${m==='voice'?'voice':''} ${S.paused?'paused':''}" style="--fs:${S.fs||19}px;--lh:${S.lh||1.85}">${top}<div class="thread"><i></i><b></b></div>
+   <div class="pg"><div class="inv">॥ ॐ नमश्चण्डिकायै ॥</div><div class="orn"><i></i>✦<i></i></div>${seg}${sbn}${S.set==='end'?'':HEAD()}${vs}${fin}</div>
+   ${bub}${bottom}${S.sheet?SHEET():''}${S.toast?`<div class="toast">${S.toast}</div>`:''}</div>`;
+  host.innerHTML=h;
+  const pg=host.querySelector('.pg');pg.style.scrollBehavior='auto';
+  if(S.scrollTo){const idx=LIST().findIndex(x=>x.id===S.scrollTo),el=host.querySelector(`.vs[data-v="${idx}"]`);if(el)pg.scrollTop=el.offsetTop-110;S.scrollTo=null}
+  else if(S.scroll)pg.scrollTop=S.scroll;
+  pg.style.scrollBehavior='';
+  if(S.ptrAt){const idx=LIST().findIndex(x=>x.id===S.ptrAt[0]),el=host.querySelector(`.vs[data-v="${idx}"] .w`);S.ptr=Math.max(0,allWords().indexOf(el)+S.ptrAt[1]);S.ptrAt=null}
+  if(S.word){const sel=[...host.querySelectorAll(`.w[data-w="${S.word}"]`)];sel.forEach(w=>w.classList.add('sel'));const bb=host.querySelector('.bub');if(sel[0]&&bb){const r=host.getBoundingClientRect(),b=sel[0].getBoundingClientRect();bb.style.top=(b.bottom-r.top+10)+'px';bb.style.setProperty('--ax',Math.max(16,Math.min(280,b.left-r.left-24+b.width/2-8))+'px')}}
+  if(S.toast){const tm=S.toast;setTimeout(()=>{if(S.toast===tm){S.toast=null;const t=host.querySelector('.toast');t&&t.remove()}},STILL?60000:2800)}
+  observe(pg);if(m==='voice')paintVoice(true);
+ }
+ function observe(pg){let last=pg.scrollTop;
+  const upd=()=>{const r=pg.getBoundingClientRect(),mid=r.top+r.height*.42;let best=null,bd=1e9;
+   pg.querySelectorAll('.vs').forEach(el=>{const b=el.getBoundingClientRect();if(b.bottom>r.top+40&&b.top<r.bottom-60)el.classList.add('in');const d=Math.abs((b.top+b.bottom)/2-mid);if(d<bd){bd=d;best=el}});
+   if(S.mode!=='voice'){pg.querySelectorAll('.vs.focus').forEach(e=>e.classList.remove('focus'));if(best)best.classList.add('focus');
+    let bn=null;pg.querySelectorAll('.vs[data-n]').forEach(el=>{if(el.getBoundingClientRect().top<mid)bn=el});bn=bn||pg.querySelector('.vs[data-n]');
+    if(bn){S.curN=bn.dataset.n;const sp=host.querySelector('.bar .sub');if(sp)sp.textContent=sub(S.curN)}}
+   const p=pg.scrollTop/(pg.scrollHeight-pg.clientHeight||1);host.querySelector('.thread').style.setProperty('--p',Math.max(4,p*100)+'%');
+   const bar=host.querySelector('.bar'),dock=host.querySelector('.dock');
+   if(S.mode==='read'&&!S.pop&&pg.scrollTop>60){if(pg.scrollTop>last+4){bar.classList.add('hid');dock&&dock.classList.add('hid')}if(pg.scrollTop<last-4){bar.classList.remove('hid');dock&&dock.classList.remove('hid')}}
+   last=pg.scrollTop};
+  pg.addEventListener('scroll',upd,{passive:true});upd()}
+ /* voice: S.ptr = index of the next word to be spoken, across all verses */
+ const allWords=()=>[...host.querySelectorAll('.pg .w')];
+ function paintVoice(scroll){const ws=allWords();let p=S.ptr||0;while(ws[p]&&ws[p].classList.contains('p'))p++;
+  ws.forEach((w,j)=>{w.classList.toggle('past',j<p);w.classList.toggle('cur',j===p)});
+  const cur=ws[p]||ws[ws.length-1];if(!cur)return;const v=cur.closest('.vs'),pg=host.querySelector('.pg');
+  host.querySelectorAll('.vs.focus').forEach(e=>e!==v&&e.classList.remove('focus'));v.classList.add('focus','in');
+  if(scroll){const top=v.offsetTop-pg.clientHeight*.28;if(Math.abs(pg.scrollTop-top)>24){if(STILL)pg.style.scrollBehavior='auto';pg.scrollTop=top}}
+  const hd=host.querySelector('.heard em');if(hd)hd.textContent=S.heard||'…'}
+ function hear(text){const ws=allWords(),got=text.split(/\s+/).filter(Boolean);let p=S.ptr||0;
+  got.forEach(g=>{for(let k=0;k<5;k++){const j=p+k;const w=ws[j];if(!w)break;if(w.classList.contains('p'))continue;if(near(g,w.textContent)){p=j+1;break}}});
+  if(p!==S.ptr){S.ptr=p;S.paused=false}S.heard=got.slice(-5).join(' ');setPaused(false);paintVoice(true);armPause()}
+ let pauseT=null;function armPause(){clearTimeout(pauseT);pauseT=setTimeout(()=>{if(S.mode==='voice'){setPaused(true)}},2500)}
+ function setPaused(p){S.paused=p;const rd=host.querySelector('.rd');if(!rd)return;rd.classList.toggle('paused',p);const b=host.querySelector('.vo b'),s=host.querySelector('.vo .s'),mic=host.querySelector('.mic');
+  if(b)b.textContent=p?T('आप रुके हैं · जगह यहीं है','You paused · your place is kept'):T('सुन रहा हूँ… आप बोलकर पढ़ें','Listening… read aloud');
+  if(s)s.textContent=p?T('जब चाहें आगे बोलें, पाठ वहीं से चलेगा','Carry on whenever you like; it moves on from here'):T('जैसे-जैसे आप बोलेंगे, अगला शब्द और श्लोक अपने आप आएगा','As you speak, the next word and verse follow on their own');
+  if(mic)mic.firstChild.textContent=p?'▶':'🎤'}
+ function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){S.heard=T('इस ब्राउज़र में माइक पहचान नहीं; "डेमो चलाएँ" दबाएँ','No speech recognition in this browser; press "Run demo"');paintVoice();return}
+  if(RECOG)try{RECOG.abort()}catch(e){}
+  const r=new SR();r.lang='hi-IN';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++){txt+=e.results[i][0].transcript+' '}hear(txt)};
+  r.onend=()=>{if(RECOG===r&&S.mode==='voice')try{r.start()}catch(e){}};r.onerror=e=>{if(e.error==='not-allowed'){S.heard=T('माइक की अनुमति नहीं मिली; "डेमो चलाएँ" दबाएँ','Microphone not allowed; press "Run demo"');paintVoice()}};
+  RECOG=r;try{r.start()}catch(e){}armPause()}
+ function stopVoice(){clearInterval(sim);sim=null;clearTimeout(pauseT);if(RECOG){const r=RECOG;RECOG=null;try{r.abort()}catch(e){}}}
+ function runSim(){stopVoice();const ws=allWords();let j=S.ptr||0,n=0;setPaused(false);
+  sim=setInterval(()=>{if(S.mode!=='voice'){clearInterval(sim);return}n++;
+   if(n>=9&&n<15){if(n===9){clearTimeout(pauseT);setPaused(true)}return}   /* the reader pauses for a moment: nothing moves */
+   while(ws[j]&&ws[j].classList.contains('p'))j++;if(!ws[j]){clearInterval(sim);return}hear(ws[j].textContent);j++;clearTimeout(pauseT)},520)}
+ host.addEventListener('click',e=>{const t=e.target.closest('[data-m],[data-lay],[data-sty],[data-mean],[data-bm],[data-hl],[data-close],[data-th],[data-pop],[data-fsd],[data-top],[data-mic],[data-sim],[data-vback],[data-sheet],[data-go],[data-fold],[data-toast],[data-samp],[data-op],.w,.vs');if(!t)return;const d=t.dataset;
+  const pg=host.querySelector('.pg');if(pg)S.scroll=pg.scrollTop;
+  if(d.op){S.mode='read';S.scroll=0;draw();return}
+  if(d.mic){if(S.paused||!RECOG){setPaused(false);startMic()}else{stopVoice();setPaused(true)}return}
+  if(d.sim){runSim();return}
+  if(d.vback){const v=host.querySelector('.vs.focus');if(v){const f=v.querySelector('.w');S.ptr=allWords().indexOf(f)}paintVoice(true);return}
+  if(d.sheet){if(S.mode==='voice')return;S.sheet=1;S.pop=null;S.act=null;S.word=null;draw();return}
+  if(d.go!=null){S.sheet=null;if(+d.go===NOW)S.scroll=0;else S.toast=TOASTS.other;draw();return}
+  if(d.fold){S.fo=S.fo||{};S.fo[d.fold]=!S.fo[d.fold];S.act=null;draw();return}
+  if(d.toast){S.toast=TOASTS[d.toast];draw();return}
+  if(d.samp){S.samput=!S.samput;S.sheet=null;draw();return}
+  if(S.mode==='voice'&&(t.classList.contains('w')||t.classList.contains('vs'))){const w=t.classList.contains('w')?t:t.querySelector('.w');S.ptr=allWords().indexOf(w);paintVoice();return}
+  if(d.m){stopVoice();S.mode=(d.m==='layers'&&S.mode==='layers')?'read':d.m;S.word=null;S.act=null;S.pop=null;S.paused=false;if(d.m==='voice'){S.ptr=S.ptr||0;S.scroll=0}}
+  else if(d.lay)S.lay=d.lay;else if(d.sty)S.sty=d.sty;
+  else if(d.mean!=null){S.open=+d.mean;S.act=null}else if(d.bm!=null){S.bm=S.bm||[];const i=+d.bm;S.bm=S.bm.includes(i)?S.bm.filter(x=>x!==i):[...S.bm,i];S.act=null}
+  else if(d.hl){S.hl=S.hl||{};S.hl[S.act]=d.hl;S.act=null}else if(d.close){S.act=null;S.word=null;S.sheet=null}
+  else if(d.th!=null)S.th=d.th;else if(d.pop)S.pop=S.pop===d.pop?null:d.pop;else if(d.fsd)S.fs=Math.max(15,Math.min(30,(S.fs||19)+2*d.fsd));else if(d.top)S.scroll=0;
+  else if(t.classList.contains('w')&&WM[d.w]){S.word=d.w;S.act=null;if(S.mode==='read')S.mode='tap'}
+  else{const v=t.closest('.vs');if(v&&S.mode!=='layers'){S.act=+v.dataset.v;S.word=null;if(S.mode==='read')S.mode='tap'}}
+  draw();if(S.mode==='voice'&&d.m==='voice')startMic()});
+ host.addEventListener('input',e=>{if(e.target.dataset.fs){S.fs=+e.target.value;host.querySelector('.rd').style.setProperty('--fs',S.fs+'px');host.querySelectorAll('.fsv').forEach(o=>o.textContent=S.fs);const pv=host.querySelector('.pv');if(pv)pv.style.fontSize=(S.fs+4)+'px'}});
+ (S0.btns||[]).forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{stopVoice();f(S);draw();if(S.mode==='voice'&&S.autosim)runSim()};ctl.appendChild(b)});
+ const rb=document.createElement('button');rb.textContent=T('↺ फिर से','↺ Reset');rb.onclick=()=>{reset();draw()};ctl.appendChild(rb);
+ reset();draw();
+}
+
+/* ===== book home: same look as the approved durga-chapters v5; any tap opens the pothi in the same phone ===== */
+function Home(host,ctl){
+ if(RECOG){try{RECOG.abort()}catch(e){}RECOG=null}
+ ctl.innerHTML='';
+ const row=(cls,cn,name,meta,tag)=>`<div class="hr ${cls}" data-open="1"><span class="cn">${cn}</span><div><b>${name}</b><span>${meta}</span></div>${tag?`<em>${tag}</em>`:''}</div>`;
+ const need=T('ज़रूरी','needed'),VS=T('श्लोक','verses');
+ const chs=GRP.map(g=>`<div class="hgh">${g[0]}</div>${g[2].map(n=>{const c=CH[n-1];return row(st(n),n<NOW?'✓':n,`${T('अध्याय','Chapter')} ${n} · ${T(c[1],c[2])}`,`${c[3]} ${VS}${n<NOW?' · '+T('पढ़ा','read'):n===NOW?' · '+T('अभी श्लोक 14','now at verse 14'):''}`)}).join('')}`).join('');
+ const pre=PRE.map((x,j)=>row(j<3?'dn':'',j<3?'✓':j+1,T(x[0],x[1]),`${x[2]} ${VS}${j<3?' · '+T('पढ़ा','read'):''}`,x[3]?need:'')).join('');
+ const post=POST.map((x,j)=>row('',j+1,T(x[0],x[1]),`${x[2]} ${VS}`,x[3]?need:'')).join('');
+ host.innerHTML=`<div class="hm"><div class="htop">${ARIPAN}<div class="bk">‹ ${T('पुस्तकालय','Library')}</div><h3>${T('दुर्गा सप्तशती','Durga Saptashati')}</h3><div class="mt">${T('13 अध्याय · 700 श्लोक · पूरा पाठ लगभग ढाई घंटे','13 chapters · 700 verses · full paath about 2½ hours')}</div></div>
+  <div class="hsr">⌕ <span>${T('कवच, आरती, अध्याय 8… खोजें','Search Kavach, aarti, chapter 8…')}</span></div>
+  <div class="hcont" data-open="1"><div class="d">5</div><div><small>${T('जहाँ रुके थे','WHERE YOU STOPPED')}</small><b>${T('अध्याय 5 · श्लोक 14','Chapter 5 · verse 14')}</b><span>या देवी सर्वभूतेषु…</span></div><i>${T('पढ़ें ›','Read ›')}</i></div>
+  <div class="hord">${T('पाठ का क्रम: <b>पहले</b> → <b>अध्याय 1–13</b> → <b>बाद</b>। अब तक: पहले के 3 ज़रूरी ✓, अध्याय 4/13 ✓।','Paath order: <b>before</b> → <b>chapters 1–13</b> → <b>after</b>. So far: the 3 needed before ✓, chapters 4/13 ✓.')}</div>
+  <div class="hsec b"><div class="hsh"><b>${T('अध्याय','Chapters')}</b><span>${T('13 · 3 चरित्र','13 · 3 episodes')}</span></div>${chs}</div>
+  <div class="hsec a"><div class="hsh"><b>${T('पाठ से पहले','Before the paath')}</b><span>${T('10 · 3 ज़रूरी','10 · 3 needed')}</span></div>${pre}</div>
+  <div class="hsec c"><div class="hsh"><b>${T('पाठ के बाद','After the paath')}</b><span>${T('8 · 2 ज़रूरी','8 · 2 needed')}</span></div>${post}</div>
+  <div class="hrow"><span>⟲ ${T('सम्पुट मंत्र','Samput mantra')}<small>${T('हर श्लोक के पहले और बाद (अपनी इच्छा से)','Before and after each verse (if you wish)')}</small></span><em>${T('बंद','Off')}</em></div></div>`;
+ [[T('↓ पहले और बाद','↓ Before and after'),'.hsec.a'],[T('↑ ऊपर','↑ Top'),null]].forEach(([l,q])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{const hm=host.querySelector('.hm');if(hm)hm.scrollTop=q?hm.querySelector(q).offsetTop-12:0};ctl.appendChild(b)});
+ host.onclick=e=>{if(!e.target.closest('[data-open]'))return;host.onclick=null;host.innerHTML='<div class="scr"></div>';ctl.innerHTML='';
+  Reader(host.firstChild,ctl,{mode:'open',autoRead:1});
+  const b=document.createElement('button');b.textContent=T('‹ किताब का पन्ना','‹ Book page');b.onclick=()=>Home(host,ctl);ctl.prepend(b)};
+}
+function mk(row,id,tag,cap,cls=''){const c=document.createElement('div');c.className='col';c.innerHTML=`<span class="tag ${cls}">${tag}</span><div class="phone"><div class="scr" id="${id}"></div></div><div class="ctl" id="c${id}"></div><div class="cap">${cap}</div>`;$(row).appendChild(c)}
+function mkR(row,id,tag,cap,cls='',st={}){mk(row,id,tag,cap,cls);Reader($(id),$('c'+id),Object.assign({mode:'read'},st))}
+
+/* ================= page text ================= */
+$('h1').innerHTML=T('दुर्गा सप्तशती में जीवंत पाठ v2 <small>केवल नमूना, ऐप का कोड नहीं बदला · पाठक वही v3 (4 बटन, रंग, साथ पढ़ें) · नमूना: अध्याय 5, “या देवी सर्वभूतेषु”</small>','The living reader in Durga Saptashati v2 <small>Sample only, no app code changed · the same v3 reader (4 buttons, colours, read along) · sample: chapter 5, “Ya Devi sarvabhuteshu”</small>');
+$('intro').innerHTML=T('v1 पर आपके दो बदलाव लागू किए। बाक़ी सब वैसा ही। हर फ़ोन असली है: छूकर देखें।','Your two changes to v1 are applied. Everything else stays the same. Every phone is live: tap inside it.')+`<table class="t"><tr><th>${T('आपने कहा','You said')}</th><th>${T('v2 में','In v2')}</th></tr>
+<tr><td>${T('पहले, बाद और अध्याय सब पूरे दिखें; अध्याय सबसे पहले; “+ और” नहीं','Before, after and chapters all shown in full; chapters first; no “+ more”')}</td><td>${T('किताब के पन्ने पर अब पूरी चौड़ाई की तीन सूचियाँ: <b>अध्याय (सभी 13, नाम के साथ) सबसे ऊपर</b>, फिर <b>पाठ से पहले (सभी 10)</b>, फिर <b>पाठ के बाद (सभी 8)</b>। अध्याय सूची (ऊपर नाम छूने पर) में भी यही, कोई “+7” नहीं।','The book page now has three full-width lists: <b>chapters (all 13, with names) on top</b>, then <b>before the paath (all 10)</b>, then <b>after the paath (all 8)</b>. The chapter list (tap the title) is the same, with no “+7”.')}</td></tr>
+<tr><td>${T('पाठ में भी “… और” न हो','No “… more” inside the text either')}</td><td>${T('अध्याय 5 के <b>सभी 129 श्लोक</b> पूरे, हर श्लोक के सरल अर्थ के साथ। कहीं कुछ छोड़ा नहीं। अंत वाले पन्ने पर पूरी क्षमा-प्रार्थना (8 श्लोक)।','<b>All 129 verses</b> of chapter 5 in full, each with its simple meaning. Nothing is skipped. The last page has the whole forgiveness prayer (8 verses).')}</td></tr></table>`;
+$('chg').innerHTML=`<table class="t"><tr><th>${T('दुर्गा सप्तशती में क्या अलग है','What is different in Durga Saptashati')}</th><th>${T('पाठक में कैसे','How the reader handles it')}</th></tr>
+<tr><td>${T('बहुत लंबी: 13 अध्याय + पहले/बाद के हिस्से','Very long: 13 chapters + parts before/after')}</td><td>${T('किताब के पन्ने पर सब कुछ पूरा: अध्याय सबसे ऊपर, फिर पहले और बाद। पोथी <b>वहीं खुलती है जहाँ रुके थे</b>। ऊपर नाम छूएँ तो <b>अध्याय सूची</b>, कहीं भी एक छुअन में।','Everything in full on the book page: chapters on top, then before and after. The pothi <b>opens where you stopped</b>. Tap the title at the top for the <b>chapter list</b>; go anywhere in one tap.')}</td></tr>
+<tr><td>${T('हर अध्याय की अपनी पहचान','Each chapter has its own identity')}</td><td>${T('अध्याय की शुरुआत में छोटा कार्ड: नाम, चरित्र और देवी, दो पंक्ति में कहानी, श्लोक और समय, और 13 बिंदुओं में आप कहाँ हैं।','A small card at the start of each chapter: name, episode and goddess, the story in two lines, verses and time, and 13 dots showing where you are.')}</td></tr>
+<tr><td>${T('कौन बोल रहा है (ऋषि, देवता, देवी)','Who is speaking (sage, gods, Devi)')}</td><td>${T('“ऋषिरुवाच”, “देवा ऊचुः”, “दूत उवाच”, “देव्युवाच” अलग रंग की पट्टी में, नीचे सरल नाम: “मेधा ऋषि बोले”। कहानी समझना आसान।','“Rishiruvacha”, “Deva uchuh”, “Duta uvacha”, “Devyuvacha” sit in their own coloured strip with a plain label: “The sage Medha speaks”. The story is easier to follow.')}</td></tr>
+<tr><td>${T('विनियोग और ध्यान','Viniyoga and dhyana')}</td><td>${T('मुड़े हुए कार्ड: पहली पंक्ति दिखती है, “पूरा पढ़ें” से खुलते हैं। साथ पढ़ें चालू करें तो अपने आप खुलते हैं।','Folded cards: the first line shows, “Read in full” opens them. They open on their own during read along.')}</td></tr>
+<tr><td>${T('“नमस्तस्यै नमस्तस्यै…” बार-बार','The repeated “namastasyai…” refrain')}</td><td>${T('दोहराई जाने वाली पंक्ति सुनहरे रंग में, ताकि आँख पहचान ले। श्लोक संख्या किताब जैसी: 14–16।','The refrain line is in gold so the eye knows it. Verse numbers follow the book: 14–16.')}</td></tr>
+<tr><td>${T('लंबा पाठ, कई बैठकों में','A long paath, over several sittings')}</td><td>${T('हर अध्याय के अंत में छोटा कार्ड: <b>अगला अध्याय</b> या <b>यहीं रुकें</b> (जगह सहेजी)। पूरे पाठ के बाद दीया वाला छोटा कार्ड।','A small card at the end of each chapter: <b>Next chapter</b> or <b>Stop here</b> (place saved). After the whole paath, a small card with a diya.')}</td></tr>
+<tr><td>${T('सम्पुट पाठ (कुछ लोग करते हैं)','Samput paath (some people do it)')}</td><td>${T('पहले से <b>बंद</b>। चालू करें तो हर श्लोक के पहले और बाद मंत्र की पतली पट्टी।','<b>Off</b> by default. When on, a thin mantra strip appears before and after each verse.')}</td></tr></table>`;
+
+$('s1').textContent=T('1 · किताब से पाठ तक','1 · From the book to the paath');
+$('p1').innerHTML=T('फ़ोन a में कुछ भी छूएँ: पोथी खुलेगी और अपने आप पढ़ना शुरू होगा।','Tap anything in phone a: the pothi opens and reading starts on its own.');
+mk('R1','A',T('a · किताब का पन्ना (सब पूरा)','a · The book page (all in full)'),T('ऊपर <b>जहाँ रुके थे</b>, फिर <b>सभी 13 अध्याय</b> नाम के साथ (तीन चरित्रों में), फिर <b>पाठ से पहले</b> के सभी 10 और <b>पाठ के बाद</b> के सभी 8। ज़रूरी वाले पर केसरिया “ज़रूरी”। नीचे स्क्रॉल करें; कुछ भी छूएँ, पोथी खुलती है।','<b>Where you stopped</b> on top, then <b>all 13 chapters</b> with names (in three episodes), then all 10 <b>before the paath</b> and all 8 <b>after the paath</b>. Needed ones carry a saffron “needed”. Scroll down; tap anything and the pothi opens.'),'new');Home($('A'),$('cA'));
+mkR('R1','B',T('b · पोथी खुलती है','b · The pothi opens'),T('लाल चुनरी (गोटे वाली) खुलती है, सिंदूरी आवरण पलटता है, और “या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता” शब्द-शब्द उभरता है।','The red chunri with gold trim unties, the sindoor cover turns, and “Ya Devi sarvabhuteshu shaktirupena samsthita” rises word by word.'),'new',{mode:'open',btns:[[T('पढ़ना शुरू','Start reading'),S=>{S.mode='read'}]]});
+mkR('R1','C',T('c · अध्याय की शुरुआत','c · Start of a chapter'),T('अध्याय कार्ड, फिर मुड़े हुए <b>विनियोग</b> और <b>ध्यान</b>, फिर “ऋषिरुवाच” और श्लोक। ऊपर “अध्याय 5 · श्लोक 2 / 129” स्क्रॉल के साथ बदलता है। नीचे वही 4 बटन।','The chapter card, then folded <b>viniyoga</b> and <b>dhyana</b>, then “Rishiruvacha” and the verses. “Chapter 5 · verse 2 / 129” at the top changes as you scroll. The same 4 buttons below.'),'rec');
+
+$('s2').textContent=T('2 · लंबी पोथी में रास्ता','2 · Finding your way in a long pothi');
+$('p2').innerHTML=T('ऊपर किताब का नाम छूएँ तो अध्याय सूची। कौन बोल रहा है, रंग से पता चलता है।','Tap the book name at the top for the chapter list. The colour tells you who is speaking.');
+mkR('R2','D',T('d · अध्याय सूची','d · Chapter list'),T('ऊपर नाम (▾) छूने पर। सबसे पहले 13 अध्याय तीन चरित्रों में (पढ़े पर ✓, अभी वाला केसरिया), फिर पहले के सभी 10 और बाद के सभी 8 हिस्से, कोई “+ और” नहीं। नीचे सम्पुट का बटन।','Opens from the title (▾). The 13 chapters come first, in three episodes (✓ on read ones, the current one in saffron), then all 10 parts before and all 8 after, with no “+ more”. The samput switch at the bottom.'),'new',{sheet:1});
+mkR('R2','E',T('e · ध्यान खुला','e · Dhyana opened'),T('“पूरा पढ़ें” छूते ही पूरा ध्यान। ▴ से फिर मोड़ें।','“Read in full” opens the whole dhyana; ▴ folds it again.'),'new',{fo:{dhy:1},scrollTo:'dhy'});
+mkR('R2','F',T('f · कौन बोल रहा है + अर्थ','f · Who is speaking + meaning'),T('📜 अर्थ चालू: “देवा ऊचुः” नीली पट्टी में, नीचे “देवता बोले”, और हर श्लोक का सरल अर्थ। ऋषि सुनहरे, देवता नीले, दूत बैंगनी, देवी केसरिया।','📜 Meaning on: “Deva uchuh” in a blue strip with “The gods speak”, and the simple meaning of every verse. The sage is gold, the gods blue, the messenger violet, the Devi saffron.'),'',{mode:'layers',lay:'both',scrollTo:'u8',btns:[[T('दूत बोला','The messenger speaks'),S=>{S.scrollTo='u105'}]]});
+
+$('s3').textContent=T('3 · 🎤 साथ पढ़ें: संस्कृत में','3 · 🎤 Read along: in Sanskrit');
+$('p3').innerHTML=T('वही आवाज़ वाला तरीका। “या देवी…” में बार-बार आने वाली पंक्ति भी सही जगह पकड़ता है, क्योंकि वह आगे के 5 शब्दों में ही मिलान करता है।','The same voice method. It keeps the right place even in the repeated “Ya Devi…” lines, because it only matches against the next 5 words.');
+mkR('R3','G',T('g · सुन रहा है','g · Listening'),T('“नमस्तस्यै” तीन बार आता है; जो बोला वह उजला, अभी वाला सुनहरे घेरे में। “डेमो” दबाएँ।','“Namastasyai” comes three times; what you said turns bright, the current word sits in a gold ring. Press “Demo”.'),'',{mode:'voice',ptrAt:['y1',STILL?6:0],heard:STILL?'शब्दिता नमस्तस्यै':'',autosim:1,btns:[[T('▶ डेमो','▶ Demo'),S=>{S.mode='voice';S.ptrAt=['y1',0];S.heard=''}]]});
+mkR('R3','H',T('h · आप रुके','h · You paused'),T('चुप रहें तो पाठ वहीं थमता है; फिर बोलें तो वहीं से आगे।','Go quiet and the text holds; speak again and it carries on from there.'),'',{mode:'voice',ptrAt:['y3',3],paused:true,heard:'या देवी सर्वभूतेषु'});
+mkR('R3','I',T('i · शब्द छुएँ','i · Tap a word'),T('बिंदु वाले संस्कृत शब्द पर अर्थ और उच्चारण: “सर्वभूतेषु = सब प्राणियों में”। लंबे जुड़े शब्द तोड़कर समझाए: “विष्णुमायेति = विष्णुमाया + इति”।','Dotted Sanskrit words show meaning and pronunciation: “sarvabhuteshu = in all beings”. Long joined words are split: “vishnumayeti = vishnumaya + iti”.'),'',{mode:'tap',word:'सर्वभूतेषु',scrollTo:'y1',btns:[[T('विष्णुमायेति','विष्णुमायेति'),S=>{S.word='विष्णुमायेति';S.act=null;S.scrollTo='y1'}],[T('श्लोक के बटन','Verse actions'),S=>{S.word=null;S.act=V.findIndex(x=>x.id==='y1');S.scrollTo='y1'}]]});
+
+$('s4').textContent=T('4 · अध्याय का अंत, पाठ का अंत','4 · End of a chapter, end of the paath');
+$('p4').innerHTML=T('“अगला अध्याय” और “यहीं रुकें” दबाकर देखें।','Try “Next chapter” and “Stop here”.');
+mkR('R4','J',T('j · अध्याय 5 पूरा','j · Chapter 5 complete'),T('“दूत उवाच” (बैंगनी), “देव्युवाच” (केसरिया), अंतिम श्लोक, “इति… पञ्चमोऽध्यायः”, फिर छोटा कार्ड: 13 खानों में प्रगति, <b>अगला: अध्याय 6</b> और <b>यहीं रुकें</b>।','“Duta uvacha” (violet), “Devyuvacha” (saffron), the last verses, “iti… panchamo’dhyayah”, then a small card: progress in 13 bars, <b>Next: chapter 6</b> and <b>Stop here</b>.'),'',{scroll:99999});
+mkR('R4','K',T('k · सम्पूर्ण पाठ पूरा','k · Full paath complete'),T('आख़िरी हिस्से (क्षमा-प्रार्थना) के बाद एक बार: दीया, पहले / अध्याय / बाद सब ✓, कुल समय, <b>परिवार को भेजें</b>। कोई गिनती या स्ट्रीक नहीं।','Once, after the last part (the forgiveness prayer): diya, before / chapters / after all ✓, total time, <b>Share with family</b>. No counts or streaks.'),'',{set:'end',scroll:99999});
+mkR('R4','L',T('l · सम्पुट चालू (अपनी इच्छा से)','l · Samput on (optional)'),T('अध्याय सूची से चालू करें। हर श्लोक के पहले और बाद मंत्र की पतली पट्टी, ऊपर “बंद करें”। पहले से बंद।','Turned on from the chapter list. A thin mantra strip before and after every verse, “Turn off” on top. Off by default.'),'new',{samput:1,scrollTo:'s2'});
+
+$('s5').textContent=T('5 · रंग: इस पोथी का अपना रंग?','5 · Colour: a colour of its own for this pothi?');
+$('p5').innerHTML=T('v3 में आपसे पूछा था कि क्या हर पोथी अपना रंग सुझाए। यहाँ उसका नमूना: दुर्गा सप्तशती का सिंदूरी, 6 रंगों के ऊपर एक अलग पट्टी में।','In v3 I asked whether each pothi should suggest its own colour. Here is a sample: Sindoori for Durga Saptashati, in its own strip above the 6 colours.');
+mkR('R5','M',T('m · 🎨 रंग: “इस पोथी का अपना रंग”','m · 🎨 Colour: “this pothi’s own colour”'),T('ऊपर की चौड़ी पट्टी सिर्फ़ उन पोथियों में दिखे जिनका अपना रंग है। बाक़ी 6 रंग वैसे ही।','The wide strip on top appears only for pothis that have their own colour. The 6 colours stay as they are.'),'new',{pop:'color',th:'sindoor',scrollTo:'y1'});
+mkR('R5','N',T('n · काग़ज़ (दिन में)','n · Paper (daytime)'),T('दिन की रोशनी में काग़ज़ रंग; ऋषि, देवता, देवी के रंग यहाँ गहरे हो जाते हैं ताकि साफ़ पढ़े जाएँ।','Paper for daylight; the sage, gods and Devi colours turn deeper here so they stay readable.'),'',{th:'paper',scrollTo:'s7'});
+
+$('s6').textContent=T('नोट और सवाल','Notes and questions');
+$('n6').innerHTML=T(`<ul><li><b>पाठक नहीं बदला:</b> 4 बटन, 6 रंग, साथ पढ़ें, शब्द और श्लोक छूना, चित्र भेजना वही हैं। 4 बटन वाला परिचय पहली पोथी में एक बार ही आता है, इसलिए यहाँ नहीं।</li>
+<li><b>संस्कृत में साथ पढ़ें:</b> फ़ोन की हिन्दी आवाज़-पहचान संस्कृत शब्द लगभग सही सुनती है, और हम मिलते-जुलते शब्द भी मान लेते हैं। फिर भी असली पाठ करने वालों के साथ फ़ोन पर जाँचना होगा। कहीं अटके तो श्लोक छूकर आगे बढ़ा सकते हैं।</li>
+<li><b>पाठ और अर्थ:</b> संस्कृत पाठ हमारी फ़ाइल से (पंडित जी से जाँच बाक़ी)। सरल अर्थ हमारे अपने शब्दों में, गीता प्रेस का अनुवाद नहीं। नमूने में सिर्फ़ अध्याय 5 है, पर वह पूरा है।</li>
+<li><b>क्रम:</b> “पाठ के बाद” में क्षमा-प्रार्थना अब आरती के बाद, सबसे आख़िर में रखी है (कई घरों में ऐसे ही होता है)। पंडित जी से पक्का करना है।</li>
+<li><b>आगे के लिए रखा:</b> नवरात्रि में दिन-वार पाठ (7 या 9 दिन का क्रम) संकल्प के साथ आएगा।</li></ul>
+<p><b>सवाल:</b> 1) विनियोग और ध्यान मुड़े हुए ठीक हैं, या हमेशा पूरे खुले रहें? 2) सम्पुट पहले वर्शन में रखें, या बाद में? 3) दुर्गा सप्तशती अपने सिंदूरी रंग में खुले, या सब पोथियों की तरह “रात” में (रंग बटन से सिंदूरी चुन सकें)? 4) “ऋषि / देवता / देवी बोले” वाली पट्टी ठीक लगी?</p>`,
+`<ul><li><b>The reader is unchanged:</b> the 4 buttons, 6 colours, read along, tapping words and verses, and image sharing are the same. The "4 buttons" guide shows once, in the first pothi ever opened, so it is not repeated here.</li>
+<li><b>Read along in Sanskrit:</b> the phone’s Hindi speech recognition hears Sanskrit words roughly right, and we accept close matches. It still needs testing on a phone with real readers. If it gets stuck, tapping a verse moves the place.</li>
+<li><b>Text and meanings:</b> the Sanskrit is from our own file (still to be checked by a Panditji). The simple meanings are in our own words, not the Gita Press translation. Only chapter 5 is in this sample, but it is complete.</li>
+<li><b>Order:</b> in “after the paath” the forgiveness prayer now comes after the aarti, at the very end (as many homes do it). To be confirmed with a Panditji.</li>
+<li><b>Parked for later:</b> a day-by-day Navratri paath (the 7- or 9-day order) will come with Sankalp.</li></ul>
+<p><b>Questions:</b> 1) Are viniyoga and dhyana fine folded, or should they always be fully open? 2) Samput in the first version, or later? 3) Should Durga Saptashati open in its own Sindoori colour, or on “Night” like every pothi (with Sindoori one tap away in Colour)? 4) Does the “sage / gods / Devi speaks” strip work for you?</p>`);
+</script>
+</body>
+</html>
