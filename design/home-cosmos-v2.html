@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Home v13: small cosmos, purpose first</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEEBE6;color:#1E1B24}
+.wrap{max-width:1640px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:#9A94A3;font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:34px 0 6px}
+.sub{color:#5A5563;font-size:14px;line-height:1.65;max-width:1200px;margin:0 0 12px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:#5A5563;font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}.langs a.on{background:#1E1B24;color:#fff}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:382px}
+.cap{font-size:13px;line-height:1.55;color:#5A5563;padding:0 11px}.cap b{color:#1E1B24}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;background:#1E1B24;color:#fff;border-radius:6px;padding:2px 8px;margin-left:11px}.tag.rec{background:#E8742B}.tag.new{background:#2E7D4F}
+.phone{width:360px;height:740px;border-radius:40px;box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px;background:#F7F3EC}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:4px 11px}
+.ctl button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:#1E1B24;cursor:pointer;box-shadow:0 1px 3px #0002}.ctl button:hover{background:#1E1B24;color:#fff}
+table.t{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px;background:#fff;border-radius:12px;overflow:hidden;width:100%;max-width:1200px}
+table.t th,table.t td{padding:9px 12px;border-bottom:1px solid #ECE6DF;text-align:left;vertical-align:top}table.t th{background:#F6F2EC;font-size:12px;color:#5A5563}
+.notes{max-width:1200px;font-size:14px;line-height:1.7;color:#5A5563}.notes b{color:#1E1B24}.notes li{margin-bottom:6px}
+@keyframes tw{50%{opacity:.3}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes un{to{transform:rotate(-360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+
+.app{position:absolute;inset:0;background:#F7F3EC;color:#1E1B24}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:92px}.scroll::-webkit-scrollbar{display:none}
+/* small cosmos */
+.cz{position:relative;overflow:hidden;color:#ECE9FF;padding-bottom:12px;border-radius:0 0 28px 28px;background:radial-gradient(70% 60% at 85% 10%,#3B2470cc,transparent 70%),radial-gradient(60% 60% at 0% 90%,#1E3A6Eaa,transparent 70%),linear-gradient(180deg,#0B0E2B,#141238)}
+.stars{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%}
+.stars.b{animation:tw 5s ease-in-out infinite}
+.hd{position:relative;display:flex;align-items:center;gap:10px;padding:42px 16px 6px}
+.lg{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(140deg,#F4C06A,#E8742B)}
+.hd .nm{flex:1;min-width:0}.hd .nm b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:20px;line-height:1.1;color:#FFF4DE}.hd .nm span{font-size:10px;color:#A9A6D6;font-weight:600}
+.chip{font-size:11px;font-weight:800;color:#D9D6FF;padding:6px 10px;border-radius:99px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1c;white-space:nowrap}
+.ib{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1c}
+.today{position:relative;display:flex;align-items:center;gap:14px;padding:8px 16px 2px}
+.mz{position:relative;width:96px;height:96px;flex:none}
+.mz .orbl{position:absolute;inset:-2px;border-radius:50%;border:1px dashed #9EA8D433}
+.mz svg{position:absolute;left:14px;top:14px;width:68px;height:68px;filter:drop-shadow(0 0 16px #F3EED988)}
+.lord{position:absolute;left:50%;top:50%;width:0;height:0;animation:orbit 14s linear infinite}
+.lord i{position:absolute;left:41px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 34% 30%,var(--l),var(--d) 72%);box-shadow:0 0 10px var(--d);animation:un 14s linear infinite}
+.tx{flex:1;min-width:0;animation:up .4s both}
+.tx small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.8px;color:#A9A6D6;text-transform:uppercase}
+.tx b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:19px;line-height:1.3;color:#F4D58A;margin-top:2px}
+.tx .ev{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;background:linear-gradient(90deg,#F4C06A,#E8742B);color:#2A1406;font-size:10.5px;font-weight:800;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .ev.q{background:#ffffff14;color:#C9C5F5}
+.rd{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 10px 6px 6px;border-radius:14px;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff1c;cursor:pointer}
+.rd i{width:22px;height:28px;border-radius:3px 6px 6px 3px;flex:none;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:inset 2px 0 0 #0004}
+.rd span{flex:1;min-width:0;font-size:11px;font-weight:700;color:#E2DFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd span em{font-style:normal;color:#A9A6D6;font-weight:600}
+.rd u{text-decoration:none;font-size:14px;color:#F4C06A}
+/* date strip */
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;font-size:11.5px;font-weight:800;color:#C9C5F5;position:relative}
+.mrow span.td{font-size:10.5px;padding:3px 10px;border-radius:99px;background:#F4C06A;color:#2A1406;cursor:pointer;visibility:hidden}.mrow span.td.on{visibility:visible}
+.strip{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 16px 4px;scroll-behavior:smooth}.strip::-webkit-scrollbar{display:none}
+.dy{flex:none;width:44px;padding:6px 0 7px;border-radius:14px;text-align:center;cursor:pointer;color:#C9C5F5;background:#ffffff0a;position:relative}
+.dy small{display:block;font-size:9.5px;font-weight:800;opacity:.85}
+.dy i{display:block;width:10px;height:10px;border-radius:50%;margin:4px auto;background:radial-gradient(circle at 34% 30%,var(--l),var(--d) 72%)}
+.dy b{display:block;font-size:15px;font-weight:700;color:#fff;font-family:"Segoe UI",system-ui,sans-serif}
+.dy.ev::after{content:"";position:absolute;top:5px;right:6px;width:5px;height:5px;border-radius:50%;background:#F4C06A;box-shadow:0 0 6px #F4C06A}
+.dy.tdy{box-shadow:inset 0 0 0 1px #ECE9FF77}
+.dy.sel{background:linear-gradient(180deg,#F4C06A,#E8742B);color:#2A1406}.dy.sel b{color:#2A1406}.dy.sel::after{background:#2A1406;box-shadow:none}
+/* light section */
+.pc{margin:14px 12px 0;padding:12px 14px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #EFE6D8,0 10px 24px -18px #3A2A1A55}
+.pc .ph{display:flex;align-items:center;justify-content:space-between}.pc .ph b{font-size:14.5px}.pc .ph a{font-size:12px;font-weight:800;color:#B25519;text-decoration:none;cursor:pointer}
+.pc .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pc .g div{padding:8px 10px;border-radius:12px;background:#F8F3EA}
+.pc .g small{display:block;font-size:10px;font-weight:800;color:#8A7F72}.pc .g b{font-size:13.5px}
+.pc .g div.rk{background:#FCEDE8}.pc .g div.rk b{color:#B5462A}.pc .g div.ab{background:#EAF4EC}.pc .g div.ab b{color:#2E7D4F}
+.pc .sh{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;font-weight:700;color:#5A5563}.pc .sh span{flex:1}.pc .sh em{font-style:normal;font-size:11px;font-weight:800;color:#1E8E4A;background:#E5F6EC;border-radius:99px;padding:4px 10px;cursor:pointer}
+.st{display:flex;align-items:baseline;justify-content:space-between;margin:20px 16px 8px}.st b{font-size:16px}.st a{font-size:12px;font-weight:800;color:#B25519;text-decoration:none}
+.seg{display:flex;margin:0 12px;padding:4px;border-radius:16px;background:#EFE7DA}
+.seg span{flex:1;text-align:center;padding:9px 0;border-radius:12px;font-size:12.5px;font-weight:800;color:#7A6E60;cursor:pointer}
+.seg span.on{background:#fff;color:#1E1B24;box-shadow:0 2px 8px -4px #0004}
+.seg span small{display:block;font-size:9.5px;font-weight:700;color:#9A8F80}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px 0}
+.pj{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #EFE6D8;cursor:pointer;animation:up .35s both}
+.pj .art{height:96px;display:grid;place-items:center;position:relative;overflow:hidden}
+.pj .art::before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:#ffffff1f;right:-40px;top:-50px}
+.pj .art svg{width:58px;height:58px;position:relative}
+.pj .art em{position:absolute;left:8px;top:8px;font-style:normal;font-size:9.5px;font-weight:800;color:#fff;background:#0003;border-radius:99px;padding:2px 8px}
+.pj .bx{padding:9px 11px 11px}.pj b{display:block;font-size:13px;line-height:1.3}.pj span{font-size:10.5px;color:#8A7F72;font-weight:600}
+.pj .pr{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.pj .pr em{font-style:normal;font-size:13.5px;font-weight:800;color:#1E1B24}.pj .pr u{text-decoration:none;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;background:#1E1B24;color:#fff}
+.more{margin:12px 12px 0;text-align:center;padding:11px 0;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #EFE6D8;font-size:12.5px;font-weight:800;color:#B25519}
+.cn{margin:16px 12px 0;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #EFE6D8;font-size:12px;font-weight:700;color:#5A5563;cursor:pointer}
+.cn i{width:20px;height:26px;border-radius:3px 6px 6px 3px;flex:none;background:linear-gradient(160deg,#8E2340,#3A0B1D)}
+.cn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cn span b{color:#1E1B24}.cn u{text-decoration:none;color:#B25519;font-weight:800}
+.nav{position:absolute;left:10px;right:10px;bottom:12px;z-index:5;display:flex;padding:7px 6px;border-radius:24px;background:#ffffffee;backdrop-filter:blur(14px);box-shadow:0 0 0 1px #EFE6D8,0 14px 26px -14px #3A2A1A66}
+.nav span{flex:1;text-align:center;font-size:10px;font-weight:800;color:#9A8F80;padding:4px 0;border-radius:16px}
+.nav span svg{display:block;margin:0 auto 2px;width:20px;height:20px}
+.nav span.on{color:#B25519;background:#FBEADB}
+/* library (where you left) */
+.lt{padding:44px 16px 10px;background:#fff;box-shadow:0 1px 0 #EFE6D8}.lt b{font-size:20px}.lt .s{margin-top:10px;height:40px;border-radius:12px;background:#F4EEE4;display:flex;align-items:center;padding:0 12px;font-size:13px;color:#9A8F80}
+.lf{margin:14px 0 0}.lf .h{margin:0 16px 8px;font-size:13px;font-weight:800;color:#5A5563}
+.lr{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 16px}.lr::-webkit-scrollbar{display:none}
+.lc{flex:none;width:228px;display:flex;gap:10px;padding:10px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #EFE6D8}
+.lc .cv{width:46px;height:62px;border-radius:4px 9px 9px 4px;flex:none;display:grid;place-items:center;text-align:center;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:10.5px;line-height:1.2;color:#FFF4DE;padding:3px}
+.lc div b{display:block;font-size:13px}.lc div span{font-size:10.5px;color:#8A7F72;font-weight:600}
+.lc .bar{height:5px;border-radius:3px;background:#EFE7DA;margin-top:8px;overflow:hidden}.lc .bar i{display:block;height:100%;background:#E8742B;border-radius:3px}
+.lc u{display:inline-block;margin-top:6px;text-decoration:none;font-size:11px;font-weight:800;color:#B25519}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 16px 0}
+.gr div{height:132px;border-radius:6px 12px 12px 6px;display:flex;align-items:flex-end;padding:8px;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:12.5px;line-height:1.25;color:#FFF4DE;box-shadow:inset 3px 0 0 #0004}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+.still .lord,.still .lord i{animation:none!important}.still .lord{transform:rotate(-40deg)}.still .lord i{transform:rotate(40deg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="len" href="?lang=en">English</a><a id="lhi" href="?lang=hi">हिन्दी</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<div class="notes" id="chg"></div>
+<h2 id="s1"></h2><p class="sub" id="p1"></p><div class="row" id="R1"></div>
+<h2 id="s2"></h2><p class="sub" id="p2"></p><div class="row" id="R2"></div>
+<h2 id="s3"></h2><div class="notes" id="n3"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')==='hi',STILL=Q.has('still');
+if(STILL)document.body.classList.add('still');
+document.getElementById(HI?'lhi':'len').classList.add('on');
+const T=(h,e)=>HI?h:e,$=id=>document.getElementById(id);
+
+/* December 2026, sample. 1 Dec = Tuesday. Simple sample tithi (Amavasya 8, Purnima 23 Dec); the app takes these from the Panchang engine. */
+const TODAY=24,DAYS=31,FIRST=2;
+const PL=[['सूर्य','Sun','#FFE08A','#E8742B','रवि','Sun'],['चन्द्र','Moon','#F7F5EC','#9C9AA8','सोम','Mon'],['मंगल','Mars','#FF9B73','#9B2A14','मंगल','Tue'],['बुध','Mercury','#A8E6B4','#2E7D4F','बुध','Wed'],['बृहस्पति','Jupiter','#F7DDB0','#B07A3A','गुरु','Thu'],['शुक्र','Venus','#FFF6E2','#D9AE6A','शुक्र','Fri'],['शनि','Saturn','#E3D3AE','#6E5E3E','शनि','Sat']];
+const WDF=[['रविवार','Sunday'],['सोमवार','Monday'],['मंगलवार','Tuesday'],['बुधवार','Wednesday'],['गुरुवार','Thursday'],['शुक्रवार','Friday'],['शनिवार','Saturday']];
+const TN=['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी'];
+const TNE=['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi'];
+const tithi=d=>{let t=Math.floor((d-8)*30/29.53)%30;if(t<=0)t+=30;return t};
+const tname=d=>{const t=tithi(d),m=d>=24?T('पौष','Paush'):T('मार्गशीर्ष','Margashirsha');if(t===15)return T(`${m} पूर्णिमा`,`${m} Purnima`);if(t===30)return T(`${m} अमावस्या`,`${m} Amavasya`);const k=t<15,i=(k?t:t-15)-1;return T(`${m} ${k?'शुक्ल':'कृष्ण'} ${TN[i]}`,`${m} ${k?'Shukla':'Krishna'} ${TNE[i]}`)};
+const wd=d=>(FIRST+d-1)%7;
+const BK={hc:['हनुमान चालीसा','Hanuman Chalisa',7,'#B5462A','#5A1E12'],sc:['शिव चालीसा','Shiv Chalisa',8,'#2C3A7A','#0B0F26'],gs:['गणेश स्तुति','Ganesh Stuti',5,'#2D7A4F','#0C2A18'],vs:['विष्णु सहस्रनाम','Vishnu Sahasranama',22,'#C9A04A','#5E4512'],sk:['सत्यनारायण कथा','Satyanarayan Katha',35,'#D98A2B','#6A3A0A'],ds:['दुर्गा सप्तशती','Durga Saptashati',150,'#8E2340','#3A0B1D'],ah:['आदित्य हृदय','Aditya Hridayam',10,'#E8742B','#7A2A0A']};
+const BYDAY=['ah','sc','hc','gs','vs','ds','hc'];
+const EV={2:[T('कालभैरव अष्टमी','Kalabhairav Ashtami'),'sc'],5:[T('उत्पन्ना एकादशी','Utpanna Ekadashi'),'vs'],7:[T('प्रदोष · मासिक शिवरात्रि','Pradosh · Masik Shivratri'),'sc'],8:[T('अमावस्या','Amavasya'),'ah'],13:[T('विवाह पंचमी','Vivah Panchami'),'hc'],16:[T('धनु संक्रांति · खरमास शुरू','Dhanu Sankranti · Kharmas begins'),'ah'],19:[T('मोक्षदा एकादशी · गीता जयंती','Mokshada Ekadashi · Gita Jayanti'),'vs'],21:[T('प्रदोष व्रत','Pradosh Vrat'),'sc'],23:[T('मार्गशीर्ष पूर्णिमा','Margashirsha Purnima'),'sk'],24:[T('पौष मास शुरू','Paush month begins'),'vs'],27:[T('संकष्टी चतुर्थी','Sankashti Chaturthi'),'gs']};
+const SR=6.55,SS=17.05,RP=[8,2,7,5,6,4,3];
+const hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return `${((H+11)%12)+1}:${String(M).padStart(2,'0')}`};
+const rahu=d=>{const p=(SS-SR)/8,i=RP[wd(d)]-1;return [SR+p*i,SR+p*(i+1)]};
+const MON=T('दिसंबर','December');
+/* pujas: symbol, colours, price at home, price on call */
+const SYM={
+ kalash:'<path d="M20 30h24c0 14-5 24-12 24s-12-10-12-24z"/><path d="M24 30c0-4 4-6 8-6s8 2 8 6"/><circle cx="32" cy="17" r="6"/><path d="M26 22c-6-2-9-6-9-9M38 22c6-2 9-6 9-9"/><path d="M24 40h16"/>',
+ shiv:'<ellipse cx="32" cy="48" rx="20" ry="6"/><path d="M50 48h6"/><path d="M22 47V30c0-7 4-12 10-12s10 5 10 12v17"/><path d="M26 30h12M26 34h12M26 38h12"/><circle cx="32" cy="26" r="1.6" fill="currentColor"/>',
+ modak:'<path d="M32 10c8 10 16 20 16 30a16 16 0 0 1-32 0c0-10 8-20 16-30z"/><path d="M32 10v44M24 22c-2 10-2 22 2 31M40 22c2 10 2 22-2 31"/>',
+ gada:'<circle cx="32" cy="20" r="11"/><path d="M32 31v25M27 56h10M24 14l16 12M40 14L24 26"/>',
+ trishul:'<path d="M32 12v44M22 14c0 12 4 18 10 18s10-6 10-18M32 12l-3 5h6z"/><path d="M27 44h10"/>',
+ home:'<path d="M12 30l20-16 20 16"/><path d="M17 27v25h30V27"/><path d="M28 52V40h8v12"/><path d="M18 22c4 4 8 4 14 0 6 4 10 4 14 0" stroke-dasharray="2 3"/>',
+ nava:'<circle cx="32" cy="32" r="5"/><circle cx="32" cy="14" r="3.5"/><circle cx="32" cy="50" r="3.5"/><circle cx="14" cy="32" r="3.5"/><circle cx="50" cy="32" r="3.5"/><circle cx="19" cy="19" r="3"/><circle cx="45" cy="19" r="3"/><circle cx="19" cy="45" r="3"/><circle cx="45" cy="45" r="3"/>',
+ lota:'<path d="M22 28c-4 4-6 10-6 14 0 8 7 12 16 12s16-4 16-12c0-4-2-10-6-14"/><path d="M24 22h16l-2 6H26z"/><path d="M48 14c0 3-2 5-4 5s-4-2-4-5 4-7 4-7 4 4 4 7z"/>',
+ om:'<path d="M18 26c4-6 14-4 12 4-1 4-6 5-9 4 6 2 10 6 8 12-2 5-10 6-14 1M30 34c4-6 14-4 14 4s-4 12-8 12M40 18c2 2 6 2 8 0M44 12a2 2 0 1 0 0 .1"/>'};
+const PUJ=[
+ ['sat',T('सत्यनारायण कथा','Satyanarayan Katha'),T('पूर्णिमा, नया काम, गृह सुख','Purnima, new beginnings, home'),'kalash','#F4B04A','#C9661E',2100,1100],
+ ['rud',T('रुद्राभिषेक','Rudrabhishek'),T('सोमवार, प्रदोष, शिवरात्रि','Mondays, Pradosh, Shivratri'),'shiv','#6F7FE8','#28337A',3100,1500],
+ ['gan',T('गणेश पूजा','Ganesh Puja'),T('हर शुभ काम से पहले','Before every good start'),'modak','#5FC489','#1F6B44',1500,701],
+ ['sun',T('सुंदरकांड पाठ','Sundarkand Paath'),T('मंगलवार, शनिवार, संकट में','Tuesdays, Saturdays, hard times'),'gada','#FF8A63','#9B2A14',2500,1100],
+ ['dur',T('दुर्गा सप्तशती पाठ','Durga Saptashati Paath'),T('नवरात्रि, शुक्रवार','Navratri, Fridays'),'trishul','#F0648E','#7E1E3C',5100,2100],
+ ['gri',T('गृह प्रवेश','Griha Pravesh'),T('नए घर में पहला दिन','The first day in a new home'),'home','#E9BF5B','#8E6A22',5100,0],
+ ['nav',T('नवग्रह शांति','Navagraha Shanti'),T('ग्रह दोष, नई शुरुआत','Planetary troubles, fresh starts'),'nava','#B7A3E8','#4A3A8A',4100,1500],
+ ['pit',T('पितृ तर्पण','Pitru Tarpan'),T('अमावस्या, पितृ पक्ष','Amavasya, Pitru Paksha'),'lota','#8FB6D4','#2C4A66',1800,901]];
+const ICON={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',book:'<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/>',lib:'<path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-5 8-5s6.5 1 8 5"/>'};
+const svg=(p,w=24,st='')=>`<svg viewBox="0 0 ${w} ${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${st}>${p}</svg>`;
+function moon(t,r=32){const c=r+2;let lit='';
+ if(t!==30){const ph=t/30*2*Math.PI,rx=Math.abs(Math.cos(ph))*r,wax=t<=15,cres=wax?t<7.5:t>22.5,top=`${c},${c-r}`,bot=`${c},${c+r}`;
+  lit=t===15?`<circle cx="${c}" cy="${c}" r="${r}" fill="url(#mg)"/>`:wax?`<path d="M${top}A${r} ${r} 0 0 1 ${bot}A${rx} ${r} 0 0 ${cres?0:1} ${top}" fill="url(#mg)"/>`:`<path d="M${top}A${r} ${r} 0 0 0 ${bot}A${rx} ${r} 0 0 ${cres?1:0} ${top}" fill="url(#mg)"/>`}
+ return `<svg viewBox="0 0 ${2*c} ${2*c}"><defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0" stop-color="#FFFDF3"/><stop offset="1" stop-color="#D9D3BC"/></radialGradient></defs><circle cx="${c}" cy="${c}" r="${r}" fill="#2A2C4A"/>${lit}</svg>`}
+function stars(n,seed,h){let s=seed,o=[];const rnd=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)o.push(`${Math.round(rnd()*360)}px ${Math.round(rnd()*h)}px 0 ${rnd()<.12?1.4:.7}px rgba(255,255,255,${(.3+rnd()*.7).toFixed(2)})`);return o.join(',')}
+const NAV=t=>`<div class="nav">${[['home',T('होम','Home')],['cal',T('पंचांग','Panchang')],['book',T('बुकिंग','Bookings')],['lib',T('ग्रंथालय','Library')],['me',T('प्रोफ़ाइल','Profile')]].map((x,i)=>`<span class="${i===t?'on':''}">${svg(ICON[x[0]])}${x[1]}</span>`).join('')}</div>`;
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+
+function Home(host,ctl,S0){
+ const S=Object.assign({sel:TODAY,mode:'home'},S0);
+ const top=()=>{const d=S.sel,w=wd(d),p=PL[w],e=EV[d],b=BK[e?e[1]:BYDAY[w]],rel=d===TODAY?T('आज','Today'):d===TODAY+1?T('कल','Tomorrow'):'';
+  return `<div class="mz"><div class="orbl"></div>${moon(tithi(d))}<div class="lord"><i style="--l:${p[2]};--d:${p[3]}"></i></div></div>
+   <div class="tx" key="${d}"><small>${rel?rel+' · ':''}${d} ${MON} · ${T(WDF[w][0],WDF[w][1])}</small><b>${tname(d)}</b><span class="ev ${e?'':'q'}">${e?'✦ '+e[0]:T(`${p[0]} का दिन`,`Day of ${p[1]}`)}</span>
+   <div class="rd"><i style="--a:${b[3]};--b:${b[4]}"></i><span>${T('आज पढ़ें','Read today')}: ${T(b[0],b[1])} <em>· ${T(`${b[2]} मि`,`${b[2]} min`)}</em></span><u>›</u></div></div>`};
+ const strip=()=>Array.from({length:DAYS},(_,i)=>{const d=i+1,w=wd(d),p=PL[w];return `<div class="dy ${EV[d]?'ev':''} ${d===TODAY?'tdy':''} ${d===S.sel?'sel':''}" data-d="${d}"><small>${T(p[4],p[5])}</small><i style="--l:${p[2]};--d:${p[3]}"></i><b>${d}</b></div>`}).join('');
+ const panch=()=>{const d=S.sel,[r1,r2]=rahu(d),mid=(SR+SS)/2;
+  return `<div class="pc"><div class="ph"><b>${T('पंचांग','Panchang')} · ${d} ${MON}</b><a>${T('पूरा पंचांग ›','Full panchang ›')}</a></div>
+   <div class="g"><div><small>${T('सूर्योदय','Sunrise')}</small><b>☀ ${hm(SR)}</b></div><div><small>${T('सूर्यास्त','Sunset')}</small><b>☾ ${hm(SS)}</b></div>
+   <div class="rk"><small>${T('राहु काल · टालें','Rahu kaal · avoid')}</small><b>${hm(r1)}–${hm(r2)}</b></div><div class="ab"><small>${T('अभिजित मुहूर्त · शुभ','Abhijit muhurat · good')}</small><b>${hm(mid-.4)}–${hm(mid+.4)}</b></div></div>
+   <div class="sh"><span>${T('आज का दिन परिवार को भेजें','Send today to family')}</span><em>✆ WhatsApp</em></div></div>`};
+ const pujas=()=>{const call=S.tab==='call';const L=PUJ.filter(p=>!call||p[7]);
+  return `<div class="pg">${L.map((p,i)=>`<div class="pj" style="animation-delay:${i*40}ms"><div class="art" style="background:linear-gradient(150deg,${p[4]},${p[5]})">${call?`<em>📞 ${T('वीडियो कॉल','Video call')}</em>`:''}${svg(SYM[p[3]],64,'style="color:#FFF6E0;stroke-width:2.2"')}</div>
+   <div class="bx"><b>${p[1]}</b><span>${p[2]}</span><div class="pr"><em>${rs(call?p[7]:p[6])}</em><u>${T('बुक','Book')} ›</u></div></div></div>`).join('')}</div>`};
+ function draw(){
+  if(S.mode==='lib'){const L=[['ds',T('अध्याय 5 · श्लोक 14','Ch 5 · verse 14'),38],['hc',T('चौपाई 23','Chaupai 23'),55]];
+   host.innerHTML=`<div class="app"><div class="scroll"><div class="lt"><b>${T('ग्रंथालय','Library')}</b><div class="s">⌕ ${T('ग्रंथ, देवता या वार खोजें','Search a book, deity or day')}</div></div>
+    <div class="lf"><div class="h">${T('जहाँ छोड़ा था','Where you left off')}</div><div class="lr">${L.map(([k,w,p])=>{const b=BK[k];return `<div class="lc"><div class="cv" style="background:linear-gradient(160deg,${b[3]},${b[4]})">${b[0]}</div><div><b>${T(b[0],b[1])}</b><span>${w}</span><div class="bar"><i style="width:${p}%"></i></div><u>${T('जारी रखें ›','Continue ›')}</u></div></div>`}).join('')}</div></div>
+    <div class="lf"><div class="h">${T('सब ग्रंथ','All books')}</div><div class="gr">${['ds','hc','sk','vs','sc','gs'].map(k=>{const b=BK[k];return `<div style="background:linear-gradient(160deg,${b[3]},${b[4]})">${b[0]}</div>`}).join('')}</div></div></div>${NAV(3)}</div>`;return}
+  host.innerHTML=`<div class="app"><div class="scroll">
+   <div class="cz"><div class="stars" style="box-shadow:${stars(50,7,330)}"></div><div class="stars b" style="box-shadow:${stars(24,31,330)}"></div>
+    <div class="hd"><div class="lg">${svg('<path d="M12 3c3 4 3 6 0 9-3-3-3-5 0-9z"/><path d="M5 15h14c-1 3-4 5-7 5s-6-2-7-5z"/>',24,'width="18" height="18" style="color:#2A1406"')}</div><div class="nm"><b>विधिलोक</b><span>${T('विधि से, श्रद्धा से','Rooted in ritual, guided by faith')}</span></div><span class="chip">◉ ${T('पटना','Patna')}</span><span class="ib">${svg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',24,'width="16" height="16"')}</span></div>
+    <div class="today" id="top">${top()}</div>
+    <div class="mrow"><span>${MON} 2026</span><span class="td ${S.sel!==TODAY?'on':''}" data-d="${TODAY}">${T('आज पर लौटें','Back to today')}</span></div>
+    <div class="strip" id="strip">${strip()}</div></div>
+   <div id="pc">${panch()}</div>
+   <div class="st"><b>${T('पंडित जी से पूजा','Puja with a Panditji')}</b><a>${T('सब पूजा ›','All pujas ›')}</a></div>
+   <div class="seg"><span data-tab="home" class="${S.tab!=='call'?'on':''}">🏠 ${T('घर पर पूजा','Puja at home')}<small>${T('पंडित जी घर आएँगे','Panditji comes home')}</small></span><span data-tab="call" class="${S.tab==='call'?'on':''}">📞 ${T('कॉल पर पूजा','Puja on call')}<small>${T('वीडियो कॉल, आपके नाम से संकल्प','video call, sankalp in your name')}</small></span></div>
+   <div id="pl">${pujas()}</div>
+   <div class="cn"><i></i><span>${T('जारी रखें','Continue')}: <b>${T('दुर्गा सप्तशती','Durga Saptashati')}</b> · ${T('अध्याय 5','ch 5')}</span><u>›</u></div>
+   <div style="height:8px"></div></div>${NAV(0)}</div>`;
+  const sc=host.querySelector('.scroll');if(S.scroll)sc.scrollTop=S.scroll;center(false)}
+ function center(smooth){const st=host.querySelector('#strip'),el=st&&st.querySelector('.dy.sel');if(!el)return;st.style.scrollBehavior=smooth&&!STILL?'smooth':'auto';st.scrollLeft=el.offsetLeft-st.clientWidth/2+el.offsetWidth/2}
+ host.addEventListener('click',e=>{const t=e.target.closest('[data-d],[data-tab]');if(!t)return;
+  if(t.dataset.tab){S.tab=t.dataset.tab;host.querySelectorAll('.seg span').forEach(s=>s.classList.toggle('on',s.dataset.tab===S.tab));host.querySelector('#pl').innerHTML=pujas();return}
+  S.sel=+t.dataset.d;host.querySelector('#top').innerHTML=top();host.querySelector('#pc').innerHTML=panch();
+  host.querySelectorAll('.dy').forEach(x=>x.classList.toggle('sel',+x.dataset.d===S.sel));host.querySelector('.mrow .td').classList.toggle('on',S.sel!==TODAY);center(true)});
+ draw();
+}
+function mk(row,id,tag,cap,cls,st){const c=document.createElement('div');c.className='col';c.innerHTML=`<span class="tag ${cls}">${tag}</span><div class="phone"><div id="${id}" style="position:absolute;inset:0"></div></div><div class="ctl" id="c${id}"></div><div class="cap">${cap}</div>`;$(row).appendChild(c);Home($(id),$('c'+id),st||{})}
+
+/* page text */
+$('h1').innerHTML=T('मुख्य पन्ना v13: छोटा ब्रह्मांड, काम पहले <small>केवल नमूना, ऐप का कोड नहीं बदला · तारीखें और पर्व नमूने के लिए (दिसंबर 2026)</small>','Home v13: a small cosmos, purpose first <small>Sample only, no app code changed · dates and festivals are samples (December 2026)</small>');
+$('intro').innerHTML=T('लोग होम पर तीन काम के लिए आते हैं: <b>पंचांग देखना, ग्रंथ पढ़ना, पंडित जी बुलाना</b>। इसलिए ब्रह्मांड अब सिर्फ़ ऊपर की एक पट्टी है (रोशनी और तारे वैसे ही), और पहली स्क्रीन पर ही तीनों काम दिखते हैं।','People come to the home page for three things: <b>the panchang, reading a book, calling a Panditji</b>. So the cosmos is now just a band at the top (same light and stars), and all three jobs show on the first screen.');
+$('chg').innerHTML=`<table class="t"><tr><th>${T('आपने कहा','You said')}</th><th>${T('v13 में','In v13')}</th></tr>
+<tr><td>${T('ब्रह्मांड बहुत जगह ले रहा है; गोल घेरा उलझाता है','The cosmos takes too much space; the circle is confusing')}</td><td>${T('ब्रह्मांड अब ऊपर की पट्टी: बाईं ओर तिथि वाला चाँद, दाईं ओर आज की तारीख, तिथि, पर्व। गोल घेरे की जगह <b>सीधी तारीख-पट्टी</b> (बाएँ-दाएँ सरकाएँ, दिन छूएँ)। हर दिन पर उसके वार के ग्रह का छोटा बिंदु, पर्व पर सुनहरा तारा।','The cosmos is now a top band: the tithi moon on the left, today’s date, tithi and festival on the right. The circle is replaced by a <b>plain date strip</b> (swipe, tap a day). Each day has a small dot of its weekday planet, festivals a gold star.')}</td></tr>
+<tr><td>${T('“आज पढ़ें” बहुत बड़ा','“Read today” is too big')}</td><td>${T('ब्रह्मांड के बग़ल में एक पतली पंक्ति: “आज पढ़ें: विष्णु सहस्रनाम · 22 मि ›”। तारीख बदलें तो ग्रंथ भी बदलता है।','A thin line beside the cosmos: “Read today: Vishnu Sahasranama · 22 min ›”. Change the date and the book changes too.')}</td></tr>
+<tr><td>${T('ब्रह्मांड के नीचे छोटा पंचांग, बाक़ी के लिए पंचांग पर भेजें','A small panchang below the cosmos; link to the Panchang for the rest')}</td><td>${T('चार खाने: सूर्योदय, सूर्यास्त, राहु काल (टालें), अभिजित मुहूर्त (शुभ), WhatsApp पर भेजें, और <b>“पूरा पंचांग ›”</b>। सूर्य वाला चाप (मीटर) हटाया; वह पंचांग पन्ने पर है।','Four tiles: sunrise, sunset, Rahu kaal (avoid), Abhijit muhurat (good), send on WhatsApp, and <b>“Full panchang ›”</b>. The sun arc (meter) is gone; it lives on the Panchang page.')}</td></tr>
+<tr><td>${T('घर पर पूजा और कॉल पर पूजा दोनों; हर पूजा का चित्र/प्रतीक और कीमत','Both puja at home and puja on call; a picture/symbol and price for each puja')}</td><td>${T('एक बटन से दोनों: <b>🏠 घर पर पूजा · 📞 कॉल पर पूजा</b>। हर पूजा अपने रंग और प्रतीक के साथ: कलश (सत्यनारायण), शिवलिंग (रुद्राभिषेक), मोदक (गणेश), गदा (सुंदरकांड), त्रिशूल (दुर्गा), घर (गृह प्रवेश), नौ ग्रह (नवग्रह), लोटा (तर्पण)। कीमत हर कार्ड पर। ₹251 और “1–2 दिन में” वाली पंक्ति हटाई।','Both behind one switch: <b>🏠 Puja at home · 📞 Puja on call</b>. Each puja has its own colour and symbol: kalash (Satyanarayan), shivling (Rudrabhishek), modak (Ganesh), mace (Sundarkand), trishul (Durga), house (Griha pravesh), nine planets (Navagraha), lota (Tarpan). The price is on every card. The ₹251 / “1–2 days” line is gone.')}</td></tr>
+<tr><td>${T('जारी रखें छोटा करें, नीचे; ग्रंथालय में “जहाँ छोड़ा था”','Make Continue smaller, at the bottom; “where you left off” in the Library')}</td><td>${T('होम पर सबसे नीचे एक पतली पंक्ति। पूरा “जहाँ छोड़ा था” अब <b>ग्रंथालय</b> में सबसे ऊपर, प्रगति के साथ (फ़ोन e)।','One thin line at the very bottom of home. The full “where you left off” now sits at the top of the <b>Library</b>, with progress (phone e).')}</td></tr>
+<tr><td>${T('“इस महीने आगे” और पुस्तकालय-शेल्फ़ हटाएँ (दोहराव)','Remove “Coming up” and the library shelf (repetition)')}</td><td>${T('दोनों हटाए। आगे के पर्व पंचांग में हैं, ग्रंथ ग्रंथालय में।','Both removed. Coming festivals are in the Panchang, books in the Library.')}</td></tr></table>`;
+$('s1').textContent=T('1 · होम','1 · Home');
+$('p1').innerHTML=T('तारीख-पट्टी में कोई भी दिन छूएँ: ऊपर तिथि, पर्व, “आज पढ़ें” और नीचे पंचांग बदलते हैं। पूजा वाले बटन से घर/कॉल बदलें।','Tap any day in the date strip: the tithi, festival, “Read today” and the panchang below all change. Switch home/call with the puja switch.');
+mk('R1','A',T('a · पहली स्क्रीन: आज','a · First screen: today'),T('ऊपर छोटा ब्रह्मांड, बग़ल में आज की बात और आज का ग्रंथ, फिर तारीख-पट्टी, छोटा पंचांग, और पंडित जी वाली पूजा की शुरुआत। तीनों काम बिना स्क्रॉल किए।','A small cosmos on top with today and today’s book beside it, then the date strip, a small panchang, and the start of the Panditji pujas. All three jobs without scrolling.'),'rec',{});
+mk('R1','B',T('b · दूसरा दिन चुना: 27','b · Another day chosen: 27'),T('27 छूने पर: घटता चाँद, संकष्टी चतुर्थी, “आज पढ़ें: गणेश स्तुति”, उस दिन का राहु काल। “आज पर लौटें” वापस लाता है।','Tap 27: a waning moon, Sankashti Chaturthi, “Read today: Ganesh Stuti”, that day’s Rahu kaal. “Back to today” returns.'),'',{sel:27});
+mk('R1','C',T('c · घर पर पूजा','c · Puja at home'),T('हर पूजा का अपना रंग और प्रतीक, कब करते हैं, और कीमत। सबसे नीचे पतली “जारी रखें” पंक्ति।','Each puja has its own colour and symbol, when it is done, and its price. A thin “Continue” line at the very bottom.'),'new',{scroll:420});
+$('s2').textContent=T('2 · कॉल पर पूजा, और ग्रंथालय','2 · Puja on call, and the Library');
+$('p2').innerHTML=T('','');
+mk('R2','D',T('d · कॉल पर पूजा','d · Puja on call'),T('वही कार्ड, कॉल की कीमत के साथ और “वीडियो कॉल” का निशान। जो पूजा कॉल पर नहीं होती (गृह प्रवेश), वह यहाँ नहीं दिखती।','The same cards with the call price and a “Video call” mark. Pujas that cannot be done on call (Griha pravesh) don’t show here.'),'new',{scroll:420,tab:'call'});
+mk('R2','E',T('e · ग्रंथालय: जहाँ छोड़ा था','e · Library: where you left off'),T('ग्रंथालय में सबसे ऊपर “जहाँ छोड़ा था”: हर ग्रंथ की जगह और प्रगति, एक छुअन में जारी। होम पर यह बड़ा कार्ड अब नहीं।','“Where you left off” at the top of the Library: each book’s place and progress, one tap to continue. Home no longer has this big card.'),'new',{mode:'lib'});
+$('s3').textContent=T('नोट और सवाल','Notes and questions');
+$('n3').innerHTML=T(`<ul><li><b>तेज़:</b> ब्रह्मांड अब छोटा है: कम तारे, कोई घूमता घेरा नहीं, सिर्फ़ चाँद के पास एक धीमा ग्रह। सस्ते फ़ोन पर भी हल्का।</li><li><b>प्रतीक</b> अभी हमारे सादे चित्र हैं; ऐप के लिए हर पूजा का एक जैसा, सुंदर चित्र-सेट बनवाना होगा।</li><li><b>कीमतें नमूना हैं।</b> कॉल पर पूजा की कीमत और तरीका अभी तय करना है।</li><li>ऐप का कोड अभी नहीं बदला; विकास शुरू होने पर होम ऐसे ही बनेगा।</li></ul>
+<p><b>सवाल:</b> 1) आपने जो “मित्र” हटाने को कहा, मैंने उसे सूर्य उदय-अस्त वाला चाप (मीटर) समझकर हटाया है। सही है, या कुछ और? 2) “कॉल पर पूजा” वीडियो कॉल पर हो या सिर्फ़ फ़ोन पर? 3) होम पर पूजा के 8 कार्ड ठीक हैं, या 4 दिखाकर “सब पूजा ›”?</p>`,
+`<ul><li><b>Fast:</b> the cosmos is small now: fewer stars, no spinning ring, just one slow planet near the moon. Light even on cheap phones.</li><li>The <b>symbols</b> are simple drawings for now; for the app we need one consistent, beautiful set of art for every puja.</li><li><b>Prices are samples.</b> The price and method of puja on call are still to be decided.</li><li>No app code is changed yet; when development starts, home is built like this.</li></ul>
+<p><b>Questions:</b> 1) You asked to remove “Mitra”; I took it to mean the sunrise–sunset arc (meter) and removed it. Is that right, or did you mean something else? 2) Should puja on call be a video call or a phone call only? 3) Are 8 puja cards on home right, or show 4 and “All pujas ›”?</p>`);
+</script>
+</body>
+</html>
