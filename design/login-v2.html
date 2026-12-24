@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — login v2: three taps, no typing; personal Bookings and My tabs</title>
+<style>
+:root{--ink:#1E1B24;--ink2:#5A5563;--mut:#9A94A3;--hair:#ECE6DF;--ivory:#FBF8F3;--saf:#E8742B;--gold:#F4D58A;--ok:#2E8B57;--vio:#5B3FC0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEEBE6;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:4px}
+h2{font-size:19px;margin:30px 0 6px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.65;max-width:1060px;margin:0 0 12px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:var(--ink2);font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}
+.langs a.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:382px}
+.cap{font-size:13px;line-height:1.55;color:var(--ink2);padding:0 11px}.cap b{color:var(--ink)}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;margin-left:11px}
+.phone{width:360px;height:740px;border-radius:40px;background:var(--ivory);box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px}
+.scr{position:absolute;inset:0;overflow:hidden}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:4px 11px}
+.ctl button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px #0002}
+.ctl button:hover{background:var(--ink);color:#fff}
+.notes{max-width:1060px;font-size:14px;line-height:1.7;color:var(--ink2)}.notes b{color:var(--ink)}.notes li{margin-bottom:6px}
+table.t{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px;background:#fff;border-radius:12px;overflow:hidden;width:100%;max-width:1060px}
+table.t th,table.t td{padding:8px 12px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+table.t th{background:#F6F2EC;font-size:12px;color:var(--ink2)}
+table.t td.tg{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:16px}
+table.t tr.rec td{background:#FFF7EC}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--saf);border-radius:6px;padding:1px 7px;margin-left:6px;font-family:"Noto Sans Devanagari",sans-serif}
+
+/* welcome */
+.wel{position:absolute;inset:0;display:flex;flex-direction:column;color:#F7EBD3;background:radial-gradient(90% 60% at 50% 18%,#3B2C7A 0%,transparent 70%),linear-gradient(175deg,#14123A,#2A1748 55%,#5A1530)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 20% 12%,#fff8,transparent),radial-gradient(1px 1px at 70% 8%,#fff9,transparent),radial-gradient(1.4px 1.4px at 85% 22%,#fff7,transparent),radial-gradient(1px 1px at 35% 28%,#fff6,transparent),radial-gradient(1.2px 1.2px at 55% 18%,#fff8,transparent)}
+.lg{margin:74px auto 0;width:110px;height:110px;position:relative}
+.lg .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid #F4D58A66;animation:spin 40s linear infinite}
+.lg .ring::before{content:"";position:absolute;inset:10px;border-radius:50%;border:1px dashed #F4D58A55}
+.lg svg{position:absolute;inset:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flame{transform-origin:50% 90%;animation:fl 1.6s ease-in-out infinite}
+@keyframes fl{50%{transform:scale(.92,1.06) rotate(-2deg)}}
+.wel h3{margin:16px 0 0;text-align:center;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:34px;color:var(--gold)}
+.tagl{text-align:center;margin-top:10px;padding:0 26px;min-height:62px;animation:fade .5s both}
+.tagl .sk{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:13px;color:#F4D58AAA;letter-spacing:.5px}
+.tagl b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:21px;line-height:1.35;color:#FFF3DA}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.lang{display:flex;justify-content:center;gap:6px;margin-top:14px}
+.lang b{font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;border:1px solid #F4D58A55;cursor:pointer;color:#F7EBD3}
+.lang b.on{background:var(--gold);color:#3A1A10;border-color:var(--gold)}
+.acts{margin-top:auto;padding:0 22px 24px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:16px;height:52px;cursor:pointer;background:#fff;color:#1E1B24;box-shadow:0 10px 24px -10px #000a}
+.alt{display:flex;justify-content:space-between;margin-top:14px;font-size:12px;font-weight:700}
+.alt u{text-decoration:none;color:#F7EBD3CC;cursor:pointer}.alt u b{color:var(--gold)}
+.legal{text-align:center;margin-top:12px;font-size:10.5px;opacity:.65;line-height:1.5}
+
+/* setting-up screen with system sheets */
+.set{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:110px 26px 0;background:var(--ivory)}
+.set .av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;background:linear-gradient(140deg,#7A5AE0,#3B2C7A)}
+.set b.h{font-size:21px;margin-top:14px}
+.set .s{font-size:13px;color:var(--ink2);font-weight:600;margin-top:4px;text-align:center;line-height:1.5}
+.steps{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:22px}
+.steps div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:11px 12px;box-shadow:0 0 0 1px var(--hair);font-size:13.5px;font-weight:700}
+.steps div i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;flex:none;background:#F4F0EA;color:var(--mut)}
+.steps div.d i{background:var(--ok);color:#fff}.steps div.c{box-shadow:0 0 0 2px var(--saf)}.steps div.c i{background:var(--saf);color:#fff}
+.steps div span{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600}
+.dim{position:absolute;inset:0;background:#0006;animation:fade .3s both}
+.sys{position:absolute;left:10px;right:10px;bottom:12px;background:#fff;border-radius:26px;padding:20px 18px 14px;font-family:Roboto,"Segoe UI",sans-serif;animation:up .4s cubic-bezier(.3,1.2,.5,1) both;box-shadow:0 10px 40px #0005}
+@keyframes up{from{transform:translateY(110%)}}
+.sys .gi{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#5F6368}
+.sys b.q{display:block;font-size:17px;font-weight:500;color:#202124;margin:10px 0 12px;line-height:1.35}
+.sys .op{display:flex;align-items:center;gap:12px;padding:12px 6px;border-top:1px solid #E8EAED;font-size:15px;color:#202124;cursor:pointer}
+.sys .op i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E8F0FE;color:#1A73E8;font-size:15px}
+.sys .op small{display:block;font-size:12px;color:#5F6368}
+.sys .none{text-align:right;font-size:14px;color:#1A73E8;font-weight:500;padding:10px 6px 2px;cursor:pointer}
+.perm{position:absolute;left:24px;right:24px;top:170px;background:#fff;border-radius:28px;padding:22px 20px 10px;font-family:Roboto,"Segoe UI",sans-serif;text-align:center;animation:pop .35s cubic-bezier(.3,1.4,.5,1) both;box-shadow:0 10px 40px #0005}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.perm .pi{font-size:24px;color:#1A73E8}
+.perm b.q{display:block;font-size:17px;font-weight:500;color:#202124;margin:10px 0 14px;line-height:1.35}
+.perm .map{height:86px;border-radius:14px;margin:0 0 12px;background:radial-gradient(circle at 50% 55%,#1A73E833 0 18px,transparent 19px),repeating-linear-gradient(35deg,#E8F0E4 0 14px,#F1F5EE 14px 28px)}
+.perm .bt{display:block;padding:12px;border-radius:99px;font-size:14px;font-weight:500;color:#1A73E8;cursor:pointer;margin-bottom:4px;background:#E8F0FE}
+.perm .bt.s{background:none}
+.pick{position:absolute;left:0;right:0;bottom:0;top:auto;background:#fff;border-radius:24px 24px 0 0;padding:14px 18px 18px;box-shadow:0 -10px 30px #0003;animation:up .35s both}
+.pick b{font-size:15px}.pick .cl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pick .cl span{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:99px;background:#F4F0EA;cursor:pointer}
+
+/* approved home (image) */
+.home{position:absolute;inset:0;bottom:60px;overflow:hidden;background:#fff}
+.home img{display:block;width:360px}
+.toast{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;white-space:nowrap;animation:tin .4s .3s both;z-index:3;box-shadow:0 8px 18px -8px #000a}
+@keyframes tin{from{opacity:0;transform:translate(-50%,20px)}}
+
+/* bottom nav */
+.nav{position:absolute;left:0;right:0;bottom:0;height:62px;background:#fff;box-shadow:0 -1px 0 var(--hair);display:flex;z-index:4;padding-bottom:6px}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--mut);cursor:pointer;position:relative}
+.nav div i{font-style:normal;font-size:19px;filter:grayscale(1);opacity:.7}
+.nav div.on{color:var(--ink)}.nav div.on i{filter:none;opacity:1}
+.nav div.on::before{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--saf)}
+.nav div em{position:absolute;top:6px;right:22px;font-style:normal;font-size:9px;font-weight:800;color:#fff;background:var(--saf);border-radius:99px;padding:0 5px}
+
+/* tab pages */
+.pg{position:absolute;inset:0;bottom:62px;overflow-y:auto;scrollbar-width:none;background:var(--ivory)}
+.pg::-webkit-scrollbar{display:none}
+.ph{padding:40px 18px 12px}
+.ph b{font-size:22px;display:block}.ph span{font-size:12px;color:var(--mut);font-weight:600}
+.up{margin:0 14px;border-radius:20px;padding:14px;color:#fff;background:linear-gradient(150deg,#E8742B,#B8441A);box-shadow:0 16px 26px -18px #B8441A;position:relative;overflow:hidden}
+.up::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#ffffff18}
+.up small{font-size:10.5px;font-weight:800;opacity:.85;letter-spacing:.4px}
+.up b{display:block;font-size:17px;margin-top:2px}
+.up .m{font-size:12px;opacity:.9;margin-top:4px;line-height:1.5}
+.up .bt{display:flex;gap:6px;margin-top:10px}
+.up .bt span{font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:99px;background:#ffffff26;cursor:pointer}
+.sec{margin:16px 18px 6px;font-size:12px;font-weight:800;color:var(--ink2);display:flex;justify-content:space-between}
+.sec a{color:var(--saf);cursor:pointer}
+.li{margin:0 14px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--hair);overflow:hidden}
+.it{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--hair)}
+.it:first-child{border-top:0}
+.it .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none;background:var(--b,#F4F0EA)}
+.it div.t{flex:1;min-width:0}.it b{display:block;font-size:13.5px}.it span{font-size:11px;color:var(--mut);font-weight:600}
+.it .rb{font-size:11px;font-weight:800;color:var(--saf);white-space:nowrap;cursor:pointer}
+.it .st{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:#EAF6EF;color:#1F6B42;white-space:nowrap}
+.newb{margin:14px 14px 0;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;border:1.5px dashed #E8742B88;color:var(--saf);font-weight:800;font-size:14px;cursor:pointer;background:#FFF8F1}
+/* booking page (when there is no history) */
+.bk .hello{margin:0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(100deg,#FFF0E3,#FFF8F0);font-size:12.5px;font-weight:700;color:#8A3A0C;line-height:1.5}
+.svc{margin:12px 14px 0;display:flex;flex-direction:column;gap:8px}
+.svc>div{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:13px;box-shadow:0 0 0 1px var(--hair);cursor:pointer}
+.svc>div .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;background:var(--b)}
+.svc>div .t{flex:1}.svc>div b{display:block;font-size:14.5px}.svc>div span{font-size:11.5px;color:var(--mut);font-weight:600;line-height:1.4}
+.svc>div em{font-style:normal;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:#EAF6EF;color:#1F6B42;white-space:nowrap}
+.svc>div.off{opacity:.6}.svc>div.off em{background:#F4F0EA;color:var(--mut)}
+.pop{margin:4px 14px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.pop span{flex:none;font-size:12px;font-weight:700;padding:8px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--hair)}
+/* My tab */
+.me .top{padding:40px 18px 14px;display:flex;align-items:center;gap:12px}
+.me .top .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff;background:linear-gradient(140deg,#7A5AE0,#3B2C7A);flex:none}
+.me .top b{display:block;font-size:18px}.me .top span{font-size:12px;color:var(--mut);font-weight:600}
+.me .top a{margin-left:auto;font-size:20px;color:var(--mut)}
+.stats{margin:0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:#fff;border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 0 0 1px var(--hair)}
+.stats b{display:block;font-size:19px}.stats span{font-size:10.5px;color:var(--mut);font-weight:700}
+.stats div.fire b{color:var(--saf)}
+.cont{margin:0 14px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 0 0 1px var(--hair)}
+.cont .bk2{width:44px;height:56px;border-radius:6px 10px 10px 6px;background:linear-gradient(150deg,#EE8A98,#C24660);box-shadow:inset 4px 0 0 #0002;flex:none}
+.cont div.t{flex:1}.cont b{display:block;font-size:14px}.cont span{font-size:11px;color:var(--mut);font-weight:600}
+.cont .bar{height:4px;border-radius:2px;background:#F3E3E6;margin-top:6px}.cont .bar i{display:block;height:100%;width:46%;border-radius:2px;background:#C24660}
+.cont .pl{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:13px}
+.favs{margin:0 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.favs div{flex:none;width:86px;border-radius:14px;padding:10px 8px;color:#fff;background:linear-gradient(160deg,var(--a),var(--b));min-height:96px;position:relative}
+.favs div b{font-size:11.5px;line-height:1.25;display:block;margin-top:24px}
+.favs div i{position:absolute;top:8px;right:8px;font-style:normal;font-size:12px}
+.favs div.add{background:#fff;color:var(--saf);box-shadow:0 0 0 1.5px dashed #E8742B66;display:grid;place-items:center;font-weight:800;font-size:12px;text-align:center}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="len" href="?lang=en">English</a><a id="lhi" href="?lang=hi">हिन्दी</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<h2 id="s1"></h2>
+<div class="row" id="R1"></div>
+<h2 id="s2"></h2>
+<div class="row" id="R2"></div>
+<h2 id="s3"></h2>
+<div class="notes" id="n3"></div>
+<h2 id="s4"></h2>
+<div class="notes" id="n4"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')==='hi',STILL=Q.has('still');
+if(STILL)document.body.classList.add('still');
+document.getElementById(HI?'lhi':'len').classList.add('on');
+const T=(h,e)=>HI?h:e,$=id=>document.getElementById(id);   // page default is English now
+const NAME=T('सुनीता झा','Sunita Jha');
+
+/* welcome lines: [sanskrit/top line or '', hindi, maithili, english] */
+const TAG=[
+ ['','विधि से पूजा, मन से भक्ति','विधि सँ पूजा, मन सँ भक्ति','Puja by the vidhi, devotion from the heart'],
+ ['','परंपरा आपकी, विधि हमारी','परंपरा अहाँक, विधि हमर','Your tradition, done the right way'],
+ ['शुभं भवतु','हर दिन शुभ हो','सभ दिन शुभ हो','May every day be auspicious'],
+ ['','आस्था, अपने आँगन में','आस्था, अपन आँगन मे','Faith, in your own courtyard'],
+ ['','पूजा, पाठ और पंचांग, अपने घर की परंपरा के साथ','पूजा, पाठ आ पंचांग, अपन घरक परंपराक संग','Puja, paath and panchang, the way your family does it']
+];
+const LI={mai:2,hi:1,en:3};
+const UI={ // welcome screen words in the chosen app language
+ g:{en:'Continue with Google',hi:'Google से जारी रखें',mai:'Google सँ आगाँ बढ़ू'},
+ em:{en:'Use email instead',hi:'ईमेल से',mai:'ईमेल सँ'},
+ pj:{en:'Panditji? <b>Join</b>',hi:'पंडित जी? <b>जुड़ें</b>',mai:'पंडित जी? <b>जुड़ू</b>'},
+ lg:{en:'By continuing you confirm you are 18+ and agree to the Terms and Privacy Policy',hi:'आगे बढ़कर आप पुष्टि करते हैं कि आप 18+ हैं और शर्तों व गोपनीयता नीति से सहमत हैं',mai:'आगाँ बढ़ि अहाँ मानैत छी जे अहाँ 18+ छी आ शर्त आ गोपनीयता नीति सँ सहमत छी'}
+};
+const GL=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+const DIYA=`<svg viewBox="0 0 66 66"><path class="flame" d="M33 6c6 9 8 15 0 26-8-11-6-17 0-26z" fill="#FFC24A"/><path class="flame" d="M33 14c3 5 4 9 0 15-4-6-3-10 0-15z" fill="#FFF1C2"/><path d="M8 38h50c-3 13-13 20-25 20S11 51 8 38z" fill="#E8742B"/><path d="M8 38h50" stroke="#F4D58A" stroke-width="3" stroke-linecap="round"/></svg>`;
+const CITY=[[T('दरभंगा','Darbhanga'),1],[T('पटना','Patna'),1],[T('दिल्ली','Delhi'),1],[T('नोएडा','Noida'),1],[T('मुंबई','Mumbai'),0],[T('पुणे','Pune'),0],[T('बेंगलुरु','Bengaluru'),0]];
+
+function App(host,ctl,S0){
+ let S;const reset=()=>{S=JSON.parse(JSON.stringify(S0))};
+ const nav=()=>`<div class="nav">${[['home','🏠',T('होम','Home')],['pan','📅',T('पंचांग','Panchang')],['lib','📖',T('पुस्तकालय','Library')],['book','🙏',T('बुकिंग','Bookings')],['me','👤',T('मेरा','Me')]].map(n=>`<div data-tab="${n[0]}" class="${S.tab===n[0]?'on':''}"><i>${n[1]}</i>${n[2]}${n[0]==='book'&&S.hist?'<em>1</em>':''}</div>`).join('')}</div>`;
+ function draw(){let h='';const c=CITY[S.city??0];
+  if(S.scr==='wel'){const t=TAG[S.tag],L=S.lang;
+   h=`<div class="wel"><div class="stars"></div><div class="lg"><div class="ring"></div>${DIYA}</div><h3>${L==='en'?'Vidhilok':'विधिलोक'}</h3>
+   <div class="tagl" key="${S.tag}${L}">${t[0]?`<div class="sk">${t[0]}</div>`:''}<b>${t[LI[L]]}</b></div>
+   <div class="lang">${[['en','English'],['hi','हिन्दी'],['mai','मैथिली']].map(l=>`<b data-l="${l[0]}" class="${L===l[0]?'on':''}">${l[1]}</b>`).join('')}</div>
+   <div class="acts"><button class="gbtn" data-go="phone">${GL} ${UI.g[L]}</button><div class="alt"><u>✉ ${UI.em[L]}</u><u>${UI.pj[L]}</u></div><div class="legal">${UI.lg[L]}</div></div></div>`;
+  }
+  else if(S.scr==='phone'||S.scr==='loc'||S.scr==='pick'){
+   const d1=S.scr!=='phone';
+   h=`<div class="set"><div class="av">${NAME[0]}</div><b class="h">${T(`नमस्ते, ${NAME.split(' ')[0]} 🙏`,`Namaste, ${NAME.split(' ')[0]} 🙏`)}</b><div class="s">${T('बस दो टैप, कुछ लिखना नहीं।','Just two taps, nothing to type.')}</div>
+   <div class="steps"><div class="${d1?'d':'c'}"><i>${d1?'✓':'1'}</i>${T('मोबाइल नंबर','Mobile number')}<span>${d1?'+91 98765 43210':''}</span></div><div class="${S.scr==='phone'?'':'c'}"><i>2</i>${T('आपका शहर','Your city')}<span></span></div></div></div><div class="dim"></div>`;
+   if(S.scr==='phone')h+=`<div class="sys"><div class="gi">${GL.replace('20','16').replace('20','16')} Google</div><b class="q">${T('Vidhilok के साथ कौन-सा फ़ोन नंबर साझा करें?','Choose a phone number to share with Vidhilok')}</b>
+     <div class="op" data-go="loc"><i>📱</i><div>+91 98765 43210<small>SIM 1 · Jio</small></div></div><div class="op" data-go="loc"><i>📱</i><div>+91 70044 12345<small>SIM 2 · Airtel</small></div></div><div class="none">${T('कोई नहीं (खुद लिखें)','None of the above (type it)')}</div></div>`;
+   else if(S.scr==='loc')h+=`<div class="perm"><div class="pi">📍</div><b class="q">${T('Vidhilok को इस डिवाइस का स्थान देखने दें?','Allow Vidhilok to access this device’s location?')}</b><div class="map"></div>
+     <span class="bt" data-go="home">${T('ऐप इस्तेमाल करते समय','While using the app')}</span><span class="bt s" data-go="home">${T('सिर्फ़ इस बार','Only this time')}</span><span class="bt s" data-go="pick">${T('अनुमति न दें','Don’t allow')}</span></div>`;
+   else h+=`<div class="pick"><b>${T('अपना शहर चुनें','Pick your city')}</b><div class="cl">${CITY.map((x,i)=>`<span data-city="${i}">${x[0]}</span>`).join('')}<span>🔍 ${T('और खोजें','Search more')}</span></div></div>`;
+  }
+  else{ // inside the app: tabs
+   if(S.tab==='home')h=`<div class="home"><img src="login-assets/home-approved-${HI?'hi':'en'}.png" alt=""></div>${S.toast?`<div class="toast">🙏 ${T(`स्वागत है! ${c[0]} का पंचांग तैयार है`,`Welcome! ${c[0]}’s Panchang is ready`)}</div>`:''}`;
+   else if(S.tab==='book'&&S.hist)h=`<div class="pg"><div class="ph"><b>${T('मेरी बुकिंग','My bookings')}</b><span>${T('आने वाली और पिछली','Upcoming and past')}</span></div>
+     <div class="up"><small>${T('आने वाली · 4 दिन बाद','UPCOMING · IN 4 DAYS')}</small><b>${T('सत्यनारायण कथा','Satyanarayan Katha')}</b><div class="m">${T('रवि, 28 दिसंबर · सुबह 9:00 · घर पर, दरभंगा','Sun, 28 December · 9:00 am · at home, Darbhanga')}<br>${T('पंडित जी पक्के ✓ · सामग्री सूची तैयार','Panditji confirmed ✓ · samagri list ready')}</div><div class="bt"><span>📞 ${T('कॉल','Call')}</span><span>🧺 ${T('सामग्री','Samagri')}</span><span>📍 ${T('रास्ता','Directions')}</span></div></div>
+     <div class="sec">${T('पिछली','Past')}</div><div class="li">
+      <div class="it"><div class="ic" style="--b:#E8F0FE">📞</div><div class="t"><b>${T('रुद्राभिषेक · कॉल पर','Rudrabhishek · on call')}</b><span>${T('12 नवंबर · पूरा हुआ','12 November · completed')}</span></div><span class="rb">↻ ${T('फिर बुक करें','Book again')}</span></div>
+      <div class="it"><div class="ic" style="--b:#FFF1E4">🪔</div><div class="t"><b>${T('गृह प्रवेश · घर पर','Griha Pravesh · at home')}</b><span>${T('3 अक्टूबर · पूरा हुआ','3 October · completed')}</span></div><span class="rb">⭐ ${T('राय दें','Rate')}</span></div></div>
+     <div class="newb" data-hist="0">＋ ${T('नई पूजा बुक करें','Book a new puja')}</div><div style="height:20px"></div></div>`;
+   else if(S.tab==='book')h=`<div class="pg bk"><div class="ph"><b>${T('पूजा बुक करें','Book a puja')}</b><span>📍 ${c[0]}</span></div>
+     <div class="hello">${T('आपकी अभी कोई बुकिंग नहीं है, इसलिए बुकिंग पन्ना सीधे खुला। बुकिंग होते ही यहाँ आपका इतिहास दिखेगा।','You have no bookings yet, so the booking page opened directly. Once you book, your history shows here.')}</div>
+     <div class="svc"><div class="${c[1]?'':'off'}" style="--b:#FFF1E4"><div class="ic">🙏</div><div class="t"><b>${T('पंडित जी घर आएँ','Panditji at your home')}</b><span>${c[1]?T('सत्यनारायण, गृह प्रवेश, मुंडन…','Satyanarayan, Griha Pravesh, Mundan…'):T('अभी सिर्फ़ बिहार और दिल्ली-NCR','Only Bihar and Delhi NCR for now')}</span></div><em>${c[1]?T('उपलब्ध','available'):T('जल्द','soon')}</em></div>
+     <div style="--b:#E8F0FE"><div class="ic">📞</div><div class="t"><b>${T('पूजा कॉल पर','Puja on call')}</b><span>${T('वीडियो पर पंडित जी, हर जगह','Panditji on video, anywhere')}</span></div><em>${T('उपलब्ध','available')}</em></div>
+     <div style="--b:#EAF6EF"><div class="ic">🪔</div><div class="t"><b>${T('घर पर खुद पूजा','Puja at home yourself')}</b><span>${T('विधि, सामग्री और मंत्र, कदम-दर-कदम','Vidhi, samagri and mantras, step by step')}</span></div><em>${T('मुफ़्त','free')}</em></div></div>
+     <div class="sec">${T('अक्सर बुक होने वाली','Often booked')}</div><div class="pop"><span>${T('सत्यनारायण कथा','Satyanarayan Katha')}</span><span>${T('गृह प्रवेश','Griha Pravesh')}</span><span>${T('रुद्राभिषेक','Rudrabhishek')}</span><span>${T('मुंडन','Mundan')}</span></div><div style="height:20px"></div></div>`;
+   else if(S.tab==='me')h=`<div class="pg me"><div class="top"><div class="av">${NAME[0]}</div><div><b>${NAME}</b><span>📍 ${c[0]} · ${T('हिन्दी','English')}</span></div><a>⚙</a></div>
+     <div class="stats"><div><b>${S.hist?3:0}</b><span>${T('पूजा','Pujas')}</span></div><div><b>4</b><span>${T('पसंदीदा','Favourites')}</span></div><div class="fire"><b>🔥 6</b><span>${T('दिन लगातार पाठ','day paath streak')}</span></div></div>
+     <div class="sec">${T('पढ़ना जारी रखें','Continue reading')}</div><div class="cont"><div class="bk2"></div><div class="t"><b>${T('दुर्गा सप्तशती','Durga Saptashati')}</b><span>${T('अध्याय 6 · धूम्रलोचन वध','Chapter 6 · Dhumralochana slain')}</span><div class="bar"><i></i></div></div><div class="pl">▶</div></div>
+     <div class="sec">${T('मेरी पसंदीदा किताबें','My favourite books')}<a>${T('सब','All')}</a></div><div class="favs">
+      <div style="--a:#F4A261;--b:#E0652A"><i>♥</i><b>${T('हनुमान चालीसा','Hanuman Chalisa')}</b></div><div style="--a:#5BC0B4;--b:#2A8A85"><i>♥</i><b>${T('सुन्दरकाण्ड','Sundarkand')}</b></div><div style="--a:#7B9BE0;--b:#3D5DB0"><i>♥</i><b>${T('विष्णु सहस्रनाम','Vishnu Sahasranama')}</b></div><div style="--a:#F2C35E;--b:#D79A2B"><i>♥</i><b>${T('सत्यनारायण कथा','Satyanarayan Katha')}</b></div><div class="add">＋<br>${T('जोड़ें','Add')}</div></div>
+     <div class="sec">${T('मेरा','Mine')}</div><div class="li">
+      <div class="it" data-tab="book"><div class="ic" style="--b:#FFF1E4">🙏</div><div class="t"><b>${T('मेरी बुकिंग','My bookings')}</b><span>${S.hist?T('1 आने वाली · 2 पिछली','1 upcoming · 2 past'):T('अभी कोई नहीं · पूजा बुक करें','None yet · book a puja')}</span></div><span class="rb">›</span></div>
+      <div class="it"><div class="ic" style="--b:#F1ECFF">🔔</div><div class="t"><b>${T('मेरे त्योहार और याद','My festivals and reminders')}</b><span>${T('एकादशी, पूर्णिमा, छठ · 3 चालू','Ekadashi, Purnima, Chhath · 3 on')}</span></div><span class="rb">›</span></div>
+      <div class="it"><div class="ic" style="--b:#EAF6EF">📅</div><div class="t"><b>${T('सहेजे मुहूर्त','Saved muhurats')}</b><span>${T('विवाह · 7 फ़रवरी','Vivah · 7 February')}</span></div><span class="rb">›</span></div>
+      <div class="it"><div class="ic" style="--b:#FBEFF1">👨‍👩‍👧</div><div class="t"><b>${T('परिवार और गोत्र','Family and gotra')}</b><span>${T('संकल्प में नाम · वैकल्पिक','Names in the sankalp · optional')}</span></div><span class="rb">＋</span></div>
+      <div class="it"><div class="ic" style="--b:#F4F0EA">🏠</div><div class="t"><b>${T('पते','Addresses')}</b><span>${T('पंडित जी को घर बुलाने के लिए','For home visits by Panditji')}</span></div><span class="rb">＋</span></div></div>
+     <div class="sec">${T('सेटिंग','Settings')}</div><div class="li"><div class="it"><div class="ic">🌐</div><div class="t"><b>${T('भाषा · मोबाइल · शहर','Language · mobile · city')}</b></div><span class="rb">›</span></div><div class="it"><div class="ic">🛡</div><div class="t"><b>${T('मेरा डेटा · खाता हटाएँ','My data · delete account')}</b></div><span class="rb">›</span></div></div><div style="height:20px"></div></div>`;
+   else h=`<div class="pg"><div class="ph"><b>${S.tab==='pan'?T('पंचांग','Panchang'):T('पुस्तकालय','Library')}</b><span>${T('जैसा अंतिम डिज़ाइन में','as in the final design')}</span></div></div>`;
+   h+=nav();
+  }
+  host.innerHTML=h;
+ }
+ host.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-l],[data-tab],[data-city],[data-hist]');if(!t)return;const d=t.dataset;
+  if(d.l)S.lang=d.l;
+  if(d.go){S.scr=d.go;if(d.go==='home'){S.tab='home';S.toast=1}}
+  if(d.city!=null){S.city=+d.city;S.scr='home';S.tab='home';S.toast=1}
+  if(d.tab){S.tab=d.tab;S.toast=0}
+  if(d.hist!=null){S.hist=0}
+  draw()});
+ const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f(S);draw()};ctl.appendChild(b)};
+ (S0.btns||[]).forEach(([l,f])=>btn(l,f));
+ btn(T('↺ फिर से','↺ Reset'),reset);
+ reset();draw();
+}
+function mk(row,id,tag,cap){const c=document.createElement('div');c.className='col';c.innerHTML=`<span class="tag">${tag}</span><div class="phone"><div class="scr" id="${id}"></div></div><div class="ctl" id="c${id}"></div><div class="cap">${cap}</div>`;$(row).appendChild(c)}
+
+$('h1').innerHTML=T('लॉगिन v2: तीन टैप, कुछ लिखना नहीं · और आपके अपने बुकिंग और "मेरा" टैब <small>केवल नमूना, ऐप का कोड नहीं बदला</small>','Login v2: three taps, nothing to type · plus your own Bookings and Me tabs <small>Sample only, no app code changed</small>');
+$('intro').innerHTML=T('v1 में भी एक पूरी स्क्रीन भरनी पड़ती थी। अब: <b>Google पर एक टैप</b> → फ़ोन ख़ुद SIM का नंबर सुझाता है, <b>एक टैप</b> → स्थान की अनुमति, <b>एक टैप</b> → सीधे <b>वही होम जो हमने तय किया था</b>। कुछ भी लिखना नहीं पड़ता। 18+ और गोपनीयता की बात Google बटन के नीचे एक लाइन में है। भाषा पहले से <b>English</b> चुनी रहती है।',
+ 'v1 still meant filling one whole screen. Now: <b>one tap on Google</b> → the phone itself suggests the SIM number, <b>one tap</b> → location permission, <b>one tap</b> → straight to <b>the Home we already approved</b>. Nothing to type. The 18+ and privacy line sits under the Google button. <b>English</b> is pre-selected.');
+$('s1').textContent=T('पहली बार: तीन टैप','First time: three taps');
+mk('R1','A',T('1 · स्वागत (English पहले से)','1 · Welcome (English pre-selected)'),T('<b>भाषा बदलते ही</b> पूरी स्क्रीन उसी भाषा में। नीचे के बटन से स्वागत-वाक्य के विकल्प बदलकर देखें (तालिका नीचे)।','<b>Change the language</b> and the whole screen follows. Use the button below to try each welcome line (table further down).'));
+mk('R1','B',T('2 · नंबर: फ़ोन ख़ुद सुझाता है','2 · Number: the phone suggests it'),T('<b>Android का "Phone Number Hint"</b> (मुफ़्त): SIM के नंबर दिखते हैं, एक छूएँ। SIM न हो या नंबर अलग हो तो "खुद लिखें"।','<b>Android’s free "Phone Number Hint"</b>: the SIM numbers appear, tap one. If there’s no SIM or it’s another number, "type it".'));
+mk('R1','C',T('3 · शहर: एक अनुमति','3 · City: one permission'),T('<b>स्थान की अनुमति</b> देते ही शहर तय। मना करें तो शहर की छोटी सूची, एक टैप। फिर सीधे होम।','<b>Allow location</b> and the city is set. If you decline, a short city list, one tap. Then straight to Home.'));
+$('s2').textContent=T('ऐप के अंदर: वही होम, और आपके अपने टैब','Inside the app: the same Home, and your own tabs');
+mk('R2','D',T('4 · होम — वही जो तय हुआ था','4 · Home — exactly as approved'),T('<b>कोई नया होम नहीं।</b> पहली बार बस नीचे एक छोटा स्वागत संदेश, जो अपने आप चला जाता है। नीचे 5 टैब: होम · पंचांग · पुस्तकालय · बुकिंग · मेरा।','<b>No new home.</b> The first time, just a small welcome note at the bottom that fades away. Five tabs below: Home · Panchang · Library · Bookings · Me.'));
+mk('R2','E',T('5 · बुकिंग टैब — इतिहास हो तो','5 · Bookings tab — with history'),T('<b>आने वाली पूजा सबसे ऊपर</b> (कॉल, सामग्री, रास्ता), फिर पिछली, "फिर बुक करें" के साथ। "नई पूजा बुक करें" दबाकर बिना-इतिहास वाला रूप देखें।','<b>The upcoming puja on top</b> (call, samagri, directions), then past ones with "Book again". Tap "Book a new puja" to see the no-history version.'));
+mk('R2','F',T('6 · बुकिंग टैब — इतिहास न हो तो','6 · Bookings tab — no history'),T('<b>सीधे बुकिंग पन्ना:</b> आपके शहर के हिसाब से तीनों सेवाएँ। पुणे में "पंडित जी घर पर" जल्द लिखा आता है, बाक़ी दोनों उपलब्ध।','<b>Straight to the booking page:</b> the three services for your city. In Pune, "Panditji at home" shows "soon"; the other two are available.'));
+mk('R2','G',T('7 · मेरा टैब','7 · Me tab'),T('<b>आपका अपना कोना:</b> पढ़ना जारी रखें, पसंदीदा किताबें, पूजा गिनती और पाठ-लगातार दिन, मेरी बुकिंग, त्योहार-याद, सहेजे मुहूर्त, परिवार-गोत्र, पते। सेटिंग सबसे नीचे।','<b>Your own corner:</b> continue reading, favourite books, puja count and paath streak, my bookings, festival reminders, saved muhurats, family and gotra, addresses. Settings at the bottom.'));
+
+$('s3').textContent=T('स्वागत-वाक्य: अभी वाला और सुझाव (हिन्दी + मैथिली)','Welcome line: the current one and suggestions (Hindi + Maithili)');
+$('n3').innerHTML=`<table class="t"><tr><th>#</th><th>${T('हिन्दी','Hindi')}</th><th>${T('मैथिली','Maithili')}</th><th>English</th><th>${T('राय','Comment')}</th></tr>
+${TAG.map((t,i)=>`<tr class="${i===0?'rec':''}"><td>${i+1}</td><td class="tg">${t[0]?t[0]+' · ':''}${t[1]}${i===0?`<span class="badge">${T('सुझाव','pick')}</span>`:''}</td><td class="tg">${t[2]}</td><td>${t[3]}</td><td>${[
+ T('नाम "विधिलोक" से जुड़ता है, छोटा, लय वाला, दोनों भाषाओं में लगभग एक जैसा।','Ties to the name "Vidhilok"; short, rhythmic, almost the same in both languages.'),
+ T('भरोसा दिलाता है: आपकी परंपरा, हमारी विधि।','Builds trust: your tradition, our vidhi.'),
+ T('संस्कृत आशीर्वाद, हर भाषा में एक ही; नीचे छोटी पंक्ति भाषा के हिसाब से।','A Sanskrit blessing, the same in every language; the small line follows the language.'),
+ T('घर और आँगन वाला अपनापन, मिथिला के लिए ख़ास।','Homely, courtyard warmth; close to Mithila.'),
+ T('<b>अभी वाला:</b> सही है पर लंबा और सूची जैसा; याद नहीं रहता।','<b>Current:</b> accurate but long and list-like; not memorable.')][i]}</td></tr>`).join('')}</table>
+<div>${T('मैथिली वाक्य किसी मैथिली बोलने वाले से एक बार ज़रूर जँचवा लें।','Have a native Maithili speaker check the Maithili lines once.')}</div>`;
+$('s4').textContent=T('क्या बदला, और आपसे सवाल','What changed, and questions for you');
+$('n4').innerHTML=T(`<ul>
+<li><b>पहली बार कुल 3 टैप</b> (Google · नंबर · स्थान), कुछ भी लिखना नहीं। v1 में एक पूरा फ़ॉर्म था।</li>
+<li><b>होम वही</b> जो अंतिम डिज़ाइन में तय हुआ; लॉगिन के बाद कोई अलग "पहली बार वाला" होम नहीं।</li>
+<li><b>बुकिंग टैब ख़ुद समझता है:</b> इतिहास है तो इतिहास, नहीं है तो सीधे बुकिंग पन्ना।</li>
+<li><b>मेरा टैब:</b> पसंदीदा किताबें, पढ़ना जारी रखें, लगातार पाठ के दिन, याद, मुहूर्त, परिवार। प्रोफ़ाइल अब कभी अपने आप नहीं खुलती।</li>
+<li><b>भाषा:</b> पहले से English; स्वागत स्क्रीन पर एक टैप में हिन्दी या मैथिली।</li>
+<li><b>सवाल:</b> (1) कौन-सा स्वागत-वाक्य? मेरा सुझाव #1। (2) "लगातार पाठ के दिन" (🔥) जैसा खेल रखें? (3) ईमेल वाला रास्ता छोटा लिंक बनकर रहे — ठीक?</li></ul>`,
+`<ul>
+<li><b>3 taps in total the first time</b> (Google · number · location), nothing to type. v1 had a whole form.</li>
+<li><b>The Home is the approved one</b> from the final design; no separate "first-time" home after login.</li>
+<li><b>The Bookings tab adapts:</b> history if you have any, otherwise straight to the booking page.</li>
+<li><b>Me tab:</b> favourite books, continue reading, paath streak, reminders, muhurats, family. The profile never pops up on its own any more.</li>
+<li><b>Language:</b> English pre-selected; Hindi or Maithili one tap away on the welcome screen.</li>
+<li><b>Questions:</b> (1) Which welcome line? I suggest #1. (2) Keep the paath streak (🔥) as a small game? (3) Email stays as a small link — OK?</li></ul>`);
+
+App($('A'),$('cA'),{scr:'wel',lang:'en',tag:0,btns:[[T('अगला स्वागत-वाक्य ›','Next welcome line ›'),S=>{S.tag=(S.tag+1)%TAG.length}],['मैथिली',S=>{S.lang='mai'}]]});
+App($('B'),$('cB'),{scr:'phone'});
+App($('C'),$('cC'),{scr:'loc',btns:[[T('अनुमति न दें','Don’t allow'),S=>{S.scr='pick'}]]});
+App($('D'),$('cD'),{scr:'app',tab:'home',toast:1,city:0,hist:0});
+App($('E'),$('cE'),{scr:'app',tab:'book',city:0,hist:1});
+App($('F'),$('cF'),{scr:'app',tab:'book',city:0,hist:0,btns:[[T('शहर: पुणे','City: Pune'),S=>{S.city=5}]]});
+App($('G'),$('cG'),{scr:'app',tab:'me',city:0,hist:1});
+</script>
+</body>
+</html>
