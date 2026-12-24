@@ -3,15 +3,9 @@
 <resources>
     <string name="brand_name">विधिलोक</string>
     <string name="tagline">विधि सँ, श्रद्धा सँ</string>
-    <string name="promise_line">सही दाम, भरोसेमंद पंडितजी</string>
     <string name="splash_scene_description">धरती पर अरिपन बनैत अछि, ओकर चारूकात पाँच तत्व अबैत अछि आ दीप जरैत अछि</string>
 
-    <string name="role_title">अहाँ विधिलोकक उपयोग कोना करब?</string>
-    <string name="role_devotee">भक्तक रूपमे जुड़ू</string>
-    <string name="role_devotee_desc">पंचांग, धार्मिक ग्रंथ, निःशुल्क परामर्श आ पंडितजीक बुकिंग</string>
-    <string name="role_panditji">पंडितजीक रूपमे जुड़ू</string>
-    <string name="role_panditji_desc">परिवार सभसँ बुकिंग पाउ, 1–3 दिनमे उचित भुगतानक संग</string>
-    <string name="role_one_per_account">एक खातामे एकेटा भूमिका होइत अछि। बादमे बदलबाक लेल हमरासँ संपर्क करू।</string>
+    <string name="role_one_per_account">एक ईमेल, एक भूमिका: भक्त वा पंडित जी।</string>
 
     <string name="consent_title">अहाँक सहमति</string>
     <string name="consent_intro">हम मात्र आवश्यक जानकारी लैत छी। वैकल्पिक विकल्प अहाँ कहियो सेटिंग्समे बदलि सकैत छी।</string>
@@ -23,8 +17,6 @@
     <string name="age_minor_note">अहाँक खाताक लेल माता-पिता वा अभिभावकक अनुमति लेल जाएत। भुगतान बला बुकिंग कोनो वयस्क करताह।</string>
     <string name="consent_agree">सहमत छी, आगाँ बढ़ू</string>
 
-    <string name="signin_body">अपन Google खाता (ईमेल) सँ साइन इन करू। कोनो नव पासवर्डक आवश्यकता नहि।</string>
-    <string name="signin_google">Google सँ आगाँ बढ़ू</string>
     <string name="signin_cancelled">साइन इन रद्द भऽ गेल। कृपया फेर प्रयास करू।</string>
     <string name="signin_not_configured">ऐपक एहि संस्करणमे Google साइन इन एखन तैयार नहि अछि।</string>
     <string name="signin_no_account">एहि फोनमे कोनो Google खाता नहि भेटल। फोनक सेटिंग्समे खाता जोड़ि फेर प्रयास करू।</string>
@@ -80,6 +72,5 @@
     <string name="profile_gotra_error">कमसँ कम 2 अक्षर लिखू, वा खाली छोड़ि दिअ।</string>
     <string name="profile_fill_all">लाल रंगबला खाना भरू।</string>
     <string name="profile_skip">एखन छोड़ू</string>
-    <string name="profile_skip_role_needed">पहिने भक्त वा पंडितजी चुनू, तखन छोड़ि सकैत छी।</string>
     <string name="profile_skip_note">छोड़ला पर ऊपर देल सहमति मानल जाएत। विवरण बाद मे प्रोफाइल सँ भरू।</string>
 </resources>

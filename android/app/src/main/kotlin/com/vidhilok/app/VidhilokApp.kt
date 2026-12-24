@@ -13,6 +13,8 @@ import com.vidhilok.feature.home.LibraryGateway
 import com.vidhilok.feature.home.ServicesGateway
 import com.vidhilok.feature.onboarding.AccountGateway
 import com.vidhilok.feature.onboarding.AuthService
+import com.vidhilok.feature.onboarding.Role
+import com.vidhilok.feature.onboarding.RoleDoor
 
 class VidhilokApp : Application() {
     val container: AppContainer by lazy { AppContainer(this) }
@@ -27,7 +29,7 @@ class AppContainer(context: Context) {
 
     val api: VidhilokApi by lazy { VidhilokApi(BuildConfig.API_BASE_URL) }
     val authService: AuthService by lazy { FirebaseGoogleAuthService(appContext) }
-    val accountGateway: AccountGateway by lazy { ApiAccountGateway(api, authService) }
+    val accountGateway: AccountGateway by lazy { ApiAccountGateway(api, authService) { roleDoor.role } }
     val servicesGateway: ServicesGateway by lazy { ApiServicesGateway(api) }
     val libraryGateway: LibraryGateway by lazy { ApiLibraryGateway(api, appContext) }
 
@@ -36,6 +38,18 @@ class AppContainer(context: Context) {
 
     /** Small on-phone flags for the interface (not account data). */
     private val uiFlags by lazy { appContext.getSharedPreferences("vidhilok_ui", Context.MODE_PRIVATE) }
+
+    /** Devotee or Panditji, as chosen on the Welcome page. */
+    val roleDoor = object : RoleDoor {
+        override var role: Role?
+            get() = uiFlags.getString("door", null)?.let { name -> Role.entries.firstOrNull { it.name == name } }
+            set(value) { uiFlags.edit().putString("door", value?.name).apply() }
+    }
+
+    /** The approved Panditji has seen the welcome page. */
+    var panditjiWelcomed: Boolean
+        get() = uiFlags.getBoolean("panditji_welcomed", false)
+        set(value) { uiFlags.edit().putBoolean("panditji_welcomed", value).apply() }
 
     /** Show verse meanings in the reader. One choice for every book and page; remembered on the phone. */
     var showMeaning: Boolean

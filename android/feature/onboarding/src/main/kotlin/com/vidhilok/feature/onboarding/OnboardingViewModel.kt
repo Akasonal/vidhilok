@@ -36,10 +36,12 @@ sealed interface SaveUiState {
 class OnboardingViewModel(
     private val auth: AuthService,
     private val gateway: AccountGateway,
+    private val door: RoleDoor,
 ) : ViewModel() {
 
     val isSignedIn: Boolean get() = auth.isSignedIn
     val googleEmail: String? get() = auth.email
+    val chosenRole: Role? get() = door.role
 
     private val _signIn = MutableStateFlow<SignInUiState>(SignInUiState.Idle)
     val signIn: StateFlow<SignInUiState> = _signIn.asStateFlow()
@@ -54,8 +56,9 @@ class OnboardingViewModel(
     val save: StateFlow<SaveUiState> = _save.asStateFlow()
 
     /** [activityContext] is used only for this call (Google's account picker needs an Activity). */
-    fun signInWithGoogle(activityContext: Context) {
+    fun signInWithGoogle(activityContext: Context, role: Role) {
         if (_signIn.value == SignInUiState.Loading) return
+        door.role = role
         _signIn.value = SignInUiState.Loading
         viewModelScope.launch {
             _signIn.value = when (val result = auth.signInWithGoogle(activityContext)) {
@@ -84,10 +87,28 @@ class OnboardingViewModel(
                 val result = gateway.update(language = appLanguage)
                 if (result is SaveResult.Saved) status = AccountStatus.Registered(result.account)
             }
+            if (status is AccountStatus.Registered) status = checkDoor(status.account)
             // A failed background refresh keeps the account already on screen.
             val failed = status is AccountStatus.NoNetwork || status is AccountStatus.Error
             if (!(known && failed)) _welcome.value = WelcomeUiState.Ready(auth.displayName, status)
         }
+    }
+
+    /** One email is one role: an account of the other role is not opened as if it were the chosen one. */
+    private fun checkDoor(account: Account): AccountStatus {
+        val chosen = door.role
+        if (chosen != null && chosen != account.asRole) return AccountStatus.OtherRole(account)
+        door.role = account.asRole
+        return AccountStatus.Registered(account)
+    }
+
+    /** Uses the app as [role]: after "this email is a … account", or a switch by someone who has both. */
+    fun useRole(role: Role, appLanguage: String?) {
+        door.role = role
+        detailsSkipped = false
+        _save.value = SaveUiState.Idle
+        _welcome.value = WelcomeUiState.Loading
+        loadWelcome(appLanguage)
     }
 
     fun loadCities() {
@@ -109,7 +130,7 @@ class OnboardingViewModel(
                 gateway.update(profile = profile)
             }
             _save.value = if (result is SaveResult.Saved) {
-                _welcome.value = WelcomeUiState.Ready(auth.displayName, AccountStatus.Registered(result.account))
+                _welcome.value = WelcomeUiState.Ready(auth.displayName, checkDoor(result.account))
                 SaveUiState.Saved
             } else {
                 SaveUiState.Error(result)
@@ -138,7 +159,7 @@ class OnboardingViewModel(
         viewModelScope.launch {
             val result = gateway.register(role, appLanguage, consent, profile, skipDetails = true)
             _save.value = if (result is SaveResult.Saved) {
-                _welcome.value = WelcomeUiState.Ready(auth.displayName, AccountStatus.Registered(result.account))
+                _welcome.value = WelcomeUiState.Ready(auth.displayName, checkDoor(result.account))
                 SaveUiState.Saved
             } else {
                 SaveUiState.Error(result)
@@ -153,6 +174,7 @@ class OnboardingViewModel(
     fun signOut(onDone: () -> Unit) {
         viewModelScope.launch {
             auth.signOut()
+            detailsSkipped = false
             _signIn.value = SignInUiState.Idle
             _welcome.value = WelcomeUiState.Loading
             _save.value = SaveUiState.Idle

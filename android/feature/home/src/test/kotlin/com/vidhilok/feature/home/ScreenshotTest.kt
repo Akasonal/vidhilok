@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -45,9 +46,6 @@ class ScreenshotTest {
         "madhushravani" to "मधुश्रावणी व्रत कथा",
     ).map { (id, t) -> BookSummary(id, l(t), 43, mithila = id in setOf("sama-chakeva", "jitiya-vrat-katha", "madhushravani")) }
 
-    /** The first paath of today, as the Home stage shows it. */
-    private val DAY_BOOKS_TITLE get() = books.first { it.id == DAY_BOOKS[java.time.LocalDate.now().dayOfWeek.value - 1].first() }.title.hi!!
-
     private val user = HomeUser(name = "Akhil", isPanditji = false, pendingVerification = false, cityName = "पटना", cityTier = "patna")
 
     private fun shot(name: String, content: @Composable () -> Unit) {
@@ -57,28 +55,55 @@ class ScreenshotTest {
         save(name)
     }
 
+    /** With the clock stopped, a tap needs the app to be idle before its effect is drawn. */
+    private fun settle() = repeat(4) { rule.waitForIdle(); rule.mainClock.advanceTimeBy(300) }
+
     private fun save(name: String) {
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
         val dir = File("build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private val services = ServicesState.Ready(
+        listOf("satyanarayan-katha" to 210000, "rudrabhishek" to 250000, "lakshmi-ganesh-puja" to 150000, "sundarkand-path" to 210000, "griha-pravesh" to 450000)
+            .map { (id, paise) -> PujaService(id, "home_puja", id, id, id, 120, "small", paise, 0) },
+    )
+
     private fun main(tab: MainTab) = @Composable {
         MainScreen(
             user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.11.0",
             library = Load.Ready(books), onLoadLibrary = {}, onOpenBook = {}, onOpenMithila = {}, initialTab = tab,
-            lastBook = "hanuman-chalisa", lastChapterOf = { if (it == "durga-saptashati") 14 else -1 },
+            services = services, today = java.time.LocalDate.of(2026, 12, 24),
+            lastBook = "durga-saptashati", lastChapterOf = { if (it == "durga-saptashati") 14 else -1 },
         )
     }
 
-    @Test fun home() = shot("home", main(MainTab.HOME))
-
-    /** Halfway through opening a book from the day's chips. */
-    @Test fun opening() {
+    private fun home(name: String, scrollTo: Int = 0, then: () -> Unit = {}) {
         rule.mainClock.autoAdvance = false
         rule.setContent { VidhilokTheme(darkTheme = false) { main(MainTab.HOME)() } }
-        rule.mainClock.advanceTimeBy(1000)
-        rule.onAllNodes(hasClickAction()).filterToOne(hasText(DAY_BOOKS_TITLE)).performClick()
+        Thread.sleep(1500) // the Panchang loads off the main thread
+        rule.mainClock.advanceTimeBy(2000)
+        if (scrollTo > 0) rule.onAllNodes(androidx.compose.ui.test.hasScrollToIndexAction()).onFirst().performScrollToIndex(scrollTo)
+        then()
+        rule.mainClock.advanceTimeBy(1500)
+        save(name)
+    }
+
+    @Test fun home() = home("home")
+    @Test fun homePuja() = home("home-puja", 1)
+    @Test fun homeAsk() = home("home-ask", 3)
+    @Test @Config(qualifiers = "en-w320dp-h640dp") fun homeSmall() = home("home-small")
+
+    /** Tapping a day on the arc shows that day: 27 December. */
+    @Test fun homeOtherDay() = home("home-day") {
+        rule.onNodeWithText("27").performClick()
+        rule.mainClock.advanceTimeBy(1500)
+        rule.onAllNodes(hasText("27 दिसंबर", substring = true)).onFirst().assertExists()
+    }
+
+    /** Halfway through opening the day's book. */
+    @Test fun opening() = home("opening-pre") {
+        rule.onAllNodes(hasClickAction()).filterToOne(hasText("आज पढ़ें", substring = true)).performClick()
         rule.mainClock.advanceTimeBy(560)
         save("opening")
     }
@@ -98,13 +123,6 @@ class ScreenshotTest {
         rule.onAllNodes(hasText("शिव जी"))[0].performClick()
         rule.mainClock.advanceTimeBy(3000)
         save("library-shiv")
-    }
-
-    @Test fun services() {
-        shot("services-pre", main(MainTab.HOME))
-        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(3)
-        rule.mainClock.advanceTimeBy(1500)
-        save("services")
     }
 
     @Test fun libraryScrolled() {
@@ -137,18 +155,73 @@ class ScreenshotTest {
         ),
     )
 
+    private val prefs get() = ReaderPrefs.get(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+
+    /** No opening animation or first-time help, so a picture shows the page itself. */
+    @org.junit.Before fun quietReader() {
+        PothiOpening.seen += listOf("hanuman-chalisa", DURGA, "sundarkand", "satyanarayan-katha")
+        prefs.coachSeen = true
+        prefs.setTheme("night"); prefs.layer = "both"
+    }
+
+    private fun reading(meaning: Boolean = false, book: Book = chalisa) = @Composable {
+        BookScreen(Load.Ready(book), onRetry = {}, onBack = {}, showMeaning = meaning, senderName = "Sunita")
+    }
+
+    /** Tapping a verse opens what can be done with it; "meaning" unrolls under it. */
     @Test fun reader() {
-        shot("reader") { BookScreen(Load.Ready(chalisa), onRetry = {}, onBack = {}, showMeaning = false) }
-        rule.onAllNodes(hasText("जय हनुमान", substring = true))[0].performClick()
-        rule.mainClock.advanceTimeBy(800)
+        shot("reader", reading())
+        rule.onAllNodes(hasText("जय हनुमान", substring = true) and hasClickAction()).onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(right - 20f, 20f)) }
+        settle()
+        save("reader-actions")
+        rule.onAllNodes(hasClickAction() and hasText("📜")).onFirst().performClick()
+        settle()
         save("reader-tap")
+        rule.onAllNodes(hasText("आप ज्ञान और गुणों के सागर", substring = true)).onFirst().assertExists()
+    }
+
+    @Test fun readerMeaning() = shot("reader-meaning") { prefs.setTheme("paper"); reading(true)() }
+
+    @Test fun readerColour() {
+        shot("reader-colour-pre", reading())
+        rule.onNode(hasClickAction() and hasText("रंग")).performClick()
+        settle()
+        save("reader-colour")
+        rule.onNode(hasClickAction() and hasText("नीलकंठ")).performClick()
+        settle()
+        rule.onNode(hasClickAction() and hasText("अक्षर")).performClick()
+        settle()
+        save("reader-size")
+        org.junit.Assert.assertEquals("neel", prefs.theme("hanuman-chalisa").id)
+    }
+
+    @Test fun readerCoach() { prefs.coachSeen = false; shot("reader-coach", reading()) }
+
+    @Test fun readerOpening() {
+        PothiOpening.seen.clear()
+        rule.mainClock.autoAdvance = false
+        rule.setContent { VidhilokTheme(darkTheme = false) { reading()() } }
+        rule.mainClock.advanceTimeBy(1750); save("reader-opening-1")
+        rule.mainClock.advanceTimeBy(1700); save("reader-opening-2")
+        rule.mainClock.advanceTimeBy(2000)
+        rule.onNode(hasClickAction() and hasText("साथ पढ़ें")).assertExists()
+    }
+
+    @Test fun readerShare() {
+        shot("reader-share-pre", reading())
+        rule.onAllNodes(hasText("जय हनुमान", substring = true) and hasClickAction()).onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(right - 20f, 20f)) }
+        settle()
+        rule.onNode(hasClickAction() and hasText("चित्र भेजें")).performClick()
+        settle()
+        save("reader-share")
     }
 
     @Test fun readerEnd() {
-        shot("reader-end-pre") { BookScreen(Load.Ready(chalisa), onRetry = {}, onBack = {}, showMeaning = true) }
+        shot("reader-end-pre", reading(true))
         rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(16)
         rule.mainClock.advanceTimeBy(1500)
         save("reader-end")
+        rule.onNodeWithText("पाठ पूरा").assertExists()
     }
 
     // ── Books with an index (design durga-chapters-v5) ──
@@ -183,7 +256,7 @@ class ScreenshotTest {
         save("durga-search")
         rule.onNode(hasClickAction() and hasText("देवी कवच")).performClick()
         rule.mainClock.advanceTimeBy(1000)
-        rule.onNodeWithText("देवी कवच").assertExists() // the reader's line under the book's name
+        rule.onNode(hasText("देवी कवच · ", substring = true)).assertExists() // the reader's line under the book's name
         save("durga-reader")
     }
 
@@ -196,15 +269,18 @@ class ScreenshotTest {
         }
         rule.onNodeWithText("▶ पढ़ें").performClick()
         rule.mainClock.advanceTimeBy(1000)
-        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(20) // 2 rows, the heading, 17 verses, then the end
+        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(19) // the top, the heading, 17 verses, then the end
         rule.mainClock.advanceTimeBy(1000)
         save("durga-done")
-        rule.onNodeWithText("पूरा ✓ · आगे", substring = true).performClick()
+        rule.onNode(hasClickAction() and hasText("आगे ›")).performClick()
         rule.mainClock.advanceTimeBy(1000)
         save("durga-next")
         org.junit.Assert.assertEquals(setOf(3, 4, 5), read)
         org.junit.Assert.assertEquals(11, last)
         rule.onNodeWithText("अध्याय १ · मधु-कैटभ वध").assertExists()
+        rule.onNode(hasClickAction() and hasText(" ▾", substring = true)).performClick()
+        rule.mainClock.advanceTimeBy(800)
+        save("durga-sheet")
     }
 
     @Test @Config(qualifiers = "+w360dp-h1100dp") fun sundarkand() {
@@ -247,4 +323,43 @@ class ScreenshotTest {
     }
     @Test fun panchangShareMuhurat() = panchang("panchang-sharemu", "sharemu")
     @Test fun panchangAsk() = panchang("panchang-ask", "ask")
+
+    // ── The Panditji's app (design panditji-v5) ──
+
+    private fun pandit(name: String, tab: Int = 0, who: HomeUser? = user.copy(isPanditji = true, phone = "9800000000"), welcomed: Boolean = true, then: () -> Unit = {}) {
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            VidhilokTheme(darkTheme = false) {
+                PanditApp(who, Load.Ready(books), {}, {}, {}, {}, {}, {}, {}, "0.12.0", welcomed = welcomed, initialTab = tab, today = java.time.LocalDate.of(2026, 12, 24))
+            }
+        }
+        rule.mainClock.advanceTimeBy(300)
+        Thread.sleep(1500)
+        rule.mainClock.advanceTimeBy(2000)
+        then()
+        rule.mainClock.advanceTimeBy(800)
+        save(name)
+    }
+
+    @Test fun panditToday() = pandit("pandit-today") { rule.onNodeWithText("अभी कोई पूजा नहीं").assertExists() }
+    @Test fun panditRequests() = pandit("pandit-requests", 1)
+    @Test @Config(qualifiers = "+w360dp-h1700dp") fun panditPanchang() = pandit("pandit-panchang", 2)
+    @Test fun panditMe() = pandit("pandit-me", 4)
+    @Test fun panditReview() = pandit("pandit-review", who = user.copy(isPanditji = true, pendingVerification = true, phone = "9800000000"))
+    @Test fun panditWelcome() = pandit("pandit-welcome", welcomed = false)
+
+    /** Before joining: sample bookings that say they are samples, and answering one asks to join. */
+    @Test fun panditExplore() = pandit("pandit-explore", who = null) {
+        save("pandit-explore-first")
+        rule.onAllNodes(hasText("(नमूना)", substring = true)).onFirst().assertExists()
+        rule.onAllNodes(hasClickAction() and hasText("स्वीकार")).onFirst().performClick()
+        settle()
+        rule.onNodeWithText("बुकिंग लेने के लिए जुड़ें").assertExists()
+    }
+
+    /** Switching roles is offered only to the few who have both. */
+    @Test fun roleSwitchOnlyForBoth() = pandit("pandit-both", 4, user.copy(isPanditji = true, bothRoles = true)) {
+        rule.onNodeWithText("🙏 भक्त वाले ऐप पर जाएँ").assertExists()
+    }
+    @Test fun noRoleSwitchForOthers() = pandit("pandit-me", 4) { rule.onNodeWithText("🙏 भक्त वाले ऐप पर जाएँ").assertDoesNotExist() }
 }

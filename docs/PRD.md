@@ -125,7 +125,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 
 **Rules**
 
-- R-ROLE-1: One role per account. To change, the user raises a request in Settings; an admin deactivates the current role; the user completes onboarding for the other role. Past bookings and payments stay on record.
+- R-ROLE-1: One email is one role: a devotee or a Panditji, never both. The person picks the door on the Welcome page; if the email already has an account of the other role, the app says so and offers to open that account or use another email. The only exceptions are emails listed in the server secret `DUAL_ROLE_EMAILS` (verified by Google), which hold two separate accounts and can switch between them. To change, the user raises a request in Settings; an admin deactivates the current role; the user completes onboarding for the other role. Past bookings and payments stay on record.
 - R-ROLE-2: Panditji accounts start as **Pending** until onboarding is complete (F16).
 - R-AGE-1: **No age limit to use the app.** Because Indian law (DPDP Act) treats anyone under 18 as a child:
   - a user under 18 needs a **parent or guardian's consent** (the parent confirms from their own Google account or phone, in the app) before their data is saved beyond the language choice;

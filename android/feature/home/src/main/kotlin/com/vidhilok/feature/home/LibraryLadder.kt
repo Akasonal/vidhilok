@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,27 +29,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -61,13 +53,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.vidhilok.core.designsystem.LineIcon
 import com.vidhilok.core.designsystem.LineIconView
 import com.vidhilok.core.designsystem.SecondaryButton
-import com.vidhilok.core.designsystem.TiroFamily
 import com.vidhilok.core.designsystem.Vidhilok
-import kotlinx.coroutines.launch
 
 /*
  * Granth Sangrah (design/vidhilok-final-design.html, from arrows-v4): a search box, then one light
@@ -194,8 +183,6 @@ fun LibraryTab(
     startSearch: Boolean = false,
     onSearchStarted: () -> Unit = {},
     initialQuery: String = "",
-    openDeity: Deity? = null,
-    onDeityOpened: () -> Unit = {},
 ) {
     LaunchedEffect(Unit) { onLoad() }
     val lang = appLanguage()
@@ -212,8 +199,7 @@ fun LibraryTab(
     }
     val scroll = rememberScrollState()
     // A row opened from Home ("और ग्रंथ पढ़ने हैं?") starts open; otherwise all start closed.
-    var openRow by rememberSaveable { mutableStateOf(openDeity) }
-    LaunchedEffect(openDeity) { if (openDeity != null) { openRow = openDeity; onDeityOpened() } }
+    var openRow by rememberSaveable { mutableStateOf<Deity?>(null) }
 
     Column(Modifier.fillMaxSize().background(p.ivory).windowInsetsPadding(WindowInsets.statusBars)) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {

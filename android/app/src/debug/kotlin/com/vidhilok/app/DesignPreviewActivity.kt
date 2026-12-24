@@ -19,9 +19,12 @@ import com.vidhilok.feature.home.PujaListScreen
 import com.vidhilok.feature.home.ServicesState
 import com.vidhilok.feature.home.ServicesViewModel
 import com.vidhilok.feature.home.MithilaScreen
+import com.vidhilok.feature.home.PanditApp
 import com.vidhilok.feature.onboarding.CitiesUiState
 import com.vidhilok.feature.onboarding.LanguageScreen
+import com.vidhilok.feature.onboarding.PanditjiJoinScreen
 import com.vidhilok.feature.onboarding.ProfileScreen
+import com.vidhilok.feature.onboarding.Role
 import com.vidhilok.feature.onboarding.SaveUiState
 import com.vidhilok.feature.onboarding.SignInUiState
 import com.vidhilok.feature.onboarding.WelcomeScreen
@@ -31,7 +34,7 @@ import com.vidhilok.feature.onboarding.WelcomeScreen
  * without signing in. Prices come from the live public price list.
  *
  *   adb shell am start -n com.vidhilok.app/.DesignPreviewActivity --es screen home
- *   screens: welcome, signup, home, panchang, bookings, library, profile, mithila, pujas, puja, book:<id>, language
+ *   screens: welcome, signup, join, explore, review, panditji, home, panchang, bookings, library, profile, mithila, pujas, puja, book:<id>, language
  */
 class DesignPreviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,7 +47,15 @@ class DesignPreviewActivity : AppCompatActivity() {
         setContent {
             VidhilokTheme {
                 when {
-                    screen == "welcome" -> WelcomeScreen("mai", {}, SignInUiState.Idle, {}, {}, reduceMotion = false)
+                    screen == "welcome" -> WelcomeScreen("mai", {}, Role.DEVOTEE, SignInUiState.Idle, { _, _ -> }, {}, {}, reduceMotion = false)
+                    screen == "join" -> PanditjiJoinScreen("Akhil", "name@example.com", CitiesUiState.Loading, SaveUiState.Idle, {}, { _, _ -> }, {}, {})
+                    screen == "explore" || screen == "panditji" || screen == "review" -> {
+                        val books by lib.books.collectAsStateWithLifecycle()
+                        PanditApp(
+                            if (screen == "explore") null else user.copy(isPanditji = true, pendingVerification = screen == "review", phone = "9800000000"),
+                            books, { lib.loadBooks() }, {}, {}, {}, {}, {}, {}, BuildConfig.VERSION_NAME,
+                        )
+                    }
                     screen == "signup" -> ProfileScreen(
                         initial = null, isNew = true, isDevotee = true, suggestedName = "Akhil", email = "name@example.com",
                         cities = CitiesUiState.Loading, save = SaveUiState.Idle, onLoadCities = {}, onSave = { _, _, _ -> }, onSaved = {},
@@ -71,10 +82,12 @@ class DesignPreviewActivity : AppCompatActivity() {
                     else -> {
                         val tab = remember { MainTab.entries.firstOrNull { it.name.equals(screen, true) } ?: MainTab.HOME }
                         val books by lib.books.collectAsStateWithLifecycle()
+                        val services by vm.state.collectAsStateWithLifecycle()
+                        LaunchedEffect(Unit) { vm.load("patna") }
                         MainScreen(
                             user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {},
                             appVersion = BuildConfig.VERSION_NAME, library = books, onLoadLibrary = { lib.loadBooks() },
-                            onOpenBook = {}, onOpenMithila = {}, initialTab = tab,
+                            onOpenBook = {}, onOpenMithila = {}, initialTab = tab, services = services,
                         )
                     }
                 }

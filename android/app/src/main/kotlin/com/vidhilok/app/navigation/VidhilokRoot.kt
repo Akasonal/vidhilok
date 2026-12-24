@@ -6,8 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.os.LocaleListCompat
@@ -29,6 +32,7 @@ import com.vidhilok.feature.home.HomeUser
 import com.vidhilok.feature.home.LibraryViewModel
 import com.vidhilok.feature.home.MainScreen
 import com.vidhilok.feature.home.MithilaScreen
+import com.vidhilok.feature.home.PanditApp
 import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
 import com.vidhilok.feature.home.ServicesViewModel
@@ -37,14 +41,22 @@ import com.vidhilok.feature.onboarding.AccountStatus
 import com.vidhilok.feature.onboarding.CitiesUiState
 import com.vidhilok.feature.onboarding.LanguageScreen
 import com.vidhilok.feature.onboarding.OnboardingViewModel
+import com.vidhilok.feature.onboarding.OtherRoleScreen
+import com.vidhilok.feature.onboarding.PanditjiJoinScreen
+import com.vidhilok.feature.onboarding.PanditjiPhoto
 import com.vidhilok.feature.onboarding.ProfileScreen
+import com.vidhilok.feature.onboarding.Role
 import com.vidhilok.feature.onboarding.WelcomeScreen
 import com.vidhilok.feature.onboarding.WelcomeUiState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private object Routes {
     const val WELCOME = "welcome"
     const val HOME = "home"
     const val PROFILE_NEW = "profile_new"
+    const val PANDITJI_JOIN = "panditji_join"
+    const val EXPLORE = "explore"
     const val PROFILE_COMPLETE = "profile_complete"
     const val PROFILE_EDIT = "profile_edit"
     const val LANGUAGE_CHANGE = "language_change"
@@ -61,14 +73,15 @@ private fun currentLanguageTag(): String? =
     AppCompatDelegate.getApplicationLocales().takeIf { !it.isEmpty }?.get(0)?.language
 
 /**
- * Two ways in, no extra pages: signed-out people see the Welcome page (aripan, language,
- * "Continue with Google"); signed-in people go straight Home. Home sends a new or incomplete
- * account to the profile page first. Android's own launch splash covers app start.
+ * Signed-out people see the Welcome page and choose their door: devotee or Panditji. Signed-in
+ * people go straight Home, which is a different app for each. One email is one role: an account of
+ * the other role gets a page that says so. Home sends a new devotee to the profile page and a new
+ * Panditji to the three joining steps. Android's own launch splash covers app start.
  */
 @Composable
 fun VidhilokRoot(container: AppContainer) {
     val vm: OnboardingViewModel = viewModel(
-        factory = viewModelFactory { initializer { OnboardingViewModel(container.authService, container.accountGateway) } },
+        factory = viewModelFactory { initializer { OnboardingViewModel(container.authService, container.accountGateway, container.roleDoor) } },
     )
     AppNavHost(container, vm)
     if (!BuildConfig.DEBUG) UpdatePrompt(container.updater)
@@ -92,6 +105,7 @@ private fun Account.toHomeUser(cities: CitiesUiState) = HomeUser(
     birthYear = birthYear,
     nativePlace = nativePlace,
     gotra = gotra,
+    bothRoles = bothRoles,
 )
 
 @Composable
@@ -119,8 +133,10 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 currentTag = currentLanguageTag() ?: systemLang.takeIf { it == "hi" || it == "mai" } ?: "en",
                 // Switching restarts the screen in the new language; the Welcome page stays where it is.
                 onLanguage = ::applyLanguage,
+                initialRole = vm.chosenRole ?: Role.DEVOTEE,
                 state = state,
                 onSignIn = vm::signInWithGoogle,
+                onLookAround = { nav.next(Routes.EXPLORE) },
                 onDone = {
                     vm.consumeSignInDone()
                     nav.navigate(Routes.HOME) { popUpTo(0) }
@@ -133,20 +149,52 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
             val cities by vm.cities.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { vm.loadWelcome(currentLanguageTag()); vm.loadCities() }
             val account = (state as? WelcomeUiState.Ready)?.account
+            val signOut = { PanditjiPhoto.delete(context); vm.signOut { nav.navigate(Routes.WELCOME) { popUpTo(0) } } }
             LaunchedEffect(account) {
                 when {
-                    account is AccountStatus.NotRegistered -> nav.navigate(Routes.PROFILE_NEW) { popUpTo(0) }
+                    account is AccountStatus.NotRegistered -> when (vm.chosenRole) {
+                        Role.DEVOTEE -> nav.navigate(Routes.PROFILE_NEW) { popUpTo(0) }
+                        Role.PANDITJI -> nav.navigate(Routes.PANDITJI_JOIN) { popUpTo(0) }
+                        // Signed in with an earlier version, which asked for the role later: choose the door first.
+                        null -> signOut()
+                    }
                     // Incomplete profiles are asked for the rest, unless the person tapped "Skip for now".
-                    account is AccountStatus.Registered && !account.account.complete && !vm.detailsSkipped ->
+                    account is AccountStatus.Registered && account.account.mustComplete(vm) ->
                         nav.navigate(Routes.PROFILE_COMPLETE) { popUpTo(0) }
                 }
             }
-            val signOut = { vm.signOut { nav.navigate(Routes.WELCOME) { popUpTo(0) } } }
             when (account) {
                 null, is AccountStatus.NotRegistered -> HomeLoading()
-                is AccountStatus.Registered -> if (!account.account.complete && !vm.detailsSkipped) {
+                is AccountStatus.OtherRole -> OtherRoleScreen(
+                    account.account,
+                    onOpenAccount = { vm.useRole(account.account.asRole, currentLanguageTag()) },
+                    onOtherEmail = signOut,
+                )
+                is AccountStatus.Registered -> if (account.account.mustComplete(vm)) {
                     HomeLoading()
+                } else if (account.account.asRole == Role.PANDITJI) {
+                    var welcomed by remember { mutableStateOf(container.panditjiWelcomed) }
+                    PanditApp(
+                        user = account.account.toHomeUser(cities),
+                        library = libraryVm.books.collectAsStateWithLifecycle().value,
+                        onLoadLibrary = { libraryVm.loadBooks() },
+                        onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
+                        onOpenMithila = { nav.next(Routes.MITHILA) },
+                        onJoin = {},
+                        onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
+                        onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
+                        onSignOut = signOut,
+                        appVersion = BuildConfig.VERSION_NAME,
+                        photo = panditjiPhoto(),
+                        welcomed = welcomed,
+                        onWelcomed = { welcomed = true; container.panditjiWelcomed = true },
+                        onSwitchRole = { vm.useRole(Role.DEVOTEE, currentLanguageTag()) },
+                        lastBook = container.lastBook,
+                        lastChapterOf = container::lastChapter,
+                    )
                 } else {
+                    val tier = account.account.cityTier
+                    LaunchedEffect(tier) { servicesVm.load(tier) }
                     MainScreen(
                         library = libraryVm.books.collectAsStateWithLifecycle().value,
                         onLoadLibrary = { libraryVm.loadBooks() },
@@ -155,10 +203,13 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                         lastBook = container.lastBook,
                         lastChapterOf = container::lastChapter,
                         user = account.account.toHomeUser(cities),
+                        services = servicesVm.state.collectAsStateWithLifecycle().value,
                         onOpenPujas = { nav.next(Routes.PUJAS) },
+                        onOpenPuja = { nav.next(Routes.puja(it)) },
                         onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
                         onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
                         onSignOut = signOut,
+                        onSwitchRole = { vm.useRole(Role.PANDITJI, currentLanguageTag()) },
                         appVersion = BuildConfig.VERSION_NAME,
                     )
                 }
@@ -206,6 +257,7 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 onChapterOpened = { container.setLastChapter(id, it) },
                 readParts = remember(id) { container.readParts(id) },
                 onReadPartsChange = { container.setReadParts(id, it) },
+                senderName = registered()?.account?.name,
             )
         }
         composable(Routes.MITHILA) {
@@ -247,6 +299,42 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 },
             )
         }
+        // Three short steps: details, photo, phone. The server marks the account "pending" until the team approves it.
+        composable(Routes.PANDITJI_JOIN) {
+            val cities by vm.cities.collectAsStateWithLifecycle()
+            val save by vm.save.collectAsStateWithLifecycle()
+            val welcome by vm.welcome.collectAsStateWithLifecycle()
+            PanditjiJoinScreen(
+                suggestedName = (welcome as? WelcomeUiState.Ready)?.googleName,
+                email = vm.googleEmail,
+                cities = cities,
+                save = save,
+                onLoadCities = vm::loadCities,
+                // Gender and native place are not asked here, so the profile is saved as "to be completed".
+                onSend = { input, consent -> vm.skipDetails(input, currentLanguageTag() ?: "mai", Role.PANDITJI, consent) },
+                onSaved = {
+                    vm.consumeSaved()
+                    nav.navigate(Routes.HOME) { popUpTo(0) }
+                },
+                onLeave = { PanditjiPhoto.delete(context); vm.signOut { nav.navigate(Routes.WELCOME) { popUpTo(0) } } },
+            )
+        }
+        // Looking around before joining: Panchang and Pothi are open, bookings are samples.
+        composable(Routes.EXPLORE) {
+            PanditApp(
+                user = null,
+                library = libraryVm.books.collectAsStateWithLifecycle().value,
+                onLoadLibrary = { libraryVm.loadBooks() },
+                onOpenBook = { nav.next(Routes.book(it)) },
+                onOpenMithila = { nav.next(Routes.MITHILA) },
+                onJoin = { container.roleDoor.role = Role.PANDITJI; nav.popBackStack() },
+                onEditProfile = {},
+                onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
+                onSignOut = {},
+                appVersion = BuildConfig.VERSION_NAME,
+                lastChapterOf = container::lastChapter,
+            )
+        }
         // Accounts made before the profile had phone, native place etc.: filled once, then Home.
         composable(Routes.PROFILE_COMPLETE) {
             ProfileEditRoute(vm, nav, complete = true)
@@ -255,6 +343,16 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
             ProfileEditRoute(vm, nav, complete = false)
         }
     }
+}
+
+/** Devotees fill the whole profile. A Panditji's joining steps ask for less, and the team checks the rest on the phone. */
+private fun Account.mustComplete(vm: OnboardingViewModel) = asRole == Role.DEVOTEE && !complete && !vm.detailsSkipped
+
+@Composable
+private fun panditjiPhoto(): ImageBitmap? {
+    val context = LocalContext.current
+    val photo by produceState<ImageBitmap?>(null) { value = withContext(Dispatchers.IO) { PanditjiPhoto.load(context)?.asImageBitmap() } }
+    return photo
 }
 
 @Composable

@@ -60,16 +60,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.vidhilok.core.designsystem.AripanRule
-import com.vidhilok.core.designsystem.ChoiceCard
 import com.vidhilok.core.designsystem.PrimaryButton
 import com.vidhilok.core.designsystem.SecondaryButton
-import com.vidhilok.core.designsystem.Tattva
 import com.vidhilok.core.designsystem.Vidhilok
 import java.util.Calendar
 
 /** City names: English for the English app, Devanagari for Hindi and Maithili. */
 @Composable
-private fun City.label(): String =
+internal fun City.label(): String =
     if (LocalConfiguration.current.locales[0].language == "en") nameEn else nameHi
 
 @Composable
@@ -105,17 +103,18 @@ fun cleanPhone(text: String): String? {
     return d.takeIf { it.length == 10 && it[0] in '6'..'9' }
 }
 
-private val thisYear get() = Calendar.getInstance().get(Calendar.YEAR)
+internal val thisYear get() = Calendar.getInstance().get(Calendar.YEAR)
 
 // ───────────────────────── Profile (create, complete and edit) ─────────────────────────
 
 /**
- * One screen for everything we need to know, asked once: role (first time only), name, mobile,
+ * One screen for everything we need to know, asked once: name, mobile,
  * gender, birth year, native place, current city; gotra and profession are optional.
- * The first time it also shows the consent choices, so there are no separate role/consent pages.
+ * The first time it also shows the consent choices, so there is no separate consent page.
+ * The role was chosen on the Welcome page.
  *
  * @param initial the saved profile when editing or completing; null on first setup.
- * @param isNew first setup: asks the role and consent.
+ * @param isNew first setup: also asks the consent.
  * @param email the Google account the person signed in with (shown, not editable).
  * @param onSkip "Skip for now": gets whatever was filled in correctly (blank where not), plus the
  *   role and consent the first time. Null hides the button (editing from the profile tab).
@@ -139,7 +138,7 @@ fun ProfileScreen(
     LaunchedEffect(Unit) { onLoadCities() }
     LaunchedEffect(save) { if (save == SaveUiState.Saved) onSaved() }
 
-    var role by rememberSaveable { mutableStateOf(if (isNew) null else if (isDevotee) Role.DEVOTEE else Role.PANDITJI) }
+    val role = if (isDevotee) Role.DEVOTEE else Role.PANDITJI
     var name by rememberSaveable { mutableStateOf(initial?.name?.ifBlank { null } ?: suggestedName.orEmpty()) }
     var phone by rememberSaveable { mutableStateOf(initial?.phone.orEmpty()) }
     var gender by rememberSaveable { mutableStateOf(initial?.gender) }
@@ -152,7 +151,6 @@ fun ProfileScreen(
     var analytics by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
     var pickingCity by rememberSaveable { mutableStateOf(false) }
-    var skipTried by rememberSaveable { mutableStateOf(false) }
 
     val nameOk = name.trim().length in 2..60
     val phoneOk = cleanPhone(phone) != null
@@ -162,7 +160,7 @@ fun ProfileScreen(
     val adultOk = !(role == Role.PANDITJI && minor)
     val nativeOk = nativePlace.trim().length in 2..80
     val gotraOk = gotra.isBlank() || gotra.trim().length in 2..40
-    val allOk = role != null && nameOk && phoneOk && gender != null && yearOk && adultOk && nativeOk && cityId != null && gotraOk
+    val allOk = nameOk && phoneOk && gender != null && yearOk && adultOk && nativeOk && cityId != null && gotraOk
     val city = (cities as? CitiesUiState.Ready)?.cities?.firstOrNull { it.id == cityId }
     val p = Vidhilok.palette
 
@@ -228,27 +226,6 @@ fun ProfileScreen(
             if (!isNew && initial != null && !allOk) {
                 Note(stringResource(R.string.profile_complete_note))
             }
-            if (isNew) {
-                Section(stringResource(R.string.role_title)) {
-                    ChoiceCard(
-                        title = stringResource(R.string.role_devotee),
-                        subtitle = stringResource(R.string.role_devotee_desc),
-                        tattva = Tattva.JAL,
-                        selected = role == Role.DEVOTEE,
-                        onClick = { role = Role.DEVOTEE },
-                    )
-                    ChoiceCard(
-                        title = stringResource(R.string.role_panditji),
-                        subtitle = stringResource(R.string.role_panditji_desc),
-                        tattva = Tattva.AGNI,
-                        selected = role == Role.PANDITJI,
-                        onClick = { role = Role.PANDITJI },
-                    )
-                    Text(stringResource(R.string.role_one_per_account), style = MaterialTheme.typography.bodySmall, color = p.muted)
-                    if (skipTried && role == null) ErrorText(stringResource(R.string.profile_skip_role_needed))
-                }
-            }
-
             Section(stringResource(R.string.profile_section_about)) {
                 Field(name, { name = it.take(60) }, R.string.profile_name, tried && !nameOk, R.string.profile_name_error,
                     KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next))
@@ -365,11 +342,9 @@ fun ProfileScreen(
                 )
                 if (onSkip != null) {
                     // Lets people in without the details; they can fill them later from their profile.
-                    // A new account still needs the role (one per account) and the consent below.
+                    // A new account still needs the consent below.
                     TextButton(
                         onClick = {
-                            skipTried = true
-                            if (isNew && role == null) return@TextButton
                             val partial = ProfileInput(
                                 name = if (nameOk) name.trim() else "",
                                 cityId = cityId.orEmpty(),
@@ -439,7 +414,7 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-private fun Field(
+internal fun Field(
     value: String,
     onChange: (String) -> Unit,
     label: Int,
@@ -467,7 +442,7 @@ private fun Field(
 }
 
 @Composable
-private fun PickerButton(text: String, chosen: Boolean, onClick: () -> Unit) {
+internal fun PickerButton(text: String, chosen: Boolean, onClick: () -> Unit) {
     val p = Vidhilok.palette
     Surface(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
@@ -483,10 +458,10 @@ private fun PickerButton(text: String, chosen: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Label(text: String) = Text(text, style = MaterialTheme.typography.labelLarge, color = Vidhilok.palette.ink)
+internal fun Label(text: String) = Text(text, style = MaterialTheme.typography.labelLarge, color = Vidhilok.palette.ink)
 
 @Composable
-private fun ErrorText(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+internal fun ErrorText(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 
 @Composable
 private fun Note(text: String) {
@@ -497,7 +472,7 @@ private fun Note(text: String) {
 }
 
 @Composable
-private fun Bullet(text: String) {
+internal fun Bullet(text: String) {
     Row {
         Text("✓", color = Vidhilok.palette.jal.deep, modifier = Modifier.width(22.dp))
         Text(text, style = MaterialTheme.typography.bodySmall, color = Vidhilok.palette.ink)
@@ -505,7 +480,7 @@ private fun Bullet(text: String) {
 }
 
 @Composable
-private fun ConsentLine(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ConsentLine(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -521,7 +496,7 @@ private fun ConsentLine(text: String, checked: Boolean, onChange: (Boolean) -> U
 
 /** Full-screen list of cities, grouped by Bihar / Delhi NCR / elsewhere, with search. */
 @Composable
-private fun CityPicker(cities: List<City>, onPick: (City) -> Unit, onDismiss: () -> Unit) {
+internal fun CityPicker(cities: List<City>, onPick: (City) -> Unit, onDismiss: () -> Unit) {
     var query by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

@@ -20,6 +20,7 @@
 | Versions | Path starts with `/v1` (app) or `/admin/v1` (admin panel). Breaking changes get a new version. |
 | Format | JSON in and out, UTF-8. Field names in `snake_case`. |
 | Login | `Authorization: Bearer <Firebase ID token>` on every protected endpoint. The token expires after 1 hour; the app refreshes it and retries once on `401`. |
+| Role | `X-Vidhilok-Role: devotee` or `panditji` (optional): which door the person came in by. It only matters for the few emails allowed both roles (R-ROLE-1); everyone else always gets their one account, whatever the header says. |
 | Who may call | Set by the account's role and status in our database: **Public**, **Signed in** (any Google account), **Devotee**, **Panditji** (verified unless stated), **Admin**, **Lead Panditji**. |
 | Money | Whole paise as integers (`25100` = ₹251). The server always calculates prices; the app never sends a price. |
 | Time | Milliseconds since 1970 UTC as integers. The app shows Indian time. |
@@ -47,6 +48,7 @@
 | 404 | `not_registered` | Signed in with Google, but no Vidhilok account yet |
 | 404 | `not_found` | No such item (or not yours) |
 | 409 | `already_registered` | Account already exists for this Google account |
+| 409 | `other_role` | This email already has an account of the other role (one email, one role) |
 | 409 | `invalid_state` | Action not allowed in the item's current status (e.g. cancel a completed booking) |
 | 409 | `limit_reached` | E.g. second free consultation this month (R-CON-2) |
 | 409 | `service_off` | Service switched off in this city |
@@ -154,7 +156,7 @@ Rules:
 - Minor → parent consent follows (section 4.1).
 
 Response `201`: same shape as `GET /v1/me` (registered).
-Errors: `400 invalid_body | invalid_name | invalid_city | invalid_role | invalid_language | consent_required | invalid_phone | invalid_gender | invalid_birth_year | invalid_native_place | invalid_gotra | panditji_must_be_adult`, `409 already_registered` (the app then loads `/v1/me`), `503 phone_key_missing`.
+Errors: `400 invalid_body | invalid_name | invalid_city | invalid_role | invalid_language | consent_required | invalid_phone | invalid_gender | invalid_birth_year | invalid_native_place | invalid_gotra | panditji_must_be_adult`, `409 already_registered`, `409 other_role` (after either, the app loads `/v1/me`), `503 phone_key_missing`.
 
 ### 3.7 `PATCH /v1/me` — Registered user · PRD F14, R-LANG-1
 Updates any of: `name`, `city`, `language`, `profession` (devotees only; `null` clears it), `phone`, `gender`,

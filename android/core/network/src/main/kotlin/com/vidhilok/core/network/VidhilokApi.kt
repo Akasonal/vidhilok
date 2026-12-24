@@ -37,6 +37,8 @@ data class MeUser(
     val gotra: String? = null,
     /** False until every required profile field is filled. */
     val complete: Boolean = false,
+    /** This login may hold a devotee account and a Panditji account (a short list on the server). */
+    @SerialName("both_roles") val bothRoles: Boolean = false,
 )
 
 @Serializable
@@ -169,7 +171,11 @@ class VidhilokApi(
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
-    suspend fun me(idToken: String): MeResponse = call("GET", "/v1/me", idToken)
+    /**
+     * [role] ("devotee" or "panditji") says which account is meant. It only matters for the few logins
+     * that may hold both; everyone else always gets the one account they have.
+     */
+    suspend fun me(idToken: String, role: String? = null): MeResponse = call("GET", "/v1/me", idToken, role = role)
 
     suspend fun cities(): CitiesResponse = call("GET", "/v1/cities", null)
 
@@ -185,21 +191,23 @@ class VidhilokApi(
     fun parseBook(text: String): BookResponse = json.decodeFromString(BookResponse.serializer(), text)
 
     suspend fun register(idToken: String, request: RegisterRequest): MeResponse =
-        call("POST", "/v1/register", idToken, json.encodeToString(RegisterRequest.serializer(), request).toRequestBody(jsonType))
+        call("POST", "/v1/register", idToken, json.encodeToString(RegisterRequest.serializer(), request).toRequestBody(jsonType), request.role)
 
-    suspend fun updateMe(idToken: String, request: UpdateMeRequest): MeResponse =
-        call("PATCH", "/v1/me", idToken, json.encodeToString(UpdateMeRequest.serializer(), request).toRequestBody(jsonType))
+    suspend fun updateMe(idToken: String, request: UpdateMeRequest, role: String? = null): MeResponse =
+        call("PATCH", "/v1/me", idToken, json.encodeToString(UpdateMeRequest.serializer(), request).toRequestBody(jsonType), role)
 
     private suspend inline fun <reified T> call(
         method: String,
         path: String,
         idToken: String?,
         body: RequestBody? = null,
+        role: String? = null,
     ): T = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(baseUrl.trimEnd('/') + path)
             .method(method, body)
             .apply { if (idToken != null) header("Authorization", "Bearer $idToken") }
+            .apply { if (role != null) header("X-Vidhilok-Role", role) }
             .header("Accept", "application/json")
             .build()
         client.newCall(request).execute().use { response ->

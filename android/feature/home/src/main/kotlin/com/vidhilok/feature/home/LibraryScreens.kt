@@ -5,79 +5,53 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.vidhilok.core.designsystem.AripanRule
 import com.vidhilok.core.designsystem.LineIcon
 import com.vidhilok.core.designsystem.LineIconView
 import com.vidhilok.core.designsystem.SecondaryButton
 import com.vidhilok.core.designsystem.TiroFamily
 import com.vidhilok.core.designsystem.Vidhilok
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 // ───────────────────────── Library tab ─────────────────────────
@@ -151,6 +125,8 @@ fun BookScreen(
     onChapterOpened: (Int) -> Unit = {},
     readParts: Set<Int>? = null,
     onReadPartsChange: (Set<Int>) -> Unit = {},
+    /** Whose name goes on a verse sent as a picture. */
+    senderName: String? = null,
 ) {
     val p = Vidhilok.palette
     val book = (state as? Load.Ready)?.value
@@ -170,9 +146,9 @@ fun BookScreen(
     }
     val long = remember(book) { longBook(book) }
     if (long == null) {
-        Reader(book, book.chapters.indices.toList(), onBack, showMeaning, onShowMeaningChange, mala = hasMala(book.chapters.sumOf { it.verses.size }))
+        Reader(book, book.chapters.indices.toList(), onBack, showMeaning, onShowMeaningChange, mala = hasMala(book.chapters.sumOf { it.verses.size }), senderName = senderName)
     } else {
-        LongBookScreen(book, long, onBack, showMeaning, onShowMeaningChange, lastChapter, onChapterOpened, readParts, onReadPartsChange)
+        LongBookScreen(book, long, onBack, showMeaning, onShowMeaningChange, lastChapter, onChapterOpened, readParts, onReadPartsChange, senderName)
     }
 }
 
@@ -182,7 +158,7 @@ private fun LongBookScreen(
     book: Book, long: LongBook, onBack: () -> Unit,
     showMeaning: Boolean, onShowMeaningChange: (Boolean) -> Unit,
     lastChapter: Int, onChapterOpened: (Int) -> Unit,
-    readParts: Set<Int>?, onReadPartsChange: (Set<Int>) -> Unit,
+    readParts: Set<Int>?, onReadPartsChange: (Set<Int>) -> Unit, senderName: String?,
 ) {
     val lang = appLanguage()
     // The last section opened and the finished parts, kept here too so the index shows them at once on return.
@@ -192,7 +168,8 @@ private fun LongBookScreen(
     val setRead: (Set<Int>) -> Unit = { read = it; onReadPartsChange(it) }
     var reading by rememberSaveable(book.id) { mutableIntStateOf(-1) } // the section reading started at
     var doorsOpen by rememberSaveable(book.id) { mutableStateOf(false) }
-    val open: (Int) -> Unit = { reading = it; opened(it) }
+    var toVerse by rememberSaveable(book.id) { mutableStateOf<String?>(null) } // a bookmark to open at
+    val open: (Int) -> Unit = { reading = it; toVerse = null; opened(it) }
     BackHandler(enabled = reading >= 0) { reading = -1 }
 
     val part = if (reading >= 0) long.partOf(reading) else null
@@ -204,17 +181,17 @@ private fun LongBookScreen(
         return
     }
     val next = long.after(part)
-    key(part.id) {
+    key(reading) {
         Reader(
             book, part.sections.toList(), onBack = { reading = -1 }, showMeaning = showMeaning, onShowMeaningChange = onShowMeaningChange,
-            startAt = reading, onVisibleChapter = opened,
-            mala = book.id != DURGA && hasMala(part.sections.sumOf { book.chapters[it].verses.size }),
+            startAt = reading, startVerse = toVerse, onVisibleChapter = { last = it; onChapterOpened(it) },
+            mala = book.id != DURGA && hasMala(part.sections.sumOf { book.chapters[it].verses.size }), senderName = senderName,
             chapterNav = ChapterNav(
+                long, part, read,
                 title = long.fullTitle(part, lang),
-                next = next?.let { long.sideText(it, lang) to long.fullTitle(it, lang) },
-                steps = long.path.map { if (it === part) Step.HERE else if (it.id in read) Step.READ else Step.AHEAD },
-                color = colorOf(long, part),
-                onList = { reading = -1 },
+                next = next?.let { long.fullTitle(it, lang) to it },
+                onGo = { section, verse -> open(section); toVerse = verse },
+                onStop = { setRead(read + part.id); if (next != null) opened(next.id); reading = -1 },
                 onDone = {
                     setRead(read + part.id)
                     if (next != null) open(next.id) else reading = -1
@@ -224,23 +201,28 @@ private fun LongBookScreen(
     }
 }
 
-internal enum class Step { READ, HERE, AHEAD }
-
-/** One part of a long book in the reader: [next] is where "done" leads (its place in the paath, its name), null at the end. */
+/** One part of a long book in the reader: [next] is what follows in the paath (its name), null at the end. */
 internal class ChapterNav(
+    val long: LongBook,
+    val part: Part,
+    /** The finished parts. */
+    val read: Set<Int>,
     val title: String,
-    val next: Pair<String, String>?,
-    /** The whole paath, a step for each part. */
-    val steps: List<Step>,
-    val color: Color,
-    val onList: () -> Unit,
+    val next: Pair<String, Part>?,
+    /** Goes to a section, or to a verse in it. */
+    val onGo: (Int, String?) -> Unit,
+    /** Finished, and stop here for today. */
+    val onStop: () -> Unit,
     val onDone: () -> Unit,
 )
 
 /** One row of the reader list. */
 internal sealed interface Row_ {
+    data object Top : Row_
     data class Head(val ch: Int) : Row_
-    data class V(val ch: Int, val verse: Verse, val firstProse: Boolean) : Row_
+    data class V(val ch: Int, val verse: Verse) : Row_
+    /** Viniyoga and dhyana before a chapter, folded to one line until opened. */
+    data class Fold(val ch: Int, val verses: List<Verse>) : Row_
     data object End : Row_
 }
 

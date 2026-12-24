@@ -1,15 +1,15 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { requireLogin, type FirebaseUser } from './auth';
 import { CITIES, findCity } from './cities';
+import { ROLES, mayHoldBothRoles, pickAccount, roleKeys, uidForNewAccount, type Role } from './roles';
 
 /** PHONE_KEY: 32 random bytes in base64, set with `wrangler secret put PHONE_KEY` (never in the repo). */
-type Bindings = { DB_CORE: D1Database; FIREBASE_PROJECT_ID: string; PHONE_KEY?: string };
+type Bindings = { DB_CORE: D1Database; FIREBASE_PROJECT_ID: string; PHONE_KEY?: string; DUAL_ROLE_EMAILS?: string };
 type Env = { Bindings: Bindings; Variables: { user: FirebaseUser } };
 
 export const PROFESSIONS = ['job', 'business', 'farming', 'student', 'homemaker', 'retired', 'other'] as const;
 export const GENDERS = ['female', 'male', 'other'] as const;
 const LANGUAGES = ['mai', 'hi', 'en'] as const;
-const ROLES = ['devotee', 'panditji'] as const;
 
 /** Time-sortable id: 9 chars of time + 10 random chars (base36). */
 export function newId(): string {
@@ -90,23 +90,35 @@ const USER_COLUMNS = `id, role, status, language, city, city_tier, profession, i
   json_extract(profile, '$.native_place') AS native_place,
   json_extract(profile, '$.gotra') AS gotra`;
 
-type UserRow = Record<string, unknown> & { phone_enc: string | null };
+type UserRow = Record<string, unknown> & { id: string; role: string; phone_enc: string | null };
 
-async function loadRow(db: D1Database, uid: string) {
-  return db
-    .prepare(`SELECT ${USER_COLUMNS} FROM users WHERE firebase_uid = ? AND deleted_at IS NULL`)
-    .bind(uid)
-    .first<UserRow>();
+/**
+ * The caller's account. Everyone has one, whatever role the app asks for. Only the people listed in
+ * DUAL_ROLE_EMAILS can have two (R-ROLE-1 exception); for them the asked role picks which one.
+ */
+async function loadRow(db: D1Database, fb: FirebaseUser, asked: Role | null, dual: boolean): Promise<UserRow | null> {
+  const keys = roleKeys(fb.uid, dual);
+  const { results } = await db
+    .prepare(`SELECT ${USER_COLUMNS} FROM users WHERE firebase_uid IN (${keys.map(() => '?').join(', ')}) AND deleted_at IS NULL ORDER BY created_at`)
+    .bind(...keys)
+    .all<UserRow>();
+  return pickAccount(results, asked, dual);
+}
+
+/** The door the person came through: "X-Vidhilok-Role: devotee | panditji". Older apps do not send it. */
+function askedRole(c: Context<Env>): Role | null {
+  const v = c.req.header('X-Vidhilok-Role');
+  return oneOf(ROLES, v) ? v : null;
 }
 
 /**
  * The account as the app sees it: the phone decrypted (only ever sent to its owner), the Google email
  * from the login token (not stored by us), and `complete`: false until every required field is filled.
  */
-async function publicUser(row: UserRow, fb: FirebaseUser, key: CryptoKey | null) {
+async function publicUser(row: UserRow, fb: FirebaseUser, key: CryptoKey | null, dual: boolean) {
   const { phone_enc, ...rest } = row;
   const complete = Boolean(rest.name && rest.city && phone_enc && rest.gender && rest.birth_year && rest.native_place);
-  return { ...rest, phone: await decryptPhone(key, phone_enc), email: fb.email ?? null, complete };
+  return { ...rest, phone: await decryptPhone(key, phone_enc), email: fb.email ?? null, complete, both_roles: dual };
 }
 
 type Extras = { phone?: string; gender?: string; birthYear?: number; nativePlace?: string; gotra?: string | null };
@@ -156,9 +168,10 @@ account.get('/v1/cities', (c) => {
 /** Who am I? `registered: false` → the app shows the profile screen; `complete: false` → it asks for the missing fields. */
 account.get('/v1/me', requireLogin, async (c) => {
   const fb = c.get('user');
-  const row = await loadRow(c.env.DB_CORE, fb.uid);
+  const dual = mayHoldBothRoles(fb, c.env.DUAL_ROLE_EMAILS);
+  const row = await loadRow(c.env.DB_CORE, fb, askedRole(c), dual);
   if (!row) return c.json({ registered: false, google_name: fb.name ?? null, email: fb.email ?? null });
-  return c.json({ registered: true, user: await publicUser(row, fb, await phoneKey(c.env.PHONE_KEY)) });
+  return c.json({ registered: true, user: await publicUser(row, fb, await phoneKey(c.env.PHONE_KEY), dual) });
 });
 
 /**
@@ -206,7 +219,11 @@ account.post('/v1/register', requireLogin, async (c) => {
   const profession = professionConsent && oneOf(PROFESSIONS, body.profession) ? body.profession : null;
 
   const db = c.env.DB_CORE;
-  if (await loadRow(db, fb.uid)) return c.json({ error: 'already_registered' }, 409);
+  // One email, one role: a devotee's email cannot also join as a Panditji, nor the other way round.
+  const dual = mayHoldBothRoles(fb, c.env.DUAL_ROLE_EMAILS);
+  const existing = await loadRow(db, fb, null, false);
+  const taken = dual ? await loadRow(db, fb, role, true) : existing;
+  if (taken) return c.json({ error: taken.role === role ? 'already_registered' : 'other_role', role: taken.role }, 409);
 
   const now = Date.now();
   const userId = newId();
@@ -235,7 +252,7 @@ account.post('/v1/register', requireLogin, async (c) => {
                    json_object('name', ?, 'gender', ?, 'native_place', ?, 'gotra', ?), ?, ?)`,
         )
         .bind(
-          userId, fb.uid, role, status, language, city?.id ?? null, city?.tier ?? null, phoneEnc, birthYear ?? null,
+          userId, uidForNewAccount(fb.uid, role, existing !== null), role, status, language, city?.id ?? null, city?.tier ?? null, phoneEnc, birthYear ?? null,
           minor ? 1 : 0, profession, name ?? null, gender ?? null, nativePlace ?? null, gotra ?? null, now, now,
         ),
       ...purposes.map(([purpose, granted]) =>
@@ -247,8 +264,8 @@ account.post('/v1/register', requireLogin, async (c) => {
     if (String(err).includes('UNIQUE')) return c.json({ error: 'already_registered' }, 409);
     throw err;
   }
-  const row = await loadRow(db, fb.uid);
-  return c.json({ registered: true, user: row && (await publicUser(row, fb, key)) }, 201);
+  const row = await loadRow(db, fb, role, dual);
+  return c.json({ registered: true, user: row && (await publicUser(row, fb, key, dual)) }, 201);
 });
 
 /** Update my profile: any of name, city, language, profession, phone, gender, birth_year, native_place, gotra. */
@@ -258,10 +275,8 @@ account.patch('/v1/me', requireLogin, async (c) => {
   if (!body) return c.json({ error: 'invalid_body' }, 400);
 
   const db = c.env.DB_CORE;
-  const current = await db
-    .prepare('SELECT id, role FROM users WHERE firebase_uid = ? AND deleted_at IS NULL')
-    .bind(fb.uid)
-    .first<{ id: string; role: string }>();
+  const dual = mayHoldBothRoles(fb, c.env.DUAL_ROLE_EMAILS);
+  const current = await loadRow(db, fb, askedRole(c), dual);
   if (!current) return c.json({ error: 'not_registered' }, 404);
 
   const extras = readExtras(body);
@@ -318,6 +333,6 @@ account.patch('/v1/me', requireLogin, async (c) => {
     values.push(Date.now());
     await db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).bind(...values, current.id).run();
   }
-  const row = await loadRow(db, fb.uid);
-  return c.json({ registered: true, user: row && (await publicUser(row, fb, key)) });
+  const row = await loadRow(db, fb, askedRole(c), dual);
+  return c.json({ registered: true, user: row && (await publicUser(row, fb, key, dual)) });
 });

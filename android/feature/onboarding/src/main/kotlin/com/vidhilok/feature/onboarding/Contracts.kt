@@ -2,7 +2,7 @@ package com.vidhilok.feature.onboarding
 
 import android.content.Context
 
-/** The two roles a person can join as. One role per account (PRD R-ROLE-1). */
+/** The two roles a person can join as. One email has one role (PRD R-ROLE-1). */
 enum class Role { DEVOTEE, PANDITJI }
 
 /** What the person agreed to on the profile screen (PRD R-CONSENT-1). Age comes from the birth year. */
@@ -53,7 +53,11 @@ data class Account(
     val gotra: String?,
     /** False until every required field is filled; the app then asks for the rest. */
     val complete: Boolean,
+    /** This login may use the app as a devotee and as a Panditji (decided by the server). */
+    val bothRoles: Boolean = false,
 ) {
+    val asRole: Role get() = if (role == "panditji") Role.PANDITJI else Role.DEVOTEE
+
     fun toProfileInput() = ProfileInput(
         name = name.orEmpty(),
         cityId = cityId.orEmpty(),
@@ -68,6 +72,8 @@ data class Account(
 
 sealed interface AccountStatus {
     data class Registered(val account: Account) : AccountStatus
+    /** The person came in as one role, but this email already belongs to the other one: [account]. */
+    data class OtherRole(val account: Account) : AccountStatus
     data class NotRegistered(val googleName: String?) : AccountStatus
     data object NoNetwork : AccountStatus
     data class Error(val reason: String) : AccountStatus
@@ -100,6 +106,11 @@ sealed interface SaveResult {
     /** The server refused the input; [code] such as "invalid_phone". */
     data class Rejected(val code: String) : SaveResult
     data class Failed(val reason: String) : SaveResult
+}
+
+/** The role chosen on the Welcome page, remembered on the phone. Implemented in :app. */
+interface RoleDoor {
+    var role: Role?
 }
 
 /** Talks to our server about the signed-in person. Implemented in :app with :core:network. */

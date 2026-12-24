@@ -305,10 +305,10 @@ private fun Panels(
     }
     val blink by rememberInfiniteTransition(label = "next").animateFloat(1f, 0.15f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "dot")
     // A book without a "before" (Satyanarayan) shows the panels it has, still in equal width.
-    val sides = Side.entries.filter { s -> long.parts.any { it.side == s } }
+    val sides = listOf(Side.MAIN, Side.BEFORE, Side.AFTER).filter { s -> long.parts.any { it.side == s } }
     Box(Modifier.padding(start = 8.dp, end = 8.dp, top = 14.dp)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            sides.forEachIndexed { k, side ->
+            sides.forEach { side ->
                 val look = LOOKS.getValue(side)
                 val parts = long.parts.filter { it.side == side }
                 val shape = RoundedCornerShape(16.dp)
@@ -320,7 +320,7 @@ private fun Panels(
                     } else {
                         (if (side == Side.BEFORE) Tx.before else Tx.after) to "${num(parts.count { it.needed }, lang)} ${IxTx.needed.pick(lang)} · ${num(parts.size, lang)}"
                     }
-                    PanelHead(k + 1, title.pick(lang), sub, look, lang)
+                    PanelHead(Side.entries.filter { it in sides }.indexOf(side) + 1, title.pick(lang), sub, look, lang)
                     Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 5.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         val card: @Composable (Part) -> Unit = { part ->
                             PartCard(part, timeText(minutesOf(book, part.sections), lang), look, colorOf(long, part), part.id in read, part === next, { blink }, lang) { onOpen(part.sections.first) }

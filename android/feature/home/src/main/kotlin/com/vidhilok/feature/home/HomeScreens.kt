@@ -5,22 +5,22 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -50,16 +50,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.vidhilok.core.designsystem.Aripan
-import com.vidhilok.core.designsystem.AripanRule
 import com.vidhilok.core.designsystem.LineIcon
 import com.vidhilok.core.designsystem.LineIconView
 import com.vidhilok.core.designsystem.PaperCard
 import com.vidhilok.core.designsystem.PrimaryButton
 import com.vidhilok.core.designsystem.SecondaryButton
-import com.vidhilok.core.designsystem.SectionHeader
 import com.vidhilok.core.designsystem.Tattva
-import com.vidhilok.core.designsystem.TattvaBadge
 import com.vidhilok.core.designsystem.Vidhilok
 import kotlinx.coroutines.launch
 
@@ -87,10 +85,14 @@ fun MainScreen(
     initialTab: MainTab = MainTab.HOME,
     lastBook: String? = null,
     lastChapterOf: (String) -> Int = { -1 },
+    services: ServicesState = ServicesState.Loading,
+    onOpenPuja: (String) -> Unit = {},
+    /** Shown on the profile tab to the few people who are a devotee and a Panditji. */
+    onSwitchRole: () -> Unit = {},
+    today: java.time.LocalDate = java.time.LocalDate.now(),
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     var searchNext by remember { mutableStateOf(false) }
-    var libDeity by remember { mutableStateOf<Deity?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val soonText = stringResource(R.string.opening_soon_message)
@@ -105,184 +107,70 @@ fun MainScreen(
     val panchangLink = PanchangLink.date.value
     androidx.compose.runtime.LaunchedEffect(panchangLink) { if (panchangLink != null) tab = MainTab.PANCHANG }
     BookOpenerHost(titleOf = { titles[it]?.pick(lang).orEmpty() }, onOpenBook = onOpenBook) { open ->
-        Column(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
-            Box(Modifier.weight(1f)) {
+        Box(Modifier.fillMaxSize().background(Vidhilok.palette.ivory)) {
+            // The bar floats: Home runs on underneath it, the other tabs stop above it.
+            Box(if (tab == MainTab.HOME) Modifier.fillMaxSize() else Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = BAR_SPACE)) {
                 when (tab) {
-                    MainTab.HOME -> HomeTab(
-                        user, onOpenPujas, showSoon, library, onLoadLibrary, open, onOpenMithila,
-                        lastBook, lastChapterOf, onSearch = { searchNext = true; tab = MainTab.LIBRARY },
-                        onOpenPanchang = { tab = MainTab.PANCHANG },
-                        onOpenLibrary = { d -> libDeity = d; tab = MainTab.LIBRARY },
-                    )
+                    MainTab.HOME -> {
+                        LightStatusIcons()
+                        CosmosHome(
+                            user, library, services, onLoadLibrary, open, onOpenPujas, onOpenPuja,
+                            onOpenPanchang = { tab = MainTab.PANCHANG }, onSearch = { searchNext = true; tab = MainTab.LIBRARY }, onSoon = showSoon,
+                            lastBook = lastBook, lastChapterOf = lastChapterOf, today = today,
+                        )
+                    }
                     MainTab.PANCHANG -> PanchangTab(onOpenPujas = onOpenPujas, onOpenBook = open, onAskPandit = showSoon)
                     MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
                     MainTab.LIBRARY -> LibraryTab(
                         library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started,
                         startSearch = searchNext, onSearchStarted = { searchNext = false },
-                        openDeity = libDeity, onDeityOpened = { libDeity = null },
                     )
-                    MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion)
+                    MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion, onSwitchRole)
                 }
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(12.dp))
-            }
-            BottomBar(tab) { tab = it }
+                }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = BAR_SPACE))
+            FloatingBar(MainTab.entries.map { it.icon to stringResource(it.label) }, tab.ordinal, Modifier.align(Alignment.BottomCenter)) { tab = MainTab.entries[it] }
         }
     }
 }
 
+/** Room the floating bar takes at the foot of a tab. */
+internal val BAR_SPACE = 84.dp
+
+/** The rounded bar that floats over the foot of the page. [badge]: small counts by tab. */
 @Composable
-private fun BottomBar(selected: MainTab, onSelect: (MainTab) -> Unit) {
-    val p = Vidhilok.palette
-    Surface(color = p.paper) {
-        Column {
-            HorizontalDivider(color = p.line)
-            Row(
-                Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+internal fun FloatingBar(tabs: List<Pair<LineIcon, String>>, selected: Int, modifier: Modifier = Modifier, badge: Map<Int, Int> = emptyMap(), onSelect: (Int) -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(start = 10.dp, end = 10.dp, bottom = 10.dp).fillMaxWidth()
+            .shadow(10.dp, shape, spotColor = Color(0xFF3A2A1A), ambientColor = Color(0x333A2A1A)).clip(shape).background(Color(0xFFFFFDFA)).padding(horizontal = 6.dp, vertical = 6.dp),
+    ) {
+        tabs.forEachIndexed { i, (icon, label) ->
+            val on = i == selected
+            val color = if (on) Color(0xFFB25519) else Color(0xFF7D7264)
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (on) Color(0xFFFBEADB) else Color.Transparent)
+                    .selectable(selected = on, role = Role.Tab, onClick = { onSelect(i) }).padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                MainTab.entries.forEach { tab ->
-                    val on = tab == selected
-                    val color = if (on) p.agni.deep else p.muted
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .selectable(selected = on, role = Role.Tab, onClick = { onSelect(tab) })
-                            .padding(vertical = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Box(
-                            Modifier
-                                .clip(CircleShape)
-                                .background(if (on) p.agni.tint else p.paper)
-                                .padding(horizontal = 16.dp, vertical = 4.dp),
-                        ) { LineIconView(tab.icon, color, Modifier.size(24.dp)) }
-                        Spacer(Modifier.height(2.dp))
-                        Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
+                Box {
+                    LineIconView(icon, color, Modifier.size(23.dp), strokeWidth = 2f)
+                    badge[i]?.takeIf { it > 0 }?.let {
+                        Text(
+                            it.toString(), fontSize = 9.sp, lineHeight = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center,
+                            modifier = Modifier.align(Alignment.TopEnd).offset(x = 9.dp, y = (-4).dp).defaultMinSize(minWidth = 15.dp).clip(CircleShape).background(Color(0xFFE8742B)).padding(horizontal = 3.dp),
+                        )
                     }
                 }
+                Text(label, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.ExtraBold, color = color, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
-    }
-}
-
-// ───────────────────────── Home tab ─────────────────────────
-
-/**
- * Home (design v11): a slim top bar with search; the day dial; continue reading; then the
- * Panditji services, booking a puja at home first; and the Mithila festival wheel.
- */
-@Composable
-private fun HomeTab(
-    user: HomeUser,
-    onOpenPujas: () -> Unit,
-    showSoon: () -> Unit,
-    library: Load<List<BookSummary>>,
-    onLoadLibrary: () -> Unit,
-    onOpenBook: (String) -> Unit,
-    onOpenMithila: () -> Unit,
-    lastBook: String?,
-    lastChapterOf: (String) -> Int,
-    onSearch: () -> Unit,
-    onOpenPanchang: () -> Unit = {},
-    onOpenLibrary: (Deity) -> Unit = {},
-) {
-    androidx.compose.runtime.LaunchedEffect(Unit) { onLoadLibrary() }
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var coach by remember { mutableStateOf(!HomePrefs.swiped(ctx)) }
-    val lang = appLanguage()
-    val p = Vidhilok.palette
-    val bookable = user.cityTier != null && user.cityTier != "other"
-    val books = (library as? Load.Ready)?.value.orEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { TopBar(user, onSearch) }
-        item { PanchangStrip(onOpenPanchang, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) }
-        if (books.isNotEmpty()) {
-            item {
-                androidx.compose.animation.AnimatedVisibility(coach, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(450)) + androidx.compose.animation.fadeOut()) {
-                    SwipeCoach(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp))
-                }
-            }
-            item {
-                DayDial(
-                    books, onOpenBook, Modifier.padding(horizontal = 12.dp), onLibrary = onOpenLibrary, coach = coach,
-                    onLearned = { HomePrefs.setSwiped(ctx); scopeDelay { coach = false } },
-                )
-            }
-            books.firstOrNull { it.id == lastBook }?.let { b ->
-                item { ResumeCard(b, lastChapterOf(b.id), { onOpenBook(b.id) }, Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp)) }
-            }
-        }
-
-        item { SectionRow(HomeTx.services.pick(lang), HomeTx.allPujas.pick(lang), onOpenPujas) }
-        if (user.isPanditji) {
-            item {
-                PaperCard(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), color = p.agni.tint) {
-                    Text(stringResource(R.string.panditji_pending_title), style = MaterialTheme.typography.titleMedium, color = p.agni.deep)
-                    Text(
-                        stringResource(if (user.pendingVerification) R.string.panditji_pending_body else R.string.panditji_active_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = p.ink,
-                    )
-                }
-            }
-        }
-        item { PanditServices(onBook = onOpenPujas, onSoon = showSoon) }
-        if (!bookable) {
-            item {
-                Text(
-                    stringResource(R.string.not_in_city_short),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = p.muted,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                )
-            }
-        }
-        item { MithilaEntry(onOpenMithila, Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp)) }
-    }
-}
-
-private object HomeTx {
-    val services = Localized("पंडित जी सेवा", "पंडित जी सेवा", "Panditji services")
-    val allPujas = Localized("सब पूजा ›", "सब पूजा ›", "All pujas ›")
-}
-
-/** Slim top bar: the name of the app and the person's city. */
-@Composable
-private fun TopBar(user: HomeUser, onSearch: () -> Unit) {
-    val p = Vidhilok.palette
-    val lang = appLanguage()
-    Row(
-        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(32.dp).shadow(6.dp, RoundedCornerShape(11.dp), spotColor = SaffronDeep).clip(RoundedCornerShape(11.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFFFF9C4A), Color(0xFFE86014)))),
-            contentAlignment = Alignment.Center,
-        ) { EmblemIcon(Emblem.KALASH, Color.White, Modifier.size(22.dp), strokeWidth = 3f) }
-        Spacer(Modifier.width(8.dp))
-        Text(Tx.brand.pick(lang), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = p.ink, modifier = Modifier.weight(1f))
-        if (user.cityName != null) Text("◉ " + user.cityName, style = MaterialTheme.typography.labelLarge, color = p.muted, maxLines = 1)
-        Spacer(Modifier.width(8.dp))
-        Box(
-            Modifier.size(34.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(p.paper).clickable(onClick = onSearch),
-            contentAlignment = Alignment.Center,
-        ) { LineIconView(LineIcon.SEARCH, p.muted, Modifier.size(18.dp)) }
     }
 }
 
 private val HeaderText = Color(0xFFF2EBDD)
 
 // ───────────────────────── Other tabs ─────────────────────────
-
-/** Small aripan, one plain sentence, and what the person can do now (Design System 7.5). */
-@Composable
-private fun ComingSoonTab(tattva: Tattva, title: Int, body: Int, onOpenPujas: (() -> Unit)?) {
-    EmptyState(tattva, stringResource(title), stringResource(body)) {
-        if (onOpenPujas != null) SecondaryButton(stringResource(R.string.see_pujas), onClick = onOpenPujas)
-    }
-}
 
 @Composable
 private fun BookingsTab(user: HomeUser, onOpenPujas: () -> Unit) {
@@ -326,6 +214,7 @@ private fun ProfileTab(
     onChangeLanguage: () -> Unit,
     onSignOut: () -> Unit,
     appVersion: String,
+    onSwitchRole: () -> Unit,
 ) {
     val p = Vidhilok.palette
     Column(
@@ -375,6 +264,7 @@ private fun ProfileTab(
             }
             ProfileRow(stringResource(R.string.edit_profile), onEditProfile)
             ProfileRow(stringResource(R.string.change_language), onChangeLanguage)
+            if (user.bothRoles) ProfileRow(SWITCH_TO_PANDITJI.pick(appLanguage()), onSwitchRole)
             Spacer(Modifier.height(8.dp))
             SecondaryButton(stringResource(R.string.sign_out), onClick = onSignOut)
             Text(
@@ -387,6 +277,8 @@ private fun ProfileTab(
         }
     }
 }
+
+private val SWITCH_TO_PANDITJI = Localized("🕉 पंडित जीक ऐपपर जाउ", "🕉 पंडित जी वाले ऐप पर जाएँ", "🕉 Switch to the Panditji app")
 
 private fun genderText(id: String) = when (id) {
     "female" -> R.string.gender_female

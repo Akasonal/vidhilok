@@ -2,15 +2,9 @@
 <resources>
     <string name="brand_name">विधिलोक</string>
     <string name="tagline">विधि से, श्रद्धा से</string>
-    <string name="promise_line">सही दाम, भरोसेमंद पंडितजी</string>
     <string name="splash_scene_description">ज़मीन पर अरिपन बनता है, उसके चारों ओर पाँच तत्व आते हैं और दीया जलता है</string>
 
-    <string name="role_title">आप विधिलोक का उपयोग कैसे करेंगे?</string>
-    <string name="role_devotee">भक्त के रूप में जुड़ें</string>
-    <string name="role_devotee_desc">पंचांग, धार्मिक ग्रंथ, मुफ़्त परामर्श और पंडितजी की बुकिंग</string>
-    <string name="role_panditji">पंडितजी के रूप में जुड़ें</string>
-    <string name="role_panditji_desc">परिवारों से बुकिंग पाएँ, 1–3 दिन में उचित भुगतान के साथ</string>
-    <string name="role_one_per_account">एक खाते में एक ही भूमिका होती है। बाद में बदलने के लिए हमसे संपर्क करें।</string>
+    <string name="role_one_per_account">एक ईमेल, एक भूमिका: भक्त या पंडित जी।</string>
 
     <string name="consent_title">आपकी सहमति</string>
     <string name="consent_intro">हम केवल ज़रूरी जानकारी लेते हैं। वैकल्पिक विकल्प आप कभी भी सेटिंग्स में बदल सकते हैं।</string>
@@ -22,8 +16,6 @@
     <string name="age_minor_note">आपके खाते के लिए माता-पिता या अभिभावक की अनुमति ली जाएगी। भुगतान वाली बुकिंग कोई वयस्क करेगा।</string>
     <string name="consent_agree">सहमत हूँ, आगे बढ़ें</string>
 
-    <string name="signin_body">अपने Google खाते (ईमेल) से साइन इन करें। कोई नया पासवर्ड नहीं चाहिए।</string>
-    <string name="signin_google">Google से जारी रखें</string>
     <string name="signin_cancelled">साइन इन रद्द हो गया। कृपया फिर से कोशिश करें।</string>
     <string name="signin_not_configured">ऐप के इस संस्करण में Google साइन इन अभी तैयार नहीं है।</string>
     <string name="signin_no_account">इस फ़ोन में कोई Google खाता नहीं मिला। फ़ोन की सेटिंग्स में खाता जोड़कर फिर कोशिश करें।</string>
@@ -79,6 +71,5 @@
     <string name="profile_gotra_error">कम से कम 2 अक्षर लिखें, या खाली छोड़ दें।</string>
     <string name="profile_fill_all">लाल रंग वाले खाने भरें।</string>
     <string name="profile_skip">अभी छोड़ें</string>
-    <string name="profile_skip_role_needed">पहले भक्त या पंडितजी चुनें, फिर छोड़ सकते हैं।</string>
     <string name="profile_skip_note">छोड़ने पर ऊपर दी गई सहमति मान ली जाएगी। विवरण बाद में प्रोफ़ाइल से भरें।</string>
 </resources>

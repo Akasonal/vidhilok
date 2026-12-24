@@ -143,6 +143,8 @@ private fun postOf(r: ShareReq, p: Panchang, lang: String, scope: String): Post 
 internal fun ShareSheet(
     req: ShareReq?, lang: String, p: Panchang, sourceOf: (ShareReq) -> GraphicsLayer?,
     onClose: () -> Unit, onToast: (String) -> Unit,
+    /** Offer the whole graphic as well as the neat card; off where there is no graphic on screen. */
+    wholeGraphic: Boolean = true,
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -181,7 +183,7 @@ internal fun ShareSheet(
                 Text("📷 " + ShTx.title.pick(lang), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = PInk)
                 Spacer(Modifier.height(8.dp))
                 // neat card, or the whole graphic
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFF1F3F8)).padding(3.dp)) {
+                if (wholeGraphic) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFF1F3F8)).padding(3.dp)) {
                     for ((k, t) in listOf("card" to "🖼 " + ShTx.card.pick(lang), "full" to "📱 " + ShTx.full.pick(lang))) {
                         Text(
                             t, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = if (mode == k) PInk else PInk2, textAlign = TextAlign.Center, maxLines = 1,
@@ -297,7 +299,7 @@ private fun pngFile(ctx: Context, bmp: ImageBitmap): File {
 }
 
 /** Sends the picture on WhatsApp when it is there ([whatsapp]); otherwise through any app the person picks. */
-private suspend fun sendPicture(ctx: Context, bmp: ImageBitmap, text: String, whatsapp: Boolean) {
+internal suspend fun sendPicture(ctx: Context, bmp: ImageBitmap, text: String, whatsapp: Boolean) {
     val f = withContext(Dispatchers.IO) { pngFile(ctx, bmp) }
     val uri = runCatching { FileProvider.getUriForFile(ctx, ctx.packageName + ".share", f) }.getOrNull() ?: return
     val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, text)
@@ -309,7 +311,7 @@ private suspend fun sendPicture(ctx: Context, bmp: ImageBitmap, text: String, wh
 }
 
 /** Saves the picture to Pictures/Vidhilok. Below Android 10 this needs a permission the app does not ask for, so it says no. */
-private fun savePicture(ctx: Context, bmp: ImageBitmap): Boolean {
+internal fun savePicture(ctx: Context, bmp: ImageBitmap): Boolean {
     if (Build.VERSION.SDK_INT < 29) return false
     return runCatching {
         val v = ContentValues().apply {

@@ -18,16 +18,20 @@ import com.vidhilok.feature.onboarding.Role
 import com.vidhilok.feature.onboarding.SaveResult
 import java.io.IOException
 
-/** Talks to the Vidhilok server about the signed-in person, using the Firebase login token. */
+/**
+ * Talks to the Vidhilok server about the signed-in person, using the Firebase login token.
+ * [door]: the role the person is using the app as, once chosen.
+ */
 class ApiAccountGateway(
     private val api: VidhilokApi,
     private val auth: AuthService,
+    private val door: () -> Role?,
 ) : AccountGateway {
 
     @Volatile private var cachedCities: List<City>? = null
 
     override suspend fun me(): AccountStatus = try {
-        val me = withToken { api.me(it) }
+        val me = withToken { api.me(it, doorName()) }
         val user = me.user
         if (me.registered && user != null) AccountStatus.Registered(user.toAccount())
         else AccountStatus.NotRegistered(me.googleName)
@@ -82,8 +86,9 @@ class ApiAccountGateway(
         try {
             withToken { api.register(it, request) }
         } catch (e: ApiException) {
-            // Already registered (e.g. app reinstalled): treat as success and load the account.
-            if (e.code == "already_registered") withToken { api.me(it) } else throw e
+            // Already registered (e.g. app reinstalled): load the account. Its role may be the other one,
+            // since an email is a devotee or a Panditji, never both; the caller compares.
+            if (e.code == "already_registered" || e.code == "other_role") withToken { api.me(it, role.name.lowercase()) } else throw e
         }
     }
 
@@ -103,9 +108,12 @@ class ApiAccountGateway(
                     // Sent as "" to clear it; the server stores no gotra then.
                     gotra = profile?.gotra,
                 ),
+                doorName(),
             )
         }
     }
+
+    private fun doorName() = door()?.name?.lowercase()
 
     private suspend fun save(block: suspend () -> MeResponse): SaveResult = try {
         val user = block().user
@@ -146,5 +154,6 @@ class ApiAccountGateway(
         nativePlace = nativePlace,
         gotra = gotra,
         complete = complete,
+        bothRoles = bothRoles,
     )
 }

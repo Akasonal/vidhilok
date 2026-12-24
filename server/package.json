@@ -10,7 +10,8 @@
     "types": "wrangler types",
     "typecheck": "tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply vidhilok-core --local && wrangler d1 migrations apply vidhilok-content --local && wrangler d1 migrations apply vidhilok-logs --local",
-    "db:migrate:remote": "wrangler d1 migrations apply vidhilok-core --remote && wrangler d1 migrations apply vidhilok-content --remote && wrangler d1 migrations apply vidhilok-logs --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply vidhilok-core --remote && wrangler d1 migrations apply vidhilok-content --remote && wrangler d1 migrations apply vidhilok-logs --remote",
+    "test": "node --test \"test/*.test.mjs\""
   },
   "license": "UNLICENSED",
   "devDependencies": {

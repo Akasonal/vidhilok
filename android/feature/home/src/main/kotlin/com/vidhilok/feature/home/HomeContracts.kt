@@ -22,6 +22,8 @@ data class HomeUser(
     val birthYear: Int? = null,
     val nativePlace: String? = null,
     val gotra: String? = null,
+    /** This login may also use the app in the other role (see [MainScreen]'s onSwitchRole). */
+    val bothRoles: Boolean = false,
 )
 
 /** One service from the price list, with its full price for the person's city. */
