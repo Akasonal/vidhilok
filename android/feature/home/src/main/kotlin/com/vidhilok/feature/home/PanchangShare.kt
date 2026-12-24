@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -51,7 +53,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
-import java.time.YearMonth
 
 /*
  * "Send to family" (design v10): a neat card, or the whole graphic exactly as it is on screen;
@@ -61,8 +62,12 @@ import java.time.YearMonth
 
 internal sealed interface ShareReq {
     data class Day(val x: PDay, val full: Boolean) : ShareReq
-    data class Fest(val e: FEntry) : ShareReq
-    data class Muh(val m: PMuhurat, val d: LocalDate, val scope: String) : ShareReq
+}
+
+/** Records what a composable draws into [layer] (to send it as a picture later) and draws it. */
+internal fun Modifier.recordInto(layer: GraphicsLayer) = drawWithContent {
+    layer.record { this@drawWithContent.drawContent() }
+    drawLayer(layer)
 }
 
 private object ShTx {
@@ -70,9 +75,6 @@ private object ShTx {
     val title = L("परिवारकेँ पठाउ", "परिवार को भेजें", "Send to family")
     val card = L("सुन्दर कार्ड", "सुंदर कार्ड", "Neat card")
     val full = L("पूरा चित्र, जेना देखाइत अछि", "पूरा चित्र, जैसा दिख रहा", "Whole graphic, as on screen")
-    val justDate = L("मात्र ई तारीख", "सिर्फ़ यह तारीख़", "Just this date")
-    fun allOf(m: String, lang: String) = when (lang) { "en" -> "All of $m"; "mai" -> "$m केर सब दिन"; else -> "$m के सब दिन" }
-    val allMonths = L("सब मास", "सभी महीने", "All months")
     val save = L("चित्र सहेजू", "चित्र सहेजें", "Save picture")
     val wa = L("WhatsApp पर पठाउ", "WhatsApp पर भेजें", "Send on WhatsApp")
     val saved = L("चित्र सहेजल गेल", "चित्र सहेज लिया", "Picture saved")
@@ -80,11 +82,6 @@ private object ShTx {
     val from = L("विधिलोक पंचांगसँ", "विधिलोक पंचांग से", "from Vidhilok Panchang")
     val todays = L("आइक पंचांग", "आज का पंचांग", "TODAY'S PANCHANG")
     val daysP = L("दिनक पंचांग", "दिन का पंचांग", "THE DAY'S PANCHANG")
-    val muh = L("शुभ मुहूर्त", "शुभ मुहूर्त", "AUSPICIOUS MUHURAT")
-    val asPer = L("मिथिला पंचांग १४३४ अनुसार", "मिथिला पंचांग 1434 के अनुसार", "as per the Mithila Panchang 1434")
-    val src = L("मिथिला पंचांग १४३४", "मिथिला पंचांग 1434", "Mithila Panchang 1434")
-    fun good(n: Int, lang: String) = when (lang) { "en" -> "$n good days"; else -> "$n शुभ दिन" }
-    fun fromTo(a: String, b: String, lang: String) = when (lang) { "en" -> "$a to $b"; "mai" -> "$a सँ $b"; else -> "$a से $b" }
     fun since(t: String, c: String, lang: String) = when (lang) { "en" -> "$t from $c"; "mai" -> "$t $c सँ"; else -> "$t $c से" }
 }
 
@@ -93,7 +90,7 @@ private fun fullDate(d: LocalDate, x: PDay?, lang: String) = "${x?.weekday?.pick
 /** The neat card's words: a small line on top, the big name, and the lines under it. */
 private data class Post(val small: String, val big: String, val lines: List<String>)
 
-private fun postOf(r: ShareReq, p: Panchang, lang: String, scope: String): Post = when (r) {
+private fun postOf(r: ShareReq, p: Panchang, lang: String): Post = when (r) {
     is ShareReq.Day -> {
         val x = r.x
         val next = p.day(x.date.plusDays(1))
@@ -106,36 +103,12 @@ private fun postOf(r: ShareReq, p: Panchang, lang: String, scope: String): Post 
         }
         if (head.isNotEmpty()) lines += head
         x.cautions().forEach { c -> lines += "⚠ ${c.e.n?.pick(lang)?.short().orEmpty()} ${cautionText(c.e, lang)}" }
-        lines += "☀ ${clockText(x.sunrise, lang)} · ${P10.sunset.pick(lang)} ${clockText(x.sunset, lang)}"
+        lines += "☀ ${clockText(x.sunrise, lang)} · ${PTx.sunset.pick(lang)} ${clockText(x.sunset, lang)}"
         Post(
             if (x.date == LocalDate.now()) ShTx.todays.pick(lang) else ShTx.daysP.pick(lang),
             if (change != null && next != null) "${x.tithi.pick(lang)} → ${next.tithi.pick(lang)}" else x.tithi.pick(lang),
             lines,
         )
-    }
-    is ShareReq.Fest -> Post(
-        "${(if (r.e.cat == "fest") P10.fest else if (r.e.cat == "vrat") P10.vrat else P10.snan).pick(lang)} · ${fullDate(r.e.date, p.day(r.e.date), lang)}",
-        r.e.title, r.e.steps.map { "• $it" },
-    )
-    is ShareReq.Muh -> {
-        val ds = r.m.dates.filter { !it.isBefore(LocalDate.now().coerceAtMost(r.d)) }.sorted()
-        val name = cerName(r.m, lang)
-        fun line(ym: YearMonth) = "${monthName(ym.monthValue, if (lang == "en") "enFull" else lang)}: " + ds.filter { YearMonth.from(it) == ym }.joinToString(", ") { it.dayOfMonth.toString() }
-        val ym = YearMonth.from(r.d)
-        when (scope) {
-            "month" -> Post(
-                "${ShTx.muh.pick(lang)} · ${monthName(ym.monthValue, if (lang == "en") "enFull" else lang)} ${ym.year}", name,
-                listOf(line(ym), "${ShTx.good(ds.count { YearMonth.from(it) == ym }, lang)} · ${ShTx.src.pick(lang)}"),
-            )
-            "all" -> {
-                val ms = ds.map { YearMonth.from(it) }.distinct()
-                Post(
-                    "${ShTx.muh.pick(lang)} · ${ShTx.fromTo(monthName(ms.first().monthValue, if (lang == "en") "enFull" else lang), "${monthName(ms.last().monthValue, if (lang == "en") "enFull" else lang)} ${ms.last().year}", lang)}",
-                    name, ms.map { line(it) },
-                )
-            }
-            else -> Post(ShTx.muh.pick(lang), name, listOf(fullDate(r.d, p.day(r.d), lang), ShTx.asPer.pick(lang)))
-        }
     }
 }
 
@@ -152,7 +125,6 @@ internal fun ShareSheet(
     if (req != null) last = req
     val r = last
     var mode by remember(req) { mutableStateOf(if ((req as? ShareReq.Day)?.full == true) "full" else "card") }
-    var span by remember(req) { mutableStateOf((req as? ShareReq.Muh)?.scope ?: "date") }
     var shot by remember(req) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(req, mode) {
         if (req != null && mode == "full" && shot == null) {
@@ -192,23 +164,12 @@ internal fun ShareSheet(
                         )
                     }
                 }
-                if (r is ShareReq.Muh && mode == "card") {
-                    val mName = monthName(r.d.monthValue, if (lang == "en") "enFull" else lang)
-                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for ((k, t) in listOf("date" to ShTx.justDate.pick(lang), "month" to ShTx.allOf(mName, lang), "all" to ShTx.allMonths.pick(lang))) {
-                            Text(
-                                t, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = if (span == k) Color.White else PInk, maxLines = 1,
-                                modifier = Modifier.clip(CircleShape).background(if (span == k) Color(0xFF1F9A55) else Color(0xFFF4F6FA)).clickable { span = k }.padding(horizontal = 10.dp, vertical = 5.dp),
-                            )
-                        }
-                    }
-                }
                 Spacer(Modifier.height(10.dp))
                 // the picture that will be sent
                 Box(Modifier.fillMaxWidth().padding(vertical = 6.dp).graphicsLayer { rotationZ = -1.5f }, contentAlignment = Alignment.Center) {
                     Box(Modifier.recordInto(postLayer)) {
                         PostCard(
-                            if (mode == "full") null else postOf(r, p, lang, span), lang,
+                            if (mode == "full") null else postOf(r, p, lang), lang,
                             shot = if (mode == "full") shot else null,
                             caption = if (mode == "full") "${ShTx.brand.pick(lang)} · ${dateLabel(dateOf(r), if (lang == "en") "enFull" else lang, true)}" else null,
                         )
@@ -222,7 +183,7 @@ internal fun ShareSheet(
                             scope.launch {
                                 val bmp = runCatching { postLayer.toImageBitmap() }.getOrNull() ?: return@launch
                                 val ok = withContext(Dispatchers.IO) { savePicture(ctx, bmp) }
-                                if (ok) onToast(ShTx.saved.pick(lang)) else sendPicture(ctx, bmp, textOf(r, p, lang, span), whatsapp = false)
+                                if (ok) onToast(ShTx.saved.pick(lang)) else sendPicture(ctx, bmp, textOf(r, p, lang), whatsapp = false)
                             }
                         }.padding(10.dp),
                     )
@@ -231,7 +192,7 @@ internal fun ShareSheet(
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF25A35A)).clickable {
                             scope.launch {
                                 val bmp = runCatching { postLayer.toImageBitmap() }.getOrNull() ?: return@launch
-                                sendPicture(ctx, bmp, textOf(r, p, lang, span), whatsapp = true)
+                                sendPicture(ctx, bmp, textOf(r, p, lang), whatsapp = true)
                                 onClose()
                             }
                         }.padding(10.dp),
@@ -242,10 +203,10 @@ internal fun ShareSheet(
     }
 }
 
-private fun dateOf(r: ShareReq) = when (r) { is ShareReq.Day -> r.x.date; is ShareReq.Fest -> r.e.date; is ShareReq.Muh -> r.d }
+private fun dateOf(r: ShareReq) = when (r) { is ShareReq.Day -> r.x.date }
 
-private fun textOf(r: ShareReq, p: Panchang, lang: String, span: String): String {
-    val post = postOf(r, p, lang, span)
+private fun textOf(r: ShareReq, p: Panchang, lang: String): String {
+    val post = postOf(r, p, lang)
     return (listOf(post.big) + post.lines.take(4) + PTx.src.pick(lang)).joinToString("\n")
 }
 

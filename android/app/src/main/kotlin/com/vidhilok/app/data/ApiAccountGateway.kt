@@ -113,6 +113,10 @@ class ApiAccountGateway(
         }
     }
 
+    override suspend fun updateBasics(name: String?, phone: String?, cityId: String?): SaveResult = save {
+        withToken { api.updateMe(it, UpdateMeRequest(name = name, phone = phone, city = cityId), doorName()) }
+    }
+
     private fun doorName() = door()?.name?.lowercase()
 
     private suspend fun save(block: suspend () -> MeResponse): SaveResult = try {

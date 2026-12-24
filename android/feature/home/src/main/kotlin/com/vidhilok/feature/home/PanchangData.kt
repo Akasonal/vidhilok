@@ -182,91 +182,18 @@ internal object PTx {
     val then = Localized("तखन", "फिर", "then")
     val from = Localized("सँ", "से", "from")
     val begins = Localized("शुरू", "शुरू", "begins")
-    val upcoming = Localized("आबय बला पाबनि", "आने वाले पर्व", "Coming festivals")
-    val todayIs = Localized("आइ की अछि", "आज क्या है", "What today is")
-    val calm = Localized("आइ कोनो पैघ पाबनि वा व्रत नहि अछि।", "आज कोई बड़ा पर्व या व्रत नहीं है।", "No major festival or vrat today.")
-    val next = Localized("अगिला पाबनि", "अगला पर्व", "Next festival")
-    val avoid = Localized("एहि समयमे शुभ काज शुरू नहि करू", "इस समय शुभ काम शुरू न करें", "Avoid starting auspicious work in this time")
-    val muhurat = Localized("शुभ मुहूर्त", "शुभ मुहूर्त", "Muhurat")
-    val muhSub = Localized("अगिला शुभ दिन", "अगले शुभ दिन", "Next auspicious days")
-    val details = Localized("पूरा पंचांग", "पूरा पंचांग", "Full panchang")
-    val tithi = Localized("तिथि", "तिथि", "Tithi")
-    val paksha = Localized("पक्ष", "पक्ष", "Paksha")
-    val month = Localized("मास", "मास", "Month")
-    val nakshatra = Localized("नक्षत्र", "नक्षत्र", "Nakshatra")
-    val moonRashi = Localized("चन्द्र राशि", "चंद्र राशि", "Moon sign")
     val sunrise = Localized("सूर्योदय", "सूर्योदय", "Sunrise")
     val sunset = Localized("सूर्यास्त", "सूर्यास्त", "Sunset")
-    val solar = Localized("मिथिला सौर दिन", "मिथिला सौर दिन", "Mithila solar day")
-    val ask = Localized("पंचांग सँ पुछू…", "पंचांग से पूछें…", "Ask the Panchang…")
-    val askRot = listOf(
-        Localized("आइ कोन पाबनि अछि?", "आज कौन सा पर्व है?", "Which festival is today?"),
-        Localized("अगिला एकादशी कहिया?", "अगली एकादशी कब है?", "When is the next Ekadashi?"),
-        Localized("विवाहक मुहूर्त?", "शादी का मुहूर्त?", "Wedding muhurat?"),
-    )
-    val dayLeft = Localized("दिन बाँकी", "दिन बाकी", "days left")
-    val night = Localized("राति अछि · सूर्योदय", "रात है · सूर्योदय", "Night · sunrise")
-    val seeAll = Localized("सभ देखू ›", "सब देखें ›", "See all ›")
-    val year = Localized("मिथिला वर्ष १४३४", "मिथिला वर्ष १४३४", "Mithila year 1434")
     val remind = Localized("मोन पाड़ू", "याद दिलाएँ", "Remind me")
     val reminded = Localized("मोन पाड़ि देब", "याद दिलाएँगे", "Reminder on")
-    val pandit = Localized("पंडित जी बजाउ", "पंडित जी बुलाएँ", "Call Panditji")
-    val read = Localized("पाठ पढ़ू", "पाठ पढ़ें", "Read paath")
-    val steps = Localized("की करी", "क्या करें", "What to do")
-    val mith = Localized("मिथिलामे", "मिथिला में", "In Mithila")
-    val nextDate = Localized("अगिला तिथि", "अगली तारीख", "Next date")
-    val book = Localized("पंडित जी बुक करू ›", "पंडित जी बुक करें ›", "Book Panditji ›")
-    val noMore = Localized("एहि सालक तिथि पूरा भ गेल", "इस साल की तारीखें पूरी हो गईं", "No more dates this year")
-    val legend = listOf(Localized("पाबनि", "पर्व", "Festival"), Localized("व्रत", "व्रत", "Vrat"), Localized("मुहूर्त", "मुहूर्त", "Muhurat"), Localized("सावधानी", "सावधानी", "Caution"))
     val src = Localized("स्रोत: मिथिला पंचांग १४३४", "स्रोत: मिथिला पंचांग १४३४", "Source: Mithila Panchang 1434")
-    val askPandit = Localized("पंडित जी सँ पुछू ›", "पंडित जी से पूछें ›", "Ask Panditji ›")
-    val hello = Localized(
-        "प्रणाम! पंचांग सँ किछु पुछू: आइक पाबनि, अगिला एकादशी, कोनो पाबनिक तिथि, वा विवाह-मुंडनक मुहूर्त।",
-        "प्रणाम! पंचांग से कुछ भी पूछिए: आज का पर्व, अगली एकादशी, किसी त्योहार की तारीख, या शादी-मुंडन का मुहूर्त।",
-        "Pranam! Ask the Panchang anything: today's festival, the next Ekadashi, the date of a festival, or a wedding or mundan muhurat.",
-    )
-    val sugg = listOf(
-        Localized("आइ कोन पाबनि अछि?", "आज कौन सा पर्व है?", "Which festival is today?"),
-        Localized("काल्हि की अछि?", "कल क्या है?", "What is tomorrow?"),
-        Localized("अगिला एकादशी कहिया?", "अगली एकादशी कब है?", "Next Ekadashi?"),
-        Localized("मकर संक्रांति कहिया?", "मकर संक्रांति कब है?", "When is Makar Sankranti?"),
-        Localized("विवाहक मुहूर्त", "शादी का मुहूर्त", "Wedding muhurat"),
-        Localized("आइ भद्रा कखन?", "आज भद्रा कब है?", "Bhadra today?"),
-        Localized("पूर्णिमा कहिया?", "पूर्णिमा कब है?", "When is Purnima?"),
-    )
-    val noToday = Localized("आइ कोनो पैघ पाबनि नहि अछि। अगिला पाबनि:", "आज कोई बड़ा पर्व नहीं है। अगला पर्व:", "No major festival today. Next festival:")
-    val notFound = Localized(
-        "ई बात पंचांगमे नहि भेटल। की पंडित जी सँ पुछी? ओ समय भेटिते जवाब देताह।",
-        "यह बात पंचांग में नहीं मिली। क्या पंडित जी से पूछें? वे समय मिलते ही जवाब देंगे।",
-        "I couldn't find that in the panchang. Shall I send it to Panditji? They will answer when free.",
-    )
-    val noBhadra = Localized("आइ भद्रा नहि अछि।", "आज भद्रा नहीं है।", "No Bhadra today.")
     val bhadraToday = Localized("आइ भद्रा", "आज भद्रा", "Bhadra today")
-    val morning = Localized("भोरक संदेश", "सुबह का संदेश", "Morning message")
-    val evening = Localized("काल्हि पाबनि", "कल पर्व", "Festival tomorrow")
-    val ex = mapOf(
-        "tithi" to Localized("चानक हिसाबसँ दिन। व्रत आ पाबनि तिथिसँ तय होइत अछि।", "चाँद के हिसाब से दिन। व्रत और त्योहार तिथि से तय होते हैं।", "The lunar day. Vrats and festivals are fixed by the tithi."),
-        "nakshatra" to Localized("आइ चान जाहि नक्षत्रमे छथि। मुहूर्त देखबामे काज अबैत अछि।", "आज चाँद जिस तारे-समूह में है। मुहूर्त देखने में काम आता है।", "The star group the moon is in today. Used for muhurat."),
-        "moonRashi" to Localized("आइ चान जाहि राशिमे छथि।", "आज चाँद जिस राशि में है।", "The zodiac sign the moon is in today."),
-        "paksha" to Localized("शुक्लपक्षमे चान बढ़ैत छथि, कृष्णपक्षमे घटैत।", "शुक्ल पक्ष में चाँद बढ़ता है, कृष्ण पक्ष में घटता है।", "Shukla: the moon grows. Krishna: the moon wanes."),
-        "month" to Localized("चानक हिसाबसँ मास। मिथिलामे मास पूर्णिमा पर पूरा होइत अछि।", "चाँद के हिसाब से महीना। मिथिला में महीना पूर्णिमा पर खत्म होता है।", "The lunar month. In Mithila a month ends on Purnima."),
-        "solar" to Localized("सूर्यक मासक कोन दिन अछि।", "सूर्य के महीने का कौन-सा दिन है।", "Day of the solar month."),
-    )
 
     fun inDays(n: Int, lang: String) = when (lang) {
         "en" -> if (n == 0) "today" else if (n == 1) "tomorrow" else "in $n days"
         "mai" -> if (n == 0) "आइ" else if (n == 1) "काल्हि" else "$n दिन बाद"
         else -> if (n == 0) "आज" else if (n == 1) "कल" else "$n दिन बाद"
     }
-
-    fun toSunset(h: Int, m: Int, lang: String) = when (lang) {
-        "en" -> "$h h $m m to sunset"
-        "mai" -> "सूर्यास्तमे $h घं $m मि"
-        else -> "सूर्यास्त में $h घं $m मि"
-    }
-
-    fun nextOf(w: String, lang: String) = when (lang) { "en" -> "Next $w"; "mai" -> "अगिला $w"; else -> "अगली $w" }
-    fun muhNext(t: String, lang: String) = when (lang) { "en" -> "Next $t muhurats:"; "mai" -> "${t}क अगिला मुहूर्त:"; else -> "$t के अगले मुहूर्त:" }
 }
 
 /** A caution window (भद्रा, पंचक) in clock time: "सुबह 10:21 से रात 9:13 तक". */
@@ -281,11 +208,10 @@ internal fun cautionText(e: PEvent, lang: String): String {
 }
 
 /** Short notes for the festivals that have their own page text. Others show their day's events. */
-internal data class FestInfo(val alt: Localized, val steps: List<Pair<Localized, Localized>>, val mithila: Localized, val bookId: String?)
+internal data class FestInfo(val steps: List<Pair<Localized, Localized>>, val mithila: Localized, val bookId: String?)
 
 internal val FEST_INFO: Map<LocalDate, FestInfo> = mapOf(
     LocalDate.of(2027, 1, 15) to FestInfo(
-        Localized("तिला संक्राइत", "तिला संक्रांति", "Tila Sankranti"),
         listOf(
             Localized("भोरमे स्नान", "सुबह स्नान", "Morning bath") to Localized("सूर्योदयसँ पहिने नदी वा घरमे स्नान, तखन सूर्यदेवकें अर्घ्य।", "सूर्योदय से पहले नदी या घर पर स्नान, फिर सूर्य देव को जल दें।", "Bathe before sunrise in a river or at home, then offer water to the Sun."),
             Localized("तिलक दान", "तिल का दान", "Give sesame") to Localized("तिल, गुड़, चूड़ा आ कम्बलक दान करू।", "तिल, गुड़, चूड़ा और कंबल का दान करें।", "Donate sesame, jaggery, chura and blankets."),

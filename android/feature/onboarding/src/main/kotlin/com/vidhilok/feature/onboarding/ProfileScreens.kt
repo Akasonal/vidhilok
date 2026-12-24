@@ -105,41 +105,32 @@ fun cleanPhone(text: String): String? {
 
 internal val thisYear get() = Calendar.getInstance().get(Calendar.YEAR)
 
-// ───────────────────────── Profile (create, complete and edit) ─────────────────────────
+// ───────────────────────── Profile (edit) ─────────────────────────
 
 /**
- * One screen for everything we need to know, asked once: name, mobile,
- * gender, birth year, native place, current city; gotra and profession are optional.
- * The first time it also shows the consent choices, so there is no separate consent page.
- * The role was chosen on the Welcome page.
+ * Editing the whole profile from the Profile tab: name, mobile, gender, birth year, native place,
+ * current city; gotra and profession are optional. New accounts start from [BasicsSheet] instead.
  *
- * @param initial the saved profile when editing or completing; null on first setup.
- * @param isNew first setup: also asks the consent.
  * @param email the Google account the person signed in with (shown, not editable).
- * @param onSkip "Skip for now": gets whatever was filled in correctly (blank where not), plus the
- *   role and consent the first time. Null hides the button (editing from the profile tab).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileScreen(
     initial: ProfileInput?,
-    isNew: Boolean,
     isDevotee: Boolean,
-    suggestedName: String?,
     email: String?,
     cities: CitiesUiState,
     save: SaveUiState,
     onLoadCities: () -> Unit,
-    onSave: (ProfileInput, Role?, ConsentChoices?) -> Unit,
+    onSave: (ProfileInput) -> Unit,
     onSaved: () -> Unit,
     onBack: (() -> Unit)? = null,
-    onSkip: ((ProfileInput, Role?, ConsentChoices?) -> Unit)? = null,
 ) {
     LaunchedEffect(Unit) { onLoadCities() }
     LaunchedEffect(save) { if (save == SaveUiState.Saved) onSaved() }
 
     val role = if (isDevotee) Role.DEVOTEE else Role.PANDITJI
-    var name by rememberSaveable { mutableStateOf(initial?.name?.ifBlank { null } ?: suggestedName.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(initial?.name.orEmpty()) }
     var phone by rememberSaveable { mutableStateOf(initial?.phone.orEmpty()) }
     var gender by rememberSaveable { mutableStateOf(initial?.gender) }
     var birthYear by rememberSaveable { mutableStateOf(initial?.birthYear?.toString().orEmpty()) }
@@ -147,8 +138,6 @@ fun ProfileScreen(
     var cityId by rememberSaveable { mutableStateOf(initial?.cityId?.ifBlank { null }) }
     var gotra by rememberSaveable { mutableStateOf(initial?.gotra.orEmpty()) }
     var profession by rememberSaveable { mutableStateOf(initial?.profession) }
-    var reminders by rememberSaveable { mutableStateOf(true) }
-    var analytics by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
     var pickingCity by rememberSaveable { mutableStateOf(false) }
 
@@ -163,18 +152,6 @@ fun ProfileScreen(
     val allOk = nameOk && phoneOk && gender != null && yearOk && adultOk && nativeOk && cityId != null && gotraOk
     val city = (cities as? CitiesUiState.Ready)?.cities?.firstOrNull { it.id == cityId }
     val p = Vidhilok.palette
-
-    fun consentChoices() = if (isNew) {
-        ConsentChoices(
-            reminders = reminders,
-            professionAnalytics = role == Role.DEVOTEE && profession != null,
-            appAnalytics = analytics,
-            noticeVersion = OnboardingViewModel.CONSENT_NOTICE_VERSION,
-            acceptedAtMillis = System.currentTimeMillis(),
-        )
-    } else {
-        null
-    }
 
     Column(Modifier.fillMaxSize().background(p.ivory)) {
         // Header: who is signed in.
@@ -223,7 +200,7 @@ fun ProfileScreen(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (!isNew && initial != null && !allOk) {
+            if (initial != null && !allOk) {
                 Note(stringResource(R.string.profile_complete_note))
             }
             Section(stringResource(R.string.profile_section_about)) {
@@ -289,18 +266,6 @@ fun ProfileScreen(
                 }
             }
 
-            if (isNew) {
-                Section(stringResource(R.string.consent_title)) {
-                    Text(stringResource(R.string.consent_intro), style = MaterialTheme.typography.bodySmall, color = p.muted)
-                    Bullet(stringResource(R.string.consent_account))
-                    Bullet(stringResource(R.string.consent_bookings))
-                    if (role == Role.PANDITJI) Bullet(stringResource(R.string.consent_aadhaar))
-                    HorizontalDivider(color = p.line)
-                    ConsentLine(stringResource(R.string.consent_reminders), reminders) { reminders = it }
-                    ConsentLine(stringResource(R.string.consent_analytics), analytics) { analytics = it }
-                }
-            }
-
             if (save is SaveUiState.Error) {
                 val message = when (val r = save.result) {
                     SaveResult.NoNetwork -> R.string.error_no_network
@@ -322,7 +287,7 @@ fun ProfileScreen(
         Surface(color = p.paper) {
             Column(Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp, vertical = 12.dp)) {
                 PrimaryButton(
-                    text = stringResource(if (isNew) R.string.consent_agree else R.string.profile_save_edit),
+                    text = stringResource(R.string.profile_save_edit),
                     loading = save == SaveUiState.Saving,
                     onClick = {
                         tried = true
@@ -337,41 +302,9 @@ fun ProfileScreen(
                             nativePlace = nativePlace.trim(),
                             gotra = gotra.trim(),
                         )
-                        onSave(input, if (isNew) role else null, consentChoices())
+                        onSave(input)
                     },
                 )
-                if (onSkip != null) {
-                    // Lets people in without the details; they can fill them later from their profile.
-                    // A new account still needs the consent below.
-                    TextButton(
-                        onClick = {
-                            val partial = ProfileInput(
-                                name = if (nameOk) name.trim() else "",
-                                cityId = cityId.orEmpty(),
-                                profession = if (role == Role.DEVOTEE) profession else null,
-                                phone = cleanPhone(phone).orEmpty(),
-                                gender = gender,
-                                birthYear = if (yearOk && adultOk) year else null,
-                                nativePlace = if (nativeOk) nativePlace.trim() else "",
-                                gotra = if (gotraOk) gotra.trim() else "",
-                            )
-                            onSkip(partial, if (isNew) role else null, consentChoices())
-                        },
-                        enabled = save != SaveUiState.Saving,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(stringResource(R.string.profile_skip), style = MaterialTheme.typography.labelLarge, color = p.muted)
-                    }
-                    if (isNew) {
-                        Text(
-                            stringResource(R.string.profile_skip_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = p.muted,
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        )
-                    }
-                }
             }
         }
     }

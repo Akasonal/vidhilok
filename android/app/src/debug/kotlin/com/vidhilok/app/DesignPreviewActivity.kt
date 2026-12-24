@@ -57,8 +57,8 @@ class DesignPreviewActivity : AppCompatActivity() {
                         )
                     }
                     screen == "signup" -> ProfileScreen(
-                        initial = null, isNew = true, isDevotee = true, suggestedName = "Akhil", email = "name@example.com",
-                        cities = CitiesUiState.Loading, save = SaveUiState.Idle, onLoadCities = {}, onSave = { _, _, _ -> }, onSaved = {},
+                        initial = null, isDevotee = true, email = "name@example.com",
+                        cities = CitiesUiState.Loading, save = SaveUiState.Idle, onLoadCities = {}, onSave = {}, onSaved = {},
                     )
                     screen == "language" -> LanguageScreen(currentTag = "mai") {}
                     screen == "mithila" -> {

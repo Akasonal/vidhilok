@@ -51,6 +51,11 @@ class AppContainer(context: Context) {
         get() = uiFlags.getBoolean("panditji_welcomed", false)
         set(value) { uiFlags.edit().putBoolean("panditji_welcomed", value).apply() }
 
+    /** Times the devotee tapped "Later" on the pop-up asking for name, mobile and city; it stops after 3. */
+    var basicsLater: Int
+        get() = uiFlags.getInt("basics_later", 0)
+        set(value) { uiFlags.edit().putInt("basics_later", value).apply() }
+
     /** Show verse meanings in the reader. One choice for every book and page; remembered on the phone. */
     var showMeaning: Boolean
         get() = uiFlags.getBoolean("show_meaning", true)

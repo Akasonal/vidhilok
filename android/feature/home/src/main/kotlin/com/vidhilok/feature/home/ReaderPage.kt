@@ -124,14 +124,13 @@ internal object RdTx {
     val meaning = L("अर्थ", "अर्थ", "Meaning"); val showing = L("देखा रहल", "दिख रहा", "showing"); val hidden = L("नुकाएल", "छिपा", "hidden")
     val along = L("संग पढ़ू", "साथ पढ़ें", "Read along"); val byVoice = L("बाजि कऽ", "बोलकर", "by voice")
     val sizeT = L("अक्षर", "अक्षर", "Text size"); val colour = L("रंग", "रंग", "Colour")
-    val original = L("मूल", "मूल", "Original"); val both = L("मूल + अर्थ", "मूल + अर्थ", "Both"); val only = L("केवल अर्थ", "सिर्फ़ अर्थ", "Meaning only")
+    val original = L("मूल", "मूल", "Original"); val both = L("मूल + अर्थ", "मूल + अर्थ", "With meaning")
     val simple = L("सरल अर्थ", "सरल अर्थ", "SIMPLE MEANING")
     val sizeHead = L("अक्षर छोट-पैघ करू", "अक्षर छोटे-बड़े करें", "Make the text smaller or bigger")
     val pinch = L("दू आंगुरसँ सेहो: पसारू तँ पैघ, समेटू तँ छोट", "दो उँगलियों से भी: फैलाएँ तो बड़ा, सिकोड़ें तो छोटा", "Pinch works too: spread for bigger, pinch for smaller")
     val colourHead = L("पन्नाक रंग चुनू", "पन्ने का रंग चुनें", "Choose the page colour")
     val own = L("एहि पोथीक अपन रंग · सिंदूरी", "इस पोथी का अपना रंग · सिंदूरी", "This pothi’s own colour · Sindoori")
     val what = L("की करी?", "क्या करें?", "what would you like?")
-    val mark = L("निशान", "निशान", "Bookmark"); val unmark = L("निशान हटाउ", "निशान हटाएँ", "Remove"); val image = L("चित्र पठाउ", "चित्र भेजें", "Image")
     val highlight = L("रंग लगाउ", "रंग लगाएँ", "Highlight"); val close = L("बंद", "बंद", "Close")
     val listening = L("सुनि रहल छी… अहाँ बाजि कऽ पढ़ू", "सुन रहा हूँ… आप बोलकर पढ़ें", "Listening… read aloud")
     val paused = L("अहाँ रुकल छी · जगह एतहि अछि", "आप रुके हैं · जगह यहीं है", "You paused · your place is kept")
@@ -150,7 +149,9 @@ internal object RdTx {
         L("अक्षर छोट-पैघ करू", "अक्षर छोटे-बड़े करें", "Make the letters bigger or smaller"),
         L("पन्नाक रंग बदलू", "पन्ने का रंग बदलें", "Change the page colour"),
     )
-    val coachTap = L("कोनो पद छुबू: अर्थ, निशान, चित्र आ रंग", "किसी पद को छुएँ: अर्थ, निशान, चित्र और रंग", "Tap a verse for its meaning, a bookmark, a picture or a highlight")
+    val coachTap = L("कोनो शब्दकेँ दू बेर छुबू: ओकर अर्थ · पदकेँ एक बेर: अर्थ आ रंग", "किसी शब्द को दो बार छुएँ: उसका अर्थ · पद को एक बार: अर्थ और रंग", "Double-tap a word for its meaning · tap a verse for its meaning or a highlight")
+    val noWord = L("एहि शब्दक अर्थ एखन शब्दकोशमे नहि अछि।", "इस शब्द का अर्थ अभी शब्दकोश में नहीं है।", "This word is not in our dictionary yet.")
+    val verseMeans = L("पदक अर्थ:", "पद का अर्थ:", "The verse means:")
     val ok = L("बुझलहुँ", "समझ गए", "Got it")
     val done = L("पाठ पूरा", "पाठ पूरा", "Paath complete"); val family = L("✆ परिवारकेँ पठाउ", "✆ परिवार को भेजें", "✆ Share with family"); val reread = L("↺ फेरसँ पढ़ू", "↺ फिर से पढ़ें", "↺ Read again")
     val partDone = L("पूरा", "पूरा", "complete")
@@ -479,7 +480,7 @@ private fun TopLines(book: Book, t: RT, lang: String, meanings: Boolean, prefs: 
         }
         if (meanings) {
             Row(Modifier.padding(vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(t.gd.copy(alpha = .14f)).padding(3.dp)) {
-                listOf("mool" to RdTx.original, "both" to RdTx.both, "arth" to RdTx.only).forEach { (id, name) ->
+                listOf("mool" to RdTx.original, "both" to RdTx.both).forEach { (id, name) ->
                     val on = prefs.layer == id
                     Box(
                         Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(11.dp)).background(if (on) t.card else Color.Transparent).clickable { prefs.layer = id }.semantics { selected = on },
@@ -628,7 +629,6 @@ private fun VerseCard(
             .padding(start = 18.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
     ) {
         val meaning = v.meaning
-        val onlyMeaning = layer == "arth" && meaning != null && voice == null
         val tint = speaker?.color ?: t.gd
         if (speech) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = .14f)).padding(horizontal = 14.dp, vertical = 8.dp)) {
@@ -643,11 +643,13 @@ private fun VerseCard(
                 val n = verseNumber(v)
                 if (n > 0) Box(Modifier.size(24.dp).clip(CircleShape).background(t.line), contentAlignment = Alignment.Center) { Text(num(n, lang), fontSize = if (n > 99) 9.sp else 11.sp, fontWeight = FontWeight.Bold, color = t.tx) }
             }
-            if (onlyMeaning) MeaningText(bookId, meaning!!, t, lang, size * .84f)
-            else VerseText(v, if (v.kind == "prose") size * .92f else size, t.tx, t, words, voice, wordsFrom, open, onWord, onTap)
+            VerseText(v, if (v.kind == "prose") size * .92f else size, t.tx, t, words, voice, wordsFrom, open, onWord, onTap)
         }
-        if (open != null) words[shown(v).substring(open.first, open.last + 1)]?.let { WordBubble(shown(v).substring(open.first, open.last + 1), it, lang) }
-        if (meaning != null && !onlyMeaning && voice == null) {
+        if (open != null && open.last < shown(v).length) {
+            val w = shown(v).substring(open.first, open.last + 1)
+            WordBubble(w, words[w], v.meaning?.takeIf { layer == "mool" && !peek }, lang)
+        }
+        if (meaning != null && voice == null) {
             AnimatedVisibility(layer == "both" || peek, enter = expandVertically(tween(300)) + fadeIn(tween(300))) {
                 Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(t.gd.copy(alpha = .12f).compositeOver(t.bg)).padding(horizontal = 12.dp, vertical = 10.dp)) {
                     val own = when (lang) { "mai" -> meaning.mai; "hi" -> meaning.hi; else -> meaning.en }
@@ -694,30 +696,43 @@ private fun VerseText(v: Verse, size: Float, color: Color, t: RT, words: Map<Str
                 drawLine(t.gd.copy(alpha = .8f), Offset(a.left, y), Offset(maxOf(b.right, a.right), y), 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 2.5.dp.toPx())))
             }
         }.pointerInput(voice, words, text) {
-            detectTapGestures { p ->
-                val o = layout?.getOffsetForPosition(p) ?: return@detectTapGestures onTap()
+            fun hitAt(p: Offset): Pair<Int, IntRange?> {
+                val o = layout?.getOffsetForPosition(p) ?: return -1 to null
                 val i = found.indexOfFirst { o in it.first..it.last + 1 }
-                val hit = found.getOrNull(i)
-                when {
-                    voice != null -> if (hit != null) voice.moveTo(wordsFrom + i)
-                    hit != null && hit in hard -> onWord(hit)
-                    else -> onTap()
-                }
+                return i to found.getOrNull(i)
             }
+            detectTapGestures(
+                // Double tap on any word opens its meaning.
+                onDoubleTap = { p -> val (i, hit) = hitAt(p); if (voice != null) { if (hit != null) voice.moveTo(wordsFrom + i) } else if (hit != null) onWord(hit) else onTap() },
+                onTap = { p ->
+                    val (i, hit) = hitAt(p)
+                    when {
+                        voice != null -> if (hit != null) voice.moveTo(wordsFrom + i)
+                        hit != null && hit in hard -> onWord(hit)
+                        else -> onTap()
+                    }
+                },
+            )
         }.semantics { onClick { onTap(); true } },
     )
 }
 
 /** A word's meaning, right under its verse. */
 @Composable
-private fun WordBubble(word: String, m: WordMeaning, lang: String) {
+private fun WordBubble(word: String, m: WordMeaning?, verseMeaning: Localized?, lang: String) {
     val shape = RoundedCornerShape(16.dp)
+    val soft = Color(0xFFFBEBD0)
     Column(Modifier.padding(top = 8.dp).fillMaxWidth().shadow(10.dp, shape).clip(shape).background(Color(0xFF2A1406)).border(1.dp, Color(0x66E0B455), shape).padding(horizontal = 14.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(word, fontFamily = TiroFamily, fontSize = 22.sp, color = Color(0xFFFCE7B2))
-            Text(m.say, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFBEBD0).copy(alpha = .75f), modifier = Modifier.padding(start = 8.dp))
+            if (m != null) Text(m.say, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = soft.copy(alpha = .75f), modifier = Modifier.padding(start = 8.dp))
         }
-        Text(if (lang == "en") m.en else m.hi, fontSize = 14.sp, lineHeight = 21.sp, color = Color(0xFFFBEBD0))
+        if (m != null) Text(if (lang == "en") m.en else m.hi, fontSize = 14.sp, lineHeight = 21.sp, color = soft)
+        else {
+            // Not in the word list yet: say so, and give the verse's own meaning when there is one.
+            Text(RdTx.noWord.pick(lang), fontSize = 12.5.sp, lineHeight = 18.sp, color = soft.copy(alpha = .75f))
+            verseMeaning?.let { Text("${RdTx.verseMeans.pick(lang)} ${it.pick(lang)}", fontSize = 14.sp, lineHeight = 21.sp, color = soft, modifier = Modifier.padding(top = 4.dp)) }
+        }
     }
 }
 
@@ -828,8 +843,6 @@ private fun Actions(bookId: String, v: Verse, t: RT, lang: String, prefs: Reader
                 }
             }
             if (v.meaning != null && !meaningOn) cell("📜", RdTx.meaning.pick(lang), onMeaning)
-            cell("🔖", (if (prefs.marked(bookId, v.id)) RdTx.unmark else RdTx.mark).pick(lang)) { prefs.toggleMark(bookId, v.id); onClose() }
-            cell("🖼", RdTx.image.pick(lang), onShare)
         }
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(RdTx.highlight.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = t.mu, modifier = Modifier.padding(end = 4.dp))

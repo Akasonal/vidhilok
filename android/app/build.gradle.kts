@@ -23,8 +23,8 @@ android {
         applicationId = "com.vidhilok.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.13.0"
+        versionCode = 17
+        versionName = "0.14.0"
         buildConfigField("String", "API_BASE_URL", "\"https://vidhilok-api.vidhilok-server.workers.dev\"")
         // Where the app looks for its own updates (public GitHub releases, tag vX.Y.Z with one .apk).
         buildConfigField("String", "RELEASES_REPO", "\"Akasonal/vidhilok\"")

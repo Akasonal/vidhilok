@@ -59,7 +59,8 @@ internal class ReaderPrefs private constructor(ctx: Context) {
         set(v) { _size = v.coerceIn(15f, 30f); p.edit().putFloat("size", _size).apply() }
     /** With meanings on: "mool" (the text), "both" or "arth" (only the meaning). */
     var layer: String
-        get() = _layer
+        // "Meaning only" was removed: a saved "arth" now shows the text with its meaning.
+        get() = if (_layer == "arth") "both" else _layer
         set(v) { _layer = v; p.edit().putString("layer", v).apply() }
     var coachSeen: Boolean
         get() = _coach

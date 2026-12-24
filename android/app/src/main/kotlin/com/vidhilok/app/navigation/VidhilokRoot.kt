@@ -2,6 +2,11 @@ package com.vidhilok.app.navigation
 
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +43,8 @@ import com.vidhilok.feature.home.PujaListScreen
 import com.vidhilok.feature.home.ServicesViewModel
 import com.vidhilok.feature.onboarding.Account
 import com.vidhilok.feature.onboarding.AccountStatus
+import com.vidhilok.feature.onboarding.BasicsMode
+import com.vidhilok.feature.onboarding.BasicsSheet
 import com.vidhilok.feature.onboarding.CitiesUiState
 import com.vidhilok.feature.onboarding.LanguageScreen
 import com.vidhilok.feature.onboarding.OnboardingViewModel
@@ -54,10 +61,8 @@ import kotlinx.coroutines.withContext
 private object Routes {
     const val WELCOME = "welcome"
     const val HOME = "home"
-    const val PROFILE_NEW = "profile_new"
     const val PANDITJI_JOIN = "panditji_join"
     const val EXPLORE = "explore"
-    const val PROFILE_COMPLETE = "profile_complete"
     const val PROFILE_EDIT = "profile_edit"
     const val LANGUAGE_CHANGE = "language_change"
     const val PUJAS = "pujas"
@@ -125,7 +130,16 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
     val start = remember { if (vm.isSignedIn) Routes.HOME else Routes.WELCOME }
     val registered = { (vm.welcome.value as? WelcomeUiState.Ready)?.account as? AccountStatus.Registered }
 
-    NavHost(navController = nav, startDestination = start) {
+    // Deeper screens slide in a little from the side over the ivory page; Back slides them away.
+    val slide = if (reduceMotion) 0 else 1
+    NavHost(
+        navController = nav,
+        startDestination = start,
+        enterTransition = { slideInHorizontally(tween(260)) { it / 8 * slide } + fadeIn(tween(220)) },
+        exitTransition = { fadeOut(tween(160)) },
+        popEnterTransition = { fadeIn(tween(200)) },
+        popExitTransition = { slideOutHorizontally(tween(220)) { it / 8 * slide } + fadeOut(tween(200)) },
+    ) {
         composable(Routes.WELCOME) {
             val state by vm.signIn.collectAsStateWithLifecycle()
             val systemLang = LocalConfiguration.current.locales[0].language
@@ -153,26 +167,34 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
             LaunchedEffect(account) {
                 when {
                     account is AccountStatus.NotRegistered -> when (vm.chosenRole) {
-                        Role.DEVOTEE -> nav.navigate(Routes.PROFILE_NEW) { popUpTo(0) }
+                        // A new devotee goes straight to Home; the pop-up there makes the account.
+                        Role.DEVOTEE -> Unit
                         Role.PANDITJI -> nav.navigate(Routes.PANDITJI_JOIN) { popUpTo(0) }
                         // Signed in with an earlier version, which asked for the role later: choose the door first.
                         null -> signOut()
                     }
-                    // Incomplete profiles are asked for the rest, unless the person tapped "Skip for now".
-                    account is AccountStatus.Registered && account.account.mustComplete(vm) ->
-                        nav.navigate(Routes.PROFILE_COMPLETE) { popUpTo(0) }
                 }
             }
+            // The pop-up for name, mobile and city: on a first login, and on later app starts while
+            // something is missing, until "Later" was tapped 3 times.
+            val newDevotee = account is AccountStatus.NotRegistered && vm.chosenRole == Role.DEVOTEE
+            val devotee = (account as? AccountStatus.Registered)?.account?.takeIf { it.asRole == Role.DEVOTEE }
+            val missing = devotee != null && (devotee.name.isNullOrBlank() || devotee.phone.isNullOrBlank() || devotee.cityId.isNullOrBlank())
+            var later by remember { mutableStateOf(container.basicsLater) }
+            val askBasics = newDevotee || (missing && later < 3 && !vm.basicsAsked)
             when (account) {
-                null, is AccountStatus.NotRegistered -> HomeLoading()
+                null -> HomeLoading()
+                is AccountStatus.NotRegistered -> if (newDevotee) {
+                    DevoteeHome(container, nav, libraryVm, servicesVm, null, HomeUser(account.googleName, false, false, null, null), signOut)
+                } else {
+                    HomeLoading()
+                }
                 is AccountStatus.OtherRole -> OtherRoleScreen(
                     account.account,
                     onOpenAccount = { vm.useRole(account.account.asRole, currentLanguageTag()) },
                     onOtherEmail = signOut,
                 )
-                is AccountStatus.Registered -> if (account.account.mustComplete(vm)) {
-                    HomeLoading()
-                } else if (account.account.asRole == Role.PANDITJI) {
+                is AccountStatus.Registered -> if (account.account.asRole == Role.PANDITJI) {
                     var welcomed by remember { mutableStateOf(container.panditjiWelcomed) }
                     PanditApp(
                         user = account.account.toHomeUser(cities),
@@ -193,30 +215,33 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                         lastChapterOf = container::lastChapter,
                     )
                 } else {
-                    val tier = account.account.cityTier
-                    LaunchedEffect(tier) { servicesVm.load(tier) }
-                    MainScreen(
-                        library = libraryVm.books.collectAsStateWithLifecycle().value,
-                        onLoadLibrary = { libraryVm.loadBooks() },
-                        onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
-                        onOpenMithila = { nav.next(Routes.MITHILA) },
-                        lastBook = container.lastBook,
-                        lastChapterOf = container::lastChapter,
-                        user = account.account.toHomeUser(cities),
-                        services = servicesVm.state.collectAsStateWithLifecycle().value,
-                        onOpenPujas = { nav.next(Routes.PUJAS) },
-                        onOpenPuja = { nav.next(Routes.puja(it)) },
-                        onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
-                        onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
-                        onSignOut = signOut,
-                        onSwitchRole = { vm.useRole(Role.PANDITJI, currentLanguageTag()) },
-                        appVersion = BuildConfig.VERSION_NAME,
-                    )
+                    DevoteeHome(container, nav, libraryVm, servicesVm, account.account.cityTier, account.account.toHomeUser(cities), signOut) {
+                        vm.useRole(Role.PANDITJI, currentLanguageTag())
+                    }
                 }
                 else -> HomeError(
                     noNetwork = account == AccountStatus.NoNetwork,
                     onRetry = { vm.loadWelcome(currentLanguageTag()) },
                     onSignOut = signOut,
+                )
+            }
+            if (askBasics) {
+                val basics by vm.basics.collectAsStateWithLifecycle()
+                BasicsSheet(
+                    mode = if (newDevotee) BasicsMode.NEW else BasicsMode.MISSING,
+                    suggestedName = (state as? WelcomeUiState.Ready)?.googleName ?: (account as? AccountStatus.NotRegistered)?.googleName,
+                    account = devotee,
+                    cities = cities,
+                    state = basics,
+                    laterCount = 3 - later,
+                    onLoadCities = vm::loadCities,
+                    onStart = { name, phone, reminders -> vm.startBasics(name, phone, reminders, currentLanguageTag() ?: "mai") },
+                    onSave = vm::saveBasics,
+                    onConsumed = vm::consumeBasics,
+                    onClose = { completed ->
+                        vm.basicsAsked = true
+                        if (!completed) { later += 1; container.basicsLater = later }
+                    },
                 )
             }
         }
@@ -276,29 +301,6 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 applyLanguage(tag)
             }
         }
-        composable(Routes.PROFILE_NEW) {
-            val cities by vm.cities.collectAsStateWithLifecycle()
-            val save by vm.save.collectAsStateWithLifecycle()
-            val welcome by vm.welcome.collectAsStateWithLifecycle()
-            val googleName = ((welcome as? WelcomeUiState.Ready)?.account as? AccountStatus.NotRegistered)?.googleName
-                ?: (welcome as? WelcomeUiState.Ready)?.googleName
-            ProfileScreen(
-                initial = null,
-                isNew = true,
-                isDevotee = true,
-                suggestedName = googleName,
-                email = vm.googleEmail,
-                cities = cities,
-                save = save,
-                onLoadCities = vm::loadCities,
-                onSave = { input, role, consent -> vm.saveProfile(input, currentLanguageTag() ?: "mai", role, consent) },
-                onSkip = { input, role, consent -> vm.skipDetails(input, currentLanguageTag() ?: "mai", role, consent) },
-                onSaved = {
-                    vm.consumeSaved()
-                    nav.navigate(Routes.HOME) { popUpTo(0) }
-                },
-            )
-        }
         // Three short steps: details, photo, phone. The server marks the account "pending" until the team approves it.
         composable(Routes.PANDITJI_JOIN) {
             val cities by vm.cities.collectAsStateWithLifecycle()
@@ -336,17 +338,43 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
             )
         }
         // Accounts made before the profile had phone, native place etc.: filled once, then Home.
-        composable(Routes.PROFILE_COMPLETE) {
-            ProfileEditRoute(vm, nav, complete = true)
-        }
         composable(Routes.PROFILE_EDIT) {
-            ProfileEditRoute(vm, nav, complete = false)
+            ProfileEditRoute(vm, nav)
         }
     }
 }
 
-/** Devotees fill the whole profile. A Panditji's joining steps ask for less, and the team checks the rest on the phone. */
-private fun Account.mustComplete(vm: OnboardingViewModel) = asRole == Role.DEVOTEE && !complete && !vm.detailsSkipped
+/** The devotee's Home with its tabs. [user] is a stand-in from the Google name until the account exists. */
+@Composable
+private fun DevoteeHome(
+    container: AppContainer,
+    nav: NavHostController,
+    libraryVm: LibraryViewModel,
+    servicesVm: ServicesViewModel,
+    tier: String?,
+    user: HomeUser,
+    signOut: () -> Unit,
+    onSwitchRole: () -> Unit = {},
+) {
+    LaunchedEffect(tier) { servicesVm.load(tier) }
+    MainScreen(
+        library = libraryVm.books.collectAsStateWithLifecycle().value,
+        onLoadLibrary = { libraryVm.loadBooks() },
+        onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
+        onOpenMithila = { nav.next(Routes.MITHILA) },
+        lastBook = container.lastBook,
+        lastChapterOf = container::lastChapter,
+        user = user,
+        services = servicesVm.state.collectAsStateWithLifecycle().value,
+        onOpenPujas = { nav.next(Routes.PUJAS) },
+        onOpenPuja = { nav.next(Routes.puja(it)) },
+        onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
+        onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
+        onSignOut = signOut,
+        onSwitchRole = onSwitchRole,
+        appVersion = BuildConfig.VERSION_NAME,
+    )
+}
 
 @Composable
 private fun panditjiPhoto(): ImageBitmap? {
@@ -356,7 +384,7 @@ private fun panditjiPhoto(): ImageBitmap? {
 }
 
 @Composable
-private fun ProfileEditRoute(vm: OnboardingViewModel, nav: NavHostController, complete: Boolean) {
+private fun ProfileEditRoute(vm: OnboardingViewModel, nav: NavHostController) {
     val cities by vm.cities.collectAsStateWithLifecycle()
     val save by vm.save.collectAsStateWithLifecycle()
     val welcome by vm.welcome.collectAsStateWithLifecycle()
@@ -367,21 +395,17 @@ private fun ProfileEditRoute(vm: OnboardingViewModel, nav: NavHostController, co
     }
     ProfileScreen(
         initial = account.toProfileInput(),
-        isNew = false,
         isDevotee = account.role == "devotee",
-        suggestedName = null,
         email = account.email ?: vm.googleEmail,
         cities = cities,
         save = save,
         onLoadCities = vm::loadCities,
-        onSave = { input, _, _ -> vm.saveProfile(input, currentLanguageTag() ?: "mai") },
+        onSave = { vm.saveProfile(it, currentLanguageTag() ?: "mai") },
         onSaved = {
             vm.consumeSaved()
-            if (complete) nav.navigate(Routes.HOME) { popUpTo(0) } else nav.popBackStack()
+            nav.popBackStack()
         },
-        onBack = if (complete) null else ({ nav.popBackStack() }),
-        // Only when the app asks for missing details; editing from the profile tab has Back instead.
-        onSkip = if (complete) ({ _, _, _ -> vm.skipDetails(null, currentLanguageTag() ?: "mai") }) else null,
+        onBack = { nav.popBackStack() },
     )
 }
 

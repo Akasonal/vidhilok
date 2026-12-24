@@ -14,13 +14,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -30,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -46,7 +43,6 @@ import androidx.compose.ui.graphics.drawscope.rotate as dsRotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -54,7 +50,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,7 +59,6 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /*
  * Panchang colours and helpers shared by the screens, the v3 chat "Ask the Panchang" (answered
@@ -77,42 +71,20 @@ internal val Page = Color(0xFFF6F9FC)
 internal val PInk = Color(0xFF141C38)
 internal val PInk2 = Color(0xFF454E6A)
 internal val PMuted = Color(0xFF7D869C)
-internal val PLine = Color(0xFFE4EAF1)
 internal val PFestC = Color(0xFFE8541C)
-internal val PVrat = Color(0xFF7A3FC0)
 internal val PMuh = Color(0xFF1F9A55)
-internal val PCaut = Color(0xFFC98A0B)
-internal val PSnan = Color(0xFF1C8FB8)
 internal val PGold = Color(0xFFFFD98A)
 internal val PDeep = Color(0xFF1A1550)
 internal val PSaffron = Color(0xFFF07B2B)
-internal val PSunday = Color(0xFFD9534F)
 
 /** [c] mixed into white at [k] (CSS color-mix). */
 internal fun mix(c: Color, k: Float, base: Color = Color.White) = lerp(base, c, k)
-
-private fun catColor(c: String) = when (c) {
-    "fest", "puja" -> PFestC
-    "vrat" -> PVrat
-    "muhurat" -> PMuh
-    "caution" -> PCaut
-    "snan" -> PSnan
-    else -> Color.White
-}
 
 internal fun bold(s: String, color: Color? = null): AnnotatedString = buildAnnotatedString {
     s.split("**").forEachIndexed { i, part ->
         if (i % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, color = color ?: Color.Unspecified)) { append(part) } else append(part)
     }
 }
-
-/** Places a child at ([x], [y]) px of its parent, aligned by its own fractions; it takes no room. */
-internal fun Modifier.placeAt(x: Float, y: Float, ax: Float, ay: Float) = layout { m, _ ->
-    val p = m.measure(Constraints())
-    layout(0, 0) { p.place((x - p.width * ax).roundToInt(), (y - p.height * ay).roundToInt()) }
-}
-
-internal fun Modifier.hScroll() = composed { horizontalScroll(rememberScrollState()) }
 
 /** The chat stays while the app runs, as people move between tabs. */
 internal data class CMsg(val me: Boolean, val text: String = "", val reply: PReply? = null, val asked: Boolean = false)

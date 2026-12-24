@@ -190,38 +190,6 @@ fun nextCtx(r: PReply, prev: PAskCtx?, q: String): PAskCtx? = when {
 
 /** Words of the v3/v4 Panchang screen. */
 internal object P4 {
-    val lordOf = Localized("स्वामी", "स्वामी", "Deity")
-    fun grow(n: Int, lang: String) = when (lang) {
-        "en" -> if (n == 15) "**Full moon** today · the month ends" else "Moon is growing · full moon in **${15 - n} day${if (15 - n == 1) "" else "s"}**"
-        "mai" -> if (n == 15) "आइ **पूर्ण चान** · मास पूरा होइत अछि" else "चान बढ़ि रहल छथि · पूर्णिमा **${15 - n} दिन**मे"
-        else -> if (n == 15) "आज **पूरा चाँद** · मास पूरा होता है" else "चाँद बढ़ रहा है · पूर्णिमा **${15 - n} दिन** में"
-    }
-    fun wane(n: Int, lang: String) = when (lang) {
-        "en" -> if (n == 30) "**No moon** tonight · day of the ancestors" else "Moon is waning · new moon in **${15 - n} day${if (15 - n == 1) "" else "s"}**"
-        "mai" -> if (n == 30) "आइ **चान नहि देखेताह** · पितरक दिन" else "चान घटि रहल छथि · अमावस्या **${15 - n} दिन**मे"
-        else -> if (n == 30) "आज **चाँद नहीं दिखेगा** · पितरों का दिन" else "चाँद घट रहा है · अमावस्या **${15 - n} दिन** में"
-    }
-    val allDay = Localized("भरि दिन एहे तिथि", "पूरे दिन यही तिथि", "Same tithi all day")
-    val cat = mapOf(
-        "fest" to Localized("पाबनि", "पर्व", "Festival"), "vrat" to Localized("व्रत", "व्रत", "Vrat"),
-        "snan" to Localized("स्नान-दान", "स्नान-दान", "Holy bath & charity"), "puja" to Localized("पूजा", "पूजा", "Puja"),
-    )
-    val glance = Localized("महिना एक नजरिमे", "महीना एक नज़र में", "Month at a glance")
-    val swipeM = Localized("बाम-दहिन घसकाउ", "बाएँ-दाएँ खिसकाएँ", "swipe for months")
-    val muhDay = Localized("शुभ मुहूर्त", "शुभ मुहूर्त", "Muhurat")
-    val all1 = Localized("बाँचल सभ पाबनि-व्रत पर मोन पाड़ू", "हर बचे पर्व-व्रत पर याद दिलाएँ", "Remind me before every festival & vrat")
-    val all2 = Localized("रोज भोरक पंचांग", "रोज़ सुबह का पंचांग", "Morning panchang every day")
-    val nothingLeft = Localized("एहि महिना कोनो पाबनि बाँकी नहि", "इस महीने कोई पर्व बाकी नहीं", "Nothing left this month")
-    fun toastR(m: String, lang: String) = when (lang) {
-        "en" -> "🔔 $m: reminder at 7 pm the evening before"
-        "mai" -> "🔔 $m: एक दिन पहिने साँझ 7 बजे मोन पाड़ि देब"
-        else -> "🔔 $m: एक दिन पहले शाम 7 बजे याद दिलाएँगे"
-    }
-    val toastDaily = Localized("☀ एहि महिना सभ दिन भोर 6 बजे", "☀ इस महीने हर दिन सुबह 6 बजे", "☀ 6 am, every day this month")
-    val sanskar = Localized("संस्कार मुहूर्त", "संस्कार मुहूर्त", "Ceremony muhurats")
-    val pick = Localized("चुनू", "चुनें", "Pick one")
-    val book = Localized("पंडित जी बुक करू", "पंडित जी बुक करें", "Book Panditji")
-    val share = Localized("परिवारकें पठाउ", "परिवार को भेजें", "Send to family")
     val none = Localized("कोनो तिथि नहि", "कोई तिथि नहीं", "No dates")
     val chatT = Localized("पंचांग सँ पुछू", "पंचांग से पूछें", "Ask the Panchang")
     val chatS = Localized("मिथिला पंचांग सँ जवाब · बिना इंटरनेट", "मिथिला पंचांग से जवाब · बिना इंटरनेट", "Answers from the Mithila Panchang · works offline")
@@ -239,7 +207,6 @@ internal object P4 {
     val parana = Localized("पारणा", "पारण", "Parana")
     val after = Localized("ओकर बाद", "उसके बाद", "after that")
     val sendP = Localized("पंडित जीकें पठाउ", "पंडित जी को भेजें", "Send to Panditji")
-    val sentP = Localized("पठाओल गेल · जवाब अबिते सूचना भेटत", "भेजा गया · जवाब आते ही सूचना मिलेगी", "Sent · you'll be notified when Panditji answers")
     val notFound = Localized("ई बात पंचांगमे नहि भेटल। हम अनुमान नहि लगायब।", "यह बात पंचांग में नहीं मिली। मैं अंदाज़ा नहीं लगाऊँगी।", "I couldn't find that in the panchang, and I won't guess.")
     val noBh = Localized("आइ भद्रा नहि अछि 🙂", "आज भद्रा नहीं है 🙂", "No Bhadra today 🙂")
     val sg = listOf(
@@ -257,26 +224,6 @@ internal object P4 {
         PKind.DAY to listOf(Localized("काल्हि की अछि?", "कल क्या है?", "What is tomorrow?"), Localized("अगिला एकादशी कहिया?", "अगली एकादशी कब है?", "Next Ekadashi?")),
         PKind.CAUT to listOf(Localized("काल्हि भद्रा अछि?", "कल भद्रा है?", "Bhadra tomorrow?"), Localized("आइ की अछि?", "आज क्या है?", "What is today?")),
     )
-    val newM = Localized("अमावस्या", "अमावस्या", "New moon")
-    val fullM = Localized("पूर्णिमा", "पूर्णिमा", "Full moon")
-    val timesT = Localized("आइक समय", "आज के समय", "Today's timings")
-    val dayT = Localized("एहि दिनक समय", "इस दिन के समय", "Timings")
-    val nowL = Localized("एखन", "अभी", "now")
-    val nowBh = Localized("एखन भद्रा अछि · शुभ काज नहि करू", "अभी भद्रा है · शुभ काम न करें", "Bhadra now · avoid auspicious work")
-    fun tStart(n: String, lang: String) = if (lang == "en") "$n begins" else "$n शुरू"
-    val exSr = Localized("सूर्य उगबाक समय", "सूर्य उगने का समय", "Sunrise")
-    val exSs = Localized("सूर्य डुबबाक समय", "सूर्य डूबने का समय", "Sunset")
-    fun exT(n: String, lang: String) = when (lang) { "en" -> "$n begins at this time"; "mai" -> "एहि समयसँ $n लगैत अछि"; else -> "इस समय से $n लगती है" }
-    val exC = Localized("शुभ काज शुरू नहि करू", "शुभ काम शुरू न करें", "Avoid starting auspicious work")
-    val thisMonth = Localized("एहि महिना", "इस महीने", "This month")
-    val nextShubh = Localized("अगिला शुभ दिन", "अगला शुभ दिन", "Next good day")
-    val tapGreen = Localized("रंगीन दिन शुभ अछि · छूबि चुनू", "रंगीन दिन शुभ हैं · छूकर चुनें", "Coloured days are auspicious · tap to choose")
-    val seeDay = Localized("दिन देखू", "दिन देखें", "See day")
-    val fA = Localized("सभ", "सब", "All")
-    val fF = Localized("पाबनि", "पर्व", "Festival")
-    val fV = Localized("व्रत", "व्रत", "Vrat")
-    val fM = Localized("पूर्णिमा · अमावस्या", "पूर्णिमा · अमावस्या", "Purnima · Amavasya")
-    val lgT = Localized("आइ", "आज", "Today")
     val avoid = Localized("एहि समयमे शुभ काज शुरू नहि करू", "इस समय शुभ काम शुरू न करें", "Avoid starting auspicious work in this window")
     fun muhNext(t: String, lang: String) = when (lang) { "en" -> "Next $t days:"; "mai" -> "${t}क अगिला शुभ दिन:"; else -> "$t के अगले शुभ दिन:" }
 }

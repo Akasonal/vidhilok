@@ -92,6 +92,9 @@ fun MainScreen(
     today: java.time.LocalDate = java.time.LocalDate.now(),
 ) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
+    // Back on any other tab goes to Home; only Back on Home leaves the app. Declared before the tab
+    // content, so a tab's own Back (an open search, sheet or book) is handled first.
+    androidx.activity.compose.BackHandler(enabled = tab != MainTab.HOME) { tab = MainTab.HOME }
     var searchNext by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()

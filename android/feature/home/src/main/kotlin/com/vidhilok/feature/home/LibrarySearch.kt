@@ -1,6 +1,5 @@
 package com.vidhilok.feature.home
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,40 +10,22 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -55,20 +36,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vidhilok.core.designsystem.LineIcon
 import com.vidhilok.core.designsystem.LineIconView
-import com.vidhilok.core.designsystem.SecondaryButton
 import com.vidhilok.core.designsystem.Vidhilok
 
 /*
- * Granth Sangrah (design/vidhilok-final-design.html, from arrows-v4): a search box, then one light
- * card per deity in its colour. Tap a deity and its books grow out of the name on a vine — upward
- * for one deity, downward for the next — with a comet running along each branch.
- * Search finds a book by its name in Hindi or English letters, by other common names, by deity or
- * by day, and forgives small spelling mistakes.
+ * Library search: finds a book by its name in Hindi or English letters, by other common names,
+ * by deity or by day, and forgives small spelling mistakes. Shown when the search button is tapped.
  */
 
 private object LibTx {
     val search = Localized("ग्रन्थ, देवता वा दिन खोजू · Hindi / English", "ग्रंथ, देवता या दिन खोजें · Hindi / English", "Search a book, deity or day")
-    val books = Localized("ग्रन्थ", "ग्रंथ", "books")
     val found = Localized("ग्रन्थ भेटल", "ग्रंथ मिले", "found")
     val resultsFor = Localized("लेल परिणाम:", "के लिए नतीजे:", "→")
     val notFound = Localized("नहि भेटल", "नहीं मिला", "— nothing found")
@@ -76,7 +52,6 @@ private object LibTx {
     val recent = Localized("हालमे खोजल", "हाल में खोजा", "RECENT")
     val popular = Localized("सब पढ़ैत छथि", "सब पढ़ते हैं", "POPULAR")
     val read = Localized("पढ़ू", "पढ़ें", "Read")
-    val hint = Localized("देवताकेँ छुऊ — ग्रन्थ कखनो ऊपर, कखनो नीचाँ फुलायत", "देवता को छुएँ — ग्रंथ कभी ऊपर, कभी नीचे खिलेंगे", "Tap a deity — books bloom upward for one, downward for the next")
 
     val popularList = listOf(
         Localized("hanuman chalisa", "hanuman chalisa", "hanuman chalisa"),
@@ -101,18 +76,6 @@ private val ALIASES = mapOf(
     "sama-chakeva" to "sama chakeva chakewa mithila",
     "jitiya-vrat-katha" to "jitiya vrat katha jivitputrika jiutia mithila",
     "madhushravani" to "madhushravani madhusravani madhushrawani madhu shravani vrat katha mithila nag",
-)
-
-/** The cards of the ladder, in order. */
-private val LADDER = listOf(Deity.HANUMAN, Deity.SHIV, Deity.DEVI, Deity.GANESH, Deity.SURYA, Deity.VISHNU, Deity.SATYA, Deity.MITHILA)
-
-/** One line about books that are alone on their card. */
-private val BLURBS = mapOf(
-    "durga-saptashati" to Localized("माँ दुर्गाक महिमा, नवरात्रिक पाठ", "माँ दुर्गा की महिमा, नवरात्रि का पाठ", "Maa Durga's glory, the Navratri paath"),
-    "ganesh-stuti" to Localized("सब शुभ काजसँ पहिने", "हर शुभ काम से पहले", "Before every auspicious work"),
-    "aditya-hridayam" to Localized("श्री रामकेँ अगस्त्य मुनिक उपदेश", "श्री राम को अगस्त्य मुनि का उपदेश", "Sage Agastya's teaching to Shri Ram"),
-    "vishnu-sahasranama" to Localized("भगवान विष्णुक हजार नाम", "भगवान विष्णु के हज़ार नाम", "The thousand names of Lord Vishnu"),
-    "satyanarayan-katha" to Localized("पूर्णिमा पर घर-घरक कथा", "पूर्णिमा पर घर-घर की कथा", "The katha of every home on Purnima"),
 )
 
 /** "Tuesday's paath" in each language. */
@@ -173,84 +136,7 @@ fun searchBooks(query: String, books: List<BookSummary>, lang: String): List<Hit
 }
 
 @Composable
-fun LibraryTab(
-    state: Load<List<BookSummary>>,
-    onLoad: () -> Unit,
-    onOpen: (String) -> Unit,
-    onOpenMithila: () -> Unit,
-    lastChapterOf: (String) -> Int = { -1 },
-    started: (String) -> Boolean = { false },
-    startSearch: Boolean = false,
-    onSearchStarted: () -> Unit = {},
-    initialQuery: String = "",
-) {
-    LaunchedEffect(Unit) { onLoad() }
-    val lang = appLanguage()
-    val p = Vidhilok.palette
-    var query by rememberSaveable { mutableStateOf(initialQuery) }
-    var focused by remember { mutableStateOf(false) }
-    val recent = remember { mutableStateListOf<String>() }
-    val focus = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-    val searching = focused || query.isNotEmpty()
-    BackHandler(enabled = searching) { query = ""; focusManager.clearFocus() }
-    LaunchedEffect(startSearch) {
-        if (startSearch) { runCatching { focus.requestFocus() }; onSearchStarted() }
-    }
-    val scroll = rememberScrollState()
-    // A row opened from Home ("और ग्रंथ पढ़ने हैं?") starts open; otherwise all start closed.
-    var openRow by rememberSaveable { mutableStateOf<Deity?>(null) }
-
-    Column(Modifier.fillMaxSize().background(p.ivory).windowInsetsPadding(WindowInsets.statusBars)) {
-        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-            Column {
-                Text(Tx.title.pick(lang), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = p.ink, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
-                SearchBox(query, { query = it }, focused, lang, Modifier.focusRequester(focus).onFocusChanged { focused = it.isFocused }) {
-                    query = ""
-                }
-            }
-            when {
-                state == Load.Loading -> Note(stringResource(R.string.please_wait))
-                state == Load.NoNetwork || state == Load.Error -> Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Note(stringResource(if (state == Load.NoNetwork) R.string.no_network_body else R.string.error_body))
-                    SecondaryButton(stringResource(R.string.retry), onClick = onLoad)
-                }
-                state is Load.Ready && searching -> SearchResults(
-                    query, state.value, lang, recent,
-                    onPick = { query = it },
-                    onOpen = { id ->
-                        val q = query.trim()
-                        if (q.isNotEmpty()) { recent.remove(q); recent.add(0, q); if (recent.size > 4) recent.removeAt(4) }
-                        onOpen(id)
-                    },
-                )
-                state is Load.Ready -> {
-                    val books = state.value
-                    val rows = LADDER.mapNotNull { d -> books.filter { lookOf(it.id).deity == d }.takeIf { it.isNotEmpty() }?.let { d to it } } +
-                        // Books whose deity has no row yet go on a row of their own at the end.
-                        books.filter { lookOf(it.id).deity !in LADDER }.groupBy { lookOf(it.id).deity }.toList()
-                    Text(
-                        "👆 " + LibTx.hint.pick(lang), fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = p.muted,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
-                    )
-                    rows.forEachIndexed { i, (deity, list) ->
-                        DeityRow(
-                            deity, list, lang, started, onOpen,
-                            down = i % 2 == 1,
-                            open = openRow == deity,
-                            onToggle = { openRow = if (openRow == deity) null else deity },
-                            onMithila = if (deity == Deity.MITHILA) onOpenMithila else null,
-                        )
-                    }
-                    Spacer(Modifier.height(120.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SearchBox(value: String, onChange: (String) -> Unit, on: Boolean, lang: String, modifier: Modifier, onClear: () -> Unit) {
+internal fun SearchBox(value: String, onChange: (String) -> Unit, on: Boolean, lang: String, modifier: Modifier, onClear: () -> Unit) {
     val p = Vidhilok.palette
     Row(
         Modifier
@@ -283,7 +169,7 @@ private fun SearchBox(value: String, onChange: (String) -> Unit, on: Boolean, la
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SearchResults(query: String, books: List<BookSummary>, lang: String, recent: List<String>, onPick: (String) -> Unit, onOpen: (String) -> Unit) {
+internal fun SearchResults(query: String, books: List<BookSummary>, lang: String, recent: List<String>, onPick: (String) -> Unit, onOpen: (String) -> Unit) {
     val p = Vidhilok.palette
     Column(Modifier.padding(horizontal = 12.dp).padding(bottom = 24.dp)) {
         if (query.isBlank()) {

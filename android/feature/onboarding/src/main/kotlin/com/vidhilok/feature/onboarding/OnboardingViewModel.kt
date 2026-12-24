@@ -105,7 +105,7 @@ class OnboardingViewModel(
     /** Uses the app as [role]: after "this email is a … account", or a switch by someone who has both. */
     fun useRole(role: Role, appLanguage: String?) {
         door.role = role
-        detailsSkipped = false
+        basicsAsked = false
         _save.value = SaveUiState.Idle
         _welcome.value = WelcomeUiState.Loading
         loadWelcome(appLanguage)
@@ -138,22 +138,8 @@ class OnboardingViewModel(
         }
     }
 
-    /**
-     * True once the person tapped "Skip for now" on the details screen. Home then opens even though
-     * the profile is incomplete. Only for this run of the app: next time the details are asked again,
-     * with Skip still offered.
-     */
-    var detailsSkipped: Boolean = false
-        private set
-
-    /** "Skip for now" on the details screen. New people still get an account (role and consent are
-     *  needed; whatever details they filled correctly are saved). Existing accounts just go Home. */
-    fun skipDetails(profile: ProfileInput?, appLanguage: String, role: Role? = null, consent: ConsentChoices? = null) {
-        detailsSkipped = true
-        if (role == null || consent == null || profile == null) {
-            _save.value = SaveUiState.Saved
-            return
-        }
+    /** Panditji joining: makes the account with the details asked there (the rest are filled later). */
+    fun skipDetails(profile: ProfileInput, appLanguage: String, role: Role, consent: ConsentChoices) {
         if (_save.value == SaveUiState.Saving) return
         _save.value = SaveUiState.Saving
         viewModelScope.launch {
@@ -167,6 +153,47 @@ class OnboardingViewModel(
         }
     }
 
+    /** The pop-up for missing details was shown in this run of the app (it asks once per app start). */
+    var basicsAsked: Boolean = false
+
+    private val _basics = MutableStateFlow<BasicsUiState>(BasicsUiState.Idle)
+    val basics: StateFlow<BasicsUiState> = _basics.asStateFlow()
+
+    /**
+     * First login of a devotee, from the pop-up over Home: makes the account with the Google name
+     * (or the one typed) and, if given, the mobile number. Only reminders are asked; analytics stay off.
+     */
+    fun startBasics(name: String?, phone: String?, reminders: Boolean, appLanguage: String) = runBasics {
+        val profile = ProfileInput(name ?: auth.displayName.orEmpty(), "", null, phone.orEmpty(), null, null, "", "")
+        val consent = ConsentChoices(reminders, false, false, CONSENT_NOTICE_VERSION, System.currentTimeMillis())
+        gateway.register(Role.DEVOTEE, appLanguage, consent, profile, skipDetails = true)
+    }
+
+    /** Saves what the pop-up collected (name, mobile or city); null fields are not touched. */
+    fun saveBasics(name: String?, phone: String?, cityId: String?) = runBasics {
+        if (name == null && phone == null && cityId == null) null else gateway.updateBasics(name, phone, cityId)
+    }
+
+    private fun runBasics(block: suspend () -> SaveResult?) {
+        if (_basics.value == BasicsUiState.Saving) return
+        _basics.value = BasicsUiState.Saving
+        viewModelScope.launch {
+            val result = block()
+            _basics.value = when (result) {
+                null -> BasicsUiState.Saved
+                is SaveResult.Saved -> {
+                    _welcome.value = WelcomeUiState.Ready(auth.displayName, checkDoor(result.account))
+                    BasicsUiState.Saved
+                }
+                else -> BasicsUiState.Error(result)
+            }
+        }
+    }
+
+    fun consumeBasics() {
+        _basics.value = BasicsUiState.Idle
+    }
+
     fun consumeSaved() {
         if (_save.value == SaveUiState.Saved) _save.value = SaveUiState.Idle
     }
@@ -174,7 +201,7 @@ class OnboardingViewModel(
     fun signOut(onDone: () -> Unit) {
         viewModelScope.launch {
             auth.signOut()
-            detailsSkipped = false
+            basicsAsked = false
             _signIn.value = SignInUiState.Idle
             _welcome.value = WelcomeUiState.Loading
             _save.value = SaveUiState.Idle

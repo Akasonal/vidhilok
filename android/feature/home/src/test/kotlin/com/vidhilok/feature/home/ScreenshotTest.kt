@@ -207,15 +207,6 @@ class ScreenshotTest {
         rule.onNode(hasClickAction() and hasText("साथ पढ़ें")).assertExists()
     }
 
-    @Test fun readerShare() {
-        shot("reader-share-pre", reading())
-        rule.onAllNodes(hasText("जय हनुमान", substring = true) and hasClickAction()).onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(right - 20f, 20f)) }
-        settle()
-        rule.onNode(hasClickAction() and hasText("चित्र भेजें")).performClick()
-        settle()
-        save("reader-share")
-    }
-
     @Test fun readerEnd() {
         shot("reader-end-pre", reading(true))
         rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(16)
@@ -311,17 +302,10 @@ class ScreenshotTest {
     @Test fun panchangToday() = panchang("panchang-today")
     @Test fun panchangEvening() = panchang("panchang-evening", now = 19 * 60 + 40)
     @Test fun panchangFullMoon() = panchang("panchang-fullmoon", day = java.time.LocalDate.of(2027, 1, 22))
-    @Test fun panchangSunrise() = panchang("panchang-sunrise") { rule.onAllNodes(hasText("सूर्योदय", substring = true))[0].performClick() }
     @Test fun panchangCalendar() = panchang("panchang-calendar", "cal")
     @Test fun panchangDeck() = panchang("panchang-deck", "deck")
     @Test fun panchangMuhurat() = panchang("panchang-muhurat", "muhurat")
-    @Test fun panchangShare() = panchang("panchang-share") {
-        rule.onRoot().captureToImage() // draws the page once, as a phone would before any tap
-        rule.onAllNodes(hasText("भेजें", substring = true))[0].performClick()
-        rule.mainClock.advanceTimeBy(800)
-        rule.onAllNodes(hasText("पूरा चित्र", substring = true))[0].performClick()
-    }
-    @Test fun panchangShareMuhurat() = panchang("panchang-sharemu", "sharemu")
+    @Test fun panchangShare() = panchang("panchang-share", "share")
     @Test fun panchangAsk() = panchang("panchang-ask", "ask")
 
     // ── The Panditji's app (design panditji-v5) ──

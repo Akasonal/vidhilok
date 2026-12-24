@@ -131,4 +131,6 @@ interface AccountGateway {
     ): SaveResult
     /** Changes only what is given: a profile, a language, or both. */
     suspend fun update(profile: ProfileInput? = null, language: String? = null): SaveResult
+    /** Saves only the fields given (the pop-up after login); null fields are left as they are. */
+    suspend fun updateBasics(name: String?, phone: String?, cityId: String?): SaveResult = SaveResult.Failed("unsupported")
 }

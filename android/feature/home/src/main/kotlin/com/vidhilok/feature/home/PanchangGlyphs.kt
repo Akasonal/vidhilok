@@ -14,15 +14,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
 
 /*
  * Hand-drawn symbols of the Panchang (design v3/v4), on a 24 × 24 grid: the tithi deities,
@@ -94,28 +90,13 @@ enum class Glyph(internal vararg val parts: Any) {
     ),
     RINGS(S(c(9f, 13.5f, 5.2f) + c(15f, 13.5f, 5.2f)), F("M9 5.2l1.3 1.8L9 8.4 7.7 7zM15 5.2l1.3 1.8L15 8.4 13.7 7z")),
     CAUTION(F("M12 3.5l9 16H3z", 0.25f), S("M12 3.5l9 16H3zM12 9.5v4.5"), F(c(12f, 16.8f, 1.1f))),
-    RIVER(
-        F(c(16.5f, 6.5f, 3f)),
-        S("M2.5 12.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5M2.5 16.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5M2.5 20.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5"),
-    ),
-    KITE(F("M12 2.5l6.5 7.5L12 17.5 5.5 10z", 0.35f), S("M12 2.5l6.5 7.5L12 17.5 5.5 10zM12 2.5v15M5.5 10h13M12 17.5c-1 2 1 2.5 0 4.5")),
-    HOUSE(
-        F("M4.5 11L12 4.5l7.5 6.5V20h-15z", 0.25f), S("M4.5 11L12 4.5l7.5 6.5V20h-15zM10 20v-5h4v5M3 12l9-8 9 8"),
-        S("M7 11.5c1.2 1 2.2 1 3 0 .8 1 2 1 3 0 .8 1 2 1 3 0"),
-    ),
-    DOLI(F("M6 10c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5v7H6z", 0.3f), S("M6 10c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5v7H6zM1.5 10h21M9.5 17v-4.5h5V17"), F(c(12f, 3.3f, 1f))),
-    JANEU(
-        F(c(12f, 6.5f, 3.2f), 0.3f), S(c(12f, 6.5f, 3.2f)), S("M5.5 21.5c0-6 2.9-9.5 6.5-9.5s6.5 3.5 6.5 9.5"),
-        S("M8.6 12.8l7.6 8.4", color = Color(0xFFFFD98A), width = 2f),
-    ),
-    MUNDAN(
-        F(c(11f, 12.5f, 6.3f), 0.3f), S(c(11f, 12.5f, 6.3f)), S("M11 6.2c0-2 .8-3 2.4-3.4"),
-        F(c(9f, 12f, 0.9f) + c(13f, 12f, 0.9f)), S("M9.5 15c1 .8 2 .8 3 0M17.5 17.5l4 4M21.5 17.5l-4 4"),
-    ),
     BELL(S("M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0")),
     MIC(S("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3")),
     BACK(S("m15 5-7 7 7 7")),
     CALENDAR(S("M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4")),
+    GADA(F(c(12f, 8f, 4.5f)), S("M12 12.5V21M9 21h6", width = 2.4f)),
+    CHAKRA(S(c(12f, 12f, 7.5f), width = 2.2f), F(c(12f, 12f, 2f)), S("M12 4.5v15M4.5 12h15M6.7 6.7l10.6 10.6M17.3 6.7L6.7 17.3", width = 1.3f)),
+    VEENA(S("M5 19l12-12", width = 2f), F(c(7f, 17f, 3.5f) + c(17.5f, 6.5f, 2f)), S("M9 13l2 2M12 10l2 2", width = 1.2f)),
 }
 
 @Composable
@@ -134,26 +115,6 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlyph(g: Glyph
             p.path, col,
             style = Stroke(p.width ?: width, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = if (p.dash) PathEffect.dashPathEffect(floatArrayOf(1.5f, 2.4f)) else null),
         )
-    }
-}
-
-/** An aripan medallion: white petals and dots around a coloured disc with a symbol. */
-@Composable
-fun Medal(g: Glyph, color: Color, size: Dp, modifier: Modifier = Modifier, petals: Color = Color.White) {
-    Canvas(modifier.size(size)) {
-        scale(this.size.minDimension / 96f, Offset.Zero) {
-            val ctr = Offset(48f, 48f)
-            for (i in 0 until 16) {
-                val a = i * 22.5 * PI / 180
-                drawCircle(petals.copy(alpha = 0.8f), 2f, Offset(48f + 43f * cos(a).toFloat(), 48f + 43f * sin(a).toFloat()))
-            }
-            for (i in 0 until 8) rotate(i * 45f, ctr) {
-                drawOval(petals.copy(alpha = 0.9f), Offset(41f, 4f), androidx.compose.ui.geometry.Size(14f, 26f))
-            }
-            drawCircle(color, 25f, ctr)
-            drawCircle(Color.White, 25f, ctr, style = Stroke(3f))
-            translate(33f, 33f) { scale(1.25f, Offset.Zero) { drawGlyph(g, Color.White, 1.8f) } }
-        }
     }
 }
 
@@ -181,40 +142,6 @@ internal val TITHI_LORD: Map<Int, TithiLord> by lazy { mapOf(
 
 internal val PDay.lord: TithiLord get() = TITHI_LORD[if (tithiN == 30) 30 else minOf(tithiN, 15)] ?: TITHI_LORD[1]!!
 
-/** A picture for an event: its symbol and two colours. */
-internal data class EvArt(val glyph: Glyph, val c1: Color, val c2: Color)
-
-internal fun evArt(e: PEvent): EvArt {
-    val h = e.t.hi.orEmpty()
-    var k = Glyph.DIYA
-    var c1 = Color(0xFFFF9A3C)
-    var c2 = Color(0xFFE8541C)
-    when (e.c) {
-        "vrat" -> { k = Glyph.KALASH; c1 = Color(0xFFA86BEA); c2 = Color(0xFF5B2A9E) }
-        "snan" -> { k = Glyph.RIVER; c1 = Color(0xFF4FC3F7); c2 = Color(0xFF1C6FB8) }
-        "puja" -> { k = Glyph.FLAME; c1 = Color(0xFFFFB648); c2 = Color(0xFFE8761C) }
-    }
-    if (h.contains("पूर्णिमा")) { k = if (e.c == "snan") Glyph.RIVER else Glyph.FULLMOON; if (e.c != "snan") { c1 = Color(0xFFF4C95D); c2 = Color(0xFFB7791F) } }
-    if (h.contains("एकादशी")) { k = Glyph.TULSI; c1 = Color(0xFF4CC38A); c2 = Color(0xFF13784A) }
-    if (h.contains("संक्रान्ति") || h.contains("संक्रांति")) { k = Glyph.KITE; c1 = Color(0xFFFFB648); c2 = Color(0xFFE8541C) }
-    if (h.contains("छठ") || h.contains("सूर्य")) k = Glyph.SUN
-    if (h.contains("शिव")) k = Glyph.TRISHUL
-    if (h.contains("चतुर्थी") || h.contains("गणेश")) k = Glyph.MODAK
-    if (h.contains("अमावस्या") || h.contains("पितृ")) { k = Glyph.DIYA; c1 = Color(0xFF8C6BC8); c2 = Color(0xFF4B2F86) }
-    return EvArt(k, c1, c2)
-}
-
-/** The ceremonies of the muhurat section: key in the data, symbol, two colours. */
-internal data class Ceremony(val key: String, val glyph: Glyph, val c1: Color, val c2: Color)
-
-internal val CEREMONIES: List<Ceremony> by lazy { listOf(
-    Ceremony("विवाह", Glyph.RINGS, Color(0xFFF0668E), Color(0xFFB8304F)),
-    Ceremony("उपनयन", Glyph.JANEU, Color(0xFFF6B24A), Color(0xFFD2691E)),
-    Ceremony("मुण्डन", Glyph.MUNDAN, Color(0xFF34C6B4), Color(0xFF0A7A70)),
-    Ceremony("द्विरागमन", Glyph.DOLI, Color(0xFF9B7BFF), Color(0xFF5B3BC9)),
-    Ceremony("गृहप्रवेश", Glyph.HOUSE, Color(0xFF5AA8F0), Color(0xFF245FB0)),
-) }
-
 /** A light moon (design v4): pale disc, golden lit part, [lit] 0…1, growing when [wax]. */
 @Composable
 fun LightMoon(lit: Float, wax: Boolean, size: Dp, modifier: Modifier = Modifier) {
@@ -239,4 +166,24 @@ fun LightMoon(lit: Float, wax: Boolean, size: Dp, modifier: Modifier = Modifier)
             }
         }
     }
+}
+
+/** The lit part of a moon of radius [r] at [c], [f] 0…1 lit, growing on the right when [wax]. */
+internal fun moonLitPath(c: Offset, r: Float, f: Float, wax: Boolean): androidx.compose.ui.graphics.Path {
+    val p = androidx.compose.ui.graphics.Path()
+    if (f >= .995f) { p.addOval(androidx.compose.ui.geometry.Rect(c, r)); return p }
+    if (f <= .005f) return p
+    val rx = abs(2 * f - 1) * r
+    val outer = androidx.compose.ui.geometry.Rect(c.x - r, c.y - r, c.x + r, c.y + r)
+    val inner = androidx.compose.ui.geometry.Rect(c.x - rx, c.y - r, c.x + rx, c.y + r)
+    // the lit half of the rim, then back along the terminator (an ellipse)
+    if (wax) {
+        p.arcTo(outer, -90f, 180f, true)
+        p.arcTo(inner, 90f, if (f > .5f) 180f else -180f, false)
+    } else {
+        p.arcTo(outer, -90f, -180f, true)
+        p.arcTo(inner, 90f, if (f > .5f) -180f else 180f, false)
+    }
+    p.close()
+    return p
 }

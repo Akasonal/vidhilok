@@ -145,7 +145,7 @@ private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
 
 /** Every new word of the library screens, in Maithili, Hindi and English. */
 object Tx {
-    val title = L("ग्रन्थ संग्रह", "ग्रंथ संग्रह", "Scriptures")
+    val title = L("ग्रन्थालय", "ग्रंथालय", "Library")
     val all = L("सब", "सब", "All")
     val brand = L("विधिलोक", "विधिलोक", "Vidhilok")
     val resume = L("जारी राखू", "जारी रखें", "Continue")
