@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — login and first-time setup, design v1</title>
+<style>
+:root{--ink:#1E1B24;--ink2:#5A5563;--mut:#9A94A3;--hair:#ECE6DF;--ivory:#FBF8F3;--saf:#E8742B;--gold:#F4D58A;--night:#14123A;--ok:#2E8B57}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEEBE6;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:4px}
+h2{font-size:19px;margin:30px 0 6px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.65;max-width:1060px;margin:0 0 12px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:var(--ink2);font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}
+.langs a.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:382px}
+.cap{font-size:13px;line-height:1.55;color:var(--ink2);padding:0 11px}.cap b{color:var(--ink)}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;margin-left:11px}
+.phone{width:360px;height:740px;border-radius:40px;background:var(--ivory);box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px}
+.scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:4px 11px}
+.ctl button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px #0002}
+.ctl button:hover{background:var(--ink);color:#fff}
+.notes{max-width:1060px;font-size:14px;line-height:1.7;color:var(--ink2)}.notes b{color:var(--ink)}.notes li{margin-bottom:6px}
+table.t{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px;background:#fff;border-radius:12px;overflow:hidden}
+table.t th,table.t td{padding:8px 12px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+table.t th{background:#F6F2EC;font-size:12px;color:var(--ink2)}
+.y{color:var(--ok);font-weight:800}.n{color:#B0412E;font-weight:800}
+
+/* 1 · welcome */
+.wel{position:absolute;inset:0;display:flex;flex-direction:column;color:#F7EBD3;background:radial-gradient(90% 60% at 50% 18%,#3B2C7A 0%,transparent 70%),linear-gradient(175deg,#14123A,#2A1748 55%,#5A1530)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 20% 12%,#fff8,transparent),radial-gradient(1px 1px at 70% 8%,#fff9,transparent),radial-gradient(1.4px 1.4px at 85% 22%,#fff7,transparent),radial-gradient(1px 1px at 35% 28%,#fff6,transparent),radial-gradient(1.2px 1.2px at 55% 18%,#fff8,transparent),radial-gradient(1px 1px at 10% 30%,#fff5,transparent)}
+.lg{margin:70px auto 0;width:110px;height:110px;position:relative}
+.lg .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid #F4D58A66;animation:spin 40s linear infinite}
+.lg .ring::before{content:"";position:absolute;inset:10px;border-radius:50%;border:1px dashed #F4D58A55}
+.lg svg{position:absolute;inset:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flame{transform-origin:50% 90%;animation:fl 1.6s ease-in-out infinite}
+@keyframes fl{50%{transform:scale(.92,1.06) rotate(-2deg)}}
+.wel h3{margin:18px 0 0;text-align:center;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:34px;color:var(--gold)}
+.wel .tl{text-align:center;font-size:13px;opacity:.85;margin-top:4px;padding:0 30px;line-height:1.5}
+.lang{display:flex;justify-content:center;gap:6px;margin-top:22px}
+.lang b{font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;border:1px solid #F4D58A55;cursor:pointer;color:#F7EBD3}
+.lang b.on{background:var(--gold);color:#3A1A10;border-color:var(--gold)}
+.acts{margin-top:auto;padding:0 22px 26px}
+.gbtn,.ebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:16px;height:52px;cursor:pointer}
+.gbtn{background:#fff;color:#1E1B24;box-shadow:0 10px 24px -10px #000a}
+.ebtn{margin-top:10px;background:transparent;color:#F7EBD3;border:1.5px solid #F7EBD355}
+.pj{text-align:center;margin-top:16px;font-size:12.5px;opacity:.85}.pj u{color:var(--gold);font-weight:800;text-decoration:none;cursor:pointer}
+.legal{text-align:center;margin-top:10px;font-size:10.5px;opacity:.6;line-height:1.5}
+
+/* email sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--ivory);border-radius:28px 28px 0 0;padding:20px 22px 26px;color:var(--ink);transform:translateY(105%);transition:transform .4s cubic-bezier(.3,1.2,.5,1);z-index:3;box-shadow:0 -20px 40px #0005}
+.sheet.on{transform:none}
+.sheet .gr{width:40px;height:4px;border-radius:2px;background:#DDD5CB;margin:0 auto 14px}
+.sheet b.h{font-size:18px;display:block}
+.sheet .s{font-size:12px;color:var(--mut);font-weight:600;margin:2px 0 14px}
+.fld{display:block;margin-bottom:10px}
+.fld small{display:block;font-size:11.5px;font-weight:800;color:var(--ink2);margin:0 0 5px 2px}
+.fld small em{font-style:normal;color:#C0392B}
+.inp{display:flex;align-items:center;gap:8px;height:48px;border-radius:14px;background:#fff;box-shadow:0 0 0 1.5px var(--hair);padding:0 14px;font-size:15px;transition:box-shadow .2s}
+.inp.f{box-shadow:0 0 0 2px var(--saf)}
+.inp.ok{box-shadow:0 0 0 1.5px #9FD3B4}
+.inp span{color:var(--mut)}.inp .cc{font-weight:800;color:var(--ink);padding-right:8px;border-right:1px solid var(--hair)}
+.inp .tk{margin-left:auto;color:var(--ok);font-weight:900}
+.inp input{border:0;outline:0;font:inherit;flex:1;min-width:0;background:none}
+.hint{font-size:11px;color:var(--mut);font-weight:600;margin:4px 2px 0}
+.pbtn{width:100%;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:16px;height:52px;cursor:pointer;background:var(--saf);color:#fff;box-shadow:0 10px 20px -12px var(--saf);transition:opacity .2s}
+.pbtn[disabled]{opacity:.4;cursor:default;box-shadow:none}
+.lnk{text-align:center;font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:12px}
+
+/* 2 · one-time step */
+.st{padding:40px 20px 26px}
+.st .pr{display:flex;gap:4px;margin-bottom:16px}.st .pr i{flex:1;height:4px;border-radius:2px;background:var(--hair)}.st .pr i.d{background:var(--saf)}
+.st h4{margin:0;font-size:22px}
+.st .s{font-size:12.5px;color:var(--ink2);font-weight:600;margin:4px 0 16px;line-height:1.5}
+.who{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:9px 12px;box-shadow:0 0 0 1px var(--hair);margin-bottom:14px}
+.who .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(140deg,#7A5AE0,#3B2C7A)}
+.who div{flex:1;min-width:0}.who b{display:block;font-size:14px}.who span{font-size:11.5px;color:var(--mut);font-weight:600}
+.who a{font-size:11.5px;font-weight:800;color:var(--saf);cursor:pointer}
+.loc{border-radius:18px;background:#fff;box-shadow:0 0 0 1.5px var(--hair);overflow:hidden;transition:box-shadow .2s}
+.loc.ok{box-shadow:0 0 0 1.5px #9FD3B4}
+.lb2{display:flex;gap:8px;padding:10px}
+.lb2 button{flex:1;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:12px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.lb2 .gps{background:#EAF3FF;color:#1D5FB8}
+.lb2 .man{background:#F4F0EA;color:var(--ink2)}
+.scan{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:13px;font-weight:700;color:#1D5FB8}
+.scan i{width:22px;height:22px;border-radius:50%;border:3px solid #CFE0F7;border-top-color:#1D5FB8;animation:spin .8s linear infinite}
+.found{padding:12px 14px 12px}
+.found .c{display:flex;align-items:center;gap:10px}
+.found .c .pin{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#FFF1E4;animation:drop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+.found .c div{flex:1}.found .c b{display:block;font-size:15.5px}.found .c span{font-size:11.5px;color:var(--mut);font-weight:600}
+.found .c a{font-size:11.5px;font-weight:800;color:var(--saf);cursor:pointer}
+.sv{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sv div{font-size:11px;font-weight:700;padding:6px 8px;border-radius:10px;display:flex;gap:5px;align-items:flex-start;line-height:1.3;animation:rise .35s both}
+.sv div.y{background:#EAF6EF;color:#1F6B42}.sv div.n{background:#FBF1E8;color:#9A5A1E}
+.sv div.full{grid-column:span 2}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.srch2{padding:10px}
+.srch2 .inp{height:44px}
+.cl{max-height:170px;overflow:auto;margin-top:6px}
+.cl div{display:flex;justify-content:space-between;padding:8px 6px;font-size:13.5px;font-weight:700;border-bottom:1px solid var(--hair);cursor:pointer}
+.cl div em{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px}
+.cl div em.y{background:#EAF6EF;color:#1F6B42}.cl div em.n{background:#F4F0EA;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 2px 0;font-size:12px;line-height:1.5;color:var(--ink2);font-weight:600;cursor:pointer}
+.chk i{flex:none;width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #CFC6BB;display:grid;place-items:center;font-style:normal;color:#fff;font-weight:900;font-size:13px;transition:all .2s}
+.chk.on i{background:var(--saf);box-shadow:none}
+.chk u{color:var(--ink);text-decoration:underline}
+.cnt{font-size:11.5px;font-weight:700;color:var(--mut);text-align:center;margin:14px 0 8px}
+
+/* 3 · home after setup */
+.hm .hb{padding:40px 18px 18px;color:#F7EBD3;background:linear-gradient(170deg,#14123A,#2A1748)}
+.hm .hb small{font-size:11.5px;opacity:.75;font-weight:700}
+.hm .hb b{display:block;font-size:20px;margin-top:2px}
+.hm .hb .cty{display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:#ffffff1A;margin-top:8px;cursor:pointer}
+.pan{margin:-10px 14px 0;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 12px 24px -18px #14123A88;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.pan div small{display:block;font-size:10.5px;color:var(--mut);font-weight:700}.pan div b{font-size:14px}
+.card{margin:12px 14px 0;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 0 0 1px var(--hair)}
+.card .r{display:flex;align-items:center;gap:10px}
+.card .r div{flex:1}.card b{display:block;font-size:13.5px}.card span{font-size:11.5px;color:var(--mut);font-weight:600}
+.card .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#FFF1E4;flex:none}
+.soft{margin:12px 14px 0;border-radius:16px;padding:12px 14px;background:linear-gradient(100deg,#F1ECFF,#F8F5FF);display:flex;gap:12px;align-items:center}
+.soft svg{flex:none}
+.soft div{flex:1}.soft b{display:block;font-size:13px}.soft span{font-size:11px;color:var(--ink2);font-weight:600}
+.soft a{font-size:11.5px;font-weight:800;color:#5B3FC0;cursor:pointer;white-space:nowrap}
+.soft .x{color:var(--mut);font-size:14px;cursor:pointer}
+.toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,10px);background:var(--ink);color:#fff;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:700;white-space:nowrap;animation:tin .4s .2s both;z-index:2}
+@keyframes tin{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translate(-50%,0)}}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 14px 0}
+.svc div{background:#fff;border-radius:16px;padding:12px;box-shadow:0 0 0 1px var(--hair);position:relative}
+.svc div b{display:block;font-size:13px;margin-top:6px}.svc div span{font-size:10.5px;color:var(--mut);font-weight:600}
+.svc div i{font-style:normal;font-size:22px}
+.svc div.off{opacity:.55}
+.svc div:last-child{grid-column:span 2}
+.svc div em{position:absolute;top:8px;right:8px;font-style:normal;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:99px;background:#EAF6EF;color:#1F6B42}
+.svc div.off em{background:#F4F0EA;color:var(--mut)}
+
+/* 4 · profile */
+.pf .ph{padding:40px 18px 16px;display:flex;align-items:center;gap:14px}
+.pf .ring{position:relative;width:64px;height:64px;flex:none}
+.pf .ring svg{position:absolute;inset:0}
+.pf .ring b{position:absolute;inset:8px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#fff;background:linear-gradient(140deg,#7A5AE0,#3B2C7A)}
+.pf .ph .nm b{display:block;font-size:18px}.pf .ph .nm span{font-size:12px;color:var(--mut);font-weight:600}
+.grpp{margin:6px 14px 10px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--hair);overflow:hidden}
+.grpp .gh{font-size:11px;font-weight:800;color:var(--ink2);padding:10px 14px 4px;display:flex;justify-content:space-between}
+.grpp .gh em{font-style:normal;color:var(--mut);font-weight:600}
+.rw{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--hair);font-size:13.5px}
+.rw:first-of-type{border-top:0}
+.rw .k{flex:1;font-weight:700}.rw .k small{display:block;font-size:10.5px;color:var(--mut);font-weight:600}
+.rw .v{font-weight:600;color:var(--ink2)}.rw .v.add{color:var(--saf);font-weight:800}
+.rw .lk{font-size:11px}
+.chips{display:flex;gap:5px}.chips b{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:#F4F0EA;color:var(--ink2);cursor:pointer}.chips b.on{background:var(--ink);color:#fff}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="lhi" href="?lang=hi">हिन्दी</a><a id="len" href="?lang=en">English</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<h2 id="s0"></h2>
+<div class="notes" id="n0"></div>
+<h2 id="s1"></h2>
+<div class="row" id="R1"></div>
+<div class="row" id="R2" style="margin-top:14px"></div>
+<h2 id="s3"></h2>
+<div class="notes" id="n3"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),EN=Q.get('lang')==='en',STILL=Q.has('still');
+if(STILL)document.body.classList.add('still');
+document.getElementById(EN?'len':'lhi').classList.add('on');
+const T=(h,e)=>EN?e:h,$=id=>document.getElementById(id);
+
+/* city → what is available there. Panditji visits: Bihar and Delhi NCR only. */
+const CITIES=[['पटना','Patna','bihar'],['दरभंगा','Darbhanga','bihar'],['मधुबनी','Madhubani','bihar'],['मुज़फ़्फ़रपुर','Muzaffarpur','bihar'],['भागलपुर','Bhagalpur','bihar'],['गया','Gaya','bihar'],['दिल्ली','Delhi','ncr'],['नोएडा','Noida','ncr'],['गुरुग्राम','Gurugram','ncr'],['गाज़ियाबाद','Ghaziabad','ncr'],['मुंबई','Mumbai','other'],['पुणे','Pune','other'],['बेंगलुरु','Bengaluru','other'],['कोलकाता','Kolkata','other'],['काठमांडू','Kathmandu','other']];
+const ST={bihar:T('बिहार','Bihar'),ncr:T('दिल्ली-NCR','Delhi NCR'),other:T('भारत','India')};
+const SVC=t=>[
+ [1,T('पंचांग और त्योहार, आपके शहर के समय से','Panchang and festivals, in your city’s timings')],
+ [1,T('पाठ और पुस्तकालय','Paath and library')],
+ [1,T('घर पर पूजा, विधि के साथ','Puja at home, step by step')],
+ [1,T('पूजा कॉल पर (वीडियो)','Puja on call (video)')],
+ [t!=='other',t!=='other'?T('पंडित जी घर आएँगे','Panditji visits your home'):T('पंडित जी घर पर: अभी सिर्फ़ बिहार और दिल्ली-NCR','Panditji at home: only Bihar and Delhi NCR for now')]];
+const GL=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+const DIYA=`<svg viewBox="0 0 66 66"><path class="flame" d="M33 6c6 9 8 15 0 26-8-11-6-17 0-26z" fill="#FFC24A"/><path class="flame" d="M33 14c3 5 4 9 0 15-4-6-3-10 0-15z" fill="#FFF1C2"/><path d="M8 38h50c-3 13-13 20-25 20S11 51 8 38z" fill="#E8742B"/><path d="M8 38h50" stroke="#F4D58A" stroke-width="3" stroke-linecap="round"/></svg>`;
+const NAME=T('सुनीता झा','Sunita Jha'),MAIL='sunita.jha@gmail.com';
+
+function Flow(host,ctl,S0){
+ let S;const reset=()=>{S=JSON.parse(JSON.stringify(S0))};
+ const valid=()=>({ph:/^[6-9]\d{9}$/.test(S.phone||''),loc:S.city!=null,ok:!!S.agree});
+ function city(){return S.city!=null?CITIES[S.city]:null}
+ function draw(){let h='';
+  if(S.scr==='wel'){
+   h=`<div class="wel"><div class="stars"></div><div class="lg"><div class="ring"></div>${DIYA}</div>
+   <h3>${T('विधिलोक','Vidhilok')}</h3><div class="tl">${T('पूजा, पाठ और पंचांग, अपने घर की परंपरा के साथ','Puja, paath and panchang, the way your family does it')}</div>
+   <div class="lang">${[['mai','मैथिली'],['hi','हिन्दी'],['en','English']].map(l=>`<b data-l="${l[0]}" class="${S.lang===l[0]?'on':''}">${l[1]}</b>`).join('')}</div>
+   <div class="acts"><button class="gbtn" data-go="det">${GL} ${T('Google से जारी रखें','Continue with Google')}</button>
+   <button class="ebtn" data-sheet="1">✉ ${T('ईमेल से लॉगिन / साइन-अप','Log in / sign up with email')}</button>
+   <div class="pj">${T('पंडित जी हैं?','Are you a Panditji?')} <u>${T('यहाँ जुड़ें ›','Join here ›')}</u></div>
+   <div class="legal">${T('आगे बढ़ने पर आप शर्तों और गोपनीयता नीति से सहमत हैं','By continuing you agree to the terms and privacy policy')}</div></div>
+   <div class="sheet ${S.sheet?'on':''}"><div class="gr"></div><b class="h">${T('ईमेल से','With email')}</b><div class="s">${T('नए हैं तो यही खाता बन जाएगा','New here? This creates your account')}</div>
+   <label class="fld"><small>${T('ईमेल','Email')}</small><div class="inp ${S.sheet?'f':''}"><span>✉</span>${S.sheet?MAIL:''}</div></label>
+   <label class="fld"><small>${T('पासवर्ड','Password')}</small><div class="inp"><span>🔒</span>••••••••</div></label>
+   <button class="pbtn" data-go="det">${T('आगे','Continue')}</button><div class="lnk">${T('पासवर्ड भूल गए?','Forgot password?')}</div></div></div>`;
+  }
+  else if(S.scr==='det'){
+   const v=valid(),c=city(),n=[v.ph,v.loc,v.ok].filter(Boolean).length;
+   h=`<div class="st"><div class="pr"><i class="d"></i><i class="${n===3?'d':''}"></i></div>
+   <h4>${T('बस एक बार, 3 बातें','Just once, 3 things')}</h4><div class="s">${T('यह स्क्रीन सिर्फ़ पहली बार आती है। बाक़ी जानकारी बाद में, जब चाहें।','You see this screen only the first time. Everything else later, whenever you like.')}</div>
+   <div class="who"><div class="av">${NAME[0]}</div><div><b>${NAME}</b><span>${MAIL}</span></div><a>${T('नाम बदलें','Edit name')}</a></div>
+   <label class="fld"><small>1 · ${T('मोबाइल नंबर','Mobile number')} <em>*</em></small><div class="inp ${v.ph?'ok':S.phone?'f':''}"><span class="cc">🇮🇳 +91</span><input data-in="phone" inputmode="numeric" maxlength="10" placeholder="98765 43210" value="${S.phone||''}">${v.ph?'<span class="tk">✓</span>':''}</div><div class="hint">${T('बुकिंग पर पंडित जी इसी नंबर पर बात करेंगे। किसी को दिखाया नहीं जाता।','Panditji calls this number for a booking. It is never shown to anyone.')}</div></label>
+   <div class="fld"><small>2 · ${T('आपका स्थान','Your location')} <em>*</em></small><div class="loc ${c?'ok':''}">`;
+   if(S.locMode==='scan')h+=`<div class="scan"><i></i>${T('आपका स्थान देख रहे हैं…','Finding your location…')}</div>`;
+   else if(c){h+=`<div class="found"><div class="c"><div class="pin">📍</div><div><b>${T(c[0],c[1])}</b><span>${ST[c[2]]}${S.gps?T(' · आपके फ़ोन से',' · from your phone'):''}</span></div><a data-loc="man">${T('बदलें','Change')}</a></div>
+     <div class="sv">${SVC(c[2]).map((x,i)=>`<div class="${x[0]?'y':'n'} ${i===4?'full':''}" style="animation-delay:${i*.06}s">${x[0]?'✓':'⏳'} ${x[1]}</div>`).join('')}</div></div>`}
+   else if(S.locMode==='man'){const q=(S.q||'').toLowerCase();const L=CITIES.map((c,i)=>({c,i})).filter(x=>!q||x.c[0].includes(S.q)||x.c[1].toLowerCase().includes(q));
+     h+=`<div class="srch2"><div class="inp f"><span>🔍</span><input data-in="q" placeholder="${T('शहर या गाँव खोजें','Search city or village')}" value="${S.q||''}"></div><div class="cl">${L.map(x=>`<div data-city="${x.i}">${T(x.c[0],x.c[1])}<em class="${x.c[2]==='other'?'n':'y'}">${x.c[2]==='other'?T('कॉल पर पूजा','puja on call'):T('पंडित जी घर पर','Panditji at home')}</em></div>`).join('')}</div></div>`}
+   else h+=`<div class="lb2"><button class="gps" data-loc="gps">📍 ${T('मेरा स्थान लें','Use my location')}</button><button class="man" data-loc="man">🔍 ${T('खुद चुनें','Pick myself')}</button></div><div class="hint" style="padding:0 12px 10px">${T('पंचांग का सूर्योदय-सूर्यास्त और पंडित जी की उपलब्धता इसी से तय होती है।','Sunrise, sunset and Panditji availability depend on this.')}</div>`;
+   h+=`</div></div>
+   <div class="chk ${S.agree?'on':''}" data-agree="1"><i>${S.agree?'✓':''}</i><span>3 · ${T('मैं 18 वर्ष या उससे बड़ा/बड़ी हूँ और <u>गोपनीयता नीति</u> से सहमत हूँ।','I am 18 or older and agree to the <u>privacy policy</u>.')}</span></div>
+   <div class="cnt">${n===3?T('सब तैयार 🙏','All set 🙏'):T(`3 में से ${n} पूरे`,`${n} of 3 done`)}</div>
+   <button class="pbtn" data-go="home" ${n===3?'':'disabled'}>${T('शुरू करें','Start')}</button></div>`;
+  }
+  else if(S.scr==='home'){const c=city()||CITIES[1],o=c[2]!=='other';
+   h=`<div class="hm">${S.toast?`<div class="toast">🙏 ${T('स्वागत है! सब तैयार है','Welcome! You’re all set')}</div>`:''}<div class="hb"><small>${T('गुरुवार, 24 दिसंबर','Thursday, 24 December')}</small><b>${T('पूर्णिमा · मार्गशीर्ष','Purnima · Margashirsha')}</b><span class="cty" data-go="prof">📍 ${T(c[0],c[1])} ⌄</span></div>
+   <div class="pan"><div><small>${T('सूर्योदय','Sunrise')}</small><b>${o?'6:47':'7:04'}</b></div><div><small>${T('सूर्यास्त','Sunset')}</small><b>${o?'5:13':'6:02'}</b></div><div><small>${T('अगला पर्व','Next festival')}</small><b>${T('3 दिन','3 days')}</b></div></div>
+   ${S.soft?`<div class="soft"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#DCD3F5" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#5B3FC0" stroke-width="4" stroke-dasharray="${2*Math.PI*16*.5} 200" transform="rotate(-90 20 20)" stroke-linecap="round"/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="800" fill="#5B3FC0">50%</text></svg><div><b>${T('गोत्र और मूल गाँव जोड़ें?','Add your gotra and native place?')}</b><span>${T('संकल्प में आपका नाम-गोत्र अपने आप आएगा','Your name and gotra appear in the sankalp')}</span></div><a data-go="prof">${T('जोड़ें','Add')}</a><span class="x" data-soft="0">✕</span></div>`:''}
+   <div class="svc">${[['📅',T('पंचांग','Panchang'),T('आपके शहर का','for your city'),1],['📖',T('पाठ','Paath'),T('सब किताबें','all books'),1],['🪔',T('घर पर पूजा','Puja at home'),T('विधि के साथ','step by step'),1],['📞',T('पूजा कॉल पर','Puja on call'),T('हर जगह','everywhere'),1],['🙏',T('पंडित जी घर आएँ','Panditji visits'),o?T('आपके शहर में','in your city'):T('बिहार, दिल्ली-NCR','Bihar, Delhi NCR'),o]].map(x=>`<div class="${x[3]?'':'off'}"><em>${x[3]?T('उपलब्ध','available'):T('जल्द','soon')}</em><i>${x[0]}</i><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div><div style="height:24px"></div></div>`;
+  }
+  else if(S.scr==='prof'){const c=city()||CITIES[1];const done=4+(S.gender?1:0);
+   const pct=done/8,C=2*Math.PI*29;
+   h=`<div class="pf"><div class="ph"><div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#ECE6DF" stroke-width="4"/><circle cx="32" cy="32" r="29" fill="none" stroke="#5B3FC0" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 32 32)"/></svg><b>${NAME[0]}</b></div><div class="nm"><b>${NAME}</b><span>${T(`प्रोफ़ाइल ${Math.round(pct*100)}% · बाक़ी वैकल्पिक`,`Profile ${Math.round(pct*100)}% · the rest is optional`)}</span></div></div>
+   <div class="grpp"><div class="gh">${T('खाता','Account')}<em>${T('ज़रूरी · भरा हुआ','needed · filled')}</em></div>
+    <div class="rw"><div class="k">${T('ईमेल','Email')}<small>Google</small></div><div class="v">${MAIL}</div></div>
+    <div class="rw"><div class="k">${T('मोबाइल','Mobile')}</div><div class="v">+91 98••• ••210</div><span class="lk">✎</span></div>
+    <div class="rw"><div class="k">${T('स्थान','Location')}<small>${T('पंचांग इसी से','Panchang uses this')}</small></div><div class="v">📍 ${T(c[0],c[1])}</div><span class="lk">✎</span></div>
+    <div class="rw"><div class="k">${T('भाषा','Language')}</div><div class="v">${T('हिन्दी','English')}</div><span class="lk">✎</span></div></div>
+   <div class="grpp"><div class="gh">${T('पूजा के लिए','For your puja')}<em>${T('वैकल्पिक','optional')}</em></div>
+    <div class="rw"><div class="k">${T('लिंग','Gender')}</div><div class="chips">${[['f',T('महिला','Female')],['m',T('पुरुष','Male')],['o',T('अन्य','Other')]].map(g=>`<b data-g="${g[0]}" class="${S.gender===g[0]?'on':''}">${g[1]}</b>`).join('')}</div></div>
+    <div class="rw"><div class="k">${T('गोत्र','Gotra')}<small>${T('संकल्प में','for the sankalp')}</small></div><div class="v add">＋ ${T('जोड़ें','Add')}</div></div>
+    <div class="rw"><div class="k">${T('मूल गाँव','Native place')}</div><div class="v add">＋ ${T('जोड़ें','Add')}</div></div>
+    <div class="rw"><div class="k">${T('परिवार के सदस्य','Family members')}<small>${T('संकल्प में नाम','names in the sankalp')}</small></div><div class="v add">＋ ${T('जोड़ें','Add')}</div></div></div>
+   <div class="grpp"><div class="gh">${T('घर का पता','Home address')}<em>${T('सिर्फ़ पंडित जी को घर बुलाने पर','only when Panditji visits')}</em></div>
+    <div class="rw"><div class="k">📍 ${T('नक़्शे से पता लें','Take address from map')}<small>${T('या बुकिंग के समय भरें','or fill it in at booking')}</small></div><div class="v add">${T('जोड़ें','Add')}</div></div></div>
+   <div class="grpp"><div class="rw"><div class="k">🔔 ${T('त्योहार और पाठ की याद','Festival and paath reminders')}</div><div class="v">${T('चालू','On')}</div></div><div class="rw"><div class="k">🛡 ${T('मेरा डेटा · खाता हटाएँ','My data · delete account')}</div><div class="v">›</div></div></div><div style="height:20px"></div></div>`;
+  }
+  host.innerHTML=h;
+  host.querySelectorAll('[data-in]').forEach(i=>{i.oninput=()=>{const k=i.dataset.in;S[k]=k==='phone'?i.value.replace(/\D/g,'').slice(0,10):i.value;const pos=i.selectionStart;draw();const n=host.querySelector(`[data-in="${k}"]`);n.focus();n.setSelectionRange(pos,pos)}});
+ }
+ host.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-l],[data-sheet],[data-loc],[data-city],[data-agree],[data-g],[data-soft]');if(!t)return;
+  const d=t.dataset;
+  if(d.l)S.lang=d.l;
+  if(d.sheet)S.sheet=!S.sheet;
+  if(d.go){S.scr=d.go;S.sheet=0;if(d.go==='home')S.toast=1}
+  if(d.loc==='gps'){S.locMode='scan';draw();setTimeout(()=>{S.locMode=null;S.city=1;S.gps=1;draw()},STILL?0:1100);return}
+  if(d.loc==='man'){S.locMode='man';S.city=null;S.q=''}
+  if(d.city!=null){S.city=+d.city;S.gps=0;S.locMode=null}
+  if(d.agree)S.agree=!S.agree;
+  if(d.g)S.gender=d.g;
+  if(d.soft)S.soft=0;
+  draw()});
+ const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f();draw()};ctl.appendChild(b)};
+ (S0.btns||[]).forEach(([l,f])=>btn(l,()=>f(S)));
+ btn(T('↺ फिर से','↺ Reset'),reset);
+ reset();draw();
+}
+
+function mk(row,id,tag,cap){const c=document.createElement('div');c.className='col';c.innerHTML=`<span class="tag">${tag}</span><div class="phone"><div class="scr" id="${id}"></div></div><div class="ctl" id="c${id}"></div><div class="cap">${cap}</div>`;$(row).appendChild(c)}
+
+$('h1').innerHTML=T('लॉगिन और पहली बार की सेटिंग <small>डिज़ाइन v1 · केवल नमूना, ऐप का कोड नहीं बदला</small>','Login and first-time setup <small>Design v1 · sample only, no app code changed</small>');
+$('intro').innerHTML=T('अभी ऐप हर लॉगिन पर प्रोफ़ाइल भरवाता है, क्योंकि 6 चीज़ें (नाम, शहर, मोबाइल, लिंग, जन्म वर्ष, मूल गाँव) भरे बिना खाता "अधूरा" माना जाता है। नए डिज़ाइन में <b>ज़रूरी सिर्फ़ 3 चीज़ें</b> हैं, और वे <b>एक ही बार</b> एक स्क्रीन पर पूछी जाती हैं: मोबाइल, स्थान, और 18+ सहमति। नाम और ईमेल Google से अपने आप आते हैं। बाक़ी सब प्रोफ़ाइल में वैकल्पिक है, और पता सिर्फ़ तब, जब पंडित जी को घर बुलाना हो।',
+ 'Today the app asks for the profile on every login, because the account counts as "incomplete" until 6 things are filled (name, city, mobile, gender, birth year, native place). In the new design <b>only 3 things are needed</b>, asked <b>once</b> on one screen: mobile, location, and an 18+ consent. Name and email come from Google on their own. Everything else is optional in the profile, and the address only when you call Panditji home.');
+$('s0').textContent=T('क्या पूछें, कब पूछें','What to ask, and when');
+$('n0').innerHTML=`<table class="t"><tr><th>${T('जानकारी','Information')}</th><th>${T('कब','When')}</th><th>${T('ज़रूरी?','Needed?')}</th><th>${T('क्यों','Why')}</th></tr>
+<tr><td>${T('ईमेल और नाम','Email and name')}</td><td>${T('लॉगिन पर, Google या ईमेल से','At login, from Google or email')}</td><td class="y">${T('हाँ (अपने आप)','yes (automatic)')}</td><td>${T('Firebase खाता','Firebase account')}</td></tr>
+<tr><td>${T('भाषा','Language')}</td><td>${T('पहली स्क्रीन पर, लॉगिन से पहले','First screen, before login')}</td><td class="y">${T('हाँ (एक टैप)','yes (one tap)')}</td><td>${T('पूरा ऐप उसी भाषा में','The whole app follows it')}</td></tr>
+<tr><td>${T('मोबाइल','Mobile')}</td><td>${T('पहली बार, एक स्क्रीन','First time, one screen')}</td><td class="y">${T('हाँ','yes')}</td><td>${T('बुकिंग पर पंडित जी का फ़ोन','Panditji calls for bookings')}</td></tr>
+<tr><td>${T('स्थान (GPS या खुद चुनें)','Location (GPS or pick)')}</td><td>${T('पहली बार, उसी स्क्रीन पर','First time, same screen')}</td><td class="y">${T('हाँ','yes')}</td><td>${T('पंचांग का समय, त्योहार, पंडित जी उपलब्ध हैं या नहीं','Panchang timings, festivals, Panditji availability')}</td></tr>
+<tr><td>${T('18+ और गोपनीयता सहमति','18+ and privacy consent')}</td><td>${T('पहली बार, उसी स्क्रीन पर','First time, same screen')}</td><td class="y">${T('हाँ','yes')}</td><td>${T('DPDP क़ानून; जन्म वर्ष पूछने की ज़रूरत नहीं','DPDP law; no need to ask birth year')}</td></tr>
+<tr><td>${T('लिंग, गोत्र, मूल गाँव, परिवार','Gender, gotra, native place, family')}</td><td>${T('कभी भी, प्रोफ़ाइल में','Any time, in the profile')}</td><td class="n">${T('नहीं','no')}</td><td>${T('संकल्प में नाम-गोत्र','Name and gotra in the sankalp')}</td></tr>
+<tr><td>${T('घर का पता (नक़्शे से)','Home address (from map)')}</td><td>${T('पंडित जी को घर बुलाते समय','When booking a home visit')}</td><td class="n">${T('तभी ज़रूरी','only then')}</td><td>${T('पंडित जी को पहुँचना है','Panditji needs to reach you')}</td></tr></table>
+<div><b>${T('कहाँ क्या मिलेगा:','What is available where:')}</b> ${T('पंचांग, पाठ, घर पर पूजा (विधि) और पूजा कॉल पर — हर जगह। पंडित जी घर पर — सिर्फ़ बिहार और दिल्ली-NCR।','Panchang, paath, puja at home (step by step) and puja on call: everywhere. Panditji at your home: only Bihar and Delhi NCR.')}</div>`;
+$('s1').textContent=T('पाँच फ़ोन — हर बटन, मोबाइल नंबर और शहर खोज आज़माएँ','Five phones: try every button, typing a mobile number and searching a city');
+mk('R1','A',T('1 · स्वागत और लॉगिन','1 · Welcome and login'),T('<b>भाषा पहले</b>, फिर दो रास्ते: <b>Google से जारी रखें</b> (एक टैप) या <b>ईमेल से</b>। पंडित जी के लिए अलग छोटा लिंक, ताकि भक्तों से भूमिका न पूछनी पड़े।','<b>Language first</b>, then two ways in: <b>Continue with Google</b> (one tap) or <b>with email</b>. A separate small link for Panditji, so devotees are never asked for a role.'));
+mk('R1','B',T('2 · ईमेल से','2 · With email'),T('<b>नीचे से एक शीट</b>: ईमेल और पासवर्ड। नए व्यक्ति का खाता इसी से बन जाता है, अलग "साइन-अप" पन्ना नहीं।','<b>A sheet from the bottom</b>: email and password. A new person’s account is created right here, no separate sign-up page.'));
+mk('R1','C',T('3 · बस एक बार, 3 बातें','3 · Just once, 3 things'),T('<b>मोबाइल, स्थान, सहमति।</b> "मेरा स्थान लें" दबाते ही शहर मिलता है और तुरंत दिखता है कि वहाँ क्या-क्या मिलेगा। "खुद चुनें" से शहर खोजें। तीनों भरते ही "शुरू करें"।','<b>Mobile, location, consent.</b> Tap "Use my location" and the city appears, with what is available there. Or "Pick myself" to search. "Start" lights up when all three are done.'));
+mk('R2','D',T('4 · होम, पहली बार','4 · Home, the first time'),T('<b>सीधे होम</b>, शहर के सूर्योदय-सूर्यास्त के साथ। प्रोफ़ाइल के लिए सिर्फ़ एक छोटा कार्ड ("गोत्र जोड़ें?"), जिसे ✕ से हटा सकते हैं। अगली बार से लॉगिन सीधे यहीं आता है।','<b>Straight to home</b>, with sunrise and sunset for your city. Just one small card for the profile ("Add your gotra?"), which ✕ removes. From then on, login lands right here.'));
+mk('R2','E',T('5 · प्रोफ़ाइल','5 · Profile'),T('<b>ज़रूरी और वैकल्पिक अलग:</b> ऊपर खाता (भरा हुआ), फिर "पूजा के लिए" (लिंग, गोत्र, मूल गाँव, परिवार — सब वैकल्पिक), फिर घर का पता, जो सिर्फ़ पंडित जी को घर बुलाने पर चाहिए।','<b>Needed and optional kept apart:</b> account on top (filled), then "for your puja" (gender, gotra, native place, family, all optional), then home address, needed only when Panditji visits.'));
+$('s3').textContent=T('मिथिला पोथी, और आपसे सवाल','Mithila Pothi, and questions for you');
+$('n3').innerHTML=T(`<ul>
+<li><b>मिथिला पोथी हटाएँ:</b> उसका पावनि-चक्र (त्योहार) अब पंचांग में है। उसकी तीन किताबें (जितिया, सामा-चकेवा, मधुश्रावणी) पुस्तकालय में "कथा" के साथ आ जाएँगी, ताकि सामग्री न खोए। होम पर पोथी वाला कार्ड हट जाएगा।</li>
+<li><b>मोबाइल OTP नहीं:</b> Firebase में SMS OTP मुफ़्त योजना में नहीं आता, इसलिए नंबर बिना OTP लिया जाता है। पहली बुकिंग पर पंडित जी या हमारी टीम फ़ोन करके पक्का कर लेगी।</li>
+<li><b>सवाल:</b> (1) ईमेल + पासवर्ड रखें, या सिर्फ़ Google (कम झंझट)? (2) मैथिली को पहली भाषा के रूप में चुना हुआ रखें? (3) "पंडित जी हैं? यहाँ जुड़ें" उनके लिए अलग पंजीकरण खोले — ठीक?</li></ul>`,
+`<ul>
+<li><b>Remove Mithila Pothi:</b> its festival wheel now lives in the Panchang. Its three books (Jitiya, Sama-Chakeva, Madhushravani) move into the Library under "katha", so nothing is lost. The Pothi card on home goes away.</li>
+<li><b>No mobile OTP:</b> Firebase SMS OTP isn’t in the free plan, so the number is taken without OTP. Panditji or our team confirms it by phone on the first booking.</li>
+<li><b>Questions:</b> (1) Keep email + password, or Google only (less hassle)? (2) Keep Maithili as the pre-selected language? (3) "Are you a Panditji? Join here" opens their own registration — OK?</li></ul>`);
+
+Flow($('A'),$('cA'),{scr:'wel',lang:EN?'en':'hi',btns:[[T('Google से','Google'),S=>{S.scr='det'}]]});
+Flow($('B'),$('cB'),{scr:'wel',lang:EN?'en':'hi',sheet:1});
+Flow($('C'),$('cC'),{scr:'det',phone:'9876543210',city:1,gps:1,agree:0,btns:[[T('📍 स्थान फिर लें','📍 Locate again'),S=>{S.city=null;S.locMode=null}],[T('पुणे चुनें','Pick Pune'),S=>{S.city=11;S.gps=0;S.locMode=null}]]});
+Flow($('D'),$('cD'),{scr:'home',city:1,soft:1,toast:1,btns:[[T('शहर: पुणे','City: Pune'),S=>{S.city=11}]]});
+Flow($('E'),$('cE'),{scr:'prof',city:1,gender:null});
+</script>
+</body>
+</html>
