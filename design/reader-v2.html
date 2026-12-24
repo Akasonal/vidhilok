@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Living reader v2: reads along with your voice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEEBE6;color:#1E1B24}
+.wrap{max-width:1640px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:#9A94A3;font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:34px 0 6px}
+.sub{color:#5A5563;font-size:14px;line-height:1.65;max-width:1200px;margin:0 0 12px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:#5A5563;font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}.langs a.on{background:#1E1B24;color:#fff}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:382px}
+.cap{font-size:13px;line-height:1.55;color:#5A5563;padding:0 11px}.cap b{color:#1E1B24}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;background:#1E1B24;color:#fff;border-radius:6px;padding:2px 8px;margin-left:11px}.tag.rec{background:#E8742B}.tag.new{background:#2E7D4F}
+.phone{width:360px;height:740px;border-radius:40px;box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px;background:#15100C}
+.scr{position:absolute;inset:0;overflow:hidden}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:4px 11px}
+.ctl button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:#1E1B24;cursor:pointer;box-shadow:0 1px 3px #0002}.ctl button:hover{background:#1E1B24;color:#fff}
+table.t{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px;background:#fff;border-radius:12px;overflow:hidden;width:100%;max-width:1200px}
+table.t th,table.t td{padding:9px 12px;border-bottom:1px solid #ECE6DF;text-align:left;vertical-align:top}table.t th{background:#F6F2EC;font-size:12px;color:#5A5563}
+.notes{max-width:1200px;font-size:14px;line-height:1.7;color:#5A5563}.notes b{color:#1E1B24}.notes li{margin-bottom:6px}
+@keyframes up{from{opacity:0;transform:translateY(14px);filter:blur(3px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes flk{50%{transform:scale(.9,1.08) rotate(-2deg)}}
+@keyframes wrapoff{to{transform:translateX(120%) rotate(8deg);opacity:0}}
+@keyframes leaf{to{transform:rotateY(-160deg);opacity:0}}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.1);opacity:0}}
+@keyframes halo{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gd) 35%,transparent)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px #E8742B22}}
+
+/* ===== themes ===== */
+.rd{position:absolute;inset:0;color:var(--tx);background:radial-gradient(120% 55% at 50% -5%,var(--glow),transparent 62%),var(--bg);
+ --bg:#15100C;--glow:#3A2416;--tx:#F1E3CC;--mu:#A8957E;--ac:#F0A36B;--gd:#E0B455;--card:#221A14;--line:#3A2D22;--fs:19px;--lh:1.85}
+.rd.kesar{--bg:#2A0F0A;--glow:#7A2A18;--tx:#FCE7C8;--mu:#CFA184;--ac:#FFB37A;--gd:#F2C45C;--card:#3B1810;--line:#5A2A1B}
+.rd.neel{--bg:#0D1230;--glow:#27306A;--tx:#E9E7F6;--mu:#A2A7CB;--ac:#F2B45C;--gd:#D9B15A;--card:#171F47;--line:#2A3468}
+.rd.tulsi{--bg:#0E1C15;--glow:#1F4430;--tx:#E8F1E3;--mu:#97B19F;--ac:#F2B45C;--gd:#D8B85A;--card:#16291F;--line:#264231}
+.rd.paper{--bg:#FBF3E4;--glow:#FFF9EE;--tx:#2A1A12;--mu:#8A7462;--ac:#9E3B24;--gd:#B8862E;--card:#FFF9EE;--line:#EADBC2}
+.rd.chandan{--bg:#F3E3C6;--glow:#FAEFD9;--tx:#3A2210;--mu:#86684A;--ac:#9E3B24;--gd:#A87A26;--card:#FAEFD9;--line:#E2CBA2}
+.rd .pg{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:96px 0 120px;scroll-behavior:smooth}.rd .pg::-webkit-scrollbar{display:none}
+.rd .bar{position:absolute;left:0;right:0;top:0;z-index:5;padding:40px 14px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(var(--bg) 86%,transparent);transition:transform .35s,opacity .35s}
+.rd .bar.hid{transform:translateY(-100%);opacity:0}
+.rd .bar .bk{font-size:20px;color:var(--tx)}
+.rd .bar .tt{flex:1;min-width:0}
+.rd .bar .tt b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:18px;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd .bar .tt span{font-size:10.5px;font-weight:700;color:var(--mu)}
+.rd .bar .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;color:var(--tx)}
+.thread{position:absolute;right:6px;top:110px;bottom:130px;width:3px;border-radius:2px;background:var(--line);z-index:4}
+.thread i{position:absolute;left:0;right:0;top:0;border-radius:2px;background:linear-gradient(var(--gd),var(--ac));height:var(--p,0%)}
+.thread b{position:absolute;left:50%;top:var(--p,0%);width:11px;height:11px;margin:-5px 0 0 -5.5px;border-radius:50%;background:var(--gd);box-shadow:0 0 0 3px var(--bg)}
+.inv{text-align:center;font-family:"Tiro Devanagari Hindi",Georgia,serif;color:var(--ac);font-size:16px;margin:4px 0 6px}
+.orn{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--gd);font-size:10px;margin-bottom:12px}
+.orn i{width:60px;height:1px;background:linear-gradient(90deg,transparent,currentColor)}.orn i:last-child{transform:scaleX(-1)}
+.vs{position:relative;margin:0 18px 14px;padding:14px 16px 12px 18px;border-radius:18px;transition:opacity .4s,transform .4s,background .4s,box-shadow .4s;opacity:.45}
+.vs.in{opacity:.7}
+.vs.focus{opacity:1;background:var(--card);box-shadow:0 0 0 1px var(--line),0 16px 30px -24px #000;transform:scale(1.01)}
+.vs.focus::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:2px;background:linear-gradient(var(--gd),var(--ac))}
+.vs .kd{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--gd);text-transform:uppercase;margin-bottom:4px}
+.vs .kd em{font-style:normal;letter-spacing:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;background:var(--line);color:var(--tx)}
+.vs .kd .bm{margin-left:auto;margin-right:8px;font-size:13px;letter-spacing:0}
+.vs .tx{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:var(--fs);line-height:var(--lh);color:var(--tx)}
+.vs .tx .w{display:inline-block;margin-right:.28em;border-radius:6px;padding:0 2px;cursor:pointer;transition:color .3s,background .3s,box-shadow .3s}
+.vs.in .tx .w{animation:up .55s both;animation-delay:calc(var(--i)*45ms)}
+.vs .tx .w.hasm{border-bottom:1.5px dotted color-mix(in srgb,var(--gd) 75%,transparent)}
+.vs .tx .w.sel{background:color-mix(in srgb,var(--gd) 30%,transparent)}
+.vs .mn{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gd) 12%,var(--bg));font-size:13.5px;line-height:1.6;color:var(--tx);animation:up .4s both}
+.vs .mn small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1px;color:var(--gd);margin-bottom:2px}
+.vs.hlk{background:color-mix(in srgb,#E8742B 18%,var(--bg))}.vs.hlh{background:color-mix(in srgb,#E9B530 18%,var(--bg))}.vs.hlt{background:color-mix(in srgb,#3FA56C 18%,var(--bg))}
+.more{text-align:center;color:var(--mu);font-size:11.5px;font-weight:700;margin:8px 0 14px}
+/* voice read-along */
+.voice .vs .tx .w{color:color-mix(in srgb,var(--tx) 42%,transparent)}
+.voice .vs .tx .w.past{color:var(--tx)}
+.voice .vs .tx .w.cur{color:var(--tx);background:color-mix(in srgb,var(--gd) 26%,transparent);box-shadow:0 0 0 1.5px var(--gd);animation:halo 1.6s ease-in-out infinite}
+.voice.paused .vs .tx .w.cur{animation:none;box-shadow:0 0 0 1.5px var(--ac);background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.vo{position:absolute;left:12px;right:12px;bottom:16px;z-index:6;border-radius:24px;padding:14px;background:color-mix(in srgb,var(--card) 94%,#000);box-shadow:0 0 0 1px var(--line),0 18px 30px -12px #000a;animation:sheet .35s both;color:var(--tx)}
+.vo .r1{display:flex;align-items:center;gap:14px}
+.mic{position:relative;width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(140deg,var(--gd),var(--ac));color:#2A1406;cursor:pointer;border:0}
+.mic i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--gd);animation:ring 1.8s ease-out infinite;pointer-events:none}
+.mic i+i{animation-delay:.9s}
+.paused .mic{background:var(--line);color:var(--tx)}.paused .mic i{display:none}
+.vo b{display:block;font-size:14px}.vo span.s{display:block;font-size:11px;color:var(--mu);font-weight:600;line-height:1.45;margin-top:2px}
+.vo .heard{margin-top:10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--gd) 10%,transparent);font-size:12px;color:var(--mu);font-weight:600;min-height:34px}
+.vo .heard em{font-style:normal;color:var(--tx);font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:14px}
+.vo .r2{display:flex;gap:6px;margin-top:10px}
+.vo .r2 span{flex:1;text-align:center;padding:8px 0;border-radius:12px;background:color-mix(in srgb,var(--gd) 12%,transparent);font-size:11px;font-weight:800;cursor:pointer}
+.cont{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:86px;z-index:5;padding:8px 14px;border-radius:99px;background:var(--tx);color:var(--bg);font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 10px 20px -10px #0008;cursor:pointer}
+/* dock */
+.dock{position:absolute;left:12px;right:12px;bottom:16px;z-index:6;display:flex;gap:6px;padding:7px;border-radius:22px;background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 0 0 1px var(--line),0 14px 30px -14px #0008;backdrop-filter:blur(10px);transition:transform .35s}
+.dock.hid{transform:translateY(130%)}
+.dock span{flex:1;text-align:center;font-size:10.5px;font-weight:800;color:var(--mu);cursor:pointer;line-height:1.3;padding:4px 0;border-radius:14px}
+.dock span i{display:block;font-style:normal;font-size:17px}
+.dock span.on{color:var(--ac);background:color-mix(in srgb,var(--gd) 16%,transparent)}
+/* bubble + verse actions */
+.bub{position:absolute;z-index:7;left:24px;right:24px;padding:12px 14px;border-radius:16px;background:#2A1406;color:#FBEBD0;box-shadow:0 16px 30px -12px #000a,0 0 0 1px #E0B45566;animation:pop .3s both}
+.bub::after{content:"";position:absolute;top:-7px;left:var(--ax,60px);border:8px solid transparent;border-top:0;border-bottom-color:#2A1406}
+.bub b{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:22px;color:#FCE7B2}.bub span{font-size:11px;font-weight:700;opacity:.75;margin-left:8px}
+.bub p{margin:4px 0 0;font-size:13px;line-height:1.5}
+.act{position:absolute;left:12px;right:12px;bottom:16px;z-index:7;border-radius:22px;padding:12px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 18px 34px -14px #000a;animation:sheet .3s both;color:var(--tx)}
+.act .ah{font-size:11px;font-weight:800;color:var(--mu);margin-bottom:8px}
+.act .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act .g span{text-align:center;font-size:11.5px;font-weight:800;padding:10px 0;border-radius:14px;background:color-mix(in srgb,var(--gd) 12%,var(--bg));cursor:pointer}
+.act .g span i{display:block;font-style:normal;font-size:19px;margin-bottom:3px}
+.act .cl{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:11px;font-weight:800;color:var(--mu)}
+.act .cl i{width:24px;height:24px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
+/* layers */
+.seg{display:flex;margin:0 18px 14px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--gd) 14%,var(--bg))}
+.seg b{flex:1;text-align:center;padding:7px 0;font-size:11.5px;font-weight:800;border-radius:11px;color:var(--mu);cursor:pointer}
+.seg b.on{background:var(--card);color:var(--ac);box-shadow:0 2px 6px -3px #0006}
+.tr{font-size:13px;color:var(--mu);font-style:italic;margin-top:4px;line-height:1.5}
+.arth{font-size:15.5px;line-height:1.75;color:var(--tx)}
+/* finish card (small, inside the page) */
+.fin{margin:4px 18px 16px;padding:16px;border-radius:20px;text-align:center;background:radial-gradient(80% 80% at 50% 0%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),var(--card);box-shadow:0 0 0 1px var(--line)}
+.fin svg{width:54px;height:54px;overflow:visible}.fin .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flk 1.4s ease-in-out infinite}
+.fin b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:21px;color:var(--ac);margin-top:2px}
+.fin p{margin:4px 0 10px;font-size:12px;color:var(--mu);font-weight:600}
+.fin .sk{display:flex;gap:4px;justify-content:center;margin-bottom:12px}.fin .sk i{width:16px;height:6px;border-radius:3px;background:var(--line)}.fin .sk i.on{background:var(--gd)}
+.fin .bt{display:flex;gap:8px}.fin .bt span{flex:1;padding:10px 0;border-radius:12px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--gd) 14%,transparent);cursor:pointer}.fin .bt span.p{background:var(--ac);color:var(--bg)}
+/* share */
+.sh{position:absolute;inset:0;background:#120C08;display:flex;flex-direction:column;color:#FBEBD0}
+.sh .top{padding:44px 16px 10px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800}
+.vcard{margin:6px 22px 0;aspect-ratio:4/5;border-radius:22px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:26px 22px;text-align:center;box-shadow:0 26px 40px -20px #000}
+.vcard.paper{background:radial-gradient(70% 50% at 50% 40%,#FFFDF6,transparent 70%),linear-gradient(170deg,#FBF1DC,#EFDDB8);color:#3A1A10}
+.vcard.kesar{background:radial-gradient(70% 50% at 50% 35%,#B5462A,transparent 72%),linear-gradient(180deg,#5A1E12,#2A0F0A);color:#FCE7B2}
+.vcard.neel{background:radial-gradient(70% 50% at 50% 35%,#2C3A7A,transparent 72%),linear-gradient(180deg,#0B0F26,#141B44);color:#F3EAD8}
+.vcard.tulsi{background:radial-gradient(70% 50% at 50% 35%,#2D6146,transparent 72%),linear-gradient(180deg,#0C1A12,#143024);color:#F1EAD0}
+.vcard .ar{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;opacity:.12}
+.vcard small{position:relative;font-size:10.5px;font-weight:800;letter-spacing:1.5px;opacity:.75}
+.vcard p{position:relative;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:21px;line-height:1.7;margin:10px 0}
+.vcard .m{position:relative;font-size:12px;line-height:1.55;opacity:.85}
+.vcard .f{position:absolute;left:0;right:0;bottom:14px;font-size:10px;font-weight:700;opacity:.7}
+.sty{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.sty i{width:44px;height:44px;border-radius:14px;cursor:pointer;box-shadow:0 0 0 2px #ffffff22}.sty i.on{box-shadow:0 0 0 2px #F2B45C,0 0 0 5px #F2B45C44}
+.sh .bt{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin:auto 16px 18px}
+.sh .bt span{text-align:center;padding:13px 0;border-radius:14px;font-size:13.5px;font-weight:800;background:#ffffff14}.sh .bt span.wa{background:#25D366;color:#fff}
+/* settings */
+.set{position:absolute;left:0;right:0;bottom:0;z-index:8;border-radius:26px 26px 0 0;padding:12px 16px 20px;background:var(--card);box-shadow:0 -14px 30px -12px #000a,0 0 0 1px var(--line);animation:sheet .35s both;color:var(--tx)}
+.set .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.set .lb{font-size:11px;font-weight:800;color:var(--mu);margin:12px 0 7px;display:flex;justify-content:space-between}
+.set input[type=range]{width:100%;accent-color:#E8742B}
+.thm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thm span{position:relative;height:58px;border-radius:14px;cursor:pointer;display:flex;align-items:flex-end;padding:7px 9px;font-size:11px;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff1c}
+.thm span em{position:absolute;top:8px;left:9px;font-style:normal;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:15px}
+.thm span.on{box-shadow:0 0 0 2px #F2B45C,0 0 0 5px #F2B45C33}
+.thm span.on::after{content:"✓";position:absolute;top:6px;right:8px;font-size:12px}
+.set .row2{display:flex;gap:6px}
+.set .row2 span{flex:1;text-align:center;padding:8px 0;border-radius:12px;font-size:11.5px;font-weight:800;background:color-mix(in srgb,var(--gd) 12%,transparent);cursor:pointer}.set .row2 span.on{background:var(--ac);color:var(--bg)}
+.set .el{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--gd) 10%,transparent);font-size:12.5px;font-weight:800}
+.set .el small{display:block;font-size:10.5px;color:var(--mu);font-weight:600}
+.tg{margin-left:auto;width:40px;height:22px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}.tg.on{background:var(--ac)}.tg.on::after{left:20px}
+/* sankalp */
+.pln{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;color:var(--tx)}
+.pln .hd{padding:44px 18px 18px;color:#FBEBD0;background:radial-gradient(80% 120% at 90% 0%,#E8742B,transparent 70%),linear-gradient(160deg,#5A1E12,#9E3B24)}
+.pln .hd small{font-size:11px;font-weight:700;opacity:.85}
+.pln .hd b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:26px;color:#FCE7B2;margin-top:2px}
+.pln .hd span{font-size:12px;font-weight:600;opacity:.9}
+.pln .ring{display:flex;gap:14px;align-items:center;margin-top:14px}
+.pln .ring .c{width:76px;height:76px;border-radius:50%;background:conic-gradient(#FCE7B2 var(--p),#ffffff22 0);display:grid;place-items:center;flex:none}
+.pln .ring .c b{width:62px;height:62px;border-radius:50%;background:#7A2A18;display:grid;place-items:center;font-family:inherit;font-size:16px;margin:0}
+.pln .days{margin:14px 16px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pln .days div{border-radius:14px;padding:8px 0;text-align:center;font-size:10px;font-weight:800;color:var(--mu);background:var(--card);box-shadow:0 0 0 1px var(--line);line-height:1.3}
+.pln .days div b{display:block;font-size:15px;color:var(--tx)}
+.pln .days div.d{box-shadow:0 0 0 1.5px var(--gd)}.pln .days div.d b{color:var(--gd)}
+.pln .days div.t{background:var(--ac);color:var(--bg);box-shadow:none;animation:glow 2s ease-in-out infinite}.pln .days div.t b{color:var(--bg)}
+.pln .sec{margin:18px 18px 8px;font-size:12px;font-weight:800;color:var(--mu)}
+.pln .tdy{margin:0 16px;padding:14px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.pln .tdy b{font-size:15px}.pln .tdy p{margin:4px 0 10px;font-size:12px;color:var(--mu);line-height:1.5}
+.pln .tdy span{display:block;text-align:center;padding:12px 0;border-radius:14px;background:var(--ac);color:var(--bg);font-weight:800;font-size:14px;cursor:pointer}
+.pln .li{margin:0 16px;background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.pln .li div{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--line);font-size:12.5px;font-weight:700}.pln .li div:first-child{border-top:0}.pln .li div span{margin-left:auto;font-size:11px;color:var(--mu)}
+.pln .new{margin:12px 16px 0;padding:12px;border-radius:16px;border:1.5px dashed var(--line);text-align:center;font-size:12.5px;font-weight:800;color:var(--gd)}
+/* opening */
+.op{position:absolute;inset:0;background:radial-gradient(70% 40% at 50% 40%,#7A2A18,#140A06);display:grid;place-items:center;overflow:hidden}
+.op .bk{position:relative;width:230px;height:300px;perspective:900px}
+.op .pgs{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,#2A1D14,#221A14 8%);box-shadow:0 30px 50px -20px #000,inset 0 0 0 1px #3A2D22}
+.op .cov{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:linear-gradient(150deg,#C8552B,#7A2A18);transform-origin:left center;box-shadow:inset 0 0 0 6px #7A2A18,inset 0 0 0 7px #F4D58A99;display:grid;place-items:center;color:#FCE7B2;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:24px;text-align:center;animation:leaf 1.1s 1.4s cubic-bezier(.6,0,.3,1) both}
+.op .cloth{position:absolute;left:-14px;right:-14px;top:126px;height:46px;background:linear-gradient(180deg,#B3261E,#7A1410);box-shadow:0 8px 14px -6px #0008;animation:wrapoff .8s .5s ease-in both}
+.op .cloth::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#D9A845}
+.op .in{position:absolute;inset:20px 18px;display:flex;flex-direction:column;justify-content:center;text-align:center;color:#F1E3CC;font-family:"Tiro Devanagari Hindi",Georgia,serif}
+.op .in small{font-size:13px;color:#F0A36B;animation:fade .6s 2.4s both}
+.op .in p{font-size:15px;line-height:1.8;margin:12px 0 0}
+.op .in p .w{display:inline-block;margin-right:.25em;animation:up .5s both;animation-delay:calc(2.8s + var(--i)*110ms)}
+.op .hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:#FBEBD0;font-size:11.5px;font-weight:700;opacity:.75;animation:fade .6s 3.8s both}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+.still .vs .tx .w,.still .op .in p .w,.still .mic i{animation:none!important}.still .mic i{display:none}
+.still .op .cov{transform:rotateY(-160deg);opacity:0}.still .op .cloth{opacity:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="len" href="?lang=en">English</a><a id="lhi" href="?lang=hi">हिन्दी</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<div class="notes" id="chg"></div>
+<h2 id="s1"></h2><p class="sub" id="p1"></p><div class="row" id="R1"></div>
+<h2 id="s2"></h2><p class="sub" id="p2"></p><div class="row" id="R2"></div>
+<h2 id="s3"></h2><p class="sub" id="p3"></p><div class="row" id="R3"></div>
+<h2 id="s4"></h2><p class="sub" id="p4"></p><div class="row" id="R4"></div>
+<h2 id="s5"></h2><div class="notes" id="n5"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')==='hi',STILL=Q.has('still');
+if(STILL)document.body.classList.add('still');
+document.getElementById(HI?'lhi':'len').classList.add('on');
+const T=(h,e)=>HI?h:e,$=id=>document.getElementById(id);
+
+/* Shri Hanuman Chalisa (Goswami Tulsidas, public domain). Meanings: our own plain wording, not from any published translation. */
+const V=[
+ {k:'doha',n:1,t:'श्रीगुरु चरन सरोज रज | निज मनु मुकुरु सुधारि ।\nबरनउँ रघुबर बिमल जसु | जो दायकु फल चारि ॥',tr:'shrī guru charana saroja raja, nija manu mukuru sudhāri…',
+  m:['गुरु के चरण-कमल की धूल से अपने मन रूपी दर्पण को साफ़ करके, मैं श्री राम के निर्मल यश का वर्णन करता हूँ, जो चारों फल (धर्म, अर्थ, काम, मोक्ष) देता है।','Cleaning the mirror of my mind with the dust of my Guru’s lotus feet, I sing the pure glory of Shri Ram, which gives the four fruits of life.']},
+ {k:'doha',n:2,t:'बुद्धिहीन तनु जानिके | सुमिरौं पवन-कुमार ।\nबल बुधि बिद्या देहु मोहिं | हरहु कलेस बिकार ॥',tr:'buddhihīna tanu jānike, sumirau pavana-kumāra…',
+  m:['अपने को बुद्धिहीन जानकर मैं पवनपुत्र हनुमान जी का स्मरण करता हूँ। मुझे बल, बुद्धि और विद्या दें, और मेरे दुख और दोष दूर करें।','Knowing myself to be without wisdom, I remember Hanuman, son of the Wind. Give me strength, wisdom and learning, and take away my troubles and faults.']},
+ {k:'chaupai',n:1,t:'जय हनुमान ज्ञान गुन सागर ।\nजय कपीस तिहुँ लोक उजागर ॥',tr:'jaya hanumāna jñāna guna sāgara, jaya kapīsa tihu loka ujāgara',
+  m:['हे हनुमान जी, आपकी जय हो, आप ज्ञान और गुणों के सागर हैं। हे कपीश्वर, आपकी जय हो, आपका यश तीनों लोकों में फैला है।','Victory to Hanuman, ocean of wisdom and virtue. Victory to the lord of the monkeys, whose glory lights up the three worlds.']},
+ {k:'chaupai',n:2,t:'राम दूत अतुलित बल धामा ।\nअंजनि-पुत्र पवनसुत नामा ॥',tr:'rāma dūta atulita bala dhāmā, anjani-putra pavanasuta nāmā',
+  m:['आप श्री राम के दूत हैं और अतुलनीय बल के धाम हैं। आप अंजनि-पुत्र और पवनसुत नाम से जाने जाते हैं।','You are Ram’s messenger, home of matchless strength, known as Anjani’s son and the son of the Wind.']},
+ {k:'chaupai',n:3,t:'महाबीर बिक्रम बजरंगी ।\nकुमति निवार सुमति के संगी ॥',tr:'mahābīra bikrama bajarangī, kumati nivāra sumati ke sangī',
+  m:['आप महावीर, पराक्रमी और वज्र जैसे अंगों वाले हैं। आप बुरी बुद्धि दूर करते हैं और अच्छी बुद्धि वालों के साथी हैं।','Great hero, mighty, with limbs strong as a thunderbolt. You remove bad thinking and stand with those of good mind.']},
+ {k:'chaupai',n:4,t:'कंचन बरन बिराज सुबेसा ।\nकानन कुंडल कुंचित केसा ॥',tr:'kanchana barana birāja subesā, kānana kundala kunchita kesā',
+  m:['आपका रंग सोने जैसा है और आप सुंदर वेश में शोभित हैं। कानों में कुंडल और घुँघराले बाल हैं।','Golden in colour and beautifully dressed, with earrings in your ears and curly hair.']},
+ {k:'chaupai',n:5,t:'हाथ बज्र औ ध्वजा बिराजै ।\nकाँधे मूँज जनेऊ साजै ॥',tr:'hātha bajra au dhvajā birājai, kāndhe mūnja janeū sājai',
+  m:['आपके हाथ में वज्र और ध्वजा शोभित हैं, और कंधे पर मूँज का जनेऊ सजा है।','The thunderbolt and the flag shine in your hands, and a sacred thread of munja grass adorns your shoulder.']}];
+const WM={'ज्ञान':['ज्ञान','knowledge','jñāna'],'गुन':['गुण, अच्छाइयाँ','virtues','guna'],'सागर':['समुद्र','ocean','sāgara'],'कपीस':['वानरों के राजा','lord of the monkeys','kapīsa'],'तिहुँ':['तीनों','all three','tihu'],'लोक':['संसार','worlds','loka'],'उजागर':['प्रसिद्ध, उजाला करने वाले','shining, famous','ujāgara'],
+ 'सरोज':['कमल','lotus','saroja'],'रज':['धूल','dust','raja'],'मुकुरु':['दर्पण','mirror','mukuru'],'बिमल':['निर्मल, साफ़','pure','bimala'],'जसु':['यश','glory','jasu'],'अतुलित':['जिसकी तुलना न हो','matchless','atulita'],'धामा':['घर, धाम','home, abode','dhāmā'],'बजरंगी':['वज्र जैसे अंग वाले','thunderbolt-bodied','bajarangī'],'कुमति':['बुरी बुद्धि','bad thinking','kumati'],'सुमति':['अच्छी बुद्धि','good thinking','sumati'],'कंचन':['सोना','gold','kanchana'],'कुंचित':['घुँघराले','curly','kunchita'],'बज्र':['वज्र','thunderbolt','bajra'],'मूँज':['मूँज घास','munja grass','mūnja']};
+const THEMES=[['night',T('रात','Night'),'#15100C','#F1E3CC'],['kesar',T('केसरिया','Kesariya'),'#3A140C','#FCE7C8'],['neel',T('नीलकंठ','Neelkanth'),'#141B44','#E9E7F6'],['tulsi',T('तुलसी','Tulsi'),'#143024','#E8F1E3'],['paper',T('काग़ज़','Paper'),'#FBF3E4','#2A1A12'],['chandan',T('चंदन','Sandal'),'#F3E3C6','#3A2210']];
+const clean=w=>w.replace(/[।॥,|]/g,'');
+function words(t){let i=0;return t.split('\n').map(line=>line.split(/\s+/).filter(x=>x&&x!=='|').map(w=>{const c=clean(w);if(!c)return `<span class="w p" style="--i:${i++}">${w}</span>`;return `<span class="w${WM[c]?' hasm':''}" data-w="${c}" style="--i:${i++}">${w}</span>`}).join('')).join('<br>')}
+const ARIPAN=(()=>{let p='';for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,b=[180+38*Math.cos(a),180+38*Math.sin(a)],c1=[180+80*Math.cos(a-.36),180+80*Math.sin(a-.36)],c2=[180+80*Math.cos(a+.36),180+80*Math.sin(a+.36)],t=[180+104*Math.cos(a),180+104*Math.sin(a)];p+=`<path d="M${b}Q${c1} ${t}Q${c2} ${b}"/>`}
+ return `<svg class="ar" viewBox="0 0 360 360" fill="none" stroke="currentColor" stroke-width="2">${p}<circle cx="180" cy="180" r="30"/><circle cx="180" cy="180" r="116"/><circle cx="180" cy="180" r="132"/></svg>`})();
+const DIYA=`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#FFC46B" opacity=".16"/><path d="M22 70h76c-4 20-20 30-38 30S26 90 22 70z" fill="#C9A24E"/><g class="fl"><path d="M60 22c12 16 12 28 0 44-12-16-12-28 0-44z" fill="#F2B45C"/><path d="M60 40c5 8 5 14 0 22-5-8-5-14 0-22z" fill="#FFF2D2"/></g></svg>`;
+
+/* --- voice matching: compare what was heard with the next few words of the text --- */
+const norm=w=>w.replace(/[।॥,|.?!\-ऽ]/g,'').replace(/[़]/g,'').replace(/ँ/g,'ं').replace(/ॉ/g,'ा').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m||n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const near=(a,b)=>{a=norm(a);b=norm(b);if(!a||!b)return false;return a===b||lev(a,b)<=Math.max(1,Math.floor(Math.max(a.length,b.length)/3))};
+
+let RECOG=null;
+function Reader(host,ctl,S0){
+ let S,sim=null;const reset=()=>{stopVoice();S=JSON.parse(JSON.stringify(S0))};
+ const kind=v=>v.k==='doha'?T('दोहा','DOHA'):T('चौपाई','CHAUPAI');
+ const verse=(v,i)=>{const lay=S.lay||'both';let body='';
+  if(S.mode==='layers'&&lay==='arth')body=`<div class="arth">${v.m[HI?0:1]}</div>`;
+  else{body=`<div class="tx">${words(v.t)}</div>`;if(S.mode==='layers'&&lay==='both')body+=`<div class="tr">${v.tr}</div><div class="mn"><small>${T('सरल अर्थ','SIMPLE MEANING')}</small>${v.m[HI?0:1]}</div>`}
+  if(S.open===i&&S.mode!=='layers')body+=`<div class="mn"><small>${T('सरल अर्थ','SIMPLE MEANING')}</small>${v.m[HI?0:1]}</div>`;
+  const hl=(S.hl||{})[i],bm=(S.bm||[]).includes(i);
+  return `<div class="vs ${hl?'hl'+hl:''}" data-v="${i}"><div class="kd"><span>${kind(v)}</span>${bm?'<span class="bm">🔖</span>':''}<em>${v.n}</em></div>${body}</div>`};
+ function draw(){const m=S.mode;let h='';const th=S.th||'night';
+  if(m==='open'){h=`<div class="op"><div class="bk"><div class="pgs"><div class="in"><small>॥ श्री हनुमते नमः ॥</small><p>${V[0].t.split(/\s+/).filter(x=>x!=='|').map((w,i)=>`<span class="w" style="--i:${i}">${w}</span>`).join('')}</p></div></div><div class="cov">श्री हनुमान<br>चालीसा</div><div class="cloth"></div></div><div class="hint">${T('पोथी खुलती है… पहला दोहा अक्षर-अक्षर उभरता है','The pothi opens… the first doha appears word by word')}</div></div>`;host.innerHTML=h;return}
+  if(m==='share'){const st=S.sty||'kesar';h=`<div class="sh"><div class="top"><span data-m="read" style="cursor:pointer">✕</span>${T('चित्र बनाकर भेजें','Share as an image')}</div>
+   <div class="vcard ${st}">${ARIPAN}<small>${T('श्री हनुमान चालीसा · चौपाई 1','SHRI HANUMAN CHALISA · CHAUPAI 1')}</small><p>जय हनुमान ज्ञान गुन सागर ।<br>जय कपीस तिहुँ लोक उजागर ॥</p><div class="m">${V[2].m[HI?0:1]}</div><div class="f">${T('सुनीता झा की ओर से · Vidhilok','From Sunita Jha · Vidhilok')}</div></div>
+   <div class="sty">${[['kesar','linear-gradient(180deg,#B5462A,#2A0F0A)'],['neel','linear-gradient(180deg,#2C3A7A,#0B0F26)'],['tulsi','linear-gradient(180deg,#2D6146,#0C1A12)'],['paper','linear-gradient(170deg,#FBF1DC,#EFDDB8)']].map(x=>`<i data-sty="${x[0]}" class="${st===x[0]?'on':''}" style="background:${x[1]}"></i>`).join('')}</div>
+   <div class="bt"><span class="wa">✆ ${T('WhatsApp पर भेजें','Send on WhatsApp')}</span><span>⬇ ${T('सहेजें','Save')}</span></div></div>`;host.innerHTML=h;return}
+  if(m==='plan'){h=`<div class="rd ${th}"><div class="pln"><div class="hd"><small>${T('मेरा संकल्प','MY SANKALP')}</small><b>${T('11 दिन · हनुमान चालीसा','11 days · Hanuman Chalisa')}</b><span>${T('रोज़ एक पाठ · लगभग 7 मिनट','One paath a day · about 7 minutes')}</span>
+    <div class="ring"><div class="c" style="--p:36%"><b>4/11</b></div><div style="font-size:12px;line-height:1.55;font-weight:600">${T('7 दिन बाक़ी।<br>मंगल और शनि को सुबह 6:30 याद दिलाएँगे।','7 days to go.<br>Reminders on Tue and Sat, 6:30 am.')}</div></div></div>
+    <div class="days">${Array.from({length:11},(_,i)=>`<div class="${i<4?'d':i===4?'t':''}">${T('दिन','DAY')}<b>${i<4?'✓':i+1}</b></div>`).join('')}<div>🪔<b style="font-size:11px">${T('पूर्ण','end')}</b></div></div>
+    <div class="sec">${T('आज का पाठ','Today’s paath')}</div><div class="tdy"><b>${T('दिन 5 · पूरी चालीसा','Day 5 · the full Chalisa')}</b><p>${T('कल आप चौपाई 23 पर रुके थे। ख़ुद पढ़ें, या बोलकर पढ़ें और ऐप साथ चले।','Yesterday you stopped at chaupai 23. Read silently, or read aloud and the app follows you.')}</p><span data-m="read">${T('पाठ शुरू करें','Start the paath')}</span></div>
+    <div class="sec">${T('और संकल्प','More sankalps')}</div><div class="li"><div>🌺 ${T('दुर्गा सप्तशती · 13 दिन','Durga Saptashati · 13 days')}<span>${T('नवरात्रि में','for Navratri')}</span></div><div>🔱 ${T('शिव चालीसा · 16 सोमवार','Shiv Chalisa · 16 Mondays')}<span>${T('सोमवार','Mondays')}</span></div></div>
+    <div class="new">+ ${T('अपना संकल्प बनाएँ: पोथी, दिन, समय','Make your own sankalp: book, days, time')}</div><div style="height:24px"></div></div></div>`;host.innerHTML=h;return}
+  /* reading views */
+  const vs=V.map(verse).join('');
+  const top=`<div class="bar ${S.barHid?'hid':''}"><span class="bk">←</span><div class="tt"><b>श्री हनुमान चालीसा</b><span>${m==='voice'?T('साथ पढ़ें · बोलकर','Read along · by voice'):T('चौपाई 3 / 40 · 4 मिनट बाक़ी','Chaupai 3 / 40 · 4 min left')}</span></div><span class="ic" data-m="set">Aa</span></div>`;
+  const seg=m==='layers'?`<div class="seg">${[['mool',T('मूल','Original')],['both',T('मूल + अर्थ','Both')],['arth',T('सिर्फ़ अर्थ','Meaning only')]].map(x=>`<b data-lay="${x[0]}" class="${(S.lay||'both')===x[0]?'on':''}">${x[1]}</b>`).join('')}</div>`:'';
+  const fin=`<div class="more">${T('… चौपाई 6 से 40 और अंतिम दोहा','… chaupai 6 to 40 and the closing doha')}</div>
+   <div class="fin">${DIYA}<b>${T('पाठ पूरा हुआ','Paath complete')}</b><p>${T('संकल्प: दिन 5 / 11 पूरा','Sankalp: day 5 of 11 done')}</p><div class="sk">${Array.from({length:11},(_,i)=>`<i class="${i<5?'on':''}"></i>`).join('')}</div><div class="bt"><span data-m="share">✆ ${T('परिवार को भेजें','Share with family')}</span><span class="p" data-m="plan">${T('संकल्प देखें','See sankalp')}</span></div></div>`;
+  let bottom='';
+  if(m==='voice'){const p=!!S.paused,heard=S.heard||'';
+   bottom=`<div class="vo"><div class="r1"><button class="mic" data-mic="1">${p?'▶':'🎤'}<i></i><i></i></button><div><b>${p?T('आप रुके हैं · जगह यहीं है','You paused · your place is kept'):T('सुन रहा हूँ… आप बोलकर पढ़ें','Listening… read aloud')}</b><span class="s">${p?T('जब चाहें आगे बोलें, पाठ वहीं से चलेगा','Carry on whenever you like; it moves on from here'):T('जैसे-जैसे आप बोलेंगे, अगला शब्द और श्लोक अपने आप आएगा','As you speak, the next word and verse follow on their own')}</span></div></div>
+    <div class="heard">${T('सुना:','Heard:')} <em>${heard||'…'}</em></div>
+    <div class="r2"><span data-vback="1">↺ ${T('इस श्लोक से','This verse again')}</span><span data-sim="1">▶ ${T('डेमो चलाएँ','Run demo')}</span><span data-m="read">✕ ${T('बंद','Close')}</span></div></div>`}
+  else if(S.act!=null)bottom=`<div class="act"><div class="ah">${kind(V[S.act])} ${V[S.act].n} · ${T('क्या करें?','what would you like?')}</div><div class="g"><span data-mean="${S.act}"><i>📜</i>${T('अर्थ','Meaning')}</span><span data-bm="${S.act}"><i>🔖</i>${(S.bm||[]).includes(S.act)?T('निशान हटाएँ','Remove'):T('निशान','Bookmark')}</span><span data-m="share"><i>🖼</i>${T('चित्र भेजें','Image')}</span></div>
+   <div class="cl">${T('रंग लगाएँ','Highlight')}${[['k','#E8742B',T('कुमकुम','kumkum')],['h','#E9B530',T('हल्दी','haldi')],['t','#3FA56C',T('तुलसी','tulsi')]].map(c=>`<i data-hl="${c[0]}" title="${c[2]}" style="background:${c[1]}"></i>`).join('')}<span style="margin-left:auto;cursor:pointer" data-close="1">${T('बंद','Close')}</span></div></div>`;
+  else bottom=`<div class="dock ${S.barHid?'hid':''}"><span data-m="read" class="${m==='read'||m==='tap'?'on':''}"><i>📖</i>${T('पढ़ें','Read')}</span><span data-m="layers" class="${m==='layers'?'on':''}"><i>📜</i>${T('अर्थ','Meaning')}</span><span data-m="voice"><i>🎤</i>${T('साथ पढ़ें','Read along')}</span><span data-m="plan"><i>🪔</i>${T('संकल्प','Sankalp')}</span></div>`;
+  const bub=S.word&&WM[S.word]?`<div class="bub"><b>${S.word}</b><span>${WM[S.word][2]}</span><p>${WM[S.word][HI?0:1]}</p></div>`:'';
+  const set=m==='set'?`<div class="set"><div class="grab"></div><b style="font-size:15px">${T('पन्ने का रंग और आराम','Page colour and comfort')}</b>
+   <div class="lb"><span>${T('रंग चुनें','Choose a colour')}</span><span>${T('पहले से: रात','Default: Night')}</span></div><div class="thm">${THEMES.map(x=>`<span data-th="${x[0]}" class="${th===x[0]?'on':''}" style="background:radial-gradient(120% 90% at 50% 0%,${x[0]==='paper'||x[0]==='chandan'?'#fff8':'#ffffff18'},transparent 70%),${x[2]};color:${x[3]}"><em>ॐ</em>${x[1]}</span>`).join('')}</div>
+   <div class="lb"><span>${T('अक्षर का आकार','Text size')}</span><span id="fsv">${S.fs||19}</span></div><input type="range" min="15" max="30" value="${S.fs||19}" data-fs="1">
+   <div class="lb"><span>${T('पंक्ति की दूरी','Line spacing')}</span></div><div class="row2">${[['1.6',T('पास','Close')],['1.85',T('सामान्य','Normal')],['2.2',T('खुली','Open')]].map(x=>`<span data-lh="${x[0]}" class="${(S.lh||'1.85')===x[0]?'on':''}">${x[1]}</span>`).join('')}</div>
+   <div class="el">👓<div>${T('बड़े अक्षर (बुज़ुर्गों के लिए)','Big text (for elders)')}<small>${T('एक छुअन में सब बड़ा','Everything bigger in one tap')}</small></div><span class="tg ${S.big?'on':''}" data-big="1"></span></div>
+   <div style="text-align:center;margin-top:12px;font-size:12px;font-weight:800;color:var(--mu);cursor:pointer" data-m="read">${T('हो गया','Done')}</div></div>`:'';
+  h=`<div class="rd ${th} ${m==='voice'?'voice':''} ${S.paused?'paused':''}" style="--fs:${(S.big?24:(S.fs||19))}px;--lh:${S.lh||1.85}">${top}<div class="thread"><i></i><b></b></div>
+   <div class="pg"><div class="inv">॥ श्री हनुमते नमः ॥</div><div class="orn"><i></i>✦<i></i></div>${seg}${vs}${fin}</div>
+   ${S.cont?`<div class="cont" data-cont="1">↓ ${T('चौपाई 23 से जारी रखें','Continue from chaupai 23')}</div>`:''}${bub}${bottom}${set}</div>`;
+  host.innerHTML=h;
+  const pg=host.querySelector('.pg');
+  if(S.scroll){pg.style.scrollBehavior='auto';pg.scrollTop=S.scroll;pg.style.scrollBehavior=''}
+  if(S.word){const sel=[...host.querySelectorAll(`.w[data-w="${S.word}"]`)];sel.forEach(w=>w.classList.add('sel'));const bb=host.querySelector('.bub');if(sel[0]&&bb){const r=host.getBoundingClientRect(),b=sel[0].getBoundingClientRect();bb.style.top=(b.bottom-r.top+10)+'px';bb.style.setProperty('--ax',Math.max(16,Math.min(280,b.left-r.left-24+b.width/2-8))+'px')}}
+  observe(pg);if(m==='voice')paintVoice(true);
+ }
+ function observe(pg){let last=pg.scrollTop;
+  const upd=()=>{const r=pg.getBoundingClientRect(),mid=r.top+r.height*.42;let best=null,bd=1e9;
+   pg.querySelectorAll('.vs').forEach(el=>{const b=el.getBoundingClientRect();if(b.bottom>r.top+40&&b.top<r.bottom-60)el.classList.add('in');const d=Math.abs((b.top+b.bottom)/2-mid);if(d<bd){bd=d;best=el}});
+   if(S.mode!=='voice'){pg.querySelectorAll('.vs.focus').forEach(e=>e.classList.remove('focus'));if(best)best.classList.add('focus')}
+   const p=pg.scrollTop/(pg.scrollHeight-pg.clientHeight||1);host.querySelector('.thread').style.setProperty('--p',Math.max(4,p*100)+'%');
+   const bar=host.querySelector('.bar'),dock=host.querySelector('.dock');
+   if(S.mode==='read'&&pg.scrollTop>60){if(pg.scrollTop>last+4){bar.classList.add('hid');dock&&dock.classList.add('hid')}if(pg.scrollTop<last-4){bar.classList.remove('hid');dock&&dock.classList.remove('hid')}}
+   last=pg.scrollTop};
+  pg.addEventListener('scroll',upd,{passive:true});upd()}
+ /* voice: S.ptr = index of the next word to be spoken, across all verses */
+ const allWords=()=>[...host.querySelectorAll('.pg .w')];
+ function paintVoice(scroll){const ws=allWords();let p=S.ptr||0;while(ws[p]&&ws[p].classList.contains('p'))p++;
+  ws.forEach((w,j)=>{w.classList.toggle('past',j<p);w.classList.toggle('cur',j===p)});
+  const cur=ws[p]||ws[ws.length-1];if(!cur)return;const v=cur.closest('.vs'),pg=host.querySelector('.pg');
+  host.querySelectorAll('.vs.focus').forEach(e=>e!==v&&e.classList.remove('focus'));v.classList.add('focus','in');
+  if(scroll){const top=v.offsetTop-pg.clientHeight*.28;if(Math.abs(pg.scrollTop-top)>24){if(STILL)pg.style.scrollBehavior='auto';pg.scrollTop=top}}
+  const hd=host.querySelector('.heard em');if(hd)hd.textContent=S.heard||'…'}
+ function hear(text){const ws=allWords(),got=text.split(/\s+/).filter(Boolean);let p=S.ptr||0;
+  got.forEach(g=>{for(let k=0;k<5;k++){const j=p+k;const w=ws[j];if(!w)break;if(w.classList.contains('p'))continue;if(near(g,w.textContent)){p=j+1;break}}});
+  if(p!==S.ptr){S.ptr=p;S.paused=false}S.heard=got.slice(-5).join(' ');setPaused(false);paintVoice(true);armPause()}
+ let pauseT=null;function armPause(){clearTimeout(pauseT);pauseT=setTimeout(()=>{if(S.mode==='voice'){setPaused(true)}},2500)}
+ function setPaused(p){S.paused=p;const rd=host.querySelector('.rd');if(!rd)return;rd.classList.toggle('paused',p);const b=host.querySelector('.vo b'),s=host.querySelector('.vo .s'),mic=host.querySelector('.mic');
+  if(b)b.textContent=p?T('आप रुके हैं · जगह यहीं है','You paused · your place is kept'):T('सुन रहा हूँ… आप बोलकर पढ़ें','Listening… read aloud');
+  if(s)s.textContent=p?T('जब चाहें आगे बोलें, पाठ वहीं से चलेगा','Carry on whenever you like; it moves on from here'):T('जैसे-जैसे आप बोलेंगे, अगला शब्द और श्लोक अपने आप आएगा','As you speak, the next word and verse follow on their own')}
+ function startMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){S.heard=T('इस ब्राउज़र में माइक पहचान नहीं; "डेमो चलाएँ" दबाएँ','No speech recognition in this browser; press "Run demo"');paintVoice();return}
+  if(RECOG)try{RECOG.abort()}catch(e){}
+  const r=new SR();r.lang='hi-IN';r.continuous=true;r.interimResults=true;let done='';
+  r.onresult=e=>{let txt='';for(let i=e.resultIndex;i<e.results.length;i++){txt+=e.results[i][0].transcript+' '}hear(txt)};
+  r.onend=()=>{if(RECOG===r&&S.mode==='voice')try{r.start()}catch(e){}};r.onerror=e=>{if(e.error==='not-allowed'){S.heard=T('माइक की अनुमति नहीं मिली; "डेमो चलाएँ" दबाएँ','Microphone not allowed; press "Run demo"');paintVoice()}};
+  RECOG=r;try{r.start()}catch(e){}armPause()}
+ function stopVoice(){clearInterval(sim);sim=null;clearTimeout(pauseT);if(RECOG){const r=RECOG;RECOG=null;try{r.abort()}catch(e){}}}
+ function runSim(){stopVoice();const ws=allWords();let j=S.ptr||0,n=0;setPaused(false);
+  sim=setInterval(()=>{if(S.mode!=='voice'){clearInterval(sim);return}n++;
+   if(n>=9&&n<15){if(n===9){clearTimeout(pauseT);setPaused(true)}return}   /* the reader pauses for a moment: nothing moves */
+   while(ws[j]&&ws[j].classList.contains('p'))j++;if(!ws[j]){clearInterval(sim);return}hear(ws[j].textContent);j++;clearTimeout(pauseT)},520)}
+ host.addEventListener('click',e=>{const t=e.target.closest('[data-m],[data-lay],[data-sty],[data-mean],[data-bm],[data-hl],[data-close],[data-th],[data-lh],[data-big],[data-cont],[data-mic],[data-sim],[data-vback],.w,.vs');if(!t)return;const d=t.dataset;
+  const pg=host.querySelector('.pg');if(pg)S.scroll=pg.scrollTop;
+  if(d.mic){if(S.paused||!RECOG){setPaused(false);startMic()}else{stopVoice();setPaused(true)}return}
+  if(d.sim){runSim();return}
+  if(d.vback){const v=host.querySelector('.vs.focus');if(v){const f=v.querySelector('.w');S.ptr=allWords().indexOf(f)}paintVoice(true);return}
+  if(S.mode==='voice'&&(t.classList.contains('w')||t.classList.contains('vs'))){const w=t.classList.contains('w')?t:t.querySelector('.w');S.ptr=allWords().indexOf(w);paintVoice();return}
+  if(d.m){stopVoice();S.mode=d.m;S.word=null;S.act=null;S.paused=false;if(d.m==='voice'){S.ptr=S.ptr||0;S.scroll=0}}
+  else if(d.lay)S.lay=d.lay;else if(d.sty)S.sty=d.sty;
+  else if(d.mean!=null){S.open=+d.mean;S.act=null}else if(d.bm!=null){S.bm=S.bm||[];const i=+d.bm;S.bm=S.bm.includes(i)?S.bm.filter(x=>x!==i):[...S.bm,i];S.act=null}
+  else if(d.hl){S.hl=S.hl||{};S.hl[S.act]=d.hl;S.act=null}else if(d.close){S.act=null;S.word=null}
+  else if(d.th!=null)S.th=d.th;else if(d.lh)S.lh=d.lh;else if(d.big)S.big=!S.big;
+  else if(d.cont){S.cont=0;S.scroll=330}
+  else if(t.classList.contains('w')&&WM[d.w]){S.word=d.w;S.act=null;if(S.mode==='read')S.mode='tap'}
+  else{const v=t.closest('.vs');if(v&&S.mode!=='layers'){S.act=+v.dataset.v;S.word=null;if(S.mode==='read')S.mode='tap'}}
+  draw();if(S.mode==='voice'&&d.m==='voice')startMic()});
+ host.addEventListener('input',e=>{if(e.target.dataset.fs){S.fs=+e.target.value;host.querySelector('.rd').style.setProperty('--fs',S.fs+'px');const o=host.querySelector('#fsv');if(o)o.textContent=S.fs}});
+ (S0.btns||[]).forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{stopVoice();f(S);draw();if(S.mode==='voice'&&S.autosim)runSim()};ctl.appendChild(b)});
+ const rb=document.createElement('button');rb.textContent=T('↺ फिर से','↺ Reset');rb.onclick=()=>{reset();draw()};ctl.appendChild(rb);
+ reset();draw();
+}
+function mk(row,id,tag,cap,cls=''){const c=document.createElement('div');c.className='col';c.innerHTML=`<span class="tag ${cls}">${tag}</span><div class="phone"><div class="scr" id="${id}"></div></div><div class="ctl" id="c${id}"></div><div class="cap">${cap}</div>`;$(row).appendChild(c)}
+
+/* ================= page text ================= */
+$('h1').innerHTML=T('जीवंत पाठ v2: आपकी आवाज़ के साथ चलने वाला पाठ <small>केवल नमूना, ऐप का कोड नहीं बदला · उदाहरण: श्री हनुमान चालीसा</small>','Living reader v2: text that follows your voice <small>Sample only, no app code changed · example: Shri Hanuman Chalisa</small>');
+$('intro').innerHTML=T('v1 पर आपकी बातें लागू कीं। हर फ़ोन असली है: छूकर, स्क्रॉल करके देखें।','Your feedback on v1 is applied. Every phone is live: tap and scroll inside it.');
+$('chg').innerHTML=`<table class="t"><tr><th>${T('आपने कहा','You said')}</th><th>${T('v2 में','In v2')}</th></tr>
+<tr><td>${T('साथ पढ़ें: आवाज़ पहचाने, रुकें तो वहीं रुके, बोलें तो आगे बढ़े','Read along: recognise the voice, stay put on a pause, move on as people speak')}</td><td>${T('<b>"साथ पढ़ें" अब आपकी आवाज़ से चलता है।</b> जो शब्द आप बोलते हैं वह उजला होता है; रुकते ही जगह वहीं थम जाती है; बोलना शुरू करें तो अगले शब्द, अगले श्लोक तक अपने आप।','<b>"Read along" now runs on your voice.</b> The word you say lights up; when you pause, your place holds; when you speak again it flows to the next word and verse on its own.')}</td></tr>
+<tr><td>${T('"सुनें" हटाएँ, "याद करें" हटाएँ','Remove Listen and Learn')}</td><td>${T('हटा दिए। श्लोक छूने पर अब सिर्फ़: <b>अर्थ · निशान · चित्र भेजें</b> और रंग।','Removed. Tapping a verse now gives only <b>Meaning · Bookmark · Image</b>, plus highlight colours.')}</td></tr>
+<tr><td>${T('streak (लगातार दिन) ठीक नहीं; संकल्प अच्छा','Streaks not right; sankalp is a great idea')}</td><td>${T('streak हटाया। संकल्प रखा, और "अपना संकल्प बनाएँ" जोड़ा।','Streaks removed. Sankalp kept, with "make your own sankalp" added.')}</td></tr>
+<tr><td>${T('पाठ पूरा वाली बड़ी स्क्रीन','The big paath-complete screen')}</td><td>${T('पूरी स्क्रीन की जगह पाठ के अंत में एक छोटा कार्ड: दीया, संकल्प का दिन, भेजें। पढ़ने का बहाव नहीं टूटता।','Instead of a full screen, a small card at the end of the text: diya, sankalp day, share. Reading isn’t interrupted.')}</td></tr>
+<tr><td>${T('पहले से गहरा रंग, पर कई रंग','Dark by default, but many colours')}</td><td>${T('<b>पहले से "रात"।</b> साथ में केसरिया, नीलकंठ, तुलसी (गहरे) और काग़ज़, चंदन (हल्के): कुल 6।','<b>Night by default.</b> Plus Kesariya, Neelkanth, Tulsi (dark) and Paper, Sandal (light): 6 in all.')}</td></tr></table>`;
+
+$('s1').textContent=T('1 · खोलना और पढ़ना (अब गहरे रंग में)','1 · Opening and reading (now dark)');
+$('p1').innerHTML=T('फ़ोन के अंदर स्क्रॉल करें: श्लोक आते ही शब्द ऊपर उठते हैं, बीच वाला श्लोक उजला होता है।','Scroll inside the phone: words float up as each verse arrives, and the middle verse lights up.');
+mk('R1','A',T('a · पोथी खुलती है','a · The pothi opens'),T('लाल कपड़ा खुलता है, आवरण पलटता है, पहला दोहा शब्द-शब्द उभरता है। पहली बार लगभग 3 सेकंड, बाद में तुरंत।','The red cloth unties, the cover turns, the first doha rises word by word. About 3 seconds the first time, instant afterwards.'));
+mk('R1','B',T('b · पढ़ना · "रात" रंग','b · Reading · Night colour'),T('गहरा भूरा पन्ना, सुनहरे-से अक्षर, ऊपर हल्की दीये-सी रोशनी। नीचे स्क्रॉल पर पट्टियाँ छिपती हैं; दाईं ओर सुनहरा धागा बताता है कितना पढ़ा।','A deep brown page with warm letters and a soft diya-like glow at the top. Bars hide as you scroll; a gold thread on the right shows how far you are.'),'rec');
+mk('R1','C',T('c · शब्द छुएँ, श्लोक छुएँ','c · Tap a word, tap a verse'),T('बिंदु वाले शब्द पर अर्थ। श्लोक पर तीन ही काम: <b>अर्थ, निशान, चित्र भेजें</b>, और कुमकुम/हल्दी/तुलसी रंग। "सुनें" और "याद करें" हटाए।','Dotted words show their meaning. A verse has just three actions: <b>Meaning, Bookmark, Image</b>, plus kumkum/haldi/tulsi colours. Listen and Learn are gone.'),'new');
+
+$('s2').textContent=T('2 · साथ पढ़ें: आपकी आवाज़ से','2 · Read along: by your voice');
+$('p2').innerHTML=T('<b>फ़ोन d में "डेमो चलाएँ" दबाएँ:</b> शब्द एक-एक कर आगे बढ़ते हैं, बीच में "पाठक" रुकता है, जगह थमी रहती है, फिर आगे चलता है। <b>सच में आज़माना हो</b> तो यह फ़ाइल Chrome या Edge में खोलें, 🎤 दबाएँ, माइक की अनुमति दें और चालीसा बोलकर पढ़ें।','<b>Press "Run demo" in phone d:</b> words advance one by one, the "reader" pauses midway, the place holds, then it carries on. <b>To try it for real</b>, open this file in Chrome or Edge, press 🎤, allow the microphone and read the Chalisa aloud.');
+mk('R2','D',T('d · सुन रहा है','d · Listening'),T('बोले गए शब्द पूरे उजले, <b>अभी वाला शब्द सुनहरे घेरे में</b>, आगे के धुंधले। श्लोक पूरा होते ही अगला श्लोक अपने आप ऊपर आ जाता है। कोई शब्द छूट जाए तो भी अगले 4 शब्दों में मिलान करके आगे बढ़ता है।','Spoken words turn bright, <b>the current word sits in a gold ring</b>, the rest wait softly. When a verse ends the next one scrolls up by itself. If a word is skipped it still matches within the next 4 words and moves on.'),'rec');
+mk('R2','E',T('e · आप रुके','e · You paused'),T('2–3 सेकंड चुप रहें तो पाठ वहीं थम जाता है: शब्द केसरिया घेरे में, "आप रुके हैं · जगह यहीं है"। फिर बोलें, वहीं से आगे। किसी भी शब्द को छूकर वहाँ से शुरू करें।','After 2–3 seconds of silence the text holds still: the word in a saffron ring, "You paused · your place is kept". Speak again and it carries on. Tap any word to start from there.'),'new');
+mk('R2','F',T('f · अर्थ की परतें','f · Layers of meaning'),T('एक बटन: <b>मूल · मूल + अर्थ · सिर्फ़ अर्थ</b>। "दोनों" में लिप्यंतरण भी।','One switch: <b>Original · Both · Meaning only</b>. "Both" adds transliteration.'));
+
+$('s3').textContent=T('3 · भेजना और संकल्प','3 · Share and sankalp');
+$('p3').innerHTML=T('streak हटाया; पाठ पूरा होने पर बस एक छोटा कार्ड।','Streaks removed; finishing a paath shows just a small card.');
+mk('R3','G',T('g · श्लोक का चित्र','g · Verse as an image'),T('चार रूप (केसरिया, नीलकंठ, तुलसी, काग़ज़), नीचे भेजने वाले का नाम, <b>WhatsApp सबसे पहले</b>।','Four styles (Kesariya, Neelkanth, Tulsi, Paper), signed with the sender’s name, <b>WhatsApp first</b>.'));
+mk('R3','H',T('h · संकल्प','h · Sankalp'),T('"11 दिन हनुमान चालीसा" जैसे संकल्प: दिनों की पट्टी, आज का पाठ, जहाँ रुके वहीं से, याद दिलाना। नया: <b>अपना संकल्प बनाएँ</b> (पोथी, दिन, समय)।','Sankalps like "11 days of Hanuman Chalisa": a strip of days, today’s paath, resume where you stopped, reminders. New: <b>make your own sankalp</b> (book, days, time).'),'rec');
+mk('R3','I',T('i · पाठ पूरा (छोटा कार्ड)','i · Paath complete (small card)'),T('पाठ के अंत में, उसी पन्ने पर: दीया जलता है, "संकल्प: दिन 5 / 11 पूरा", और भेजें। कोई अलग स्क्रीन नहीं, कोई streak नहीं।','At the end of the text, on the same page: the diya lights, "Sankalp: day 5 of 11 done", and share. No separate screen, no streak.'),'new');
+
+$('s4').textContent=T('4 · कई रंग, पहले से गहरा','4 · Many colours, dark by default');
+$('p4').innerHTML=T('फ़ोन j में रंग बदलकर देखें; पन्ना उसी समय बदलता है।','Change the colour in phone j; the page changes at once.');
+mk('R4','J',T('j · रंग चुनें','j · Choose a colour'),T('<b>6 रंग:</b> रात (पहले से), केसरिया, नीलकंठ, तुलसी, काग़ज़, चंदन। साथ में अक्षर का आकार, पंक्ति की दूरी, बुज़ुर्गों के लिए बड़े अक्षर।','<b>6 colours:</b> Night (default), Kesariya, Neelkanth, Tulsi, Paper, Sandal. Plus text size, line spacing and big text for elders.'),'new');
+mk('R4','K',T('k · केसरिया','k · Kesariya'),T('गहरा कुमकुम-केसरिया, ऊपर आरती-सी लाल रोशनी। हनुमान, दुर्गा पाठ के लिए अच्छा।','Deep kumkum-saffron with an aarti-red glow at the top. Suits Hanuman and Durga paaths.'));
+mk('R4','L',T('l · नीलकंठ','l · Neelkanth'),T('गहरा नीला, सुनहरे निशान। शिव पाठ और रात को पढ़ने के लिए।','Deep blue with gold accents. For Shiv paaths and night reading.'));
+mk('R4','M',T('m · तुलसी','m · Tulsi'),T('गहरा तुलसी-हरा। विष्णु सहस्रनाम, सत्यनारायण कथा के लिए। (आगे: हर पोथी अपना रंग सुझाए?)','Deep tulsi green. For Vishnu Sahasranama and Satyanarayan Katha. (Next: should each book suggest its own colour?)'));
+
+$('s5').textContent=T('बनाने से पहले ध्यान दें','Before we build');
+$('n5').innerHTML=T(`<ul><li><b>आवाज़ पहचान:</b> Android का अपना SpeechRecognizer, हिन्दी में, ज़्यादातर फ़ोन पर बिना इंटरनेट भी। हमें पूरा वाक्य समझना नहीं है, बस पता है कौन-से शब्द आने वाले हैं, इसलिए मिलान आसान है। अवधी शब्दों (जैसे "बरनउँ") पर भी लगभग-मिलान से चलेगा।</li><li><b>मैथिली:</b> पहचान हिन्दी मॉडल से ही; मैथिली पोथियाँ देवनागरी में हैं, तो लगभग-मिलान से काम चलेगा। असली फ़ोन पर जाँचना होगा।</li><li><b>निजता:</b> आवाज़ न सहेजेंगे, न भेजेंगे (जहाँ फ़ोन में बिना इंटरनेट पहचान हो)। माइक सिर्फ़ "साथ पढ़ें" दबाने पर; Play Store के लिए कारण साफ़ लिखना होगा।</li><li><b>Pothi साझा हिस्सा है</b>, तो पंडित जी के ऐप में भी यही।</li></ul>
+<p><b>सवाल:</b> 1) क्या हर पोथी अपना रंग सुझाए (हनुमान → केसरिया, शिव → नीलकंठ), या सब "रात" से शुरू? 2) "साथ पढ़ें" में पढ़ते समय हल्का तानपुरा पीछे चले, या बिल्कुल शांत?</p>`,
+`<ul><li><b>Voice recognition:</b> Android's own SpeechRecognizer, in Hindi, works offline on most phones. We don't need to understand sentences; we already know which words come next, so matching is easy. Near-matching also copes with Awadhi words like "बरनउँ".</li><li><b>Maithili:</b> recognition uses the Hindi model; Maithili books are in Devanagari, so near-matching should work. Needs testing on real phones.</li><li><b>Privacy:</b> the voice is neither saved nor sent (where the phone recognises offline). The mic turns on only when "Read along" is pressed; the Play Store listing must explain why.</li><li><b>Pothi is shared</b>, so the Panditji app gets the same.</li></ul>
+<p><b>Questions:</b> 1) Should each book suggest its own colour (Hanuman → Kesariya, Shiv → Neelkanth), or all start on Night? 2) In "Read along", should a soft tanpura play behind, or stay silent?</p>`);
+
+Reader($('A'),$('cA'),{mode:'open',btns:[[T('पढ़ना शुरू','Start reading'),S=>{S.mode='read'}]]});
+Reader($('B'),$('cB'),{mode:'read',cont:1});
+Reader($('C'),$('cC'),{mode:'tap',word:'कपीस',scroll:330,btns:[[T('श्लोक के बटन','Verse actions'),S=>{S.word=null;S.act=2}]]});
+Reader($('D'),$('cD'),{mode:'voice',ptr:STILL?37:0,heard:STILL?'जय हनुमान ज्ञान गुन':'',autosim:1,btns:[[T('▶ डेमो','▶ Demo'),S=>{S.mode='voice';S.ptr=0;S.heard='';S.scroll=0}]]});
+Reader($('E'),$('cE'),{mode:'voice',ptr:49,paused:true,heard:'राम दूत अतुलित बल',scroll:0});
+Reader($('F'),$('cF'),{mode:'layers',lay:'both'});
+Reader($('G'),$('cG'),{mode:'share',sty:'kesar'});
+Reader($('H'),$('cH'),{mode:'plan'});
+Reader($('I'),$('cI'),{mode:'read',scroll:9999});
+Reader($('J'),$('cJ'),{mode:'set',th:'night',scroll:150});
+Reader($('K'),$('cK'),{mode:'read',th:'kesar',scroll:150});
+Reader($('L'),$('cL'),{mode:'read',th:'neel',scroll:150});
+Reader($('M'),$('cM'),{mode:'read',th:'tulsi',scroll:150});
+</script>
+</body>
+</html>
