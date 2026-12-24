@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Audio demo: Hanuman Chalisa in 4 voices</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEEBE6;color:#1E1B24}
+.wrap{max-width:1400px;margin:0 auto;padding:26px 22px 60px;display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start}
+.side{flex:1;min-width:420px;max-width:860px}
+h1{font-size:26px;margin:0 0 6px}h1 small{display:block;font-size:13px;color:#9A94A3;font-weight:600;margin-top:4px}
+h2{font-size:19px;margin:28px 0 8px}
+p,li{font-size:14px;line-height:1.7;color:#5A5563}b{color:#1E1B24}
+.how{background:#fff;border-radius:14px;padding:12px 16px;font-size:13.5px;line-height:1.7;color:#5A5563;border-left:4px solid #E8742B}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-size:13.5px;margin:6px 0 10px}
+th,td{padding:9px 12px;border-bottom:1px solid #ECE6DF;text-align:left;vertical-align:top}
+th{background:#F6F2EC;font-size:12px;color:#5A5563}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;color:#1E1B24;background:#FFF6EC}
+.ok{color:#2E7D4F;font-weight:800}.no{color:#B3261E;font-weight:800}.mid{color:#B26A00;font-weight:800}
+.langs{position:absolute;right:22px;top:20px;font-size:13px}.langs a{margin-left:8px;color:#5A5563;font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}.langs a.on{background:#1E1B24;color:#fff}
+
+/* phone */
+.phone{width:360px;height:760px;border-radius:40px;background:#FBF3E4;box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px}
+.top{padding:40px 16px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(#FBF3E4 85%,transparent);position:relative;z-index:3}
+.top b{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:19px;color:#9E3B24;flex:1}
+.top span{font-size:20px;color:#2A1A12}
+.chips{display:flex;gap:6px;padding:0 14px 8px;position:relative;z-index:3;background:#FBF3E4}
+.chips b{flex:1;text-align:center;font-size:11.5px;font-weight:800;padding:8px 0;border-radius:12px;background:#F1E4CC;color:#8A7462;cursor:pointer;line-height:1.25}
+.chips b small{display:block;font-size:9px;font-weight:700;opacity:.8}
+.chips b.on{background:#9E3B24;color:#fff;box-shadow:0 8px 16px -10px #9E3B24}
+.sty{display:flex;gap:6px;padding:0 14px 6px;background:#FBF3E4;position:relative;z-index:3}
+.sty span{font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:99px;background:#fff;color:#8A7462;cursor:pointer;box-shadow:inset 0 0 0 1px #EADBC2}
+.sty span.on{background:#2A1406;color:#FCE7B2;box-shadow:none}
+.pg{position:absolute;left:0;right:0;top:178px;bottom:150px;overflow-y:auto;scrollbar-width:none;padding:6px 0 30px;scroll-behavior:smooth}
+.pg::-webkit-scrollbar{display:none}
+.vs{margin:0 16px 12px;padding:12px 14px;border-radius:16px;transition:background .4s,box-shadow .4s,opacity .4s;opacity:.55}
+.vs.now{opacity:1;background:#FFF9EE;box-shadow:0 0 0 1px #EADBC2,0 14px 26px -22px #5B3212}
+.vs .kd{font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:#B8862E;margin-bottom:4px;text-transform:uppercase}
+.vs .tx{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:18px;line-height:1.8;color:#2A1A12}
+.vs .tx.lat{font-family:Georgia,serif;font-size:16px;line-height:1.65}
+.w{display:inline;border-radius:5px;padding:1px 2px;transition:background .15s,color .15s}
+.playing .vs.now .w{color:#2A1A1288}
+.playing .vs.now .w.past{color:#2A1A12}
+.playing .vs.now .w.cur{color:#fff;background:linear-gradient(90deg,#9E3B24,#E8742B)}
+.pl{position:absolute;left:12px;right:12px;bottom:16px;z-index:4;border-radius:24px;padding:12px 14px;background:#2A1406;color:#FBEBD0;box-shadow:0 18px 30px -12px #000a}
+.pl .r1{display:flex;align-items:center;gap:12px}
+.pp{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:linear-gradient(140deg,#F2B45C,#E8742B);color:#2A1406;cursor:pointer;flex:none;box-shadow:0 0 0 4px #ffffff14;border:0;font-weight:900}
+.pl .r1 b{display:block;font-size:13.5px;color:#FCE7B2}
+.pl .r1 span{font-size:10.5px;opacity:.8;font-weight:600;display:block;line-height:1.4}
+.pl .r2{display:flex;gap:6px;margin-top:10px}
+.pl .r2 span{flex:1;text-align:center;padding:7px 0;border-radius:12px;background:#ffffff12;font-size:11px;font-weight:800;cursor:pointer}
+.pl .r2 span.on{background:#F2B45C;color:#2A1406}
+.wave{display:flex;gap:2px;align-items:center;height:22px;margin-left:auto}
+.wave i{width:3px;border-radius:2px;background:#F2B45C;height:5px}
+.playing .wave i{animation:wv .9s ease-in-out infinite}
+@keyframes wv{50%{height:20px}}
+.warn{margin:0 16px 10px;padding:9px 12px;border-radius:12px;background:#FFF1D6;color:#7A4A00;font-size:11.5px;line-height:1.5;font-weight:600}
+</style>
+</head>
+<body>
+<div class="langs"><a id="len" href="?lang=en">English</a><a id="lhi" href="?lang=hi">हिन्दी</a></div>
+<div class="wrap">
+ <div>
+  <div class="phone" id="ph">
+   <div class="top"><span>←</span><b>श्री हनुमान चालीसा</b><span style="font-size:15px">🎧</span></div>
+   <div class="chips" id="chips"></div>
+   <div class="sty" id="sty"></div>
+   <div class="pg" id="pg"></div>
+   <div class="pl">
+    <div class="r1"><button class="pp" id="pp">▶</button><div style="min-width:0"><b id="plt"></b><span id="voice"></span></div><span class="wave"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.25s"></i><i style="animation-delay:.05s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.15s"></i></span></div>
+    <div class="r2" id="spd"></div>
+   </div>
+  </div>
+ </div>
+ <div class="side" id="side"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')==='hi',STILL=Q.has('still');
+document.getElementById(HI?'lhi':'len').classList.add('on');
+const T=(h,e)=>HI?h:e,$=id=>document.getElementById(id);
+
+/* Original: Shri Hanuman Chalisa, Goswami Tulsidas (public domain).
+   Meanings in Hindi, English and Maithili: our own plain wording, written for this demo.
+   The Maithili still needs checking by a native speaker. */
+const K=['doha','doha','chaupai','chaupai','chaupai','chaupai','chaupai'],N=[1,2,1,2,3,4,5];
+const TX={
+ mool:['श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि ।\nबरनउँ रघुबर बिमल जसु, जो दायकु फल चारि ॥',
+  'बुद्धिहीन तनु जानिके, सुमिरौं पवन-कुमार ।\nबल बुधि बिद्या देहु मोहिं, हरहु कलेस बिकार ॥',
+  'जय हनुमान ज्ञान गुन सागर ।\nजय कपीस तिहुँ लोक उजागर ॥',
+  'राम दूत अतुलित बल धामा ।\nअंजनि-पुत्र पवनसुत नामा ॥',
+  'महाबीर बिक्रम बजरंगी ।\nकुमति निवार सुमति के संगी ॥',
+  'कंचन बरन बिराज सुबेसा ।\nकानन कुंडल कुंचित केसा ॥',
+  'हाथ बज्र औ ध्वजा बिराजै ।\nकाँधे मूँज जनेऊ साजै ॥'],
+ hi:['गुरु के चरण-कमल की धूल से अपने मन रूपी दर्पण को साफ़ करके, मैं श्री राम के निर्मल यश का वर्णन करता हूँ, जो चारों फल देता है।',
+  'अपने को बुद्धिहीन जानकर मैं पवनपुत्र हनुमान जी का स्मरण करता हूँ। मुझे बल, बुद्धि और विद्या दीजिए, और मेरे दुख और दोष दूर कीजिए।',
+  'हे हनुमान जी, आपकी जय हो, आप ज्ञान और गुणों के सागर हैं। हे कपीश्वर, आपकी जय हो, आपका यश तीनों लोकों में फैला है।',
+  'आप श्री राम के दूत हैं और अतुलनीय बल के धाम हैं। आप अंजनि-पुत्र और पवनसुत नाम से जाने जाते हैं।',
+  'आप महावीर, पराक्रमी और वज्र जैसे अंगों वाले हैं। आप बुरी बुद्धि दूर करते हैं और अच्छी बुद्धि वालों के साथी हैं।',
+  'आपका रंग सोने जैसा है और आप सुंदर वेश में शोभित हैं। कानों में कुंडल और घुँघराले बाल हैं।',
+  'आपके हाथ में वज्र और ध्वजा शोभित हैं, और कंधे पर मूँज का जनेऊ सजा है।'],
+ en:['Cleaning the mirror of my mind with the dust of my Guru’s lotus feet, I sing the pure glory of Shri Ram, which gives the four fruits of life.',
+  'Knowing myself to be without wisdom, I remember Hanuman, son of the Wind. Give me strength, wisdom and learning, and take away my troubles and faults.',
+  'Victory to Hanuman, ocean of wisdom and virtue. Victory to the lord of the monkeys, whose glory lights up the three worlds.',
+  'You are the messenger of Ram, home of matchless strength, known as the son of Anjani and the son of the Wind.',
+  'Great hero, mighty, with limbs strong as a thunderbolt. You remove bad thinking and stand with those of good mind.',
+  'Golden in colour and beautifully dressed, with earrings in your ears and curly hair.',
+  'The thunderbolt and the flag shine in your hands, and a sacred thread of munja grass adorns your shoulder.'],
+ mai:['गुरुक चरण-कमलक धूरा सँ अपन मन रूपी ऐना केँ साफ कऽ, हम श्री रामक निर्मल यशक वर्णन करैत छी, जे चारू फल दैत अछि।',
+  'अपना केँ बुद्धिहीन बुझि हम पवनपुत्र हनुमान जीक स्मरण करैत छी। हमरा बल, बुद्धि आ विद्या दिअ, आ हमर दुख आ दोष दूर करू।',
+  'हे हनुमान जी, अहाँक जय हो, अहाँ ज्ञान आ गुणक सागर छी। हे कपीश्वर, अहाँक जय हो, अहाँक यश तीनू लोक मे पसरल अछि।',
+  'अहाँ श्री रामक दूत छी आ अतुलनीय बलक धाम छी। अहाँ अंजनि-पुत्र आ पवनसुत नाम सँ जानल जाइत छी।',
+  'अहाँ महावीर, पराक्रमी आ वज्र सन अंग वला छी। अहाँ खराब बुद्धि दूर करैत छी आ नीक बुद्धि वलाक संगी छी।',
+  'अहाँक रंग सोना सन अछि आ अहाँ सुन्दर वेश मे शोभित छी। कान मे कुंडल आ घुँघराल केश अछि।',
+  'अहाँक हाथ मे वज्र आ ध्वजा शोभित अछि, आ कान्ह पर मूँजक जनेऊ सजल अछि।']};
+const LANGS=[['mool','मूल पाठ',T('मूल','Original'),'hi-IN'],['hi','हिन्दी',T('अर्थ','meaning'),'hi-IN'],['en','English',T('अर्थ','meaning'),'en-IN'],['mai','मैथिली',T('अर्थ','meaning'),'hi-IN']];
+let S={lang:'mool',style:'trad',rate:1,playing:false,v:0,w:-1};
+
+/* ---------- voices ---------- */
+let VOICES=[];
+function loadVoices(){VOICES=('speechSynthesis' in window)?speechSynthesis.getVoices():[];paintVoice()}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
+function pickVoice(tag){const base=tag.split('-')[0];
+ const c=VOICES.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(base));
+ const score=v=>(/natural|neural|online/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(v.lang.toLowerCase().replace('_','-')===tag.toLowerCase()?1:0)+(/swara|madhur|neerja|prabhat|heera|ravi/i.test(v.name)?1:0);
+ return c.sort((a,b)=>score(b)-score(a))[0]||null}
+function paintVoice(){const L=LANGS.find(x=>x[0]===S.lang),v=pickVoice(L[3]);
+ $('voice').innerHTML=v?`${T('आवाज़','Voice')}: ${v.name.replace(/Microsoft |Online |\(Natural\)| - .*$/g,'').trim()}${S.lang==='mai'?T(' (हिन्दी आवाज़ मैथिली पढ़ रही है)',' (Hindi voice reading Maithili)'):''}`:T('इस ब्राउज़र में यह आवाज़ नहीं मिली। Microsoft Edge में खोलें।','No voice for this language in this browser. Open in Microsoft Edge.')}
+
+/* ---------- traditional sound bed: tanpura drone + temple bell, made in code ---------- */
+let AC=null,bed=null;
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
+function bell(){const a=ctx(),t=a.currentTime,g=a.createGain();g.connect(a.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);
+ [[880,1],[2428,.45],[4752,.2],[1320,.3]].forEach(([f,amp])=>{const o=a.createOscillator(),og=a.createGain();o.frequency.value=f;og.gain.value=amp;o.connect(og).connect(g);o.start(t);o.stop(t+3.3)})}
+function startBed(){if(bed||S.style!=='trad')return;const a=ctx(),out=a.createGain();out.gain.value=.05;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(out).connect(a.destination);
+ const sa=138.6,notes=[sa*1.5,sa*2,sa*2,sa];let i=0;
+ const pluck=()=>{const t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain();o.type='sawtooth';o2.type='sawtooth';o.frequency.value=notes[i%4];o2.frequency.value=notes[i%4]*1.003;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+4);o.connect(g);o2.connect(g);g.connect(lp);o.start(t);o2.start(t);o.stop(t+4.1);o2.stop(t+4.1);i++};
+ pluck();bed={out,timer:setInterval(pluck,1150)}}
+function stopBed(){if(!bed)return;clearInterval(bed.timer);const a=ctx();bed.out.gain.setTargetAtTime(0,a.currentTime,.4);const b=bed;bed=null;setTimeout(()=>b.out.disconnect(),2000)}
+
+/* ---------- text with word offsets ---------- */
+function toks(s){const out=[];const re=/\S+/g;let m;while((m=re.exec(s)))out.push({w:m[0],i:m.index});return out}
+function draw(){
+ $('chips').innerHTML=LANGS.map(l=>`<b data-l="${l[0]}" class="${S.lang===l[0]?'on':''}">${l[1]}<small>${l[2]}</small></b>`).join('');
+ $('sty').innerHTML=[['trad',T('🪔 पारंपरिक: धीमा, तानपुरा, घंटी','🪔 Traditional: slow, tanpura, bell')],['plain',T('सादा','Plain')]].map(x=>`<span data-s="${x[0]}" class="${S.style===x[0]?'on':''}">${x[1]}</span>`).join('');
+ $('spd').innerHTML=['0.75×','1×','1.25×'].map(x=>`<span data-r="${x}" class="${S.rate+'×'===x?'on':''}">${x}</span>`).join('')+`<span id="rst">⟲ ${T('शुरू से','From start')}</span>`;
+ const lat=S.lang==='en';
+ $('pg').innerHTML=(S.lang==='mai'?`<div class="warn">${T('मैथिली की अपनी AI आवाज़ अभी किसी बड़े सिस्टम में नहीं है। डेमो में हिन्दी आवाज़ मैथिली पढ़ती है; असली ऐप में मैथिली आवाज़ अलग से बनानी होगी (नीचे देखें)।','No major system has its own Maithili AI voice yet. In this demo a Hindi voice reads the Maithili; the real app needs a Maithili voice built separately (see the plan on the right).')}</div>`:'')+
+  TX[S.lang].map((s,i)=>`<div class="vs ${i===S.v?'now':''}" data-v="${i}"><div class="kd">${K[i]==='doha'?T('दोहा','Doha'):T('चौपाई','Chaupai')} ${N[i]}</div><div class="tx ${lat?'lat':''}">${s.split('\n').map(line=>toks(line).map(t=>`<span class="w">${t.w}</span>`).join(' ')).join('<br>')}</div></div>`).join('');
+ $('plt').textContent=S.playing?T('पाठ चल रहा है…','Playing…'):T('सुनने के लिए ▶ दबाएँ','Press ▶ to listen');
+ $('pp').textContent=S.playing?'❚❚':'▶';
+ $('ph').classList.toggle('playing',S.playing);paintVoice();paintWord()}
+function paintWord(){const el=$('pg').querySelectorAll('.vs')[S.v];if(!el)return;$('pg').querySelectorAll('.vs').forEach((e,i)=>e.classList.toggle('now',i===S.v));
+ el.querySelectorAll('.w').forEach((w,j)=>{w.classList.toggle('past',j<S.w);w.classList.toggle('cur',j===S.w)})}
+function follow(){const el=$('pg').querySelectorAll('.vs')[S.v];if(el){if(STILL)$('pg').style.scrollBehavior='auto';$('pg').scrollTop=el.offsetTop-40}}
+
+/* ---------- playback: one verse = one utterance; words light up on boundary events, or by timing if the voice sends none ---------- */
+let fb=null,run=0;
+function speakVerse(){const my=run;clearInterval(fb);if(!S.playing)return;if(S.v>=TX[S.lang].length){stop();S.v=0;S.w=-1;draw();return}
+ const L=LANGS.find(x=>x[0]===S.lang),text=TX[S.lang][S.v].replace(/\n/g,' '),words=toks(text);S.w=0;paintWord();follow();
+ if(S.style==='trad')bell();
+ const u=new SpeechSynthesisUtterance(text.replace(/[।॥|]/g,m=>m==='॥'?'.  ':','));u.lang=L[3];const v=pickVoice(L[3]);if(v)u.voice=v;
+ const trad=S.style==='trad';u.rate=(trad?(S.lang==='en'?.82:.78):1)*S.rate;u.pitch=trad?.88:1;
+ let gotB=false;
+ u.onboundary=e=>{if(my!==run||e.name&&e.name!=='word')return;gotB=true;clearInterval(fb);let k=0;words.forEach((t,j)=>{if(t.i<=e.charIndex)k=j});S.w=k;paintWord()};
+ u.onstart=()=>{const per=Math.max(220,(trad?560:420)/S.rate);let k=0;fb=setInterval(()=>{if(gotB||my!==run){clearInterval(fb);return}k++;if(k<words.length){S.w=k;paintWord()}},per)};
+ u.onend=()=>{if(my!==run)return;clearInterval(fb);S.w=words.length;paintWord();setTimeout(()=>{if(my!==run||!S.playing)return;S.v++;speakVerse()},trad?700:250)};
+ speechSynthesis.speak(u)}
+function play(){if(!('speechSynthesis' in window))return;S.playing=true;run++;speechSynthesis.cancel();if(S.style==='trad'){ctx().resume();startBed()}draw();setTimeout(speakVerse,S.style==='trad'?900:50)}
+function stop(){S.playing=false;run++;clearInterval(fb);if('speechSynthesis' in window)speechSynthesis.cancel();stopBed();draw()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-l],[data-s],[data-r],#pp,#rst,.vs');if(!t)return;const d=t.dataset,was=S.playing;
+ if(t.id==='pp'){S.playing?stop():play();return}
+ if(t.id==='rst'){S.v=0;S.w=-1}else if(d.l){S.lang=d.l;S.w=-1}else if(d.s){S.style=d.s}else if(d.r){S.rate=parseFloat(d.r)}else if(t.classList.contains('vs')){S.v=+d.v;S.w=-1}
+ if(was){stop();play()}else draw()});
+
+/* ---------- right-hand panel ---------- */
+$('side').innerHTML=T(`
+<h1>सुनने वाला डेमो: हनुमान चालीसा, 4 आवाज़ों में<small>केवल नमूना · ऐप का कोड नहीं बदला</small></h1>
+<div class="how"><b>कैसे सुनें:</b> यह फ़ाइल <b>Microsoft Edge</b> में खोलें (सबसे अच्छी भारतीय आवाज़ें, जैसे Swara और Madhur, और हर शब्द के साथ रोशनी)। Chrome में भी चलेगा, पर आवाज़ सादी होगी। ऊपर भाषा चुनें, फिर ▶। "पारंपरिक" में आवाज़ धीमी और गहरी होती है, पीछे तानपुरा चलता है, और हर श्लोक पर घंटी बजती है। तानपुरा और घंटी कोड से बनते हैं, कोई रिकॉर्डिंग नहीं।</div>
+<h2>ईमानदार बात: AI क्या कर सकता है, क्या नहीं</h2>
+<table><tr><th></th><th>AI आवाज़ (अभी)</th></tr>
+<tr><td>हिन्दी अर्थ पढ़ना</td><td class="ok">✓ बहुत अच्छा</td></tr>
+<tr><td>English अर्थ पढ़ना</td><td class="ok">✓ बहुत अच्छा (भारतीय उच्चारण)</td></tr>
+<tr><td>मैथिली अर्थ पढ़ना</td><td class="mid">~ अपनी आवाज़ नहीं; हिन्दी आवाज़ से काम चलता है, लहजा हिन्दी जैसा। AI4Bharat का खुला मॉडल (Indic Parler-TTS) मैथिली का दावा करता है, पर उसकी जाँच करनी होगी</td></tr>
+<tr><td>मूल चालीसा <b>बोलना</b></td><td class="mid">~ ठीक-ठाक, पर "बरनउँ", "मोहिं" जैसे अवधी शब्दों में कभी-कभी गलती</td></tr>
+<tr><td>मूल चालीसा <b>गाना</b> (लय, सुर)</td><td class="no">✗ आज की AI आवाज़ें भक्ति-भाव से गा नहीं पातीं। गायन के लिए असली पंडित जी की रिकॉर्डिंग सबसे अच्छी</td></tr></table>
+<h2>सुझाव</h2>
+<ul><li><b>अर्थ (हिन्दी, English, मैथिली):</b> AI आवाज़, ताकि हर पोथी और हर भाषा मुफ़्त में बन जाए।</li>
+<li><b>मूल पाठ:</b> लोकप्रिय 5 पाठ (हनुमान चालीसा, बजरंग बाण, शिव चालीसा, सत्यनारायण, आदित्य हृदय) एक जाने-माने पंडित जी गाकर रिकॉर्ड करें; बाक़ी के लिए AI बोलकर पढ़े।</li>
+<li><b>मैथिली:</b> पहले हिन्दी आवाज़ से; साथ में Indic Parler-TTS की जाँच। ठीक न लगे तो एक मैथिली वक्ता की 2–3 घंटे की रिकॉर्डिंग से अपनी आवाज़ बनाई जा सकती है (बाद में)।</li></ul>
+<h2>कितनी मेहनत</h2>
+<p>हमारी 13 पोथियों में लगभग 6.3 लाख अक्षर हैं; इनमें दुर्गा सप्तशती और सुंदरकांड ही 70% हैं।</p>
+<table><tr><th>काम</th><th>किसका</th><th class="r">समय</th></tr>
+<tr><td>सब पोथियों के सरल अर्थ, 3 भाषाओं में (अभी अर्थ सिर्फ़ इसी डेमो में हैं)</td><td>Claude लिखे, आप/पंडित जी जाँचें</td><td class="r">2–3 हफ़्ते</td></tr>
+<tr><td>मैथिली अर्थ की जाँच (किसी मैथिल से)</td><td>आप / परिवार</td><td class="r">1–2 हफ़्ते, साथ-साथ</td></tr>
+<tr><td>AI से ऑडियो फ़ाइलें बनाना (मूल + 3 अर्थ ≈ 45–55 घंटे की आवाज़), हर शब्द का समय भी</td><td>Claude, इसी कंप्यूटर पर, मुफ़्त</td><td class="r">3–5 दिन</td></tr>
+<tr><td>ऐप में भाषा-चुनाव वाला प्लेयर और शब्द-रोशनी</td><td>Claude</td><td class="r">1 हफ़्ता</td></tr>
+<tr><td>5 पाठों की पंडित जी से रिकॉर्डिंग, फिर शब्दों का समय मिलाना</td><td>पंडित जी + Claude</td><td class="r">1–2 हफ़्ते</td></tr>
+<tr class="tot"><td>कुल</td><td></td><td class="r">लगभग 5–7 हफ़्ते</td></tr></table>
+<p><b>तेज़ शुरुआत:</b> पहले सिर्फ़ हनुमान चालीसा, शिव चालीसा, बजरंग बाण (छोटी पोथियाँ): लगभग <b>1–2 हफ़्ते</b>।</p>
+<p><b>फ़ोन पर जगह:</b> 50 घंटे की आवाज़ ≈ 1 GB। इसलिए ऐप में ऑडियो नहीं डालेंगे; हर पाठ जब पहली बार सुना जाए तभी डाउनलोड हो (Cloudflare Pages पर, मुफ़्त), फिर बिना इंटरनेट भी चले।</p>`,
+`<h1>Listening demo: Hanuman Chalisa in 4 voices<small>Sample only · no app code changed</small></h1>
+<div class="how"><b>How to listen:</b> open this file in <b>Microsoft Edge</b> (it has the best Indian voices, such as Swara and Madhur, and lights up each word as it is spoken). Chrome works too, but its voice is plainer. Pick a language at the top of the phone, then press ▶. "Traditional" makes the voice slower and deeper, with a tanpura drone behind it and a temple bell at each verse. The tanpura and bell are generated in code, not recorded.</div>
+<h2>Honestly: what AI can and can't do today</h2>
+<table><tr><th></th><th>AI voice (today)</th></tr>
+<tr><td>Reading the Hindi meaning</td><td class="ok">✓ Very good</td></tr>
+<tr><td>Reading the English meaning</td><td class="ok">✓ Very good (Indian accent)</td></tr>
+<tr><td>Reading the Maithili meaning</td><td class="mid">~ No voice of its own. A Hindi voice works, but sounds Hindi. AI4Bharat's open model (Indic Parler-TTS) claims Maithili, but that needs testing</td></tr>
+<tr><td><b>Speaking</b> the original Chalisa</td><td class="mid">~ Fair, but it sometimes trips on Awadhi words like "बरनउँ" and "मोहिं"</td></tr>
+<tr><td><b>Singing</b> the original (tune, devotion)</td><td class="no">✗ Today's AI voices can't sing with bhakti. A real Panditji recording is still the best</td></tr></table>
+<h2>Recommendation</h2>
+<ul><li><b>Meanings (Hindi, English, Maithili):</b> AI voice, so every book in every language is made at no cost.</li>
+<li><b>Original text:</b> a Panditji we know sings and records the 5 most popular texts (Hanuman Chalisa, Bajrang Baan, Shiv Chalisa, Satyanarayan, Aditya Hridayam). AI reads the rest aloud.</li>
+<li><b>Maithili:</b> start with the Hindi voice and test Indic Parler-TTS alongside. If neither is good enough, a Maithili voice can be built later from 2–3 hours of a Maithil speaker's recordings.</li></ul>
+<h2>How much effort</h2>
+<p>Our 13 books are about 630,000 characters; Durga Saptashati and Sundarkand alone are 70% of that.</p>
+<table><tr><th>Work</th><th>Who</th><th class="r">Time</th></tr>
+<tr><td>Plain meanings for every book in 3 languages (today they exist only in this demo)</td><td>Claude writes, you / a Panditji check</td><td class="r">2–3 weeks</td></tr>
+<tr><td>Checking the Maithili meanings (a Maithil speaker)</td><td>You / family</td><td class="r">1–2 weeks, in parallel</td></tr>
+<tr><td>Making the AI audio files (original + 3 meanings ≈ 45–55 hours of audio), with timing for every word</td><td>Claude, on this computer, free</td><td class="r">3–5 days</td></tr>
+<tr><td>Player in the app with the language picker and word highlighting</td><td>Claude</td><td class="r">1 week</td></tr>
+<tr><td>Recording 5 texts with a Panditji, then matching word timings</td><td>Panditji + Claude</td><td class="r">1–2 weeks</td></tr>
+<tr class="tot"><td>Total</td><td></td><td class="r">about 5–7 weeks</td></tr></table>
+<p><b>Fast start:</b> only Hanuman Chalisa, Shiv Chalisa and Bajrang Baan (the short books): about <b>1–2 weeks</b>.</p>
+<p><b>Phone storage:</b> 50 hours of audio is about 1 GB, so the audio doesn't ship inside the app. Each text downloads the first time someone plays it (from Cloudflare Pages, free) and then works offline.</p>`);
+draw();
+if(STILL){S.playing=true;S.v=2;S.w=3;draw();follow()}
+</script>
+</body>
+</html>
