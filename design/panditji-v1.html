@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Panditji entry options, premium backgrounds, and the Panditji app</title>
+<style>
+:root{--ink:#1E1B24;--ink2:#5A5563;--mut:#9A94A3;--hair:#ECE6DF;--ivory:#FBF8F3;--saf:#E8742B;--gold:#F4D58A;--ok:#2E8B57;--red:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#EEEBE6;color:var(--ink)}
+.wrap{max-width:1640px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:4px}
+h2{font-size:20px;margin:34px 0 6px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.65;max-width:1200px;margin:0 0 12px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:var(--ink2);font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}
+.langs a.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;width:382px}
+.cap{font-size:13px;line-height:1.55;color:var(--ink2);padding:0 11px}.cap b{color:var(--ink)}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px;margin-left:11px}
+.tag.rec{background:var(--saf)}.tag.no{background:#9A94A3}
+.phone{width:360px;height:740px;border-radius:40px;background:var(--ivory);box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px}
+.scr{position:absolute;inset:0;overflow:hidden}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:4px 11px}
+.ctl button{font:inherit;font-size:12.5px;font-weight:700;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 1px 3px #0002}
+.ctl button:hover{background:var(--ink);color:#fff}
+.notes{max-width:1200px;font-size:14px;line-height:1.7;color:var(--ink2)}.notes b{color:var(--ink)}.notes li{margin-bottom:6px}
+table.t{border-collapse:collapse;font-size:13.5px;margin:6px 0 14px;background:#fff;border-radius:12px;overflow:hidden;width:100%;max-width:1200px}
+table.t th,table.t td{padding:9px 12px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+table.t th{background:#F6F2EC;font-size:12px;color:var(--ink2)}
+table.t tr.rec td{background:#FFF7EC}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes up{from{transform:translateY(110%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tw{50%{opacity:.25}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #E8742B33}}
+
+/* ================= welcome, shared ================= */
+.w{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.w .art{position:absolute;inset:0;pointer-events:none}
+.w .lg{position:relative;margin:0 auto;width:84px;height:84px;display:grid;place-items:center}
+.w .lg svg{width:58px;height:58px}
+.flame{transform-origin:50% 90%;animation:fl 1.6s ease-in-out infinite}
+@keyframes fl{50%{transform:scale(.92,1.06) rotate(-2deg)}}
+.w h3{position:relative;margin:8px 0 0;text-align:center;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:40px;letter-spacing:.6px;line-height:1.15}
+.foil{background:linear-gradient(100deg,#B8862E 0%,#F9E7B0 28%,#D9A845 50%,#FFF1C9 70%,#C08D34 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.w .orn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:9px}
+.w .orn i{width:46px;height:1px;background:linear-gradient(90deg,transparent,currentColor)}.w .orn i:last-child{transform:scaleX(-1)}
+.w .tl{position:relative;text-align:center;margin-top:10px;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:19px;padding:0 24px;line-height:1.35;animation:fade .4s both}
+.w .tl small{display:block;font-family:"Noto Sans Devanagari","Segoe UI",sans-serif;font-size:12px;font-weight:600;margin-top:4px;opacity:.75}
+.w .lseg{position:relative;display:flex;gap:2px;margin:18px auto 0;padding:3px;border-radius:99px;width:246px}
+.w .lseg b{flex:1;text-align:center;font-size:12px;font-weight:700;padding:6px 0;border-radius:99px;cursor:pointer}
+.w .acts{position:relative;margin-top:auto;padding:0 22px 20px}
+.gb{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:16px;height:54px;cursor:pointer}
+.w .em{display:block;text-align:center;margin-top:10px;font-size:12px;font-weight:700;opacity:.7;cursor:pointer}
+.w .legal{text-align:center;margin-top:12px;font-size:10px;opacity:.55;line-height:1.5}
+.spacer{height:96px;flex:none}
+
+/* --- theme 1: ivory and gold foil (wedding-card) --- */
+.th-ivory{background:radial-gradient(90% 50% at 50% 30%,#FFFDF7,transparent 70%),linear-gradient(180deg,#FBF4E6,#F3E6CC);color:#3B1A12}
+.th-ivory .frame{position:absolute;inset:12px;border:1px solid #C9A24E;border-radius:30px}
+.th-ivory .frame::after{content:"";position:absolute;inset:5px;border:.6px solid #C9A24E88;border-radius:25px}
+.th-ivory h3{color:#5A1229}
+.th-ivory .orn{color:#B8862E}
+.th-ivory .tl small{color:#7A5A3A}
+.th-ivory .lseg{background:#F1E3C6;box-shadow:inset 0 0 0 1px #E2CC9C}
+.th-ivory .lseg b{color:#7A5A3A}.th-ivory .lseg b.on{background:#5A1229;color:#F9E7B0}
+.th-ivory .gb{background:#fff;color:#1F1F1F;box-shadow:0 0 0 1px #DCC79A,0 14px 24px -16px #5A1229}
+.th-ivory .lg{border-radius:50%;background:radial-gradient(circle,#FFF6DC,#F6E6BE);box-shadow:0 0 0 1px #C9A24E,0 0 0 6px #FBF4E6,0 0 0 7px #C9A24E66}
+/* --- theme 2: midnight temple --- */
+.th-night{background:radial-gradient(80% 45% at 50% 26%,#2C3A7A 0%,transparent 70%),linear-gradient(180deg,#0B0F26,#141B44 55%,#0A0D22);color:#EDE6D6}
+.th-night .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+.th-night .orn{color:#E9C46A}
+.th-night .lseg{background:#ffffff10;box-shadow:inset 0 0 0 1px #E9C46A44}
+.th-night .lseg b{color:#EDE6D6BB}.th-night .lseg b.on{background:linear-gradient(180deg,#FBE3A6,#E0B455);color:#1B1A33}
+.th-night .gb{background:#fff;color:#1F1F1F;box-shadow:0 0 0 1px #E9C46A,0 16px 26px -14px #000}
+.th-night .lg{border-radius:50%;background:radial-gradient(circle,#E9C46A33,transparent 70%);box-shadow:inset 0 0 0 1px #E9C46A77}
+/* --- theme 3: sunrise over the ghat --- */
+.th-sun{background:linear-gradient(180deg,#2A1838 0%,#6B2A4A 26%,#C8552B 50%,#F3A04C 64%,#FFD59A 71%,#2A140A 71.2%,#1C0D06 100%);color:#FFF4E2}
+.th-sun .orn{color:#FFE1A8}
+.th-sun .lseg{background:#00000026;box-shadow:inset 0 0 0 1px #FFE1A866}
+.th-sun .lseg b{color:#FFF4E2CC}.th-sun .lseg b.on{background:#FFF4E2;color:#6B2A1A}
+.th-sun .gb{background:#FFF8EE;color:#1F1F1F;box-shadow:0 0 0 1px #F3C27A,0 16px 26px -14px #000}
+.th-sun .lg{border-radius:50%;background:radial-gradient(circle,#FFE6B033,transparent 70%)}
+/* --- theme 4: oxblood with a gold arch (refined current) --- */
+.th-ox{background:radial-gradient(70% 40% at 50% 28%,#6A1A33 0%,transparent 75%),linear-gradient(180deg,#2B0814,#3D0C1D 60%,#22060F);color:#F4E6CF}
+.th-ox .orn{color:#D9A845}
+.th-ox .lseg{background:#ffffff0c;box-shadow:inset 0 0 0 1px #D9A84555}
+.th-ox .lseg b{color:#F4E6CFBB}.th-ox .lseg b.on{background:linear-gradient(180deg,#F9E7B0,#D9A845);color:#3D0C1D}
+.th-ox .gb{background:#FFFBF2;color:#1F1F1F;box-shadow:0 0 0 1px #D9A845,0 16px 26px -14px #000}
+
+/* ---- entry variants ---- */
+/* A radio */
+.rad{margin-bottom:12px;border-radius:16px;padding:6px 12px;background:#ffffff14;box-shadow:inset 0 0 0 1px currentColor;--o:.25}
+.th-ivory .rad{background:#fff8;box-shadow:inset 0 0 0 1px #DCC79A}
+.rad .rq{font-size:11px;font-weight:800;opacity:.7;padding:4px 0 2px}
+.rad label{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13.5px;font-weight:700;cursor:pointer}
+.rad label i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor;display:grid;place-items:center;font-style:normal}
+.rad label.on i::after{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+/* B role switch at the top (recommended) */
+.role{position:relative;z-index:2;display:flex;justify-content:center;gap:26px;margin-top:50px;font-size:13.5px;font-weight:800}
+.role b{position:relative;padding:4px 2px 9px;cursor:pointer;opacity:.6;transition:opacity .2s}
+.role b.on{opacity:1}
+.role b.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.5px;border-radius:2px;background:currentColor}
+.th-ivory .role b.on{color:#5A1229}
+.th-night .role b.on,.th-ox .role b.on{color:#F2CD74}
+.th-sun .role b.on{color:#FFE1A8}
+.pjnote{position:relative;margin:14px 22px 0;padding:11px 12px;border-radius:14px;font-size:12px;line-height:1.5;font-weight:600;display:flex;gap:10px;align-items:flex-start;animation:fade .35s both}
+.pjnote i{font-style:normal;font-size:16px}
+.th-ivory .pjnote{background:#fff9;box-shadow:inset 0 0 0 1px #E2CC9C;color:#5A3A22}
+.th-night .pjnote,.th-ox .pjnote{background:#ffffff10;box-shadow:inset 0 0 0 1px #E9C46A44}
+.th-sun .pjnote{background:#00000030;box-shadow:inset 0 0 0 1px #FFE1A855}
+/* C two doors */
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.doors div{border-radius:18px;padding:14px 10px 12px;text-align:center;cursor:pointer;background:#ffffff12;box-shadow:inset 0 0 0 1px #F2CD7466}
+.doors div svg{width:48px;height:48px;display:block;margin:0 auto 6px}
+.doors div b{display:block;font-size:13.5px}.doors div span{font-size:10.5px;opacity:.75;font-weight:600;line-height:1.35;display:block;margin-top:2px}
+.doors div.on{background:#F2CD7426;box-shadow:inset 0 0 0 1.5px #F2CD74}
+/* D quiet corner pill */
+.cpill{position:absolute;top:48px;right:16px;z-index:2;font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:99px;background:#ffffff14;box-shadow:inset 0 0 0 1px #F2CD7477;color:#F2CD74;cursor:pointer}
+
+/* ================= Panditji app ================= */
+.pa{position:absolute;inset:0;background:#FAF6EF}
+.pa .pg{position:absolute;inset:0;bottom:62px;overflow-y:auto;scrollbar-width:none}
+.pa .pg::-webkit-scrollbar{display:none}
+.phd{padding:44px 18px 16px;color:#FBEBD0;background:radial-gradient(80% 120% at 95% 0%,#B5651D,transparent 70%),linear-gradient(165deg,#2E1A0C,#5B3212);position:relative;overflow:hidden}
+.phd .mand{position:absolute;right:-70px;top:-70px;width:210px;height:210px;opacity:.2;animation:spin 90s linear infinite}
+.phd .r1{display:flex;align-items:center;gap:10px;position:relative}
+.phd .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#5B3212;background:linear-gradient(140deg,#FBE3A6,#E0B455);box-shadow:0 0 0 2px #FBEBD055;flex:none}
+.phd .r1 b{display:block;font-size:17px;color:#F9E1A8}.phd .r1 span{font-size:11.5px;opacity:.8;font-weight:600}
+.phd .bell{margin-left:auto;position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;font-size:16px}
+.phd .bell em{position:absolute;top:-2px;right:-2px;font-style:normal;font-size:9px;font-weight:800;background:var(--saf);color:#fff;border-radius:99px;padding:0 5px}
+.phd h4{margin:0;font-size:21px;color:#F9E1A8;position:relative}.phd .s{font-size:12px;opacity:.8;font-weight:600;position:relative;margin-top:2px}
+.avail{position:relative;display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 12px;border-radius:14px;background:#ffffff12;font-size:12.5px;font-weight:700}
+.tg{margin-left:auto;width:40px;height:22px;border-radius:99px;background:#6FCF97;position:relative;cursor:pointer;flex:none}
+.tg::after{content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:right .2s}
+.tg.off{background:#ffffff40}.tg.off::after{right:20px}
+.pstrip{margin:-1px 0 0;padding:10px 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:#2E1A0C}
+.pstrip div{flex:none;padding:6px 10px;border-radius:10px;background:#ffffff10;color:#FBEBD0;font-size:10.5px;font-weight:600;line-height:1.3}
+.pstrip div b{display:block;font-size:12px;color:#F9E1A8}
+.pstrip div.bad b{color:#FF9C8A}.pstrip div.good b{color:#9BE3B5}
+.sec{margin:16px 18px 8px;font-size:12px;font-weight:800;color:var(--ink2);display:flex;justify-content:space-between;align-items:baseline}
+.sec small{font-weight:700;color:var(--mut);font-size:11px}.sec a{color:#B5651D;font-size:11.5px;cursor:pointer}
+.card{margin:0 14px;background:#fff;border-radius:18px;box-shadow:0 0 0 1px #EFE4D4,0 14px 24px -20px #5B3212;overflow:hidden}
+.req{border:0;box-shadow:0 0 0 2px #E8742B,0 16px 26px -18px #E8742B;animation:pulse 2s ease-in-out 2}
+.req .h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#FFF3E8;font-size:11px;font-weight:800;color:#B5541A}
+.req .h .tm{margin-left:auto;display:flex;align-items:center;gap:5px;color:#B3261E}
+.req .b{padding:12px}
+.req .b b{font-size:16px;display:block}.req .b span{display:block;font-size:12px;color:var(--ink2);font-weight:600;margin-top:3px;line-height:1.45}
+.req .money{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:9px 11px;border-radius:12px;background:#F6FBF7}
+.req .money small{font-size:10.5px;color:var(--mut);font-weight:700;display:block}.req .money b{font-size:17px;color:#1F6B42}
+.req .ab{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;padding:0 12px 12px}
+.req .ab span{text-align:center;padding:11px 0;border-radius:12px;font-size:13.5px;font-weight:800;cursor:pointer}
+.req .ab .no{background:#F4EEE6;color:var(--ink2)}.req .ab .yes{background:linear-gradient(100deg,#2E8B57,#3FA56C);color:#fff}
+.nxt{display:flex;gap:12px;padding:12px}
+.nxt .dt{width:56px;flex:none;border-radius:14px;text-align:center;padding:8px 0;background:#5B3212;color:#F9E1A8;line-height:1.1}
+.nxt .dt small{font-size:10px;font-weight:800;opacity:.8;display:block}.nxt .dt b{font-size:22px;display:block}.nxt .dt span{font-size:10px;font-weight:700}
+.nxt .t b{font-size:15px;display:block}.nxt .t span{font-size:11.5px;color:var(--ink2);font-weight:600;display:block;margin-top:2px;line-height:1.45}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #F3EADF}
+.qa span{text-align:center;padding:10px 0;font-size:11px;font-weight:800;color:#5B3212;cursor:pointer;line-height:1.4}
+.qa span i{display:block;font-style:normal;font-size:16px}
+.qa span+span{border-left:1px solid #F3EADF}
+.kpi{margin:0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi div{background:#fff;border-radius:14px;padding:10px;box-shadow:0 0 0 1px #EFE4D4}
+.kpi small{font-size:10px;font-weight:800;color:var(--mut);display:block}.kpi b{font-size:17px;display:block;margin-top:2px}.kpi span{font-size:10px;font-weight:700;color:var(--ok)}
+/* steps on the puja day */
+.flow{display:flex;justify-content:space-between;padding:14px 12px 4px;position:relative}
+.flow::before{content:"";position:absolute;left:30px;right:30px;top:28px;height:2px;background:#EFE4D4}
+.flow div{position:relative;text-align:center;width:64px;font-size:10.5px;font-weight:700;color:var(--mut)}
+.flow div i{display:grid;place-items:center;margin:0 auto 4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #EFE4D4;font-style:normal;font-size:12px}
+.flow div.d{color:var(--ok)}.flow div.d i{background:var(--ok);color:#fff;box-shadow:none}
+.flow div.c{color:#B5541A}.flow div.c i{background:var(--saf);color:#fff;box-shadow:0 0 0 4px #E8742B33}
+.qr{display:flex;gap:12px;align-items:center;margin:10px 12px 12px;padding:12px;border-radius:14px;background:#FFF8EE;box-shadow:inset 0 0 0 1px #F3DDBF}
+.qr .code{width:70px;height:70px;border-radius:8px;flex:none;background:
+ conic-gradient(#000 25%,#fff 0 50%,#000 0 75%,#fff 0) 0 0/14px 14px;box-shadow:0 0 0 4px #fff,0 0 0 5px #E6D6BE;filter:contrast(1.2)}
+.qr b{display:block;font-size:13.5px}.qr span{font-size:11px;color:var(--ink2);font-weight:600;line-height:1.4;display:block}
+.qr em{display:inline-block;margin-top:5px;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:#FFF1D6;color:#9A6212}
+.big{margin:0 12px 12px;padding:12px;border-radius:14px;text-align:center;font-size:14.5px;font-weight:800;color:#fff;background:linear-gradient(100deg,#5B3212,#8C4A16);cursor:pointer}
+.chk{padding:4px 12px 10px}
+.chk div{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:12.5px;font-weight:600;border-top:1px solid #F5EEE4}
+.chk div:first-child{border-top:0}
+.chk div i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:11px;box-shadow:inset 0 0 0 1.5px #D9C7AE;flex:none}
+.chk div.d i{background:var(--ok);color:#fff;box-shadow:none}.chk div.d span{color:var(--mut);text-decoration:line-through}
+.chk div em{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--mut);font-weight:700}
+.sank{margin:0 14px;border-radius:18px;padding:14px;background:linear-gradient(170deg,#FFF9EC,#F7EAD0);box-shadow:inset 0 0 0 1px #E8D3A6;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:14.5px;line-height:1.7;color:#4A2A12}
+.sank small{display:block;font-family:"Noto Sans Devanagari","Segoe UI",sans-serif;font-size:10.5px;font-weight:800;color:#9A6A2A;margin-bottom:4px}
+.sank u{text-decoration:none;background:#F4D58A80;padding:0 4px;border-radius:4px}
+/* bookings tab */
+.segs{margin:12px 14px 0;display:flex;background:#F1E8DA;border-radius:12px;padding:3px}
+.segs b{flex:1;text-align:center;padding:8px 0;font-size:12px;font-weight:800;border-radius:10px;color:#7A5A3A;cursor:pointer}
+.segs b.on{background:#fff;color:#5B3212;box-shadow:0 2px 6px -3px #0003}
+.segs b em{font-style:normal;font-size:9.5px;background:var(--saf);color:#fff;border-radius:99px;padding:0 5px;margin-left:3px}
+.week{margin:12px 14px 0;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week div{text-align:center;padding:7px 0;border-radius:12px;font-size:10px;font-weight:700;color:var(--mut);background:#fff;box-shadow:0 0 0 1px #EFE4D4;cursor:pointer}
+.week div b{display:block;font-size:15px;color:var(--ink)}
+.week div i{display:block;width:5px;height:5px;border-radius:50%;margin:3px auto 0;background:transparent}
+.week div.has i{background:var(--saf)}.week div.blk{background:#F4EEE6;color:#B9AFA2}.week div.blk b{color:#B9AFA2;text-decoration:line-through}
+.week div.on{background:#5B3212;color:#F9E1A8;box-shadow:none}.week div.on b{color:#fff}
+.bl{margin:0 14px}
+.bl .e{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:11px 12px;box-shadow:0 0 0 1px #EFE4D4;margin-bottom:8px}
+.bl .e .tm{width:52px;flex:none;font-size:12px;font-weight:800;color:#5B3212;line-height:1.2}
+.bl .e .tm small{display:block;font-size:10px;color:var(--mut)}
+.bl .e b{font-size:13.5px;display:block}.bl .e span{font-size:11px;color:var(--mut);font-weight:600}
+.bl .e em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st-ok{background:#EAF6EF;color:#1F6B42}.st-new{background:#FFF1E4;color:#B5541A}.st-con{background:#EEF2FF;color:#3D4F9E}
+.blockb{margin:4px 14px 0;display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:14px;border:1.5px dashed #D9C7AE;font-size:12.5px;font-weight:800;color:#7A5A3A;cursor:pointer}
+/* messages */
+.ms .e{display:flex;gap:10px;padding:12px;border-top:1px solid #F3EADF;align-items:flex-start}
+.ms .e:first-child{border-top:0}
+.ms .e .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:17px;background:var(--b)}
+.ms .e .t{flex:1;min-width:0}.ms .e b{font-size:13.5px;display:block}.ms .e p{margin:2px 0 0;font-size:12px;color:var(--ink2);font-weight:500;line-height:1.45}
+.ms .e small{font-size:10px;color:var(--mut);font-weight:700;white-space:nowrap}
+.ms .e.un b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--saf);margin-left:6px;vertical-align:middle}
+.voice{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:99px;background:#F4EEE6;width:180px}
+.voice i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#5B3212;color:#fff;display:grid;place-items:center;font-size:9px}
+.voice span{flex:1;height:14px;background:repeating-linear-gradient(90deg,#B09A7E 0 2px,transparent 2px 4px);mask:linear-gradient(90deg,#000 60%,#0005);-webkit-mask:linear-gradient(90deg,#000 60%,#0005)}
+.due{margin:0 14px;padding:11px 12px;border-radius:14px;background:#FFF1F0;box-shadow:inset 0 0 0 1px #F4C7C2;font-size:12px;font-weight:700;color:#8C1D18;display:flex;gap:8px;align-items:center;line-height:1.4}
+.due a{margin-left:auto;white-space:nowrap;font-weight:800;color:#fff;background:#B3261E;padding:6px 10px;border-radius:99px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.quick span{font-size:11px;font-weight:700;padding:6px 10px;border-radius:99px;background:#FAF1E4;color:#5B3212}
+/* panchang (muhurat demand) */
+.mon{margin:0 14px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 0 0 1px #EFE4D4}
+.mon .hd{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:8px}
+.mon .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mon .g span{text-align:center;font-size:9.5px;font-weight:800;color:var(--mut);padding-bottom:2px}
+.mon .g div{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;position:relative;background:#FAF6EF}
+.mon .g div.v{background:#FCE7EC;color:#8E2340}.mon .g div.gp{background:#FFF1DC;color:#9A5A12}.mon .g div.bk{box-shadow:inset 0 0 0 2px #5B3212}
+.mon .g div i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--saf)}
+.mon .g div.x{opacity:.35}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;font-weight:700;color:var(--ink2)}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tip{margin:10px 14px 0;padding:11px 12px;border-radius:14px;background:#EFF8F2;font-size:12px;font-weight:700;color:#1F6B42;line-height:1.45;display:flex;gap:8px}
+.tday{margin:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tday div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 0 0 1px #EFE4D4}
+.tday small{font-size:10px;font-weight:800;color:var(--mut);display:block}.tday b{font-size:13.5px}
+.tday div.bad b{color:var(--red)}.tday div.good b{color:var(--ok)}
+/* pothi */
+.pin{margin:0 14px;display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;color:#FBEBD0;background:radial-gradient(80% 120% at 100% 0%,#B5651D,transparent 70%),linear-gradient(120deg,#2E1A0C,#5B3212)}
+.pin .bk{width:46px;height:60px;border-radius:4px 9px 9px 4px;background:linear-gradient(150deg,#E8742B,#8C3A10);box-shadow:inset 3px 0 0 #0003,inset 0 0 0 3px #8C3A10,inset 0 0 0 4px #F4D58A99;flex:none}
+.pin small{font-size:10px;font-weight:800;color:#F9E1A8;opacity:.85}.pin b{display:block;font-size:15px;color:#F9E1A8}.pin span{font-size:11px;opacity:.8;font-weight:600}
+.pin .op{margin-left:auto;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:99px;background:#F4D58A;color:#3A1A10;white-space:nowrap}
+.shelf2{margin:0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shelf2 div{border-radius:4px 10px 10px 4px;height:120px;padding:10px 8px;position:relative;color:#F9E1A8;background:linear-gradient(155deg,var(--a),var(--b));box-shadow:inset 4px 0 0 #0003,0 8px 14px -10px #000a;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-size:13px;line-height:1.25;display:flex;align-items:flex-end}
+.shelf2 div::before{content:"";position:absolute;inset:6px 6px 6px 10px;border:1px solid #F4D58A88;border-radius:3px 7px 7px 3px}
+.shelf2 div em{position:absolute;top:8px;right:8px;font-style:normal;font-size:10px;font-family:"Segoe UI",sans-serif}
+.srch{margin:12px 14px 0;padding:11px 12px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #EFE4D4;font-size:12.5px;color:var(--mut);font-weight:600}
+/* me / earnings */
+.earn{margin:0 14px;border-radius:20px;padding:16px;color:#FBEBD0;background:radial-gradient(80% 120% at 100% 0%,#3FA56C55,transparent 70%),linear-gradient(140deg,#123524,#1F5A3C)}
+.earn small{font-size:11px;font-weight:700;opacity:.85}.earn b{display:block;font-size:30px;color:#fff;margin-top:2px}
+.earn .r{display:flex;gap:8px;margin-top:10px}
+.earn .r div{flex:1;padding:8px 10px;border-radius:12px;background:#ffffff14;font-size:10.5px;font-weight:700}
+.earn .r div b{font-size:14px;margin:0}
+.rv{padding:12px}
+.rv .s{color:#F2B33D;font-size:13px}
+.rv p{margin:4px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.rv .rp{margin-top:8px;font-size:11.5px;font-weight:800;color:#B5651D}
+.li{margin:0 14px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #EFE4D4;overflow:hidden}
+.it{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid #F3EADF}
+.it:first-child{border-top:0}
+.it .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none;background:#FAF1E4}
+.it div.t{flex:1}.it b{display:block;font-size:13px}.it span{font-size:11px;color:var(--mut);font-weight:600}
+.it .rb{color:var(--mut);font-weight:800}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:#EAF6EF;color:#1F6B42}
+/* pending verification */
+.pend{margin:-18px 14px 0;position:relative;background:#fff;border-radius:20px;padding:14px;box-shadow:0 0 0 1px #EFE4D4,0 18px 30px -20px #5B3212}
+.pend .bar{height:8px;border-radius:4px;background:#F3EADF;margin:8px 0 4px}.pend .bar i{display:block;height:100%;width:70%;border-radius:4px;background:linear-gradient(90deg,#E8742B,#F2A65A)}
+.pend b.h{font-size:15px}
+.pend .stp{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F5EEE4;font-size:13px;font-weight:700}
+.pend .stp i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;flex:none;background:#F4EEE6;color:var(--mut)}
+.pend .stp.d i{background:var(--ok);color:#fff}.pend .stp.c i{background:var(--saf);color:#fff}
+.pend .stp span{margin-left:auto;font-size:11px;color:var(--mut);font-weight:700}
+.pend .stp.c span{color:#B5541A}
+/* nav */
+.pnav{position:absolute;left:0;right:0;bottom:0;height:62px;background:#fff;box-shadow:0 -1px 0 #EFE4D4;display:flex;z-index:4;padding-bottom:6px}
+.pnav div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--mut);cursor:pointer;position:relative}
+.pnav div i{font-style:normal;font-size:19px;filter:grayscale(1);opacity:.65}
+.pnav div.on{color:#5B3212}.pnav div.on i{filter:none;opacity:1}
+.pnav div.on::before{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:0 0 3px 3px;background:#B5651D}
+.pnav div em{position:absolute;top:6px;right:20px;font-style:normal;font-size:9px;font-weight:800;color:#fff;background:var(--saf);border-radius:99px;padding:0 5px}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="len" href="?lang=en">English</a><a id="lhi" href="?lang=hi">हिन्दी</a></div>
+<h1 id="h1"></h1>
+<p class="sub" id="intro"></p>
+<h2 id="s1"></h2><p class="sub" id="p1"></p>
+<div class="row" id="R1"></div>
+<div class="notes" id="n1"></div>
+<h2 id="s2"></h2><p class="sub" id="p2"></p>
+<div class="row" id="R2"></div>
+<h2 id="s3"></h2><p class="sub" id="p3"></p>
+<div class="notes" id="n3"></div>
+<div class="row" id="R3"></div>
+<div class="row" id="R4" style="margin-top:18px"></div>
+<h2 id="s5"></h2>
+<div class="notes" id="n5"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')==='hi',STILL=Q.has('still');
+if(STILL)document.body.classList.add('still');
+document.getElementById(HI?'lhi':'len').classList.add('on');
+const T=(h,e)=>HI?h:e,$=id=>document.getElementById(id);
+const GL=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+const DIYA=`<svg viewBox="0 0 66 66"><path class="flame" d="M33 6c6 9 8 15 0 26-8-11-6-17 0-26z" fill="#FFC24A"/><path class="flame" d="M33 14c3 5 4 9 0 15-4-6-3-10 0-15z" fill="#FFF1C2"/><path d="M8 38h50c-3 13-13 20-25 20S11 51 8 38z" fill="#E8742B"/><path d="M8 38h50" stroke="#F4D58A" stroke-width="3" stroke-linecap="round"/></svg>`;
+const MAND=(()=>{let p='';for(let i=0;i<16;i++)p+=`<ellipse cx="100" cy="46" rx="11" ry="40" transform="rotate(${i*22.5} 100 100)"/>`;return `<svg class="mand" viewBox="0 0 200 200" fill="none" stroke="#F4D58A" stroke-width=".7">${p}<circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="62"/></svg>`})();
+const TAG={en:'Rooted in ritual, guided by faith',hi:'विधि से, श्रद्धा से',mai:'विधि सँ, श्रद्धा सँ'};
+const PTAG={en:['Pranam, Panditji','Get puja bookings near you, paid within 3 days'],hi:['प्रणाम, पंडित जी','अपने इलाक़े में पूजा बुकिंग, भुगतान 3 दिन में'],mai:['प्रणाम, पंडित जी','अपन इलाकामे पूजा बुकिंग, भुगतान 3 दिनमे']};
+const W={g:{en:'Continue with Google',hi:'Google से जारी रखें',mai:'Google सँ आगाँ बढ़ू'},gp:{en:'Join as Panditji with Google',hi:'Google से पंडित जी के रूप में जुड़ें',mai:'Google सँ पंडित जी रूपमे जुड़ू'},
+ dv:{en:'Devotee',hi:'भक्त',mai:'भक्त'},pj:{en:'Panditji',hi:'पंडित जी',mai:'पंडित जी'},em:{en:'Use email instead',hi:'ईमेल से जारी रखें',mai:'ईमेल सँ आगाँ बढ़ू'},
+ lg:{en:'By continuing you confirm you are 18+ and agree to the Terms and Privacy Policy',hi:'आगे बढ़कर आप पुष्टि करते हैं कि आप 18+ हैं और शर्तों व गोपनीयता नीति से सहमत हैं',mai:'आगाँ बढ़ि अहाँ मानैत छी जे अहाँ 18+ छी आ शर्त आ गोपनीयता नीति सँ सहमत छी'}};
+/* background art per theme */
+const ART={
+ ivory:()=>{const fish=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})" fill="none" stroke="#C9A24E" stroke-width="1.1"><path d="M0 0c8-8 22-8 30 0-8 8-22 8-30 0z"/><path d="M30 0l10-7v14z"/><circle cx="8" cy="-1" r="1.6" fill="#C9A24E"/><path d="M14-4v8M19-4v8"/></g>`;
+  const lotus=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#C9A24E" stroke-width="1"><path d="M0-16c6 7 6 15 0 22-6-7-6-15 0-22z"/><path d="M0 6c-4-8-12-12-19-12 2 8 10 12 19 12zM0 6c4-8 12-12 19-12-2 8-10 12-19 12z"/><path d="M-22 10h44"/></g>`;
+  return `<div class="frame"></div><svg class="art" viewBox="0 0 360 740">${fish(30,34,12)}${fish(330,34,168)}${lotus(180,716,.45)}<g opacity=".1">${lotus(180,250,6)}</g></svg>`},
+ night:()=>{let s='';const pts=[[30,80],[70,140],[300,90],[260,40],[200,120],[120,60],[330,180],[50,220],[310,250],[160,30],[90,300],[280,320]];pts.forEach((p,i)=>s+=`<span class="star" style="left:${p[0]}px;top:${p[1]}px;animation-delay:${i*.3}s;opacity:${.5+(i%3)*.2}"></span>`);
+  return s+`<svg class="art" viewBox="0 0 360 740"><circle cx="292" cy="96" r="16" fill="#F6E7BF" opacity=".9"/><circle cx="300" cy="90" r="15" fill="#141B44"/>
+   <g fill="none" stroke="#E9C46A" stroke-width="1" opacity=".45" transform="translate(0 24)"><path d="M180 380l-14 34h28z"/><path d="M180 372v-8M176 364h8"/><path d="M150 470c0-30 12-48 30-56 18 8 30 26 30 56z"/><path d="M120 520c0-28 14-44 30-50h60c16 6 30 22 30 50z"/><path d="M96 560h168M110 520h140v40H110z"/><path d="M168 560v-26a12 12 0 0124 0v26"/><path d="M60 560h240"/></g></svg>`},
+ sun:()=>`<svg class="art" viewBox="0 0 360 740"><circle cx="180" cy="520" r="54" fill="#FFE9B8" opacity=".85"/><circle cx="180" cy="520" r="80" fill="#FFE9B8" opacity=".15"/>
+   <g fill="#2A140A"><path d="M0 526h360v214H0z"/><path d="M20 526v-40h24v-14h8v14h20v40zM280 526v-56l14-18 14 18v56z"/><path d="M294 452v-12"/><path d="M0 540h360v6H0zM0 556h360v6H0zM0 572h360v6H0z" fill="#3A1D0E"/></g>
+   <g stroke="#FFD59A" stroke-width="1" opacity=".35"><path d="M120 530h120M140 536h80M160 542h40"/></g><path d="M300 150q6-4 12 0q6-4 12 0" stroke="#2A1838" stroke-width="1.5" fill="none" opacity=".6"/><path d="M60 190q5-3 10 0q5-3 10 0" stroke="#2A1838" stroke-width="1.5" fill="none" opacity=".5"/></svg>`,
+ ox:()=>`<svg class="art" viewBox="0 0 360 740"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#B8862E"/><stop offset=".5" stop-color="#F9E7B0"/><stop offset="1" stop-color="#B8862E"/></linearGradient></defs>
+   <path d="M70 560V250c0-70 50-120 110-150 60 30 110 80 110 150v310" fill="none" stroke="url(#gd)" stroke-width="1.2" opacity=".7"/><path d="M84 560V256c0-62 44-106 96-134 52 28 96 72 96 134v304" fill="none" stroke="#D9A845" stroke-width=".6" opacity=".4"/>
+   <path d="M180 92l-6-10h12z" fill="#D9A845" opacity=".8"/><circle cx="180" cy="76" r="3" fill="#D9A845" opacity=".8"/></svg>`
+};
+const SVGD={dev:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#F2CD7422"/><path d="M24 12c4 6 5 10 0 16-5-6-4-10 0-16z" fill="#FFC24A"/><path d="M12 29h24c-2 6-7 9-12 9s-10-3-12-9z" fill="#E8742B"/></svg>`,
+ pj:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#F2CD7422"/><text x="24" y="31" text-anchor="middle" font-size="20" fill="#F2CD74" font-family="serif">ॐ</text></svg>`};
+
+function Wel(host,ctl,S0){
+ let S;const reset=()=>{S=JSON.parse(JSON.stringify(S0))};
+ function draw(){const L=S.lang,P=S.role==='pj',th=S.th,v=S.v;
+  const lseg=`<div class="lseg">${['en','hi','mai'].map(l=>`<b data-l="${l}" class="${L===l?'on':''}">${{en:'English',hi:'हिन्दी',mai:'मैथिली'}[l]}</b>`).join('')}</div>`;
+  const top=v==='switch'?`<div class="role"><b data-r="dv" class="${P?'':'on'}">🙏 ${W.dv[L]}</b><b data-r="pj" class="${P?'on':''}">ॐ ${W.pj[L]}</b></div>`:v==='corner'?`<span class="cpill" style="${th==='ivory'?'color:#5A1229;box-shadow:inset 0 0 0 1px #C9A24E':''}">${T('पंडित जी? जुड़ें →','Panditji? Join →')}</span><div class="spacer" style="height:50px"></div>`:`<div class="spacer" style="height:50px"></div>`;
+  const tl=P?`<div class="tl" key="p${L}">${PTAG[L][0]}<small>${PTAG[L][1]}</small></div>`:`<div class="tl" key="d${L}">${TAG[L]}</div>`;
+  let mid='';
+  if(v==='radio')mid=`<div class="rad"><div class="rq">${T('मैं हूँ','I am a')}</div><label class="${P?'':'on'}" data-r="dv"><i></i>${W.dv[L]}</label><label class="${P?'on':''}" data-r="pj"><i></i>${W.pj[L]}</label></div>`;
+  if(v==='doors')mid=`<div class="doors"><div data-r="dv" class="${P?'':'on'}">${SVGD.dev}<b>${T('पूजा करवानी है','I want a puja')}</b><span>${T('पंचांग, पाठ, बुकिंग','Panchang, paath, booking')}</span></div><div data-r="pj" class="${P?'on':''}">${SVGD.pj}<b>${T('मैं पूजा करवाता हूँ','I perform pujas')}</b><span>${T('पंडित जी के रूप में','As a Panditji')}</span></div></div>`;
+  h=`<div class="w th-${th}">${ART[th]()}${top}<div style="position:relative;margin-top:${v==='switch'?34:40}px"><div class="lg">${DIYA}</div></div><h3 class="${th==='ivory'?'':'foil'}">${L==='en'?'Vidhilok':'विधिलोक'}</h3><div class="orn"><i></i>✦<i></i></div>${tl}${lseg}
+   ${P&&v==='switch'?`<div class="pjnote"><i>📍</i><span>${T('घर पर पूजा: बिहार और दिल्ली-NCR · कॉल पर: कहीं से भी। पहचान की जाँच के बाद बुकिंग मिलती हैं।','Home pujas: Bihar and Delhi NCR · on call: from anywhere. Bookings start after an identity check.')}</span></div>`:''}
+   <div class="acts">${mid}<button class="gb">${GL} ${P?W.gp[L]:W.g[L]}</button>${P?'':`<span class="em">✉ ${W.em[L]}</span>`}<div class="legal">${W.lg[L]}</div></div></div>`;
+  host.innerHTML=h;
+ }
+ let h;
+ host.addEventListener('click',e=>{const t=e.target.closest('[data-l],[data-r]');if(!t)return;if(t.dataset.l)S.lang=t.dataset.l;if(t.dataset.r)S.role=t.dataset.r;draw()});
+ const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f(S);draw()};ctl.appendChild(b)};
+ (S0.btns||[]).forEach(([l,f])=>btn(l,f));btn(T('↺ फिर से','↺ Reset'),reset);
+ reset();draw();
+}
+
+/* ================= Panditji app ================= */
+function PApp(host,ctl,S0){
+ let S;const reset=()=>{S=JSON.parse(JSON.stringify(S0))};
+ const nav=()=>`<div class="pnav">${[['today','🪔',T('आज','Today')],['book','📋',T('बुकिंग','Bookings')],['msg','💬',T('संदेश','Messages')],['pan','📅',T('पंचांग','Panchang')],['pothi','📖',T('पोथी','Pothi')]].map(n=>`<div data-tab="${n[0]}" class="${S.tab===n[0]?'on':''}"><i>${n[1]}</i>${n[2]}${n[0]==='msg'&&!S.pend?'<em>3</em>':''}${n[0]==='book'&&!S.pend&&S.req?'<em>1</em>':''}</div>`).join('')}</div>`;
+ const head=(title,sub)=>`<div class="phd">${MAND}<div class="r1"><div class="av" data-tab="me">${T('र','R')}</div><div><b>${title}</b><span>${sub}</span></div><div class="bell" data-tab="msg">🔔${S.pend?'':'<em>3</em>'}</div></div>`;
+ const pstrip=()=>`<div class="pstrip"><div><b>${T('पौष शुक्ल पंचमी','Paush Shukla Panchami')}</b>${T('तिथि','tithi')}</div><div><b>06:41 · 17:19</b>${T('सूर्योदय · अस्त','sunrise · sunset')}</div><div class="good"><b>11:52–12:35</b>${T('अभिजीत मुहूर्त','Abhijit muhurat')}</div><div class="bad"><b>13:41–14:58</b>${T('राहु काल','Rahu kaal')}</div><div><b>${T('धनिष्ठा','Dhanishtha')}</b>${T('नक्षत्र','nakshatra')}</div></div>`;
+ function draw(){let h='';
+  if(S.tab==='today'&&S.pend){
+   h=`<div class="pa"><div class="pg">${head(T('प्रणाम, पं. रमेश मिश्र','Pranam, Pt. Ramesh Mishra'),T('पहचान की जाँच बाक़ी','Identity check pending'))}<div style="height:22px"></div></div>
+    <div class="pend"><b class="h">${T('बस 2 क़दम और','Just 2 steps left')}</b><div class="bar"><i></i></div><div style="font-size:11px;color:var(--mut);font-weight:700">${T('5 में से 3 पूरे · फिर बुकिंग मिलनी शुरू','3 of 5 done · then bookings start')}</div>
+     <div class="stp d"><i>✓</i>${T('आपके बारे में','About you')}<span>${T('पूजाएँ, इलाक़े, भाषाएँ','pujas, areas, languages')}</span></div>
+     <div class="stp d"><i>✓</i>${T('साफ़ चेहरे वाली फ़ोटो','Clear face photo')}</div>
+     <div class="stp d"><i>✓</i>${T('आधार (सिर्फ़ आख़िरी 4 अंक)','Aadhaar (last 4 digits only)')}<span>•••• 4821</span></div>
+     <div class="stp c"><i>4</i>${T('भुगतान के लिए UPI','UPI for payouts')}<span>${T('जोड़ें →','Add →')}</span></div>
+     <div class="stp"><i>5</i>${T('हमारी टीम का कॉल','Call from our team')}<span>${T('कल 11 बजे','tomorrow 11 am')}</span></div></div>
+    <div class="sec">${T('तब तक','Meanwhile')}</div><div class="li"><div class="it"><div class="ic">📅</div><div class="t"><b>${T('आज का पंचांग','Today’s Panchang')}</b><span>${T('पंचमी · अभिजीत 11:52–12:35','Panchami · Abhijit 11:52–12:35')}</span></div><span class="rb">›</span></div><div class="it"><div class="ic">📖</div><div class="t"><b>${T('पोथी: पद्धति और मंत्र','Pothi: paddhati and mantras')}</b><span>${T('सब मुफ़्त, बिना इंटरनेट भी','All free, works offline')}</span></div><span class="rb">›</span></div><div class="it"><div class="ic">🗓</div><div class="t"><b>${T('अपने ख़ाली दिन बताएँ','Set your free days')}</b><span>${T('बुकिंग इन्हीं दिनों पर आएँगी','Bookings come only on these days')}</span></div><span class="rb">›</span></div></div><div style="height:16px"></div></div>${nav()}`;
+  }
+  else if(S.tab==='today'){
+   h=`<div class="pa"><div class="pg">${head(T('प्रणाम, पं. रमेश मिश्र','Pranam, Pt. Ramesh Mishra'),T('गुरु, 24 दिसंबर · दरभंगा','Thu, 24 December · Darbhanga'))}
+     <div class="avail">🟢 ${S.av?T('आज बुकिंग ले रहे हैं','Taking bookings today'):T('आज छुट्टी पर','Off today')}<span class="tg ${S.av?'':'off'}" data-av="1"></span></div></div>${pstrip()}
+    ${S.req?`<div class="sec">${T('नई बुकिंग','New booking')}<small>${T('टीम ने आपको चुना','our team picked you')}</small></div>
+    <div class="card req"><div class="h">🔔 ${T('जवाब दें','RESPOND')}<span class="tm">⏱ 1:42 ${T('बाक़ी','left')}</span></div><div class="b"><b>${T('गृह प्रवेश · घर पर','Griha Pravesh · at home')}</b><span>${T('रवि, 3 जनवरी · सुबह 8:00 · लगभग 3 घंटे','Sun, 3 January · 8:00 am · about 3 hours')}<br>📍 ${T('बेंता, दरभंगा · आपसे 4 किमी','Benta, Darbhanga · 4 km from you')}<br>🗣 ${T('मैथिली · परिवार ने सामग्री किट ली','Maithili · family took the samagri kit')}</span>
+     <div class="money"><div><small>${T('आपकी दक्षिणा','Your dakshina')}</small><b>₹3,100</b></div><div style="text-align:right"><small>${T('भुगतान','Paid')}</small><b style="font-size:13px;color:var(--ink)">${T('3 दिन में','within 3 days')}</b></div></div></div>
+     <div class="ab"><span class="no" data-req="0">${T('नहीं','Decline')}</span><span class="yes" data-req="0">✓ ${T('स्वीकार करें','Accept')}</span></div></div>`:''}
+    <div class="sec">${T('अगली पूजा','Next puja')}<small>${T('4 दिन बाद','in 4 days')}</small></div>
+    <div class="card"><div class="nxt"><div class="dt"><small>${T('सोम','MON')}</small><b>28</b><span>${T('दिस.','Dec')}</span></div><div class="t"><b>${T('सत्यनारायण कथा','Satyanarayan Katha')}</b><span>${T('सुबह 9:00 · झा परिवार','9:00 am · Jha family')}<br>📍 ${T('लहेरियासराय, दरभंगा','Laheriasarai, Darbhanga')}</span></div></div>
+     <div class="qa"><span data-tab="day"><i>▶</i>${T('पूजा दिवस','Puja day')}</span><span><i>📞</i>${T('कॉल','Call')}</span><span><i>📍</i>${T('रास्ता','Route')}</span><span data-tab="pothi"><i>📖</i>${T('विधि','Vidhi')}</span></div></div>
+    <div class="sec">${T('इस महीने','This month')}<a data-tab="me">${T('कमाई देखें','See earnings')} ›</a></div>
+    <div class="kpi"><div><small>${T('दक्षिणा','Dakshina')}</small><b>₹18,400</b><span>↑ 6 ${T('पूजा','pujas')}</span></div><div><small>${T('रेटिंग','Rating')}</small><b>4.9 ★</b><span>23 ${T('राय','reviews')}</span></div><div><small>${T('समय पर','On time')}</small><b>100%</b><span>${T('बढ़िया','great')}</span></div></div><div style="height:16px"></div></div>${nav()}</div>`;
+  }
+  else if(S.tab==='day'){
+   h=`<div class="pa"><div class="pg"><div class="phd" style="padding-bottom:14px">${MAND}<div class="r1"><span data-tab="today" style="font-size:20px;cursor:pointer">←</span><div><b>${T('सत्यनारायण कथा','Satyanarayan Katha')}</b><span>${T('आज · सुबह 9:00 · झा परिवार','Today · 9:00 am · Jha family')}</span></div></div></div>
+    <div class="card" style="margin-top:12px"><div class="flow"><div class="d"><i>✓</i>${T('रास्ते में','On the way')}</div><div class="c"><i>2</i>${T('पहुँचे','Arrived')}</div><div><i>3</i>${T('शुरू','Start')}</div><div><i>4</i>${T('पूरा','Done')}</div></div>
+     <div class="qr"><div class="code"></div><div><b>${T('परिवार को यह QR दिखाएँ','Show this QR to the family')}</b><span>${T('बाक़ी ₹1,849 · Vidhilok के खाते में','Balance ₹1,849 · into Vidhilok’s account')}</span><em>⏳ ${T('भुगतान का इंतज़ार','waiting for payment')}</em></div></div>
+     <div class="big">▶ ${T('पूजा शुरू करें','Start the puja')}</div></div>
+    <div class="sec">${T('संकल्प · अपने आप भरा','Sankalp · filled in for you')}</div>
+    <div class="sank"><small>${T('परिवार से मिली जानकारी','From the family’s details')}</small>… <u>${T('कश्यप','Kashyap')}</u> ${T('गोत्रोत्पन्नः','gotrotpannah')} <u>${T('सुनीता झा','Sunita Jha')}</u> ${T('नाम्नी','namni')} … ${T('पौष मासे शुक्ल पक्षे','Paush mase shukla pakshe')} <u>${T('पंचम्यां तिथौ','panchamyam tithau')}</u> …</div>
+    <div class="sec">${T('सामग्री','Samagri')}<small>${T('किट: परिवार के पास','kit: with the family')}</small></div>
+    <div class="card"><div class="chk"><div class="d"><i>✓</i><span>${T('पंचामृत','Panchamrit')}</span></div><div class="d"><i>✓</i><span>${T('केले के पत्ते','Banana leaves')}</span></div><div><i></i><span>${T('सत्यनारायण कथा पुस्तक','Satyanarayan Katha book')}</span><em>${T('आप लाएँ','you bring')}</em></div><div><i></i><span>${T('शंख, घंटी','Shankh, bell')}</span><em>${T('आप लाएँ','you bring')}</em></div></div></div>
+    <div class="sec"></div><div style="margin:0 14px 18px;text-align:center;font-size:11.5px;font-weight:800;color:var(--red)">${T('भुगतान नहीं मिला? टीम को बताएँ','Payment not received? Tell our team')}</div></div>${nav()}</div>`;
+  }
+  else if(S.tab==='book'){
+   const days=[[T('गु','T'),24,''],[T('शु','F'),25,'blk'],[T('श','S'),26,''],[T('र','S'),27,'has'],[T('सो','M'),28,'has on'],[T('मं','T'),29,''],[T('बु','W'),30,'has']];
+   h=`<div class="pa"><div class="pg">${head(T('मेरी बुकिंग','My bookings'),T('1 नई · 3 आने वाली','1 new · 3 upcoming'))}</div>
+    <div class="segs">${[['new',T('नई','New'),1],['up',T('आने वाली','Upcoming')],['done',T('पूरी','Done')]].map(s=>`<b data-seg="${s[0]}" class="${S.seg===s[0]?'on':''}">${s[1]}${s[2]?`<em>${s[2]}</em>`:''}</b>`).join('')}</div>
+    <div class="week">${days.map(d=>`<div class="${d[2]}"><span>${d[0]}</span><b>${d[1]}</b><i></i></div>`).join('')}</div>
+    <div class="sec">${S.seg==='new'?T('जवाब का इंतज़ार','Waiting for your answer'):S.seg==='up'?T('सोम, 28 दिसंबर','Mon, 28 December'):T('पिछली पूजाएँ','Past pujas')}</div>
+    <div class="bl">${S.seg==='new'?`<div class="e"><div class="tm">8:00<small>${T('3 जन.','3 Jan')}</small></div><div><b>${T('गृह प्रवेश · घर पर','Griha Pravesh · at home')}</b><span>${T('बेंता · 4 किमी · ₹3,100','Benta · 4 km · ₹3,100')}</span></div><em class="st-new">⏱ 1:42</em></div>`:
+     S.seg==='up'?`<div class="e"><div class="tm">9:00<small>${T('सुबह','am')}</small></div><div><b>${T('सत्यनारायण कथा','Satyanarayan Katha')}</b><span>${T('झा परिवार · लहेरियासराय','Jha family · Laheriasarai')}</span></div><em class="st-ok">${T('पक्की','confirmed')}</em></div>
+      <div class="e"><div class="tm">16:00<small>${T('शाम','pm')}</small></div><div><b>📞 ${T('मुफ़्त सलाह (कॉल)','Free consultation (call)')}</b><span>${T('मिश्रा परिवार, पुणे · विवाह मुहूर्त','Mishra family, Pune · wedding muhurat')}</span></div><em class="st-con">${T('कॉल','call')}</em></div>`:
+     `<div class="e"><div class="tm">12<small>${T('दिस.','Dec')}</small></div><div><b>${T('रुद्राभिषेक','Rudrabhishek')}</b><span>★★★★★ · ${T('₹2,100 मिले','₹2,100 paid')}</span></div><em class="st-ok">✓</em></div><div class="e"><div class="tm">3<small>${T('दिस.','Dec')}</small></div><div><b>${T('मुंडन','Mundan')}</b><span>★★★★☆ · ${T('₹1,500 · 2 दिन में','₹1,500 · in 2 days')}</span></div><em class="st-new">${T('आना है','due')}</em></div>`}</div>
+    <div class="blockb">🗓 ${T('छुट्टी के दिन बंद करें (जैसे 25 दिसंबर)','Block days off (like 25 December)')}</div><div style="height:16px"></div></div>${nav()}</div>`;
+  }
+  else if(S.tab==='msg'){
+   h=`<div class="pa"><div class="pg">${head(T('संदेश','Messages'),T('3 नए','3 new'))}</div>
+    <div class="sec">${T('ज़रूरी','Needs you')}</div><div class="due">✍ ${T('मिश्रा परिवार की सलाह का सारांश लिखें · 1:20 बाक़ी','Write the Mishra family consultation summary · 1:20 left')}<a>${T('लिखें','Write')}</a></div>
+    <div class="sec">${T('सब','All')}</div><div class="card ms">
+     <div class="e un"><div class="ic" style="--b:#FFF1E4">🪔</div><div class="t"><b>${T('Vidhilok टीम','Vidhilok team')}</b><p>${T('आपको गृह प्रवेश (3 जनवरी) के लिए चुना गया है। 2 घंटे में जवाब दें।','You’ve been picked for Griha Pravesh (3 January). Please respond within 2 hours.')}</p></div><small>${T('अभी','now')}</small></div>
+     <div class="e un"><div class="ic" style="--b:#EAF3FF">👩</div><div class="t"><b>${T('झा परिवार · सत्यनारायण','Jha family · Satyanarayan')}</b><p>${T('पंडित जी, केले के पत्ते मिल गए। गेट पर बाएँ मुड़ें।','Panditji, we got the banana leaves. Turn left at the gate.')}</p><div class="voice"><i>▶</i><span></span><small>0:18</small></div></div><small>10:12</small></div>
+     <div class="e un"><div class="ic" style="--b:#EAF6EF">₹</div><div class="t"><b>${T('भुगतान भेजा गया','Payout sent')}</b><p>${T('रुद्राभिषेक · ₹2,100 आपके UPI में','Rudrabhishek · ₹2,100 to your UPI')}</p></div><small>${T('कल','yday')}</small></div>
+     <div class="e"><div class="ic" style="--b:#FFF8E1">★</div><div class="t"><b>${T('नई राय · 5 तारे','New review · 5 stars')}</b><p>${T('"बहुत शुद्ध उच्चारण, समय पर आए।"','"Very clear pronunciation, came on time."')}</p></div><small>${T('मंगल','Tue')}</small></div></div>
+    <div class="sec">${T('झटपट जवाब','Quick replies')}</div><div class="quick" style="padding:0 14px"><span>${T('रास्ते में हूँ','On my way')}</span><span>${T('10 मिनट में पहुँचूँगा','There in 10 min')}</span><span>${T('सामग्री सूची भेजी','Sent the samagri list')}</span><span>🎙 ${T('आवाज़ में','Voice note')}</span></div><div style="height:16px"></div></div>${nav()}</div>`;
+  }
+  else if(S.tab==='pan'){
+   const vd=[7,8,12,19,21,26],gd=[3,5,14,23,24],bk=[3];let g='';const off=5;
+   for(let i=0;i<off;i++)g+=`<div class="x"></div>`;
+   for(let d=1;d<=31;d++)g+=`<div class="${vd.includes(d)?'v':gd.includes(d)?'gp':''} ${bk.includes(d)?'bk':''}">${d}${[7,8,21].includes(d)?'<i></i>':''}</div>`;
+   h=`<div class="pa"><div class="pg">${head(T('पंचांग','Panchang'),T('दरभंगा · मिथिला','Darbhanga · Mithila'))}</div>${pstrip()}
+    <div class="sec">${T('आज','Today')}</div><div class="tday"><div class="good"><small>${T('शुभ मुहूर्त','Shubh muhurat')}</small><b>11:52–12:35</b></div><div class="bad"><small>${T('राहु काल · बचें','Rahu kaal · avoid')}</small><b>13:41–14:58</b></div></div>
+    <div class="sec">${T('जनवरी के शुभ दिन','Auspicious days in January')}<small>${T('नमूना','sample')}</small></div>
+    <div class="mon"><div class="hd"><span>‹</span><span>${T('जनवरी 2027','January 2027')}</span><span>›</span></div><div class="g">${(HI?['र','सो','मं','बु','गु','शु','श']:['S','M','T','W','T','F','S']).map(x=>`<span>${x}</span>`).join('')}${g}</div>
+     <div class="leg"><span><b style="background:#FCE7EC"></b>${T('विवाह','Vivah')}</span><span><b style="background:#FFF1DC"></b>${T('गृह प्रवेश','Griha Pravesh')}</span><span><b style="box-shadow:inset 0 0 0 2px #5B3212"></b>${T('आपकी बुकिंग','Your booking')}</span><span>● ${T('ज़्यादा माँग','high demand')}</span></div></div>
+    <div class="tip">💡 ${T('7, 8 और 21 जनवरी को माँग ज़्यादा है। ये दिन ख़ाली रखें तो बुकिंग की संभावना ज़्यादा।','Demand is high on 7, 8 and 21 January. Keep these days free for a better chance of bookings.')}</div><div style="height:16px"></div></div>${nav()}</div>`;
+  }
+  else if(S.tab==='pothi'){
+   h=`<div class="pa"><div class="pg">${head(T('पोथी','Pothi'),T('पद्धति, मंत्र, कथा · बिना इंटरनेट भी','Paddhati, mantras, katha · works offline'))}</div>
+    <div class="srch">🔍 ${T('पूजा, मंत्र या श्लोक खोजें','Search a puja, mantra or shloka')}</div>
+    <div class="sec">${T('आपकी अगली पूजा के लिए','For your next puja')}</div>
+    <div class="pin"><div class="bk"></div><div><small>${T('सोम, 28 दिसंबर','MON, 28 DECEMBER')}</small><b>${T('सत्यनारायण पूजा विधि','Satyanarayan puja vidhi')}</b><span>${T('5 अध्याय · संकल्प भरा हुआ','5 chapters · sankalp filled in')}</span></div><span class="op">${T('खोलें','Open')}</span></div>
+    <div class="sec">${T('मेरी पोथियाँ','My pothis')}<a>${T('सब','All')} ›</a></div>
+    <div class="shelf2"><div style="--a:#8E2340;--b:#3A0B1D"><em>⬇</em>${T('कर्मकाण्ड पद्धति','Karmakand Paddhati')}</div><div style="--a:#B5651D;--b:#5B3212"><em>⬇</em>${T('गृह प्रवेश विधि','Griha Pravesh Vidhi')}</div><div style="--a:#2E6F8C;--b:#123548"><em>⬇</em>${T('रुद्राष्टाध्यायी','Rudrashtadhyayi')}</div><div style="--a:#3D5DB0;--b:#1B2A5E">${T('विवाह पद्धति','Vivah Paddhati')}</div><div style="--a:#2E8C5A;--b:#124830">${T('श्राद्ध विधि','Shraddh Vidhi')}</div><div style="--a:#C98A16;--b:#6B4508">${T('दुर्गा सप्तशती','Durga Saptashati')}</div></div>
+    <div class="sec">${T('झटपट','Quick')}</div><div class="li"><div class="it"><div class="ic">🕉</div><div class="t"><b>${T('संकल्प बनाएँ','Make a sankalp')}</b><span>${T('नाम, गोत्र, तिथि अपने आप','Name, gotra, tithi filled in')}</span></div><span class="rb">›</span></div><div class="it"><div class="ic">🎧</div><div class="t"><b>${T('मंत्र सुनें','Listen to mantras')}</b><span>${T('सही उच्चारण के लिए','For the right pronunciation')}</span></div><span class="rb">›</span></div></div><div style="height:16px"></div></div>${nav()}</div>`;
+  }
+  else if(S.tab==='me'){
+   h=`<div class="pa"><div class="pg">${head(T('पं. रमेश मिश्र','Pt. Ramesh Mishra'),T('दरभंगा · 18 साल का अनुभव','Darbhanga · 18 years’ experience'))}<div style="position:relative;margin-top:10px"><span class="badge">✓ ${T('पहचान जाँची हुई','Identity verified')}</span></div></div>
+    <div class="sec">${T('कमाई','Earnings')}</div><div class="earn"><small>${T('दिसंबर में मिली दक्षिणा','Dakshina received in December')}</small><b>₹18,400</b><div class="r"><div>${T('आना है','Due')}<br><b>₹1,500</b> · ${T('2 दिन में','in 2 days')}</div><div>${T('पूजाएँ','Pujas')}<br><b>6</b> · ${T('सलाह','consults')} 4</div></div></div>
+    <div class="sec">${T('राय','Reviews')}<small>4.9 ★ · 23</small></div><div class="card rv"><div class="s">★★★★★ <span style="color:var(--mut);font-size:11px;font-weight:700">· ${T('झा परिवार','Jha family')}</span></div><p>${T('"बहुत शुद्ध उच्चारण, समय पर आए, सब समझाया।"','"Very clear pronunciation, came on time, explained everything."')}</p><div class="rp">↩ ${T('एक बार जवाब दें','Reply once')}</div></div>
+    <div class="sec">${T('मेरी प्रोफ़ाइल','My profile')}</div><div class="li">
+     <div class="it"><div class="ic">🪔</div><div class="t"><b>${T('पूजाएँ जो करता हूँ','Pujas I perform')}</b><span>${T('सत्यनारायण, गृह प्रवेश, रुद्राभिषेक +9','Satyanarayan, Griha Pravesh, Rudrabhishek +9')}</span></div><span class="rb">›</span></div>
+     <div class="it"><div class="ic">📍</div><div class="t"><b>${T('इलाक़े','Areas')}</b><span>${T('दरभंगा शहर, बेंता, लहेरियासराय','Darbhanga city, Benta, Laheriasarai')}</span></div><span class="rb">›</span></div>
+     <div class="it"><div class="ic">🗣</div><div class="t"><b>${T('भाषाएँ','Languages')}</b><span>${T('मैथिली, हिन्दी, संस्कृत','Maithili, Hindi, Sanskrit')}</span></div><span class="rb">›</span></div>
+     <div class="it"><div class="ic">₹</div><div class="t"><b>${T('भुगतान का UPI','Payout UPI')}</b><span>ramesh••••@upi</span></div><span class="rb">›</span></div>
+     <div class="it"><div class="ic">🌐</div><div class="t"><b>${T('ऐप की भाषा','App language')}</b><span>${T('हिन्दी','Hindi')}</span></div><span class="rb">›</span></div></div>
+    <div style="margin:14px 14px 18px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:var(--red);background:#fff;box-shadow:0 0 0 1px #F2D6D3">${T('साइन आउट','Sign out')}</div></div>${nav()}</div>`;
+  }
+  host.innerHTML=h;
+ }
+ host.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-req],[data-av],[data-seg]');if(!t)return;const d=t.dataset;
+  if(d.tab)S.tab=d.tab;if(d.req!=null)S.req=0;if(d.av)S.av=!S.av;if(d.seg)S.seg=d.seg;draw()});
+ const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f(S);draw()};ctl.appendChild(b)};
+ (S0.btns||[]).forEach(([l,f])=>btn(l,f));btn(T('↺ फिर से','↺ Reset'),reset);
+ reset();draw();
+}
+function mk(row,id,tag,cap,cls=''){const c=document.createElement('div');c.className='col';c.innerHTML=`<span class="tag ${cls}">${tag}</span><div class="phone"><div class="scr" id="${id}"></div></div><div class="ctl" id="c${id}"></div><div class="cap">${cap}</div>`;$(row).appendChild(c)}
+
+$('h1').innerHTML=T('पंडित जी: जुड़ने का रास्ता, प्रीमियम पृष्ठभूमि, और पंडित जी का अपना ऐप <small>केवल नमूना, ऐप का कोड नहीं बदला</small>','Panditji: the way in, premium backgrounds, and the Panditji’s own app <small>Sample only, no app code changed</small>');
+$('intro').innerHTML=T('तीन सवाल, तीन हिस्से। हर फ़ोन छूकर देखें।','Three questions, three parts. Every phone is tappable.');
+
+$('s1').textContent=T('1 · "पंडित जी के रूप में जुड़ें": 4 तरीक़े','1 · "Join as Panditji": 4 ways to show it');
+$('p1').innerHTML=T('चारों एक ही पृष्ठभूमि पर, ताकि सिर्फ़ तरीक़े की तुलना हो। हर फ़ोन में "पंडित जी" छूकर देखें।','All four on the same background so you compare only the approach. Tap "Panditji" in each phone.');
+mk('R1','A',T('A · रेडियो बटन','A · Radio buttons'),T('<b>क्यों नहीं:</b> हर भक्त (95% से ज़्यादा लोग) को एक फ़ॉर्म जैसा सवाल दिखता है, जो उनके काम का नहीं। रेडियो बटन सरकारी फ़ॉर्म जैसा लगता है, प्रीमियम नहीं।','<b>Why not:</b> every devotee (over 95% of people) sees a form-like question that isn’t for them. Radio buttons feel like a government form, not premium.'),'no');
+mk('R1','B',T('B · ऊपर भूमिका टैब · सुझाव','B · Role tab on top · recommended'),T('<b>भक्त पहले से चुना</b>, कोई टैप नहीं। "पंडित जी" छूते ही पूरी स्क्रीन बदल जाती है: स्वागत "प्रणाम, पंडित जी", कहाँ काम मिलेगा, और बटन "पंडित जी के रूप में जुड़ें"। रेडियो जैसा ही विचार, पर सुंदर।','<b>Devotee pre-selected</b>, no tap. Tap "Panditji" and the whole screen changes: "Pranam, Panditji", where the work is, and the button says "Join as Panditji". The same idea as a radio button, done beautifully.'),'rec');
+mk('R1','C',T('C · दो दरवाज़े','C · Two doors'),T('बहुत साफ़, पर <b>हर किसी को एक टैप ज़्यादा</b> (पहले चुनें, फिर Google)। अगर पंडित जी बहुत ज़्यादा हों तब ठीक।','Very clear, but <b>one extra tap for everyone</b> (choose first, then Google). Good only if Panditji were a large share.'));
+mk('R1','D',T('D · कोने में छोटा बटन','D · Small corner pill'),T('सबसे शांत, भक्त के लिए कोई रुकावट नहीं, पर <b>पंडित जी को आसानी से नहीं दिखता</b>; बुज़ुर्ग पंडित जी चूक सकते हैं।','Quietest, nothing in a devotee’s way, but <b>Panditji may not notice it</b>; older Panditji could miss it.'));
+$('n1').innerHTML=T('<p><b>मेरी राय: B।</b> भक्त कुछ नहीं चुनते; पंडित जी को ऊपर साफ़ "पंडित जी" दिखता है, और छूते ही उन्हें अपनी बात सुनाई देती है (कहाँ काम, भुगतान 3 दिन में)।</p>','<p><b>My pick: B.</b> Devotees choose nothing; Panditji see "Panditji" clearly at the top, and one tap speaks to them directly (where the work is, paid within 3 days).</p>');
+
+$('s2').textContent=T('2 · प्रीमियम पृष्ठभूमि: 4 विकल्प','2 · Premium backgrounds: 4 options');
+$('p2').innerHTML=T('सबमें B वाला भूमिका टैब। प्रीमियम का मतलब ज़्यादा चीज़ें नहीं: एक रंग-परिवार, बारीक सुनहरी रेखाएँ, खुली जगह, और एक ही चित्र। घूमता मंडल हटा दिया, वह भारी लगता था।','All with the B role tab. Premium doesn’t mean more things: one colour family, fine gold lines, open space and a single illustration. The spinning mandala is gone; it felt busy.');
+mk('R2','E',T('1 · हाथीदाँत और सुनहरा · सुझाव','1 · Ivory and gold · recommended'),T('<b>शादी के कार्ड जैसा।</b> हल्का, शांत, साफ़। कोनों में मिथिला चित्रकला की <b>मछली और कमल</b> बारीक सुनहरी रेखाओं में: मिथिला की पहचान, बिना शोर के। Google का बटन सफ़ेद, नियम के अनुसार।','<b>Like a wedding card.</b> Light, calm, clean. Mithila-painting <b>fish and lotus</b> in fine gold lines in the corners: Mithila’s identity without the noise. The Google button stays white, as Google requires.'),'rec');
+mk('R2','F',T('2 · रात का मंदिर','2 · Temple at night'),T('गहरा नीला आकाश, टिमटिमाते तारे, चाँद, और सुनहरी रेखाओं में मंदिर का शिखर। संध्या-आरती का भाव। सुनहरा नाम चमकता है।','Deep blue sky, twinkling stars, a moon and a temple shikhara in gold lines. The mood of evening aarti. The gold name glows.'));
+mk('R2','G',T('3 · घाट पर सूर्योदय','3 · Sunrise over the ghat'),T('भोर का आसमान, उगता सूरज, घाट की सीढ़ियाँ और मंदिर। गर्म और आशा भरा; छठ और गंगा से जुड़ाव।','Dawn sky, rising sun, ghat steps and a temple. Warm and hopeful; ties to Chhath and the Ganga.'));
+mk('R2','H',T('4 · गहरा मैरून, सुनहरी मेहराब','4 · Deep maroon, gold arch'),T('अभी वाला रंग, पर सुधरा: मंडल की जगह मंदिर के दरवाज़े की एक सुनहरी मेहराब, नाम पर असली सुनहरी चमक।','Today’s colour, refined: a single gold temple arch instead of the mandala, and a real gold-foil sheen on the name.'));
+
+$('s3').textContent=T('3 · पंडित जी का ऐप: क्या ज़रूरी है','3 · The Panditji app: what matters');
+$('p3').innerHTML=T('एक अनुभवी पंडित जी के दिन को देखकर: <b>"आज क्या है, कहाँ जाना है, कितना मिलेगा, और किसका जवाब देना है"</b>। भक्त वाले ऐप से अलग रंग (चंदन-भूरा और केसरिया), ताकि कभी भ्रम न हो।','Built around a working Panditji’s day: <b>"what’s today, where do I go, what will I earn, and who do I need to answer"</b>. A different colour from the devotee app (sandalwood brown and saffron), so the two are never confused.');
+$('n3').innerHTML=`<table class="t"><tr><th>${T('टैब','Tab')}</th><th>${T('क्यों ज़रूरी','Why it matters')}</th><th>${T('क्या है','What’s in it')}</th></tr>
+<tr class="rec"><td><b>🪔 ${T('आज','Today')}</b></td><td>${T('दिन की शुरुआत यहीं। नई बुकिंग का 2 घंटे में जवाब देना है (नियम R-ASSIGN-2)।','The day starts here. A new booking must be answered within 2 hours (rule R-ASSIGN-2).')}</td><td>${T('आज का पंचांग (तिथि, मुहूर्त, राहु काल) · नई बुकिंग, घड़ी के साथ, स्वीकार/नहीं · अगली पूजा · आज बुकिंग लें/छुट्टी · महीने की दक्षिणा','Today’s Panchang (tithi, muhurat, Rahu kaal) · new booking with a timer, accept/decline · next puja · taking bookings today/off · this month’s dakshina')}</td></tr>
+<tr><td><b>📋 ${T('बुकिंग','Bookings')}</b></td><td>${T('हफ़्ते की योजना; कौन-सा दिन ख़ाली।','Plan the week; which days are free.')}</td><td>${T('नई · आने वाली · पूरी · हफ़्ते की पट्टी · छुट्टी के दिन बंद करें · मुफ़्त सलाह के कॉल भी यहीं','New · upcoming · done · week strip · block days off · free consultation calls too')}</td></tr>
+<tr><td><b>▶ ${T('पूजा दिवस','Puja day')}</b></td><td>${T('घर पहुँचकर सबसे ज़रूरी: भुगतान और विधि।','The most important moment, at the house: payment and vidhi.')}</td><td>${T('रास्ते में → पहुँचे → शुरू → पूरा · परिवार को QR (बाक़ी रक़म Vidhilok के खाते में) · संकल्प में नाम-गोत्र अपने आप · सामग्री सूची · "भुगतान नहीं मिला"','On the way → arrived → start → done · QR for the family (balance into Vidhilok’s account) · sankalp with name and gotra filled in · samagri list · "payment not received"')}</td></tr>
+<tr><td><b>💬 ${T('संदेश','Messages')}</b></td><td>${T('पंडित जी इंतज़ार करते हैं: टीम, परिवार, भुगतान।','What Panditji wait for: the team, families, payouts.')}</td><td>${T('ज़रूरी काम सबसे ऊपर (सलाह का सारांश 2 घंटे में) · टीम · परिवार (आवाज़ वाले संदेश भी) · भुगतान · नई राय · झटपट जवाब। परिवार का नंबर छिपा रहता है।','Urgent on top (consultation summary within 2 hours) · team · families (voice notes too) · payouts · new reviews · quick replies. The family’s number stays hidden.')}</td></tr>
+<tr><td><b>📅 ${T('पंचांग','Panchang')}</b></td><td>${T('पंडित जी का असली औज़ार।','The Panditji’s real tool.')}</td><td>${T('आज का मुहूर्त और राहु काल · महीने के विवाह और गृह प्रवेश के दिन · किस दिन माँग ज़्यादा (ताकि वे दिन ख़ाली रखें)','Today’s muhurat and Rahu kaal · the month’s Vivah and Griha Pravesh days · which days have high demand (so they keep them free)')}</td></tr>
+<tr><td><b>📖 ${T('पोथी','Pothi')}</b></td><td>${T('पूजा से पहले विधि देखना।','Checking the vidhi before a puja.')}</td><td>${T('अगली पूजा की विधि सबसे ऊपर · पद्धतियाँ, बिना इंटरनेट · संकल्प बनाएँ · मंत्र सुनें','The next puja’s vidhi on top · paddhatis, offline · make a sankalp · listen to mantras')}</td></tr>
+<tr><td><b>👤 ${T('मेरा (फ़ोटो छूकर)','Me (tap the photo)')}</b></td><td>${T('भरोसा और पैसा।','Trust and money.')}</td><td>${T('कमाई, आने वाला भुगतान (3 दिन में) · राय और एक बार जवाब · पूजाएँ, इलाक़े, भाषाएँ · UPI · साइन आउट','Earnings, payouts due (within 3 days) · reviews and one reply · pujas, areas, languages · UPI · sign out')}</td></tr></table>`;
+mk('R3','P1',T('a · जाँच से पहले','a · Before the check'),T('जुड़ते ही यह दिखता है: <b>कितने क़दम बाक़ी</b> (फ़ोटो, आधार के आख़िरी 4 अंक, UPI, टीम का कॉल)। तब तक पंचांग और पोथी खुले हैं।','Right after joining: <b>how many steps are left</b> (photo, last 4 Aadhaar digits, UPI, a call from our team). Panchang and Pothi are open meanwhile.'));
+mk('R3','P2',T('b · आज · सुझाव','b · Today · the heart of it'),T('<b>पंचांग की पट्टी</b>, नई बुकिंग <b>घड़ी के साथ</b> (स्वीकार करें), अगली पूजा, और महीने की कमाई। "पूजा दिवस" छूकर अगला फ़ोन देखें।','<b>Panchang strip</b>, the new booking <b>with a timer</b> (accept it), the next puja and this month’s earnings. Tap "Puja day" to open the next screen.'),'rec');
+mk('R3','P3',T('c · पूजा दिवस','c · Puja day'),T('घर पहुँचकर: <b>QR परिवार को</b> (बाक़ी रक़म), फिर "शुरू करें"। <b>संकल्प अपने आप भरा</b> (परिवार का नाम, गोत्र, तिथि)। सामग्री में क्या पंडित जी लाएँ।','At the house: <b>the QR for the family</b> (the balance), then "Start". <b>The sankalp is filled in</b> (family name, gotra, tithi). The samagri list shows what the Panditji brings.'));
+mk('R3','P4',T('d · बुकिंग','d · Bookings'),T('नई · आने वाली · पूरी। हफ़्ते की पट्टी में बिंदु = पूजा, कटा = छुट्टी। मुफ़्त सलाह के कॉल भी यहीं।','New · upcoming · done. In the week strip a dot means a puja, struck-through means a day off. Free consultation calls show here too.'));
+mk('R4','P5',T('e · संदेश','e · Messages'),T('<b>जिसका इंतज़ार है वही सबसे ऊपर।</b> टीम, परिवार (आवाज़ वाला संदेश), भुगतान, राय। झटपट जवाब के बटन।','<b>What they’re waiting for is on top.</b> Team, family (a voice note), payout, reviews. Quick-reply buttons.'));
+mk('R4','P6',T('f · पंचांग','f · Panchang'),T('आज का शुभ समय और राहु काल, महीने के विवाह और गृह प्रवेश के दिन, और <b>किस दिन माँग ज़्यादा</b>।','Today’s auspicious time and Rahu kaal, the month’s Vivah and Griha Pravesh days, and <b>which days have high demand</b>.'));
+mk('R4','P7',T('g · पोथी','g · Pothi'),T('अगली पूजा की विधि सबसे ऊपर, पद्धतियाँ बिना इंटरनेट (⬇), संकल्प बनाएँ।','The next puja’s vidhi on top, paddhatis offline (⬇), make a sankalp.'));
+mk('R4','P8',T('h · मेरा: कमाई और राय','h · Me: earnings and reviews'),T('दक्षिणा, आने वाला भुगतान, राय पर एक जवाब, प्रोफ़ाइल, UPI।','Dakshina, the payout due, one reply to a review, profile, UPI.'));
+
+$('s5').textContent=T('आपसे सवाल','Questions for you');
+$('n5').innerHTML=T(`<ol><li><b>भूमिका:</b> B (ऊपर भक्त / पंडित जी टैब) ठीक है?</li><li><b>पृष्ठभूमि:</b> चारों में से कौन-सी? मेरी राय: 1 (हाथीदाँत और सुनहरा, मिथिला की मछली-कमल रेखाएँ)। चुनी हुई पृष्ठभूमि भक्त की स्वागत स्क्रीन पर भी लगेगी।</li><li><b>पंडित जी के संदेश:</b> परिवार से सीधे बात (नंबर छिपाकर) रखें, या सिर्फ़ टीम के ज़रिए? PRD में अभी खुली चैट नहीं है।</li><li><b>"माँग ज़्यादा" वाले दिन:</b> पंडित जी को दिखाएँ? इससे वे सही दिन ख़ाली रखेंगे।</li></ol><p>पंचांग के आँकड़े और रक़में नमूना हैं।</p>`,
+`<ol><li><b>Role:</b> is B (Devotee / Panditji tab on top) OK?</li><li><b>Background:</b> which of the four? My pick: 1 (ivory and gold, with Mithila fish-and-lotus lines). The chosen background goes on the devotee welcome screen too.</li><li><b>Panditji messages:</b> allow direct messages with families (numbers hidden), or only through our team? The PRD has no open chat yet.</li><li><b>High-demand days:</b> show them to Panditji? It helps them keep the right days free.</li></ol><p>Panchang figures and amounts are samples.</p>`);
+
+Wel($('A'),$('cA'),{th:'ox',v:'radio',lang:'en',role:'dv',btns:[[T('पंडित जी चुनें','Choose Panditji'),S=>{S.role='pj'}]]});
+Wel($('B'),$('cB'),{th:'ox',v:'switch',lang:'en',role:'pj',btns:[[T('भक्त','Devotee'),S=>{S.role='dv'}]]});
+Wel($('C'),$('cC'),{th:'ox',v:'doors',lang:'en',role:'dv'});
+Wel($('D'),$('cD'),{th:'ox',v:'corner',lang:'en',role:'dv'});
+Wel($('E'),$('cE'),{th:'ivory',v:'switch',lang:'en',role:'dv',btns:[[T('पंडित जी','Panditji'),S=>{S.role='pj'}],['हिन्दी',S=>{S.lang='hi'}]]});
+Wel($('F'),$('cF'),{th:'night',v:'switch',lang:'hi',role:'dv',btns:[[T('पंडित जी','Panditji'),S=>{S.role='pj'}]]});
+Wel($('G'),$('cG'),{th:'sun',v:'switch',lang:'en',role:'dv',btns:[[T('पंडित जी','Panditji'),S=>{S.role='pj'}]]});
+Wel($('H'),$('cH'),{th:'ox',v:'switch',lang:'mai',role:'dv',btns:[[T('पंडित जी','Panditji'),S=>{S.role='pj'}]]});
+PApp($('P1'),$('cP1'),{tab:'today',pend:1});
+PApp($('P2'),$('cP2'),{tab:'today',req:1,av:true,seg:'new'});
+PApp($('P3'),$('cP3'),{tab:'day',req:1,av:true,seg:'new'});
+PApp($('P4'),$('cP4'),{tab:'book',req:1,av:true,seg:'up'});
+PApp($('P5'),$('cP5'),{tab:'msg',req:1,av:true,seg:'new'});
+PApp($('P6'),$('cP6'),{tab:'pan',req:1,av:true,seg:'new'});
+PApp($('P7'),$('cP7'),{tab:'pothi',req:1,av:true,seg:'new'});
+PApp($('P8'),$('cP8'),{tab:'me',req:1,av:true,seg:'new'});
+</script>
+</body>
+</html>
