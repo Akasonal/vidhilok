@@ -176,6 +176,7 @@ const NAME=T('सुनीता झा','Sunita Jha');
 
 /* welcome lines: [sanskrit/top line or '', hindi, maithili, english] */
 const TAG=[
+ ['','विधि से, श्रद्धा से','विधि सँ, श्रद्धा सँ','Rooted in ritual, guided by faith'],
  ['','विधि से पूजा, मन से भक्ति','विधि सँ पूजा, मन सँ भक्ति','Puja by the vidhi, devotion from the heart'],
  ['','परंपरा आपकी, विधि हमारी','परंपरा अहाँक, विधि हमर','Your tradition, done the right way'],
  ['शुभं भवतु','हर दिन शुभ हो','सभ दिन शुभ हो','May every day be auspicious'],
@@ -273,7 +274,8 @@ mk('R2','G',T('7 · मेरा टैब','7 · Me tab'),T('<b>आपका �
 
 $('s3').textContent=T('स्वागत-वाक्य: अभी वाला और सुझाव (हिन्दी + मैथिली)','Welcome line: the current one and suggestions (Hindi + Maithili)');
 $('n3').innerHTML=`<table class="t"><tr><th>#</th><th>${T('हिन्दी','Hindi')}</th><th>${T('मैथिली','Maithili')}</th><th>English</th><th>${T('राय','Comment')}</th></tr>
-${TAG.map((t,i)=>`<tr class="${i===0?'rec':''}"><td>${i+1}</td><td class="tg">${t[0]?t[0]+' · ':''}${t[1]}${i===0?`<span class="badge">${T('सुझाव','pick')}</span>`:''}</td><td class="tg">${t[2]}</td><td>${t[3]}</td><td>${[
+${TAG.map((t,i)=>`<tr class="${i===0?'rec':''}"><td>${i+1}</td><td class="tg">${t[0]?t[0]+' · ':''}${t[1]}${i===0?`<span class="badge">${T('पहले से तय','already chosen')}</span>`:''}</td><td class="tg">${t[2]}</td><td>${t[3]}</td><td>${[
+ T('<b>21 दिसंबर को आपने यही चुना था।</b> सबसे छोटा, नाम से जुड़ा, दोनों भाषाओं में सुंदर। मेरी राय: इसी को रखें।','<b>You chose this on 21 December.</b> Shortest, tied to the name, beautiful in both languages. My advice: keep it.'),
  T('नाम "विधिलोक" से जुड़ता है, छोटा, लय वाला, दोनों भाषाओं में लगभग एक जैसा।','Ties to the name "Vidhilok"; short, rhythmic, almost the same in both languages.'),
  T('भरोसा दिलाता है: आपकी परंपरा, हमारी विधि।','Builds trust: your tradition, our vidhi.'),
  T('संस्कृत आशीर्वाद, हर भाषा में एक ही; नीचे छोटी पंक्ति भाषा के हिसाब से।','A Sanskrit blessing, the same in every language; the small line follows the language.'),
@@ -287,14 +289,14 @@ $('n4').innerHTML=T(`<ul>
 <li><b>बुकिंग टैब ख़ुद समझता है:</b> इतिहास है तो इतिहास, नहीं है तो सीधे बुकिंग पन्ना।</li>
 <li><b>मेरा टैब:</b> पसंदीदा किताबें, पढ़ना जारी रखें, लगातार पाठ के दिन, याद, मुहूर्त, परिवार। प्रोफ़ाइल अब कभी अपने आप नहीं खुलती।</li>
 <li><b>भाषा:</b> पहले से English; स्वागत स्क्रीन पर एक टैप में हिन्दी या मैथिली।</li>
-<li><b>सवाल:</b> (1) कौन-सा स्वागत-वाक्य? मेरा सुझाव #1। (2) "लगातार पाठ के दिन" (🔥) जैसा खेल रखें? (3) ईमेल वाला रास्ता छोटा लिंक बनकर रहे — ठीक?</li></ul>`,
+<li><b>सवाल:</b> (1) स्वागत-वाक्य: 21 दिसंबर वाला "विधि सँ, श्रद्धा सँ" ही रखें (मेरी राय), या कोई दूसरा? (2) "लगातार पाठ के दिन" (🔥) जैसा खेल रखें? (3) ईमेल वाला रास्ता छोटा लिंक बनकर रहे — ठीक?</li></ul>`,
 `<ul>
 <li><b>3 taps in total the first time</b> (Google · number · location), nothing to type. v1 had a whole form.</li>
 <li><b>The Home is the approved one</b> from the final design; no separate "first-time" home after login.</li>
 <li><b>The Bookings tab adapts:</b> history if you have any, otherwise straight to the booking page.</li>
 <li><b>Me tab:</b> favourite books, continue reading, paath streak, reminders, muhurats, family. The profile never pops up on its own any more.</li>
 <li><b>Language:</b> English pre-selected; Hindi or Maithili one tap away on the welcome screen.</li>
-<li><b>Questions:</b> (1) Which welcome line? I suggest #1. (2) Keep the paath streak (🔥) as a small game? (3) Email stays as a small link — OK?</li></ul>`);
+<li><b>Questions:</b> (1) Welcome line: keep the 21 December "विधि सँ, श्रद्धा सँ" (my advice), or another one? (2) Keep the paath streak (🔥) as a small game? (3) Email stays as a small link — OK?</li></ul>`);
 
 App($('A'),$('cA'),{scr:'wel',lang:'en',tag:0,btns:[[T('अगला स्वागत-वाक्य ›','Next welcome line ›'),S=>{S.tag=(S.tag+1)%TAG.length}],['मैथिली',S=>{S.lang='mai'}]]});
 App($('B'),$('cB'),{scr:'phone'});
