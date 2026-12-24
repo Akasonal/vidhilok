@@ -23,9 +23,11 @@ android {
         applicationId = "com.vidhilok.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.11.1"
+        versionCode = 15
+        versionName = "0.12.0"
         buildConfigField("String", "API_BASE_URL", "\"https://vidhilok-api.vidhilok-server.workers.dev\"")
+        // Where the app looks for its own updates (public GitHub releases, tag vX.Y.Z with one .apk).
+        buildConfigField("String", "RELEASES_REPO", "\"Akasonal/vidhilok\"")
     }
 
     androidResources {
@@ -59,6 +61,12 @@ android {
             isShrinkResources = false
             matchingFallbacks += listOf("release")
         }
+    }
+
+    lint {
+        // Lint's release checks took most of a quick build's time (6 of 7 minutes when little had changed).
+        // assembleQuick leaves them out; assembleRelease still runs them. By hand: gradlew :app:lintVitalRelease
+        checkReleaseBuilds = gradle.startParameter.taskNames.none { it.endsWith("assembleQuick") }
     }
 
     compileOptions {

@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.vidhilok.app.AppContainer
 import com.vidhilok.app.BuildConfig
+import com.vidhilok.app.update.UpdatePrompt
 import com.vidhilok.feature.home.BookScreen
 import com.vidhilok.feature.home.HomeError
 import com.vidhilok.feature.home.HomeLoading
@@ -70,6 +71,7 @@ fun VidhilokRoot(container: AppContainer) {
         factory = viewModelFactory { initializer { OnboardingViewModel(container.authService, container.accountGateway) } },
     )
     AppNavHost(container, vm)
+    if (!BuildConfig.DEBUG) UpdatePrompt(container.updater)
 }
 
 /** City name in the app's language ("hi"/"mai" use the Hindi name). */
@@ -202,6 +204,8 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 onShowMeaningChange = { showMeaning = it; container.showMeaning = it },
                 lastChapter = container.lastChapter(id),
                 onChapterOpened = { container.setLastChapter(id, it) },
+                readParts = remember(id) { container.readParts(id) },
+                onReadPartsChange = { container.setReadParts(id, it) },
             )
         }
         composable(Routes.MITHILA) {
