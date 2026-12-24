@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">विधिलोक</string>
+    <string name="update_title">नया वर्ज़न तैयार है</string>
+    <string name="update_body">वर्ज़न %1$s · %2$d MB. यह इसी ऐप के ऊपर इंस्टॉल होगा: ऐप हटाने की ज़रूरत नहीं, आपका पढ़ा हुआ सुरक्षित रहेगा।</string>
+    <string name="update_now">अपडेट करें</string>
+    <string name="update_later">बाद में</string>
+    <string name="update_downloading">डाउनलोड हो रहा है…</string>
+    <string name="update_install">इंस्टॉल करें</string>
+    <string name="update_failed">डाउनलोड पूरा नहीं हुआ। इंटरनेट देखकर फिर कोशिश करें।</string>
+    <string name="update_allow">एंड्रॉइड एक बार पूछेगा: विधिलोक के लिए “Allow from this source” चालू करें, फिर वापस आएँ।</string>
 </resources>

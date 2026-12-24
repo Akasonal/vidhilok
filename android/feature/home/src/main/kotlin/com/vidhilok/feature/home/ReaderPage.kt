@@ -126,6 +126,9 @@ private object RdTx {
     val night = Localized("राति", "रात", "Night")
     val minutesLeft = Localized("मिनट बाँकी", "मिनट बाकी", "min left")
     val about = Localized("लगभग", "लगभग", "about")
+    val partDone = Localized("ई भाग पूरा", "यह भाग पूरा", "Part complete")
+    val doneNext = Localized("पूरा ✓ · आगाँ", "पूरा ✓ · आगे", "Done ✓ · next")
+    val finish = Localized("पाठ पूरा", "पाठ पूरा", "Paath complete")
 }
 
 @Composable
@@ -137,9 +140,9 @@ internal fun HeaderChip(text: String, onClick: () -> Unit) {
 }
 
 /**
- * The reading page: [chapters] one under another. [chapterNav]: one Durga chapter with "next";
- * [mala]: long books get the पाठ-माला to jump anywhere; [startAt] opens at that chapter, and
- * [onVisibleChapter] hears which chapter is being read; [onMap] goes back to the book's map.
+ * The reading page: [chapters] one under another. [chapterNav]: one part of a long book, with
+ * "done, next"; [mala]: long texts get the पाठ-माला to jump anywhere; [startAt] opens at that
+ * chapter, and [onVisibleChapter] hears which chapter is being read.
  */
 @Composable
 internal fun Reader(
@@ -152,7 +155,6 @@ internal fun Reader(
     mala: Boolean = false,
     startAt: Int = -1,
     onVisibleChapter: ((Int) -> Unit)? = null,
-    onMap: (() -> Unit)? = null,
 ) {
     val lang = appLanguage()
     var night by readerNight
@@ -185,7 +187,8 @@ internal fun Reader(
     val verseCount = rows.count { it is Row_.V }
     LaunchedEffect(book.id, startAt) {
         val at = rows.indexOfFirst { it is Row_.Head && it.ch == startAt }
-        if (at >= 0) listState.scrollToItem(at + lead)
+        // The first chapter opens from the top of the leaf, with the book's name.
+        if (at > 0) listState.scrollToItem(at + lead)
     }
     if (onVisibleChapter != null) {
         LaunchedEffect(book.id, showAbout) {
@@ -209,21 +212,18 @@ internal fun Reader(
 
     Box(Modifier.fillMaxSize().background(page)) {
         Column(Modifier.fillMaxSize()) {
-            val meta = if (chapterNav != null) {
-                val i = chapterNav.index
-                if (isAdhyay(book, i)) "${Tx.chapter.pick(lang)} ${num(adhyayOf(i), lang)} / ${num(13, lang)}" else chapterTitle(book, i, lang)
-            } else {
+            val meta = if (chapterNav != null) chapterNav.title else {
                 val done = (progress * verseCount).roundToInt().coerceIn(0, verseCount)
                 val unit = (if (book.id == "vishnu-sahasranama") Tx.shlokas else Tx.verses).pick(lang)
                 "${num(done, lang)} / ${num(verseCount, lang)} $unit"
             }
-            ReaderTop(book, meta, c, progress, onBack) {
+            ReaderTop(book, meta, c, progress, onBack, longBook = chapterNav != null && !night) {
                 when {
-                    chapterNav != null -> HeaderChip(Tx.chapters.pick(lang), chapterNav.onList)
-                    onMap != null -> HeaderChip(Tx.chapters.pick(lang), onMap)
                     mala -> HeaderChip("◎ " + Tx.mala.pick(lang)) { malaOpen = true }
+                    chapterNav != null -> HeaderChip(Tx.chapters.pick(lang), chapterNav.onList)
                 }
             }
+            if (chapterNav != null) PathStrip(chapterNav, c)
             LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 6.dp, bottom = 120.dp)) {
                 item {
                     Row(
@@ -308,13 +308,14 @@ internal fun Reader(
 // ───────────────────────── header ─────────────────────────
 
 @Composable
-private fun ReaderTop(book: Book, meta: String, c: Ink, progress: Float, onBack: () -> Unit, trailing: @Composable () -> Unit) {
+private fun ReaderTop(book: Book, meta: String, c: Ink, progress: Float, onBack: () -> Unit, longBook: Boolean, trailing: @Composable () -> Unit) {
     val lang = appLanguage()
     val t = rememberInfiniteTransition(label = "top")
     val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(60000, easing = LinearEasing)), label = "mandala")
     val sweep by t.animateFloat(1.5f, -0.6f, infiniteRepeatable(tween(5000)), label = "sweep")
-    val h1 by animateColorAsState(c.h1, tween(500), label = "h1")
-    val h2 by animateColorAsState(c.h2, tween(500), label = "h2")
+    // Books with an index keep its maroon while reading.
+    val h1 by animateColorAsState(if (longBook) Color(0xFF3A0B1D) else c.h1, tween(500), label = "h1")
+    val h2 by animateColorAsState(if (longBook) Color(0xFF8E2340) else c.h2, tween(500), label = "h2")
     Box(
         Modifier
             .fillMaxWidth()
@@ -347,6 +348,21 @@ private fun ReaderTop(book: Book, meta: String, c: Ink, progress: Float, onBack:
                 Lamp(Modifier.size(30.dp))
             }
             MalaBeads(progress, Modifier.padding(start = 6.dp, top = 8.dp))
+        }
+    }
+}
+
+/** Where this part is in the whole paath: finished parts filled, this one saffron. */
+@Composable
+private fun PathStrip(nav: ChapterNav, c: Ink) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        nav.steps.forEach { step ->
+            val color = when (step) {
+                Step.READ -> nav.color
+                Step.HERE -> Color(0xFFE8742B)
+                Step.AHEAD -> c.gold.copy(alpha = 0.25f)
+            }
+            Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(color))
         }
     }
 }
@@ -686,12 +702,11 @@ private fun DockToggle(label: String, on: Boolean, onClick: () -> Unit, icon: @C
 
 // ───────────────────────── paath complete ─────────────────────────
 
-/** At the end: falling petals, a glowing diya and "paath complete"; in a Durga chapter, the next one. */
+/** At the end: falling petals, a glowing diya and "paath complete"; in a long book, "done, next". */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PaathDone(book: Book, verses: Int, nav: ChapterNav?, c: Ink) {
     val lang = appLanguage()
-    val next = nav?.index?.plus(1)?.takeIf { it < book.chapters.size }
     val t = rememberInfiniteTransition(label = "done")
     val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(40000, easing = LinearEasing)), label = "rays")
     val breathe by t.animateFloat(1f, 1.08f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "breathe")
@@ -735,19 +750,25 @@ private fun PaathDone(book: Book, verses: Int, nav: ChapterNav?, c: Ink) {
                 contentAlignment = Alignment.Center,
             ) { Lamp(Modifier.size(56.dp), base = Color(0xFFC8321A), flame = Color(0xFFFFF7D6)) }
             Text(
-                (if (nav != null) Tx.chapterDone else Tx.paathDone).pick(lang).replace(" 🙏", ""),
+                (if (nav?.next != null) RdTx.partDone else Tx.paathDone).pick(lang).replace(" 🙏", ""),
                 fontFamily = TiroFamily, fontSize = 32.sp, lineHeight = 40.sp, color = Color.White, modifier = Modifier.padding(top = 10.dp),
             )
             Text(
-                if (nav != null) chapterTitle(book, nav.index, lang) else "${book.title.pick(lang)} · ${num(verses, lang)} ${(if (book.id == "vishnu-sahasranama") Tx.shlokas else Tx.verses).pick(lang)}",
+                if (nav != null) nav.title else "${book.title.pick(lang)} · ${num(verses, lang)} ${(if (book.id == "vishnu-sahasranama") Tx.shlokas else Tx.verses).pick(lang)}",
                 fontSize = 13.sp, color = Color.White.copy(alpha = 0.95f), textAlign = TextAlign.Center,
             )
-            if (nav != null && next != null) {
-                Text(
-                    "${Tx.next.pick(lang)}: ${chapterTitle(book, next, lang)}  ›",
-                    fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFC8321A), textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 16.dp).clip(CircleShape).background(Color.White).clickable { nav.onNext(next) }.padding(horizontal = 18.dp, vertical = 10.dp),
-                )
+            if (nav != null) {
+                Column(
+                    Modifier.padding(top = 16.dp).clip(RoundedCornerShape(22.dp)).background(Color.White).clickable(onClick = nav.onDone).padding(horizontal = 20.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (nav.next != null) {
+                        Text("${RdTx.doneNext.pick(lang)} · ${nav.next.first}", fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7A1206).copy(alpha = 0.7f), textAlign = TextAlign.Center)
+                        Text("${nav.next.second}  ›", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFC8321A), textAlign = TextAlign.Center)
+                    } else {
+                        Text("🙏 ${RdTx.finish.pick(lang)}", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFC8321A), textAlign = TextAlign.Center)
+                    }
+                }
             }
         }
     }

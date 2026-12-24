@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Vidhilok</string>
+    <string name="update_title">A new version is ready</string>
+    <string name="update_body">Version %1$s · %2$d MB. It installs over this app: no need to uninstall, and your reading stays.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_install">Install</string>
+    <string name="update_failed">The download did not finish. Check the internet and try again.</string>
+    <string name="update_allow">Android will ask once: turn on “Allow from this source” for Vidhilok, then come back.</string>
 </resources>

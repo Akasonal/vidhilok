@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -134,8 +135,9 @@ fun MiniWheel(now: Int, modifier: Modifier) {
 // ───────────────────────── Reader ─────────────────────────
 
 /**
- * A book: small books on one page; long ones (more than 80 verses) on one page with the पाठ-माला
- * to jump anywhere; Durga Saptashati as a book home with the Navratri plan and one chapter at a time.
+ * A book: small books on one page (with the पाठ-माला to jump anywhere when over 80 verses); books
+ * with chapters open on their index, then one part at a time (see [longBook]).
+ * [readParts]: the finished parts of such a book, null if never recorded.
  * [showMeaning] is one app-wide choice kept by the caller, so it holds for every book and page.
  */
 @Composable
@@ -147,6 +149,8 @@ fun BookScreen(
     onShowMeaningChange: (Boolean) -> Unit = {},
     lastChapter: Int = -1,
     onChapterOpened: (Int) -> Unit = {},
+    readParts: Set<Int>? = null,
+    onReadPartsChange: (Set<Int>) -> Unit = {},
 ) {
     val p = Vidhilok.palette
     val book = (state as? Load.Ready)?.value
@@ -164,39 +168,74 @@ fun BookScreen(
         }
         return
     }
-    // The last section opened, kept here too so the book's home shows it at once on return.
-    var last by rememberSaveable(book.id) { mutableIntStateOf(lastChapter) }
-    val opened: (Int) -> Unit = { last = it; onChapterOpened(it) }
-    var reading by rememberSaveable(book.id) { mutableIntStateOf(-1) }
-    BackHandler(enabled = reading >= 0) { reading = -1 }
-    val all = book.chapters.indices.toList()
-    when {
-        book.id == DURGA && book.chapters.size > DURGA_ADHYAYS.last ->
-            if (reading < 0) {
-                DurgaHome(book, onBack, last) { reading = it; opened(it) }
-            } else {
-                Reader(
-                    book, listOf(reading), onBack = { reading = -1 },
-                    showMeaning = showMeaning, onShowMeaningChange = onShowMeaningChange,
-                    chapterNav = ChapterNav(reading, onList = { reading = -1 }, onNext = { reading = it; opened(it) }),
-                )
-            }
-        book.id == SUNDARKAND && book.chapters.size > SUNDAR_DOHAS.last ->
-            if (reading < 0) {
-                SundarHome(book, onBack, last) { reading = it; opened(it) }
-            } else {
-                Reader(
-                    book, all, onBack = { reading = -1 }, showMeaning = showMeaning, onShowMeaningChange = onShowMeaningChange,
-                    startAt = reading, onVisibleChapter = opened, onMap = { reading = -1 },
-                )
-            }
-        else -> {
-            Reader(book, all, onBack, showMeaning, onShowMeaningChange, mala = hasMala(book.chapters.sumOf { it.verses.size }))
-        }
+    val long = remember(book) { longBook(book) }
+    if (long == null) {
+        Reader(book, book.chapters.indices.toList(), onBack, showMeaning, onShowMeaningChange, mala = hasMala(book.chapters.sumOf { it.verses.size }))
+    } else {
+        LongBookScreen(book, long, onBack, showMeaning, onShowMeaningChange, lastChapter, onChapterOpened, readParts, onReadPartsChange)
     }
 }
 
-internal class ChapterNav(val index: Int, val onList: () -> Unit, val onNext: (Int) -> Unit)
+/** A long book: its index, and one part at a time in the reader, led through the paath in order. */
+@Composable
+private fun LongBookScreen(
+    book: Book, long: LongBook, onBack: () -> Unit,
+    showMeaning: Boolean, onShowMeaningChange: (Boolean) -> Unit,
+    lastChapter: Int, onChapterOpened: (Int) -> Unit,
+    readParts: Set<Int>?, onReadPartsChange: (Set<Int>) -> Unit,
+) {
+    val lang = appLanguage()
+    // The last section opened and the finished parts, kept here too so the index shows them at once on return.
+    var last by rememberSaveable(book.id) { mutableIntStateOf(lastChapter) }
+    var read by remember(book.id) { mutableStateOf(readParts ?: long.readBefore(lastChapter)) }
+    val opened: (Int) -> Unit = { last = it; onChapterOpened(it) }
+    val setRead: (Set<Int>) -> Unit = { read = it; onReadPartsChange(it) }
+    var reading by rememberSaveable(book.id) { mutableIntStateOf(-1) } // the section reading started at
+    var doorsOpen by rememberSaveable(book.id) { mutableStateOf(false) }
+    val open: (Int) -> Unit = { reading = it; opened(it) }
+    BackHandler(enabled = reading >= 0) { reading = -1 }
+
+    val part = if (reading >= 0) long.partOf(reading) else null
+    if (part == null) {
+        LongBookIndex(
+            book, long, last, read, doorsOpen, onDoorsOpened = { doorsOpen = true }, onBack = onBack, onOpen = open,
+            onRestart = { setRead(emptySet()); open(long.path.first().id) },
+        )
+        return
+    }
+    val next = long.after(part)
+    key(part.id) {
+        Reader(
+            book, part.sections.toList(), onBack = { reading = -1 }, showMeaning = showMeaning, onShowMeaningChange = onShowMeaningChange,
+            startAt = reading, onVisibleChapter = opened,
+            mala = book.id != DURGA && hasMala(part.sections.sumOf { book.chapters[it].verses.size }),
+            chapterNav = ChapterNav(
+                title = long.fullTitle(part, lang),
+                next = next?.let { long.sideText(it, lang) to long.fullTitle(it, lang) },
+                steps = long.path.map { if (it === part) Step.HERE else if (it.id in read) Step.READ else Step.AHEAD },
+                color = colorOf(long, part),
+                onList = { reading = -1 },
+                onDone = {
+                    setRead(read + part.id)
+                    if (next != null) open(next.id) else reading = -1
+                },
+            ),
+        )
+    }
+}
+
+internal enum class Step { READ, HERE, AHEAD }
+
+/** One part of a long book in the reader: [next] is where "done" leads (its place in the paath, its name), null at the end. */
+internal class ChapterNav(
+    val title: String,
+    val next: Pair<String, String>?,
+    /** The whole paath, a step for each part. */
+    val steps: List<Step>,
+    val color: Color,
+    val onList: () -> Unit,
+    val onDone: () -> Unit,
+)
 
 /** One row of the reader list. */
 internal sealed interface Row_ {
@@ -205,11 +244,8 @@ internal sealed interface Row_ {
     data object End : Row_
 }
 
-internal fun isAdhyay(book: Book, i: Int) = book.id == DURGA && i in DURGA_ADHYAYS
-internal fun adhyayOf(i: Int) = i - DURGA_ADHYAYS.first + 1
-
 internal fun chapterTitle(book: Book, i: Int, lang: String): String =
-    if (lang == "en" && isAdhyay(book, i)) "Chapter ${adhyayOf(i)}" else book.chapters[i].title.pick(lang)
+    if (lang == "en" && book.id == DURGA && i in DURGA_ADHYAYS) "Chapter ${i - DURGA_ADHYAYS.first + 1}" else book.chapters[i].title.pick(lang)
 
 /** The book's colours behind its small cover, title and line; back on the left, [trailing] on the right. */
 @Composable

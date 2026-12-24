@@ -7,7 +7,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
@@ -149,13 +151,71 @@ class ScreenshotTest {
         save("reader-end")
     }
 
-    @Test fun durga() {
-        val chapters = (0 until 39).map { i ->
-            val title = when (i) { 3 -> "अथ देव्याः कवचम्"; in 11..23 -> "अध्याय ${i - 10}"; 24 -> "उपसंहारः"; else -> "पाठ ${i + 1}" }
-            Chapter(i + 1, l(title), List(10 + i % 7) { Verse("v$i-$it", it + 1, "shloka", "॥ श्लोक ॥") })
+    // ── Books with an index (design durga-chapters-v5) ──
+
+    private fun durgaBook() = Book(
+        "durga-saptashati", l("दुर्गा सप्तशती"), null, checked = true,
+        chapters = (0 until 39).map { i -> Chapter(i + 1, l("पाठ ${i + 1}"), List(if (i in 11..23) 50 + i else 12 + i % 9) { Verse("v$i-$it", it + 1, "shloka", "॥ श्लोक ॥") }) },
+    )
+
+    private fun durgaAt(last: Int = 15) = @Composable {
+        BookScreen(Load.Ready(durgaBook()), onRetry = {}, onBack = {}, lastChapter = last)
+    }
+
+    @Test fun durga() = shot("durga", durgaAt())
+
+    @Test @Config(qualifiers = "+w360dp-h1500dp") fun durgaWhole() = shot("durga-whole", durgaAt())
+
+    @Test @Config(qualifiers = "en-w360dp-h1500dp") fun durgaEnglish() = shot("durga-english", durgaAt(-1))
+
+    /** The doors halfway open. */
+    @Test fun durgaDoors() {
+        rule.mainClock.autoAdvance = false
+        rule.setContent { VidhilokTheme(darkTheme = false) { durgaAt()() } }
+        rule.mainClock.advanceTimeBy(1000)
+        save("durga-doors")
+    }
+
+    @Test fun durgaSearch() {
+        shot("durga-search-pre", durgaAt())
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("कवच")
+        rule.mainClock.advanceTimeBy(500)
+        save("durga-search")
+        rule.onNode(hasClickAction() and hasText("देवी कवच")).performClick()
+        rule.mainClock.advanceTimeBy(1000)
+        rule.onNodeWithText("देवी कवच").assertExists() // the reader's line under the book's name
+        save("durga-reader")
+    }
+
+    /** "Done, next" at the end of a chapter opens the next one from its top and ticks the first. */
+    @Test fun durgaDoneNext() {
+        var read = emptySet<Int>()
+        var last = -1
+        shot("durga-next-pre") {
+            BookScreen(Load.Ready(durgaBook()), onRetry = {}, onBack = {}, lastChapter = 5, onChapterOpened = { last = it }, onReadPartsChange = { read = it })
         }
-        val book = Book("durga-saptashati", l("दुर्गा सप्तशती"), null, checked = true, chapters = chapters)
-        shot("durga") { BookScreen(Load.Ready(book), onRetry = {}, onBack = {}, lastChapter = 14) }
+        rule.onNodeWithText("▶ पढ़ें").performClick()
+        rule.mainClock.advanceTimeBy(1000)
+        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(20) // 2 rows, the heading, 17 verses, then the end
+        rule.mainClock.advanceTimeBy(1000)
+        save("durga-done")
+        rule.onNodeWithText("पूरा ✓ · आगे", substring = true).performClick()
+        rule.mainClock.advanceTimeBy(1000)
+        save("durga-next")
+        org.junit.Assert.assertEquals(setOf(3, 4, 5), read)
+        org.junit.Assert.assertEquals(11, last)
+        rule.onNodeWithText("अध्याय १ · मधु-कैटभ वध").assertExists()
+    }
+
+    @Test @Config(qualifiers = "+w360dp-h1100dp") fun sundarkand() {
+        val book = Book("sundarkand", l("सुंदरकांड"), null, checked = true, chapters = (0 until 69).map { i -> Chapter(i + 1, l("दोहा ${i - 3}"), List(6) { Verse("s$i-$it", it + 1, "chaupai", "चौपाई") }) })
+        shot("sundarkand") { BookScreen(Load.Ready(book), onRetry = {}, onBack = {}, lastChapter = 14) }
+    }
+
+    @Test fun satyanarayan() {
+        val titles = listOf("प्रथम अध्याय", "द्वितीय अध्याय", "तृतीय अध्याय", "चतुर्थ अध्याय", "पंचम अध्याय", "श्री सत्यनारायण जी की आरती")
+        val book = Book("satyanarayan-katha", l("सत्यनारायण कथा"), null, checked = true, chapters = titles.mapIndexed { i, t -> Chapter(i + 1, l(t), List(9) { Verse("k$i-$it", it + 1, "prose", "कथा ".repeat(70)) }) })
+        shot("satyanarayan") { BookScreen(Load.Ready(book), onRetry = {}, onBack = {}) }
     }
 
     // ── Panchang (design v10), on 23 Dec 2026 at 11 am ──
