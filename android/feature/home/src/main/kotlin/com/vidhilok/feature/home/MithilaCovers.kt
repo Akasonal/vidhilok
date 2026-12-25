@@ -26,7 +26,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /*
- * Book covers in the Mithila (Madhubani) manner, as in design/vidhilok-final-design.html: a cream
+ * Book covers in the Mithila (Madhubani) manner: a cream
  * panel inside a border band of fine diagonal lines (kachni), a double outline, a row of dots, and
  * the book's symbol in double lines with hatched fills. Drawn in a 40 × 54 box.
  */

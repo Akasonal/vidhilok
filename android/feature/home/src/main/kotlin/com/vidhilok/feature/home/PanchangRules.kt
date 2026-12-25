@@ -8,7 +8,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /*
- * The Panchang's reckoning for design v15. First source: the printed Mithila Panchang 1434 (the app's
+ * The Panchang's reckoning for design v23. First source: the printed Mithila Panchang 1434 (the app's
  * bundled data) and its printed rules (pages 3 and 33: siddha, amrit, mrityu and adham days, adhpahara,
  * dikshool, travel nakshatras). Yoga, nakshatra change and moonrise come from [Sky]. Rahu kaal, Abhijit
  * and which yogas to avoid follow general tradition.
@@ -43,19 +43,13 @@ internal enum class PanDir { N, E, S, W }
 
 /** What people ask a Panditji about. [printed] is the panchang's own list of dates for it. */
 internal enum class PanWork(val printed: String? = null) {
-    PUJA, TRAVEL, BUY, NAYA, VIVAH("विवाह"), GRIHA("गृहप्रवेश"), MUNDAN("मुण्डन"), JANEU("उपनयन"), GAUNA("द्विरागमन"),
+    TRAVEL, BUY, NAYA, VIVAH("विवाह"), GRIHA("गृहप्रवेश"), MUNDAN("मुण्डन"), JANEU("उपनयन"), GAUNA("द्विरागमन"),
 }
 
-internal enum class PanWhy { KHAR, LIST, QUIET, PLAIN, SIDDHA, AMRIT, YOGA, BHADRA, DIK, DIK_FREE, NAK_NO, NAK_MID, NAK_YES, MOON }
+internal enum class PanWhy { KHAR, LIST, QUIET, PLAIN, SIDDHA, AMRIT, YOGA, BHADRA, NAK_NO, NAK_MID, NAK_YES }
 
 /** [v]: 2 good · 1 with care · 0 not on this day. */
 internal data class PanAnswer(val v: Int, val why: List<PanWhy>, val next: List<LocalDate>, val hours: List<PanSpan>)
-
-/** What a moment of the day is; [v] 2 good · 1 neutral · 0 avoid. */
-internal enum class PanHour(val v: Int) { BHADRA(0), ADH_RAHU(0), ADH(0), RAHU(0), BRAHMA(2), ABHIJIT(2), SANDHYA(2), GOOD(2), REST(1) }
-
-/** One of the eight parts of daylight. [v]: 2 good · 1 partly (Bhadra in it) · 0 avoid. */
-internal data class PanPetal(val span: PanSpan, val v: Int, val hour: PanHour, val bhadra: PanSpan?, val abhijit: Boolean)
 
 /** A festival or vrat of a day; [kind] says whose it is and what to do, where we know it. */
 internal data class PanSpecial(val hi: String, val name: Localized, val fest: Boolean, val kind: PanKind?) {
@@ -74,12 +68,6 @@ private val DIKSHOOL = listOf(PanDir.W, PanDir.E, PanDir.N, PanDir.N, PanDir.S, 
 private val RAHU_PART = listOf(8, 2, 7, 5, 6, 4, 3)
 private val TRAVEL_GOOD = setOf(0, 4, 7, 12, 16, 21, 26)
 private val TRAVEL_AVOID = setOf(1, 2, 5, 8, 9, 11, 15, 20, 25)
-private val RASHI_DIR = mapOf(
-    "Aries" to PanDir.E, "Leo" to PanDir.E, "Sagittarius" to PanDir.E, "Virgo" to PanDir.S, "Taurus" to PanDir.S, "Capricorn" to PanDir.S,
-    "Gemini" to PanDir.W, "Libra" to PanDir.W, "Aquarius" to PanDir.W, "Cancer" to PanDir.N, "Scorpio" to PanDir.N, "Pisces" to PanDir.N,
-)
-private val SHIV_SHUKLA = setOf(2, 5, 6, 9, 12, 13)
-private val SHIV_KRISHNA = setOf(1, 4, 5, 8, 11, 30)
 private val YOGA_AVOID = setOf(0, 5, 8, 9, 12, 14, 16, 18, 26)
 
 /** Bhadra is a fixed half of eight tithis a month: tithi index 1…30 to its half (0 first, 1 second). */
@@ -109,8 +97,6 @@ internal class PanDay(private val book: PanBook, val x: PDay) {
     val nak = max(0, Sky.nakIndex(x))
     val travel = if (nak in TRAVEL_GOOD) 2 else if (nak in TRAVEL_AVOID) 0 else 1
     val dik = DIKSHOOL[w]
-    val moonDir: PanDir? = RASHI_DIR[x.moonRashi.en.orEmpty().substringBefore(' ')]
-    val shiv = n in if (x.shukla) SHIV_SHUKLA else SHIV_KRISHNA
     val khar: ClosedRange<LocalDate>? get() = book.khar(date)
 
     val yoga by lazy { Sky.yogaAt(Sky.jd(date, sr.toDouble())) }
@@ -132,9 +118,6 @@ internal class PanDay(private val book: PanBook, val x: PDay) {
 
     /** Abhijit, the muhurta around midday; not counted on a Wednesday. */
     val abhijit: PanSpan? = if (w == 3) null else ((sr + ss) / 2f).let { PanSpan((it - 24).roundToInt(), (it + 24).roundToInt()) }
-    val brahma = PanSpan(sr - 96, sr - 48)
-    val sandhya = PanSpan(ss, ss + 72)
-
     /** Bhadra during daylight. */
     val dayBhadra get() = bhadra.any { it.z > sr && it.a < ss }
 
@@ -142,50 +125,6 @@ internal class PanDay(private val book: PanBook, val x: PDay) {
     val hours: List<PanSpan> by lazy {
         (adh + rahu + bhadra).fold(listOf(PanSpan(sr, ss))) { open, cut ->
             open.flatMap { s -> if (!s.meets(cut)) listOf(s) else listOf(PanSpan(s.a, cut.a), PanSpan(cut.z, s.z)).filter { it.len >= 25 } }
-        }
-    }
-
-    /** Abhijit where it is clear, else the longest open stretch, else the evening aarti. */
-    val best: PanSpan by lazy {
-        val ab = abhijit
-        val h = ab?.let { hours.firstOrNull { q -> q.z > ab.a + 10 && q.a < ab.z - 10 } }
-        if (ab != null && h != null) PanSpan(max(h.a, ab.a), min(h.z, ab.z)) else hours.maxByOrNull { it.len } ?: sandhya
-    }
-
-    /** How the five limbs (tithi, vaar, nakshatra, yoga, karana) stand: 2 good · 1 fair · 0 take care. */
-    val stars: List<Int> by lazy {
-        val kar = karana.index
-        listOf(
-            if (quiet && level == 0) 0 else if (level >= 2) 2 else if (n in setOf(4, 9, 14, 30)) 1 else 2,
-            if (w == 2 || w == 6) 1 else 2,
-            travel,
-            if (yogaOk) 2 else 0,
-            if (kar == 7) 0 else if (kar == 0 || kar > 7 || dayBhadra) 1 else 2,
-        )
-    }
-
-    fun hourAt(m: Int): PanHour {
-        val a = adh.any { m in it }
-        val r = m in rahu
-        return when {
-            bhadra.any { m in it } -> PanHour.BHADRA
-            a && r -> PanHour.ADH_RAHU
-            a -> PanHour.ADH
-            r -> PanHour.RAHU
-            m in brahma -> PanHour.BRAHMA
-            abhijit?.contains(m) == true -> PanHour.ABHIJIT
-            m in sandhya -> PanHour.SANDHYA
-            m in sr until ss -> PanHour.GOOD
-            else -> PanHour.REST
-        }
-    }
-
-    val petals: List<PanPetal> by lazy {
-        (1..8).map { i ->
-            val s = part(i)
-            val h = hourAt((s.a + s.z) / 2)
-            val b = bhadra.firstOrNull { it.meets(s) }
-            PanPetal(s, if (h.v == 0) 0 else if (b != null) 1 else 2, h, b, abhijit?.meets(s) == true)
         }
     }
 }
@@ -262,21 +201,19 @@ internal class PanBook(val p: Panchang) {
         return out
     }
 
-    private fun fits(work: PanWork, q: PanDay, dir: PanDir?): Boolean = when (work) {
-        PanWork.PUJA -> true
-        PanWork.TRAVEL -> q.dik != dir && q.travel == 2
-        PanWork.BUY -> q.level >= 2 && q.yogaOk
-        PanWork.NAYA -> q.level >= 2 && q.yogaOk && q.khar == null
+    private fun fits(work: PanWork, q: PanDay): Boolean = when (work) {
+        PanWork.TRAVEL -> q.travel == 2
+        PanWork.BUY -> q.good
+        PanWork.NAYA -> q.good && q.khar == null
         else -> q.date in datesOf(work)
     }
 
     /** Is [d] good for the work: the calendar's question, without the reasons. */
-    fun goodFor(work: PanWork, d: LocalDate, dir: PanDir?): Boolean = day(d)?.let { fits(work, it, dir) } == true
+    fun goodFor(work: PanWork, d: LocalDate): Boolean = day(d)?.let { fits(work, it) } == true
 
     /** The answer for [work] on [d], with its reasons, the next good days and the hours. */
-    fun answer(work: PanWork, d: LocalDate, dir: PanDir? = null): PanAnswer {
+    fun answer(work: PanWork, d: LocalDate): PanAnswer {
         val x = day(d) ?: return PanAnswer(0, emptyList(), emptyList(), emptyList())
-        if (work == PanWork.PUJA) return PanAnswer(2, emptyList(), after(d) { it.shiv }, listOf(x.brahma, PanSpan(x.sr, x.sr + 120), x.sandhya))
         if (work.printed != null) {
             val dates = datesOf(work)
             val ok = d in dates
@@ -285,11 +222,8 @@ internal class PanBook(val p: Panchang) {
         val why = mutableListOf<PanWhy>()
         val v: Int
         if (work == PanWork.TRAVEL) {
-            val barred = dir != null && x.dik == dir
-            v = if (barred) 0 else if (x.travel == 0) 1 else 2
-            why += if (barred) PanWhy.DIK else PanWhy.DIK_FREE
+            v = if (x.travel == 0) 1 else 2
             why += listOf(PanWhy.NAK_NO, PanWhy.NAK_MID, PanWhy.NAK_YES)[x.travel]
-            if (dir != null && !barred && x.moonDir == dir) why += PanWhy.MOON
         } else {
             val kharmas = work == PanWork.NAYA && x.khar != null
             v = if (x.level == 0 || kharmas) 0 else if (x.good) 2 else 1
@@ -298,7 +232,7 @@ internal class PanBook(val p: Panchang) {
             if (!x.yogaOk) why += PanWhy.YOGA
             if (x.dayBhadra) why += PanWhy.BHADRA
         }
-        return PanAnswer(v, why, after(d) { fits(work, it, dir) }, if (v > 0) x.hours else emptyList())
+        return PanAnswer(v, why, after(d) { fits(work, it) }, if (v > 0) x.hours else emptyList())
     }
 
     /** The day's festivals first, then its vrats; Purnima and Amavasya stand in when there is neither. */
@@ -318,27 +252,18 @@ internal class PanBook(val p: Panchang) {
         out.values.toList()
     }
 
-    /** The festival or vrat the day is named after. */
-    fun head(d: LocalDate): PanSpecial? = special(d).let { s -> s.firstOrNull { it.fest } ?: s.firstOrNull() }
+    /** The festival, Ekadashi or Shivratri that is the day's main event, or null. */
+    fun main(d: LocalDate): PanSpecial? = special(d)
+        .filter { it.god != null && (it.fest || "एकादशी" in it.hi || "शिवरात्रि" in it.hi) && !MINOR.containsMatchIn(it.hi) }
+        .let { s -> s.firstOrNull { "मकर" in it.hi || "तिल" in it.hi } ?: s.firstOrNull() }
+
+    /** The next [n] days after [d] with a main event. */
+    fun ahead(d: LocalDate, n: Int): List<Pair<LocalDate, PanSpecial>> =
+        generateSequence(d.plusDays(1)) { it.plusDays(1) }.takeWhile { !it.isAfter(p.last) }.mapNotNull { q -> main(q)?.let { q to it } }.take(n).toList()
 
     /** The deity at the centre of the day: its festival's or vrat's, else the weekday's. */
     fun godOf(d: LocalDate): PanGod =
         special(d).firstOrNull { it.god != null && (it.fest || VRAT_GOD.containsMatchIn(it.hi)) }?.god ?: PAN_VAAR[d.sundayIndex()]
-
-    /** The next festivals from [d], one a day. */
-    fun festsFrom(d: LocalDate, n: Int = 9): List<Pair<LocalDate, PanSpecial>> {
-        val out = mutableListOf<Pair<LocalDate, PanSpecial>>()
-        var q = d
-        while (!q.isAfter(p.last) && out.size < n) {
-            val s = special(q).filter { (it.fest && !MINOR.containsMatchIn(it.hi)) || "एकादशी" in it.hi || "शिवरात्रि" in it.hi }
-            (s.firstOrNull { "मकर" in it.hi } ?: s.firstOrNull())?.let { out += q to it }
-            q = q.plusDays(1)
-        }
-        return out
-    }
-
-    /** The first day from [from] on which the Moon is in nakshatra [nak]. */
-    fun visit(nak: Int, from: LocalDate): LocalDate? = (0L..40L).firstNotNullOfOrNull { k -> from.plusDays(k).takeIf { day(it)?.nak == nak } }
 
     companion object {
         /** Days that only open or close a longer observance. */

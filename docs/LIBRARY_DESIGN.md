@@ -1,6 +1,6 @@
 # Vidhilok — Granth Sangrah (Scriptures) Design Concepts
 
-**Version 0.4 — fourth round, 22 Dec 2026.** Current prototype: `design/granth-concepts-v4.html` with real book text from `design/granth-v4-data.js` (rebuild with `python -I design/tools/proto_data.py`). Earlier rounds: `granth-concepts.html` (v0.1), `-v2.html` (v0.2), `-v3.html` (v0.3).
+**Version 0.4 — fourth round, 22 Dec 2026.** The current design is `design/granth-v4.html` and section 7.7 of [DESIGN.md](DESIGN.md). This document keeps the thinking from the first four rounds; their prototypes were deleted on 25 Dec 2026 and can be found in the git history.
 
 ## 0. Version 0.4 — what is current
 

@@ -42,11 +42,17 @@ import androidx.compose.ui.unit.sp
 import com.vidhilok.core.designsystem.TiroFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import java.time.LocalDate
 
 /*
- * Bookings (design bookings-v4). The server cannot take bookings yet, so the "journey" and the
- * upcoming puja are shown as they truly are: empty, with the next good day from the Panchang. The
+ * Bookings (design bookings-v5). The server cannot take bookings yet, so the screen is the one for a family
+ * with no booking: a puja recommended for its next good day, and every other puja. The
  * tracker, cancel page and same-day request are drawn in the design and come with the server side.
  */
 
@@ -54,28 +60,26 @@ private object BkTx {
     private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
     val title = L("बुकिंग", "बुकिंग", "Bookings")
     fun hello(name: String?, lang: String) = name?.trim()?.substringBefore(' ')?.takeIf { it.isNotEmpty() }?.let { n -> when (lang) { "en" -> "Namaste, $n ji"; "mai" -> "प्रणाम, $n जी"; else -> "नमस्ते, $n जी" } }
-    val journey = L("अहाँक पूजा-यात्रा", "आपकी पूजा-यात्रा", "Your puja journey")
-    val each = L("पहिल पूजासँ शुरू होएत", "पहली पूजा से शुरू होगी", "begins with your first puja")
-    val upcoming = L("आगामी पूजा", "आने वाली पूजा", "Upcoming puja")
+    val starts = L("अहाँक पूजा-यात्रा एतयसँ शुरू होएत", "आपकी पूजा-यात्रा यहाँ से शुरू होगी", "Your puja journey starts here")
+    val none = L("एखन कोनो बुकिंग नहि अछि", "अभी कोई बुकिंग नहीं है", "You have no booking yet")
+    val rec = L("अहाँ लेल सुझाव", "आपके लिए सुझाव", "Recommended for you")
+    val book = L("पूजा बुक करू", "पूजा बुक करें", "Book puja")
+    val all = L("सभ पूजा देखू", "सब पूजाएँ देखें", "Explore all pujas")
+    val remind = L("एक दिन पहिने मोन पाड़ू", "एक दिन पहले याद दिलाएँ", "Remind me the evening before")
 }
 
 /** The next Purnima from [today], the usual day for a Satyanarayan Katha. */
 internal fun Panchang.nextPurnima(today: LocalDate): LocalDate? =
     days.values.filter { it.tithiN == 15 && !it.date.isBefore(today) }.minOfOrNull { it.date }
 
-internal fun purnimaLine(d: LocalDate, today: LocalDate, lang: String): String {
-    val at = dateLabel(d, lang)
-    val inDays = if (d == today) PTx.today.pick(lang) else PTx.inDays(daysBetween(today, d), lang)
-    return when (lang) {
-        "en" -> "Purnima, $at ($inDays): a day for Satyanarayan Katha"
-        "mai" -> "पूर्णिमा, $at ($inDays): सत्यनारायण कथाक दिन"
-        else -> "पूर्णिमा, $at ($inDays): सत्यनारायण कथा का दिन"
-    }
+private fun purnimaLine(d: LocalDate, lang: String): String {
+    val day = "${Tx.daysFull[d.dayOfWeek.value - 1].pick(lang)} ${dateLabel(d, if (lang == "en") "enFull" else lang)}"
+    return if (lang == "en") "Purnima, $day" else "पूर्णिमा, $day"
 }
 
 @Composable
 internal fun BookingsTab(
-    user: HomeUser, services: ServicesState, onOpenPujas: () -> Unit, onOpenPuja: (String, PujaMode) -> Unit, onOpenDay: (LocalDate) -> Unit,
+    user: HomeUser, services: ServicesState, onOpenPujas: () -> Unit, onOpenPuja: (String, PujaMode) -> Unit, onOpenDay: (LocalDate) -> Unit, onOpenSameDay: () -> Unit,
     today: LocalDate = LocalDate.now(),
 ) {
     val lang = appLanguage()
@@ -93,32 +97,49 @@ internal fun BookingsTab(
         val dark = RoundedCornerShape(24.dp)
         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp).fillMaxWidth().clip(dark).background(Brush.linearGradient(listOf(Color(0xFF24123A), Color(0xFF3A1A4A), Color(0xFF5A2440)))).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = .10f)), contentAlignment = Alignment.Center) { Text("🪔", fontSize = 20.sp) }
-                Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(BkTx.journey.pick(lang), fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF6ECFF))
-                    Text(BkTx.each.pick(lang), fontSize = 12.5.sp, lineHeight = 17.sp, color = Color(0xFFD6C6EA))
+                Box(Modifier.size(46.dp).clip(CircleShape).background(Color.White.copy(alpha = .10f)).border(1.5.dp, Color(0xFFF6D990), CircleShape), contentAlignment = Alignment.Center) { Text("🪔", fontSize = 20.sp) }
+                Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                    Text(BkTx.starts.pick(lang), fontFamily = TiroFamily, fontSize = 20.sp, lineHeight = 26.sp, color = Color(0xFFF6ECFF))
+                    Text(BkTx.none.pick(lang), fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFE4D6F2))
                 }
             }
-            p?.let { pan -> pan.nextPurnima(today)?.let { d ->
-                Row(Modifier.padding(top = 11.dp).fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = .09f)).clickable { onOpenDay(d) }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(purnimaLine(d, today, lang), fontSize = 13.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFF3E6FF), modifier = Modifier.weight(1f))
-                    Text("›", fontSize = 20.sp, color = Color(0xFFFFE2A8))
-                }
-            } }
-        }
-        SectionHead(BkTx.upcoming.pick(lang))
-        val card = RoundedCornerShape(22.dp)
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(card).background(Color.White).border(1.dp, Color(0xFFEBE2D3), card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(stringResource(R.string.bookings_empty_title), fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, color = HC.ink)
-            Text(stringResource(R.string.bookings_empty_body), fontSize = 14.sp, lineHeight = 20.sp, color = HC.ink2)
+            Recommended(p, today, lang, onOpenPujas, onOpenPuja, onOpenDay)
         }
         SectionHead(PjC.title.pick(lang), PjC.sub.pick(lang), PjC.all.pick(lang), onOpenPujas)
         Spacer(Modifier.height(10.dp))
         ModeSwitch(listOf(PujaMode.HOME to PjC.home.pick(lang), PujaMode.CALL to PjC.call.pick(lang)), mode, Modifier.padding(horizontal = 14.dp), on = Color.White, onText = HC.ink) { mode = it }
         PujaRow(mode, services, p, today, lang, onOpenPuja)
         Spacer(Modifier.height(18.dp))
-        SameDayCard(lang)
+        SameDayCard(lang, onOpen = onOpenSameDay)
+    }
+}
+
+/** The puja worth booking next, with its day: Satyanarayan Katha on the coming Purnima. */
+@Composable
+private fun Recommended(p: Panchang?, today: LocalDate, lang: String, onOpenPujas: () -> Unit, onOpenPuja: (String, PujaMode) -> Unit, onOpenDay: (LocalDate) -> Unit) {
+    val puja = pujaInfo("satyanarayan-katha")!!
+    val d = p?.nextPurnima(today)
+    Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0xFFFFFBF2)).padding(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GodPicture(puja.god, Modifier.size(64.dp, 74.dp).clip(RoundedCornerShape(12.dp)))
+            Column(Modifier.padding(start = 11.dp).weight(1f).clip(RoundedCornerShape(12.dp)).clickable(enabled = d != null) { d?.let(onOpenDay) }) {
+                Text(BkTx.rec.pick(lang), fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFF8A4A0C))
+                Text(puja.name.pick(lang), fontFamily = TiroFamily, fontSize = 18.5.sp, lineHeight = 24.sp, color = HC.ink)
+                if (d != null) Text(purnimaLine(d, lang), fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = HC.ink2)
+            }
+            if (d != null) {
+                val (bells, onBell) = rememberBells()
+                val on = d in bells
+                val label = BkTx.remind.pick(lang)
+                Box(Modifier.size(48.dp).clip(CircleShape).toggleable(on, role = Role.Switch) { onBell(d) }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(if (on) HC.gold else Color.Transparent), contentAlignment = Alignment.Center) { StrokeIcon(BELL, if (on) Color.White else Color(0xFF8A4A0C)) }
+                }
+            }
+        }
+        Row(Modifier.padding(top = 10.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PanSlab(BkTx.book.pick(lang), Pan.book, Pan.bookFoot, Modifier.weight(1f).fillMaxHeight()) { onOpenPuja(puja.id, PujaMode.HOME) }
+            PanButton(BkTx.all.pick(lang), Modifier.weight(1f).fillMaxHeight(), Color(0xFFF3E6CE)) { onOpenPujas() }
+        }
     }
 }
 

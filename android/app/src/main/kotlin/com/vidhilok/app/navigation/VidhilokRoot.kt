@@ -40,6 +40,7 @@ import com.vidhilok.feature.home.MithilaScreen
 import com.vidhilok.feature.home.PanditApp
 import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
+import com.vidhilok.feature.home.SameDayScreen
 import com.vidhilok.feature.home.PujaMode
 import com.vidhilok.feature.home.ServicesViewModel
 import com.vidhilok.feature.onboarding.Account
@@ -68,6 +69,8 @@ private object Routes {
     const val LANGUAGE_CHANGE = "language_change"
     const val PUJAS = "pujas"
     const val PUJA = "puja/{id}?mode={mode}"
+    const val SAME_DAY = "puja-today?id={id}"
+    fun sameDay(id: String?) = if (id == null) "puja-today" else "puja-today?id=$id"
     fun puja(id: String, mode: PujaMode = PujaMode.HOME) = "puja/$id?mode=${mode.name}"
     const val BOOK = "book/{id}"
     fun book(id: String) = "book/$id"
@@ -255,8 +258,11 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 cityName = cityName(cities, account?.cityId),
                 onLoad = { servicesVm.load(account?.cityTier) },
                 onBack = { nav.popBackStack() },
-                onOpen = { nav.next(Routes.puja(it)) },
+                onOpen = { id, mode -> nav.next(Routes.puja(id, mode)) },
             )
+        }
+        composable(Routes.SAME_DAY) { entry ->
+            SameDayScreen(entry.arguments?.getString("id"), onBack = { nav.popBackStack() }, onOpen = { nav.next(Routes.puja(it)) })
         }
         composable(Routes.PUJA) { entry ->
             val id = entry.arguments?.getString("id").orEmpty()
@@ -371,6 +377,8 @@ private fun DevoteeHome(
         services = servicesVm.state.collectAsStateWithLifecycle().value,
         onOpenPujas = { nav.next(Routes.PUJAS) },
         onOpenPuja = { id, mode -> nav.next(Routes.puja(id, mode)) },
+        onOpenSameDay = { nav.next(Routes.sameDay(it)) },
+        onSetLanguage = ::applyLanguage,
         onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
         onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
         onSignOut = signOut,

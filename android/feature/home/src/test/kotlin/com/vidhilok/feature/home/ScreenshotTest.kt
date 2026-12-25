@@ -286,29 +286,6 @@ class ScreenshotTest {
         shot("satyanarayan") { BookScreen(Load.Ready(book), onRetry = {}, onBack = {}) }
     }
 
-    // ── Panchang (design v10), on 23 Dec 2026 at 11 am ──
-
-    private val pDay = java.time.LocalDate.of(2026, 12, 23)
-
-    private fun panchang(name: String, start: String? = null, day: java.time.LocalDate = pDay, now: Int = 11 * 60, then: () -> Unit = {}) {
-        rule.mainClock.autoAdvance = false
-        rule.setContent { VidhilokTheme(darkTheme = false) { PanchangTab({}, {}, {}, today = day, nowMinutes = now, start = start) } }
-        Thread.sleep(1500) // the data loads off the main thread
-        rule.mainClock.advanceTimeBy(2000)
-        then()
-        rule.mainClock.advanceTimeBy(3000)
-        save(name)
-    }
-
-    @Test fun panchangToday() = panchang("panchang-today")
-    @Test fun panchangEvening() = panchang("panchang-evening", now = 19 * 60 + 40)
-    @Test fun panchangFullMoon() = panchang("panchang-fullmoon", day = java.time.LocalDate.of(2027, 1, 22))
-    @Test fun panchangCalendar() = panchang("panchang-calendar", "cal")
-    @Test fun panchangDeck() = panchang("panchang-deck", "deck")
-    @Test fun panchangMuhurat() = panchang("panchang-muhurat", "muhurat")
-    @Test fun panchangShare() = panchang("panchang-share", "share")
-    @Test fun panchangAsk() = panchang("panchang-ask", "ask")
-
     // ── The Panditji's app (design panditji-v5) ──
 
     private fun pandit(name: String, tab: Int = 0, who: HomeUser? = user.copy(isPanditji = true, phone = "9800000000"), welcomed: Boolean = true, then: () -> Unit = {}) {

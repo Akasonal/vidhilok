@@ -471,7 +471,7 @@ private fun PanditPanchang(today: LocalDate, lang: String, onOpenBook: (String) 
     if (full) {
         BackHandler { full = false }
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) { PanchangTab(onOpenPujas = onSoon, onOpenBook = onOpenBook, onAskPandit = onSoon) }
+            Box(Modifier.weight(1f)) { PanchangTab(onBook = null) }
             Big(PjTx.toDay.pick(lang), Modifier.padding(horizontal = 18.dp, vertical = 8.dp), light = true) { full = false }
         }
         return

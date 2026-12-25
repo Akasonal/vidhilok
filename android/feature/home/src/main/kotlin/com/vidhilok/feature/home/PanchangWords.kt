@@ -3,7 +3,7 @@ package com.vidhilok.feature.home
 import java.time.LocalDate
 
 /*
- * Every word the Panchang tab (design v15) says, in Maithili, Hindi and English. Our own plain
+ * Every word the Panchang tab (design v23) says, in Maithili, Hindi and English. Our own plain
  * wording; a Panditji is to check it. Names of tithis, nakshatras and festivals come from the data.
  */
 
@@ -23,8 +23,9 @@ internal class PanTx(val lang: String) {
     fun clock(m: Int) = digits(clockText(m, lang))
     fun span(s: PanSpan): String {
         val a = clock(s.a)
-        // "9:10 – 10:25 am": the half of the day is said once in English
-        return if (en && Math.floorMod(s.a, 1440) / 720 == Math.floorMod(s.z, 1440) / 720) "${a.dropLast(3)} – ${clock(s.z)}" else "$a – ${clock(s.z)}"
+        // "9:10 – 10:25 am": the half of the day is said once
+        return if (en && Math.floorMod(s.a, 1440) / 720 == Math.floorMod(s.z, 1440) / 720) "${a.dropLast(3)} – ${clock(s.z)}"
+        else { val z = clock(s.z); if (!en && a.substringBefore(' ') == z.substringBefore(' ')) "$a – ${z.substringAfter(' ')}" else "$a – $z" }
     }
 
     /** "till 9:10 am", "till 2:40 am tomorrow"; empty when not known. */
@@ -104,22 +105,14 @@ internal object PanWords {
         L("शनि देवकेँ सरिसोक तेल, हनुमान जीसँ प्रार्थना। सेवा आ दानक दिन।", "शनि देव को सरसों का तेल, हनुमान जी से प्रार्थना। सेवा और दान का दिन।", "Mustard oil for Shani dev, prayer to Hanuman ji. A day for service and daan."),
     )
 
-    /** By [PanDay.level]: the day's name and what it is good for. */
-    val LEVEL = listOf(
-        L("शान्त दिन", "शांत दिन", "A quiet day") to L("पूजा करू, अधूरा काज पूरा करू", "पूजा करें, अधूरे काम पूरे करें", "Good for puja and finishing old work"),
-        L("सहज दिन", "सहज दिन", "An even day") to L("रोजक सब काज आरामसँ करू", "रोज़ के सब काम आराम से करें", "Good for all everyday work"),
-        L("सिद्ध दिन", "सिद्ध दिन", "A Siddha day") to L("जे काज सफल करबाक अछि, एहि दिन करू", "जो काम सफल करना है, इस दिन करें", "Good for work you want to succeed"),
-        L("अमृत दिन", "अमृत दिन", "An Amrit day") to L("नव काजक लेल बहुत नीक दिन", "नए काम के लिए बहुत अच्छा दिन", "A very good day for new work"),
-    )
-
-    class Limb(val name: Localized, val what: Localized, val about: Localized)
+    class Limb(val name: Localized, val what: Localized)
 
     val LIMB = listOf(
-        Limb(L("तिथि", "तिथि", "Tithi"), L("चानक दिन", "चाँद का दिन", "The Moon’s day"), L("चान सब दिन सूर्यसँ १२ अंश आगू बढ़ैत अछि। हर १२ अंश एक तिथि थिक। व्रत आ पाबनि तिथिसँ तय होइत अछि।", "चाँद हर दिन सूर्य से १२ अंश आगे बढ़ता है। हर १२ अंश एक तिथि है। व्रत और पर्व तिथि से तय होते हैं।", "Each day the Moon moves 12 degrees ahead of the Sun. Every 12 degrees is one tithi. Vrats and festivals follow the tithi.")),
-        Limb(L("वार", "वार", "Vaar"), L("सप्ताहक दिन", "सप्ताह का दिन", "The weekday"), L("सात दिन, सात देवता। वार कहैत अछि जे ओहि दिन किनकर पूजा होइत अछि।", "सात दिन, सात देवता। वार बताता है कि उस दिन किसकी पूजा होती है।", "Seven days, seven deities. The vaar tells you whom to worship that day.")),
-        Limb(L("नक्षत्र", "नक्षत्र", "Nakshatra"), L("चानक घर", "चाँद का घर", "The Moon’s house"), L("आकाशमे ताराक २७ घर अछि। चान लगभग एक दिन एक घरमे रहैत अछि। यात्रा आ संस्कार एहीसँ देखल जाइत अछि।", "आकाश में तारों के २७ घर हैं। चाँद हर दिन लगभग एक घर में रहता है। यात्रा और संस्कार इसी से देखे जाते हैं।", "The sky has 27 star houses. The Moon stays about a day in each. Journeys and family rites are chosen by it.")),
-        Limb(L("योग", "योग", "Yoga"), L("सूर्य आ चानक मेल", "सूर्य और चाँद का मेल", "Sun and Moon together"), L("सूर्य आ चानक चालि जोड़ि कऽ २७ योग बनैत अछि। ई दिनक स्वभाव कहैत अछि।", "सूर्य और चाँद की चाल जोड़कर २७ योग बनते हैं। यह दिन का स्वभाव बताता है।", "The paths of the Sun and Moon, added together, make 27 yogas. They show the nature of the day.")),
-        Limb(L("करण", "करण", "Karana"), L("आधा तिथि", "आधी तिथि", "Half a tithi"), L("हर तिथिक दू भाग होइत अछि, हर भाग एक करण थिक। विष्टि करणकेँ भद्रा कहल जाइत अछि।", "हर तिथि के दो भाग होते हैं, हर भाग एक करण है। विष्टि करण को ही भद्रा कहते हैं।", "Each tithi has two halves, and each half is a karana. The one called Vishti is the well-known Bhadra.")),
+        Limb(L("तिथि", "तिथि", "Tithi"), L("चानक दिन", "चाँद का दिन", "The Moon’s day")),
+        Limb(L("वार", "वार", "Vaar"), L("सप्ताहक दिन", "सप्ताह का दिन", "The weekday")),
+        Limb(L("नक्षत्र", "नक्षत्र", "Nakshatra"), L("चानक घर", "चाँद का घर", "The Moon’s house")),
+        Limb(L("योग", "योग", "Yoga"), L("सूर्य आ चानक मेल", "सूर्य और चाँद का मेल", "Sun and Moon together")),
+        Limb(L("करण", "करण", "Karana"), L("आधा तिथि", "आधी तिथि", "Half a tithi")),
     )
 
     private fun N(hi: String, en: String, mai: String, sHi: String, sEn: String, n: Int) = PanNak(L(hi, hi, en), L(mai, sHi, sEn), n)
@@ -173,7 +166,7 @@ internal object PanWords {
     )
 
     val WORK = mapOf(
-        PanWork.PUJA to L("पूजा-पाठ", "पूजा-पाठ", "Puja"), PanWork.TRAVEL to L("यात्रा", "यात्रा", "Journey"), PanWork.BUY to L("कीनब", "ख़रीदारी", "Buying"),
+        PanWork.TRAVEL to L("यात्रा", "यात्रा", "Journey"), PanWork.BUY to L("कीनब", "ख़रीदारी", "Buying"),
         PanWork.NAYA to L("नव काज", "नया काम", "New work"), PanWork.VIVAH to L("विवाह", "विवाह", "Wedding"), PanWork.GRIHA to L("गृह प्रवेश", "गृह प्रवेश", "New home"),
         PanWork.MUNDAN to L("मुंडन", "मुंडन", "Mundan"), PanWork.JANEU to L("उपनयन", "जनेऊ", "Janeu"), PanWork.GAUNA to L("द्विरागमन", "द्विरागमन", "Gauna"),
     )
@@ -181,60 +174,8 @@ internal object PanWords {
     val DIR = mapOf(
         PanDir.N to L("उत्तर", "उत्तर", "North"), PanDir.E to L("पूब", "पूर्व", "East"), PanDir.S to L("दक्षिण", "दक्षिण", "South"), PanDir.W to L("पच्छिम", "पश्चिम", "West"),
     )
-
-    private val CARRY_ON = L("चलैत काज करैत रहू, नव शुरू नहि करू।", "चल रहे काम करते रहें, नया शुरू न करें।", "Carry on with your work, but start nothing new.")
-
-    /** An hour's name and what to do in it. */
-    val HOUR = mapOf(
-        PanHour.BHADRA to (L("भद्रा", "भद्रा", "Bhadra") to L("शुभ काज एकर बाद करू। पूजा कऽ सकैत छी।", "शुभ काम इसके बाद करें। पूजा कर सकते हैं।", "Do auspicious work after it. Puja is fine.")),
-        PanHour.ADH_RAHU to (L("अधपहरा आ राहु काल", "अधपहरा और राहु काल", "Adhpahara and Rahu kaal") to CARRY_ON),
-        PanHour.ADH to (L("अधपहरा", "अधपहरा", "Adhpahara") to CARRY_ON),
-        PanHour.RAHU to (L("राहु काल", "राहु काल", "Rahu kaal") to CARRY_ON),
-        PanHour.BRAHMA to (L("ब्रह्म मुहूर्त", "ब्रह्म मुहूर्त", "Brahma muhurat") to L("ध्यान, पूजा आ पढ़ाइक सबसँ नीक समय।", "ध्यान, पूजा और पढ़ाई का सबसे अच्छा समय।", "The best time for prayer, meditation and study.")),
-        PanHour.ABHIJIT to (L("अभिजित मुहूर्त", "अभिजीत मुहूर्त", "Abhijit muhurat") to L("लगभग सब शुभ काजक लेल नीक।", "लगभग हर शुभ काम के लिए अच्छा।", "Good for almost any auspicious work.")),
-        PanHour.SANDHYA to (L("संध्या", "संध्या", "Sandhya") to L("दीप जराउ आ आरती करू।", "दीपक जलाएँ और आरती करें।", "Light a diya and do the aarti.")),
-        PanHour.GOOD to (L("शुभ समय", "शुभ समय", "A good hour") to L("काज शुरू करबाक लेल खुजल समय।", "काम शुरू करने के लिए खुला समय।", "Clear time to begin your work.")),
-        PanHour.REST to (L("विश्रामक समय", "विश्राम का समय", "Time to rest") to L("अगिला शुभ समय ब्रह्म मुहूर्त अछि।", "अगला शुभ समय ब्रह्म मुहूर्त है।", "The next good time is Brahma muhurat.")),
-    )
-    val AARTI = L("संध्या आरती", "संध्या आरती", "Evening aarti")
-    val MOONRISE = L("चन्द्रोदय", "चंद्रोदय", "Moonrise")
-
-    /** How the limbs stand, by star. */
-    val STAND = listOf(L("सावधानी", "सावधानी", "take care"), L("सामान्य", "सामान्य", "fair"), L("शुभ", "शुभ", "good"))
 }
 
-/** Limb [i] of the day: its name and time on the first line, what it means for the day on the second. */
-internal fun PanTx.limb(x: PanDay, i: Int): Pair<String, String> {
-    val t = this
-    fun line(name: String, end: String) = if (end.isEmpty()) name else "$name, $end"
-    val day = weekday(x.date)
-    return when (i) {
-        0 -> line(tithi(x), till(x.tithiEnd)) to when (x.level) {
-            0 -> t("$day केँ ई तिथि: नव काज शुरू नहि करू।", "$day को यह तिथि: नया काम शुरू न करें।", "On a $day, don’t begin new work with this tithi.")
-            1 -> t("रोजक काजक लेल नीक तिथि।", "रोज़ के काम के लिए अच्छी तिथि।", "A fine tithi for everyday work.")
-            2 -> t("$day केँ ई सिद्ध तिथि अछि। काज सफल होइत अछि।", "$day को यह सिद्ध तिथि है। काम सफल होता है।", "A Siddha tithi for a $day. Work succeeds.")
-            else -> t("$day केँ ई अमृत तिथि अछि। नव काज शुरू करू।", "$day को यह अमृत तिथि है। नया काम शुरू करें।", "An Amrit tithi for a $day. Begin something new.")
-        }
-        1 -> day to t(PanWords.VAAR[x.w])
-        2 -> {
-            val sign = t(PanWords.NAK[x.nak].sign)
-            line(nak(x), till(x.sky.nakEnd)) to t("चिह्न: $sign। ", "चिह्न: $sign। ", "Its sign is $sign. ") + t(PanWords.TRAVEL[x.travel]) + stop
-        }
-        3 -> {
-            val say = if (x.yogaOk) t("शुभ योग। मनसँ काज करू।", "शुभ योग। मन से काम करें।", "A good yoga. Work with a glad heart.")
-            else t("एहि योगमे नव काज शुरू नहि करू।", "इस योग में नया काम शुरू न करें।", "Don’t begin new work in this yoga.")
-            line(yoga(x), till(x.sky.yogaEnd)) to say
-        }
-        else -> {
-            val b = x.bhadra.firstOrNull()?.let { span(PanSpan(maxOf(0, it.a), minOf(1439, it.z))) }
-            val say = if (b != null) t("भद्रा $b। शुभ काज एकर बाहर करू।", "भद्रा $b। शुभ काम इसके बाहर करें।", "Bhadra $b. Do auspicious work outside it.")
-            else t("एहि दिन भद्रा नहि अछि। ", "इस दिन भद्रा नहीं है। ", "No Bhadra on this day. ") + t(PanWords.KARANA_FOR[x.karana.index])
-            line(karana(x), till(x.karana.end)) to say
-        }
-    }
-}
-
-/** A reason in words, with how it counts: 2 for · 1 neutral · 0 against. */
 internal fun PanTx.why(y: PanWhy, x: PanDay): Pair<Int, String> {
     val t = this
     val day = weekday(x.date)
@@ -253,46 +194,8 @@ internal fun PanTx.why(y: PanWhy, x: PanDay): Pair<Int, String> {
             0 to t("${yoga(x)} योग $end अछि। तकर बाद करू।", "${yoga(x)} योग $end है। उसके बाद करें।", "${yoga(x)} yoga runs $end. Do it after that.")
         }
         PanWhy.BHADRA -> 1 to t("एहि दिन भद्रा अछि। नीचाँक समयमे ओ हटा देल गेल अछि।", "इस दिन भद्रा है। नीचे के समय में वह हटा दी गई है।", "There is Bhadra on this day. The hours below leave it out.")
-        PanWhy.DIK -> 0 to t("एहि दिन ${dir(x.dik)}मे दिशाशूल अछि।", "इस दिन ${dir(x.dik)} में दिशाशूल है।", "Dishashool lies to the ${dir(x.dik).lowercase()} on this day.")
-        PanWhy.DIK_FREE -> 2 to t("दिशाशूल केवल ${dir(x.dik)}मे अछि।", "दिशाशूल केवल ${dir(x.dik)} में है।", "Only the ${dir(x.dik).lowercase()} is to be avoided (Dishashool).")
         PanWhy.NAK_YES -> 2 to t("${nak(x)} नक्षत्र यात्राक लेल बहुत नीक अछि।", "${nak(x)} नक्षत्र यात्रा के लिए बहुत अच्छा है।", "${nak(x)} nakshatra is very good for a journey.")
         PanWhy.NAK_MID -> 1 to t("${nak(x)} नक्षत्र यात्राक लेल सामान्य अछि।", "${nak(x)} नक्षत्र यात्रा के लिए सामान्य है।", "${nak(x)} nakshatra is fair for a journey.")
         PanWhy.NAK_NO -> 0 to t("${nak(x)} नक्षत्रमे यात्रा टारल जाइत अछि। जरूरी हो तँ शुभ समयमे निकलू।", "${nak(x)} नक्षत्र में यात्रा टाली जाती है। ज़रूरी हो तो शुभ समय में निकलें।", "Journeys are usually put off in ${nak(x)} nakshatra. If you must go, leave in a good hour.")
-        PanWhy.MOON -> 2 to t("चान सोझाँ छथि, ई शुभ मानल जाइत अछि।", "चंद्रमा सामने है, यह शुभ माना जाता है।", "The Moon is ahead of you, which is a good sign.")
     }
-}
-
-/** A petal's own line: where Bhadra cuts it, or Abhijit in it, else what the hour is for. */
-internal fun PanTx.petal(x: PanDay, p: PanPetal): Pair<String, String> {
-    val t = this
-    val b = p.bhadra
-    val ab = x.abhijit
-    return when {
-        p.v == 1 && b != null -> {
-            val at = clock(if (b.a > p.span.a) b.a else b.z)
-            val say = if (b.a > p.span.a) t("शुभ, मुदा $at सँ भद्रा अछि।", "शुभ, पर $at से भद्रा है।", "Good, but Bhadra begins at $at.")
-            else t("$at धरि भद्रा अछि, तकर बाद शुभ।", "$at तक भद्रा है, उसके बाद शुभ।", "Bhadra till $at, good after that.")
-            t("किछु समय शुभ", "कुछ समय शुभ", "Partly good") to say
-        }
-        p.v == 2 && p.abhijit && ab != null -> {
-            val at = span(ab)
-            t(PanWords.HOUR.getValue(PanHour.GOOD).first) to t("अभिजित मुहूर्त $at। लगभग सब शुभ काजक लेल नीक।", "अभिजीत मुहूर्त $at। लगभग हर शुभ काम के लिए अच्छा।", "Abhijit muhurat is $at. Good for almost any auspicious work.")
-        }
-        else -> PanWords.HOUR.getValue(p.hour).let { t(it.first) to t(it.second) }
-    }
-}
-
-/** All timings of a day in order: when, whether good (2), to avoid (0) or only told (1), and its name. */
-internal fun PanTx.timings(x: PanDay): List<Triple<PanSpan, Int, String>> {
-    fun name(h: PanHour) = PanWords.HOUR.getValue(h).first.pick(lang)
-    val adh = x.adh.fold(listOf<PanSpan>()) { l, s -> if (l.isNotEmpty() && l.last().z == s.a) l.dropLast(1) + PanSpan(l.last().a, s.z) else l + s }
-    return buildList {
-        add(Triple(x.brahma, 2, name(PanHour.BRAHMA)))
-        adh.forEach { add(Triple(it, 0, name(PanHour.ADH))) }
-        add(Triple(x.rahu, 0, name(PanHour.RAHU)))
-        x.abhijit?.let { add(Triple(it, 2, name(PanHour.ABHIJIT))) }
-        x.bhadra.forEach { add(Triple(PanSpan(maxOf(0, it.a), minOf(1439, it.z)), 0, name(PanHour.BHADRA))) }
-        add(Triple(x.sandhya, 2, PanWords.AARTI.pick(lang)))
-        x.sky.moonrise?.let { add(Triple(PanSpan(it, it), 1, PanWords.MOONRISE.pick(lang))) }
-    }.sortedBy { it.first.a }
 }

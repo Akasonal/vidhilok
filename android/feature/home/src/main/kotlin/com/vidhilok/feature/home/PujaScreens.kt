@@ -1,5 +1,10 @@
 package com.vidhilok.feature.home
 
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.ColumnScope
@@ -36,7 +41,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,126 +77,106 @@ import com.vidhilok.core.designsystem.Vidhilok
 import com.vidhilok.core.designsystem.TiroFamily
 import com.vidhilok.core.designsystem.formatRupees
 
-private enum class SizeFilter { ALL, SMALL, LARGE }
-
-/** "Panditji at Home": every home puja with its full price for the person's city. */
+/** All pujas (design bookings-v5): every puja as a card, at home with its full price for the person's city, or on call. */
 @Composable
 fun PujaListScreen(
     state: ServicesState,
     cityName: String?,
     onLoad: () -> Unit,
     onBack: () -> Unit,
-    onOpen: (String) -> Unit,
+    onOpen: (String, PujaMode) -> Unit,
 ) {
     LaunchedEffect(Unit) { onLoad() }
-    val p = Vidhilok.palette
-    val language = appLanguage()
-    var query by rememberSaveable { mutableStateOf("") }
-    var filter by rememberSaveable { mutableStateOf(SizeFilter.ALL) }
-
-    LazyColumn(
-        Modifier.fillMaxSize().background(p.ivory),
-        contentPadding = PaddingValues(bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    val lang = appLanguage()
+    val ctx = LocalContext.current
+    val today = remember { LocalDate.now() }
+    val pan by produceState<Panchang?>(null) { value = withContext(Dispatchers.IO) { Panchang.get(ctx) } }
+    var mode by rememberSaveable { mutableStateOf(PujaMode.HOME) }
+    val all = (state as? ServicesState.Ready)?.services?.filter { it.kind == "home_puja" }.orEmpty()
+    val prices = all.associateBy { it.id }
+    val list = PUJAS.filter { if (mode == PujaMode.CALL) it.call != null else prices.isEmpty() || it.id in prices }
+    val across = GridItemSpan(2)
+    LazyVerticalGrid(
+        GridCells.Fixed(2), Modifier.fillMaxSize().background(HC.ivory).windowInsetsPadding(WindowInsets.safeDrawing),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ElementHeader(
-                tattva = Tattva.AGNI,
-                title = stringResource(R.string.service_home_puja),
-                subtitle = stringResource(R.string.pujas_promise),
-                top = { BackRow(onBack, p.agni.onDeep, Modifier.windowInsetsPadding(WindowInsets.statusBars)) },
-            )
-        }
-        when (state) {
-            ServicesState.Loading -> item { CenterNote(stringResource(R.string.please_wait)) }
-            ServicesState.NoNetwork, ServicesState.Error -> item {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CenterNote(stringResource(if (state == ServicesState.NoNetwork) R.string.no_network_body else R.string.error_body))
-                    SecondaryButton(stringResource(R.string.retry), onClick = onLoad)
+        item(span = { across }) {
+            Column {
+                PageHead(PdTx.allPujas.pick(lang), lang, onBack)
+                ModeSwitch(listOf(PujaMode.HOME to PjC.home.pick(lang), PujaMode.CALL to PjC.call.pick(lang)), mode, on = Color.White, onText = HC.ink) { mode = it }
+                val note = when (state) {
+                    ServicesState.NoNetwork -> stringResource(R.string.no_network_body)
+                    ServicesState.Error -> stringResource(R.string.error_body)
+                    ServicesState.NotInYourCity -> stringResource(R.string.not_in_city_body)
+                    is ServicesState.Ready -> if (mode == PujaMode.HOME && cityName != null) stringResource(R.string.prices_for_city, cityName) else null
+                    ServicesState.Loading -> null
                 }
-            }
-            ServicesState.NotInYourCity -> item {
-                PaperCard(Modifier.padding(horizontal = 20.dp), color = p.jal.tint) {
-                    Text(stringResource(R.string.not_in_city_title), style = MaterialTheme.typography.titleMedium, color = p.jal.deep)
-                    Text(stringResource(R.string.not_in_city_body), style = MaterialTheme.typography.bodyMedium, color = p.ink)
-                }
-            }
-            is ServicesState.Ready -> {
-                item {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                        placeholder = { Text(stringResource(R.string.search_pujas)) },
-                        leadingIcon = { LineIconView(LineIcon.SEARCH, p.muted, Modifier.size(22.dp)) },
-                        singleLine = true,
-                        shape = CircleShape,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = p.paper,
-                            unfocusedContainerColor = p.paper,
-                            unfocusedBorderColor = p.line,
-                            focusedBorderColor = p.agni.deep,
-                        ),
-                    )
-                }
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(SizeFilter.entries) { f ->
-                            FilterPill(
-                                text = stringResource(
-                                    when (f) {
-                                        SizeFilter.ALL -> R.string.filter_all
-                                        SizeFilter.SMALL -> R.string.size_small
-                                        SizeFilter.LARGE -> R.string.size_large
-                                    },
-                                ),
-                                selected = filter == f,
-                                onClick = { filter = f },
-                            )
-                        }
-                    }
-                }
-                if (cityName != null) {
-                    item {
-                        Text(
-                            stringResource(R.string.prices_for_city, cityName),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = p.muted,
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                        )
-                    }
-                }
-                val q = query.trim()
-                val shown = state.services
-                    .filter { it.kind == "home_puja" }
-                    .filter { filter == SizeFilter.ALL || (filter == SizeFilter.LARGE) == it.isLarge }
-                    .filter { q.isEmpty() || listOf(it.nameEn, it.nameHi, it.nameMai).any { n -> n.contains(q, ignoreCase = true) } }
-                if (shown.isEmpty()) {
-                    item { CenterNote(stringResource(R.string.no_match)) }
-                }
-                items(shown, key = { it.id }) { s ->
-                    PujaCard(s, language, Modifier.padding(horizontal = 20.dp)) { onOpen(s.id) }
-                }
+                if (note != null) Text(note, fontSize = 13.5.sp, lineHeight = 19.sp, color = HC.ink2, modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp))
+                if (state == ServicesState.NoNetwork || state == ServicesState.Error) SecondaryButton(stringResource(R.string.retry), onClick = onLoad, modifier = Modifier.padding(top = 8.dp))
             }
         }
+        items(list, key = { it.id }) { c -> PujaPicCard(c, mode, prices[c.id], pan, today, lang, Modifier.fillMaxWidth()) { onOpen(c.id, mode) } }
+        // a puja the server offers that has no picture card yet
+        if (mode == PujaMode.HOME) items(all.filter { pujaInfo(it.id) == null }, key = { it.id }, span = { across }) { s -> PujaCard(s, lang) { onOpen(s.id, mode) } }
     }
 }
 
+/**
+ * A puja for today (design same-day.js): how it works and which puja. It takes no request yet, because nothing
+ * on the server would receive it; the person can ask to be told when it opens.
+ */
 @Composable
-private fun FilterPill(text: String, selected: Boolean, onClick: () -> Unit) {
-    val p = Vidhilok.palette
-    Surface(
-        Modifier.clip(CircleShape).clickable(onClick = onClick),
-        shape = CircleShape,
-        color = if (selected) p.agni.deep else p.paper,
-        border = if (selected) null else BorderStroke(1.dp, p.line),
+fun SameDayScreen(id: String?, onBack: () -> Unit, onOpen: (String) -> Unit) {
+    val lang = appLanguage()
+    val ctx = LocalContext.current
+    val list = PUJAS.filter { it.sameDay }
+    var picked by rememberSaveable { mutableStateOf(list.firstOrNull { it.id == id }?.id ?: list.first().id) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var wanted by remember { mutableStateOf("sameday" in SoonPrefs.wanted(ctx)) }
+    val puja = pujaInfo(picked)!!
+    LazyVerticalGrid(
+        GridCells.Fixed(2), Modifier.fillMaxSize().background(HC.ivory).windowInsetsPadding(WindowInsets.safeDrawing),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 28.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) p.agni.onDeep else p.ink,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
+        val across = GridItemSpan(2)
+        item(span = { across }) { PageHead(PdTx.today.pick(lang), lang, onBack) }
+        item(span = { across }) { Text(PdTx.opens.pick(lang), fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6B3A08), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFFFE9B0)).padding(horizontal = 14.dp, vertical = 11.dp)) }
+        item(span = { across }) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PjC.sdSteps.forEachIndexed { i, s ->
+                    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFE2B4)).padding(9.dp)) {
+                        Text(num(i + 1, lang), fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFA94A08))
+                        Text(s.pick(lang), fontSize = 13.sp, lineHeight = 17.5.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF4A2608))
+                    }
+                }
+            }
+        }
+        item(span = { across }) {
+            Column {
+                Text(PdTx.which.pick(lang), fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, color = HC.ink, modifier = Modifier.padding(bottom = 8.dp))
+                val shape = RoundedCornerShape(20.dp)
+                Row(Modifier.fillMaxWidth().clip(shape).background(puja.god.tint).border(1.dp, puja.god.accent.copy(alpha = .28f), shape).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { onOpen(puja.id) }, verticalAlignment = Alignment.CenterVertically) {
+                        GodPicture(puja.god, Modifier.size(60.dp, 70.dp).clip(RoundedCornerShape(12.dp)))
+                        Column(Modifier.padding(start = 12.dp)) {
+                            Text(puja.name.pick(lang), fontFamily = TiroFamily, fontSize = 18.sp, lineHeight = 24.sp, color = puja.god.text)
+                            Text(PdTx.about.pick(lang), fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = puja.god.text)
+                        }
+                    }
+                    PanButton((if (choosing) PdTx.done else PdTx.change).pick(lang), bg = Color.White, fg = puja.god.text) { choosing = !choosing }
+                }
+            }
+        }
+        if (choosing) items(list, key = { it.id }) { c ->
+            val on = c.id == picked
+            val shape = RoundedCornerShape(16.dp)
+            Row(Modifier.fillMaxWidth().clip(shape).background(if (on) c.god.tint else Color.White).border(if (on) 2.dp else 1.dp, if (on) c.god.accent else Color(0xFFEBE2D3), shape).clickable { picked = c.id; choosing = false }.padding(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                GodPicture(c.god, Modifier.size(42.dp, 50.dp).clip(RoundedCornerShape(10.dp)))
+                Text(c.name.pick(lang), fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = c.god.text, modifier = Modifier.padding(start = 9.dp))
+            }
+        }
+        item(span = { across }) { Text(PjC.sdFine.pick(lang), fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1B5A36), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFE3F1E6)).padding(horizontal = 14.dp, vertical = 11.dp)) }
+        item(span = { across }) { NotifyButton(wanted, lang) { wanted = "sameday" in SoonPrefs.toggle(ctx, "sameday") } }
     }
 }
 
@@ -226,6 +210,13 @@ private fun PujaCard(s: PujaService, language: String, modifier: Modifier = Modi
 
 private object PdTx {
     private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
+    val allPujas = L("सभ पूजा", "सब पूजाएँ", "All pujas")
+    val today = L("आइ लेल पूजा", "आज के लिए पूजा", "A puja for today")
+    val opens = L("आइए पूजाक अनुरोध जल्दी खुजत। ई एना होएत:", "आज ही पूजा का अनुरोध जल्द खुलेगा। यह ऐसे होगा:", "Same-day requests open soon. This is how it will work:")
+    val which = L("कोन पूजा?", "कौन-सी पूजा?", "Which puja?")
+    val about = L("एहि पूजाक बारेमे ›", "इस पूजा के बारे में ›", "About this puja ›")
+    val change = L("बदलू", "बदलें", "Change")
+    val done = L("भऽ गेल", "हो गया", "Done")
     val why = L("किएक करी", "क्यों करें", "Why do it")
     val what = L("पूजामे की होइत अछि", "पूजा में क्या होता है", "What happens")
     val how = L("कोना होएत, हर डेग", "कैसे होगा, हर क़दम", "How it works, step by step")

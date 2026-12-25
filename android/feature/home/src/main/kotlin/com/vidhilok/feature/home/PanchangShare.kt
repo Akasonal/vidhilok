@@ -55,10 +55,13 @@ import java.io.File
 import java.time.LocalDate
 
 /*
- * "Send to family" (design v10): a neat card, or the whole graphic exactly as it is on screen;
+ * "Send to family": a neat card, or the whole graphic exactly as it is on screen;
  * for a muhurat also how much: just this date, this month, or all months. The picture is made on
  * the phone and sent on WhatsApp (or any app, if WhatsApp is not there), or saved to the gallery.
  */
+
+private val PInk = Color(0xFF141C38)
+private val PInk2 = Color(0xFF454E6A)
 
 internal sealed interface ShareReq {
     data class Day(val x: PDay, val full: Boolean) : ShareReq

@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -62,21 +63,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlin.math.max
 
 /*
- * Sharing from the Panchang tab (design v15): each part of the page as its own 1080 × 1350 picture,
- * painted by the functions that draw the page, and the apps to send them with.
+ * Sharing from the Panchang tab (design v23): the day's advice, the coming festivals, the good dates and the
+ * month, each as its own 1080 × 1350 picture, and the apps to send them with.
  */
 
 internal enum class PanCard(val title: Localized) {
-    DAY(Localized("दिनक पंचांग", "दिन का पंचांग", "The day")),
-    FIVE(Localized("पाँच तारा", "पाँच तारे", "Five stars")),
+    ADVICE(Localized("दिनक सलाह", "दिन की सलाह", "The day’s advice")),
+    FEST(Localized("आबयवाला पाबनि", "आने वाले पर्व", "Festivals")),
     DATES(Localized("शुभ तारीख", "शुभ तारीख़ें", "Good dates")),
     MONTH(Localized("चानक मास", "चाँद का महीना", "Moon month")),
-    LOTUS(Localized("शुभ समय", "शुभ समय", "Good hours")),
-    FEST(Localized("आबयवाला पाबनि", "आने वाले पर्व", "Festivals")),
-    SKY(Localized("हमर आकाश", "मेरा आकाश", "My sky")),
 }
 
 private const val W = 1080f
@@ -85,17 +84,19 @@ private val CREAM = Color(0xFFFFF6DF)
 private val PALE = Color(0xFFFFE3A2)
 private val WINE = Color(0xFF7A1F33)
 
-/** Paints the cards of the page as it stands. Off the main thread; one painter is for one thread at a time. */
-internal class PanPainter(private val ui: PanUi, private val t: PanTx, private val won: Set<Int>, fonts: FontFamily.Resolver) {
+/** Paints the cards of [day]; [real] is today. Off the main thread; one painter is for one thread at a time. */
+internal class PanPainter(private val art: PanArt, private val book: PanBook, val day: LocalDate, private val real: LocalDate, private val t: PanTx, fonts: FontFamily.Resolver) {
     private val tm = TextMeasurer(fonts, Density(1f), LayoutDirection.Ltr, 0)
-    private val art = ui.art
-    private val book = ui.book
+    private val x = book.day(day)!!
+
+    /** The day's main event, if it has one, and the next ones. */
+    private val coming = (listOfNotNull(book.main(day)?.let { day to it }) + book.ahead(day, 3)).take(3)
 
     /** False when some text of the last card had to be cut or run over. */
     var fits = true
         private set
 
-    val cards: List<PanCard> = PanCard.entries.filter { it != PanCard.FEST || book.festsFrom(ui.day, 1).isNotEmpty() }
+    val cards: List<PanCard> = PanCard.entries.filter { it != PanCard.FEST || coming.isNotEmpty() }
 
     fun paint(card: PanCard, k: Float = 1f): ImageBitmap {
         fits = true
@@ -103,13 +104,10 @@ internal class PanPainter(private val ui: PanUi, private val t: PanTx, private v
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, BitmapCanvas(bmp), Size(bmp.width.toFloat(), bmp.height.toFloat())) {
             withTransform({ scale(k, k, Offset.Zero) }) {
                 when (card) {
-                    PanCard.DAY -> day()
-                    PanCard.FIVE -> five()
+                    PanCard.ADVICE -> advice()
+                    PanCard.FEST -> fests()
                     PanCard.DATES -> dates()
                     PanCard.MONTH -> month()
-                    PanCard.LOTUS -> lotus()
-                    PanCard.FEST -> fests()
-                    PanCard.SKY -> sky()
                 }
             }
         }
@@ -161,35 +159,23 @@ internal class PanPainter(private val ui: PanUi, private val t: PanTx, private v
 
     // ── the cards ──
 
-    private fun DrawScope.day() {
-        val d = ui.day
-        val god = book.godOf(d)
-        back(god.c)
-        val rays = Brush.radialGradient(listOf(Color(0x50FFF1C0), Color(0x00FFF1C0)), Offset(540f, 448f), 520f)
-        for (i in 0 until 24) drawArc(rays, i * 15f, 5f, true, Offset(20f, -72f), Size(1040f, 1040f))
-        withTransform({ translate(54f, -16f); scale(2.7f, 2.7f, Offset.Zero) }) { panOrbit(art, book, book.index(d).toFloat(), null, god) }
-        txt(t.full(d), 540f, 112f, 58f, CREAM, true)
-        txt(t.lunarDate(ui.x), 540f, 1046f, 60f, Pan.plum, true)
-        val (name, use) = PanWords.LEVEL[ui.x.level]
-        val s = book.head(d)
-        box(60f, 1082f, 960f, 170f, 36f)
-        txt(s?.let { t.name(it) } ?: t(name), 540f, 1146f, 46f, god.c, true, max = 900f)
-        txt("${t(if (s != null) name else use)} · ${t("शुभ समय", "शुभ समय", "Best time")} ${t.span(ui.x.best)}", 540f, 1212f, 34f, Pan.ink2, max = 900f)
-        foot(Pan.plum)
-    }
-
-    private fun DrawScope.five() {
-        val c = book.godOf(ui.day).c
-        back(c)
-        head(t.full(ui.day), t.lunarDate(ui.x))
-        PanWords.LIMB.forEachIndexed { i, l ->
-            val y = 218f + i * 206
-            val (name, what) = t.limb(ui.x, i)
-            box(60f, y, 960f, 188f, 34f)
-            panStar(ui.x.stars[i], Offset(142f, y + 94), 5f)
-            txt("${t(l.name)} · ${t(l.what)}", 226f, y + 46, 28f, Pan.brown, false, TextAlign.Left, 770f)
-            txt(name, 226f, y + 94, 42f, c, true, TextAlign.Left, 770f)
-            para(what, 226f, y + 134, 29f, Pan.ink2, 770f, 2)
+    private fun DrawScope.advice() {
+        val a = book.advice(x, t)
+        back(a.god.c)
+        txt(t.full(day), 540f, 100f, 50f, CREAM, true)
+        drawCircle(Brush.radialGradient(listOf(Color(0x99FFE7AE), Color(0x00FFE7AE)), Offset(540f, 380f), 320f), 320f, Offset(540f, 380f))
+        panArch(art, a.god, 342f, 136f, 396f)
+        panMoon(art, x.t, Offset(880f, 300f), 84f)
+        txt(a.name, 540f, 700f, 70f, CREAM, true)
+        txt(t.lunarDate(x), 540f, 754f, 36f, PALE)
+        para(book.gist(x, t), 540f, 814f, 38f, CREAM, 920f, 3, center = true)
+        box(50f, 972f, 980f, 280f, 38f)
+        listOf(Triple(2, t("करू", "करें", "Do"), a.does), Triple(0, t("नहि करू", "न करें", "Avoid"), a.avoids)).forEachIndexed { i, (v, name, list) ->
+            val y = 1044f + i * 132
+            drawCircle(if (v == 2) Pan.good else Pan.bad, 32f, Offset(112f, y))
+            panIcon(PanIcon.VERDICT[v], Color.White, Offset(112f, y), 44f, 3.4f)
+            txt(name, 168f, y + 15, 42f, Pan.say3[v], true, TextAlign.Left, 150f)
+            para(list.inShort(3), 330f, y + (if (t.en) 12 else 4), 35f, Pan.ink, 670f, 2)
         }
         foot(Pan.plum)
     }
@@ -200,61 +186,37 @@ internal class PanPainter(private val ui: PanUi, private val t: PanTx, private v
     }
 
     /** The good dates of a work, the page's day first when it is one. */
-    private fun goodDates(w: PanWork): List<LocalDate> = ui.answer(w).let { a -> (if (w != PanWork.PUJA && a.v == 2) listOf(ui.day) else emptyList()) + a.next }
+    private fun goodDates(w: PanWork): List<LocalDate> = book.answer(w, day).let { a -> (if (a.v == 2) listOf(day) else emptyList()) + a.next }
 
-    private fun away(d: LocalDate): String = when (val n = daysBetween(ui.day, d)) {
-        0 -> if (d == ui.real) t("आइ", "आज", "today") else t("एहि दिन", "इसी दिन", "this day")
+    private fun away(d: LocalDate): String = when (val n = daysBetween(day, d)) {
+        0 -> if (d == real) t("आइ", "आज", "today") else t("एहि दिन", "इसी दिन", "this day")
         else -> t.days(n).let { t("$it बाद", "$it बाद", "in $it") }
     }
 
     private fun DrawScope.dates() {
         night()
-        val w = ui.work
-        if (w != null) {
-            workIcon(w, Offset(540f, 150f), 86f)
-            txt(if (w == PanWork.PUJA) t("रुद्राभिषेक", "रुद्राभिषेक", "Rudrabhishek") else t(PanWords.WORK.getValue(w)), 540f, 318f, 68f, CREAM, true)
-            txt(t("आबयवाला शुभ दिन", "आने वाले शुभ दिन", "Coming good days"), 540f, 372f, 36f, PALE)
-            val list = goodDates(w).take(4)
-            list.forEachIndexed { i, d ->
-                val x = 60f + i % 2 * 490
-                val y = 420f + i / 2 * 416
-                val q = book.day(d) ?: return@forEachIndexed
-                box(x, y, 470f, 396f, 40f)
-                panMoon(art, q.t, Offset(x + 235, y + 112), 86f)
-                txt("${t.n(d.dayOfMonth)} ${t.month(d.monthValue)}", x + 235, y + 264, 52f, WINE, true, max = 430f)
-                txt(t.weekday(d), x + 235, y + 312, 30f, Pan.ink2, max = 430f)
-                txt(t.lunarDate(q), x + 235, y + 356, 28f, Pan.brown, max = 430f)
-            }
-            if (list.isEmpty()) txt(t("एहि पंचांगमे आगू तारीख नहि अछि", "इस पंचांग में आगे तारीख़ नहीं है", "No later date in this Panchang"), 540f, 640f, 40f, CREAM)
-        } else {
-            head(t("अगिला शुभ दिन", "अगले शुभ दिन", "Next good days"), t.full(ui.day).let { t("$it सँ", "$it से", "From $it") })
-            PanWork.entries.filter { it != PanWork.PUJA }.forEachIndexed { i, q ->
-                val y = 212f + i * 131
-                val d = goodDates(q).firstOrNull()
-                box(60f, y, 960f, 117f, 34f)
-                workIcon(q, Offset(126f, y + 58), 42f)
-                txt(t(PanWords.WORK.getValue(q)), 196f, y + 73, 42f, Pan.ink, true, TextAlign.Left, 360f)
-                val x = d?.let { book.day(it) }
-                if (d != null && x != null) {
-                    panMoon(art, x.t, Offset(628f, y + 58), 38f)
-                    txt("${t.date(d)}, ${t.week(d)}", 690f, y + 54, 36f, WINE, false, TextAlign.Left, 310f)
-                    txt(away(d), 690f, y + 92, 28f, Pan.brown, false, TextAlign.Left, 310f)
-                } else txt("–", 690f, y + 70, 36f, Pan.brown, false, TextAlign.Left)
-            }
+        head(t("अगिला शुभ दिन", "अगले शुभ दिन", "Next good days"), t.full(day).let { t("$it सँ", "$it से", "From $it") })
+        PanWork.entries.forEachIndexed { i, q ->
+            val y = 212f + i * 131
+            val d = goodDates(q).firstOrNull()
+            box(60f, y, 960f, 117f, 34f)
+            workIcon(q, Offset(126f, y + 58), 42f)
+            txt(t(PanWords.WORK.getValue(q)), 196f, y + 73, 42f, Pan.ink, true, TextAlign.Left, 360f)
+            val x = d?.let { book.day(it) }
+            if (d != null && x != null) {
+                panMoon(art, x.t, Offset(628f, y + 58), 38f)
+                txt("${t.date(d)}, ${t.week(d)}", 690f, y + 54, 36f, WINE, false, TextAlign.Left, 310f)
+                txt(away(d), 690f, y + 92, 28f, Pan.brown, false, TextAlign.Left, 310f)
+            } else txt("–", 690f, y + 70, 36f, Pan.brown, false, TextAlign.Left)
         }
         foot(Pan.moonlight)
     }
 
     private fun DrawScope.month() {
         night()
-        val m = ui.month
-        val w = ui.work
+        val m = YearMonth.from(day)
         val days = (1..m.lengthOfMonth()).mapNotNull { book.day(m.atDay(it)) }
-        val marked = if (w != null) w != PanWork.PUJA else ui.filter != PanFilter.ALL
-        head(
-            "${t.month(m.monthValue)} ${t.n(m.year)}",
-            if (marked) "${t(if (w != null) PanWords.WORK.getValue(w) else ui.filter.title)} · ${t("चिह्नित दिन", "चिह्नित दिन", "marked days")}" else days.map { t.lunarMonth(it) }.distinct().joinToString(" · "),
-        )
+        head("${t.month(m.monthValue)} ${t.n(m.year)}", days.map { t.lunarMonth(it) }.distinct().joinToString(" · "))
         box(40f, 204f, 1000f, 1052f, 44f)
         weekShort(t.lang).forEachIndexed { i, s -> txt(s, 112f + i * 142.5f, 262f, 30f, Pan.brown, max = 136f) }
         val lead = m.atDay(1).sundayIndex()
@@ -264,14 +226,13 @@ internal class PanPainter(private val ui: PanUi, private val t: PanTx, private v
             val n = lead + x.date.dayOfMonth - 1
             val c = 112f + n % 7 * 142.5f
             val y = 284f + n / 7 * ch
-            val hit = marked && ui.lit(x)
+            val god = book.main(x.date)?.god
+            val hit = god != null
             val r = if (ch > 170) 48f else 42f
             if (hit) box(c - 66, y + 2, 132f, ch - 10, 24f, Pan.hit, Pan.gold) else if (x.khar != null) box(c - 66, y + 2, 132f, ch - 10, 24f, Pan.khar)
-            val a = if (marked && !hit) .3f else 1f
-            val god = book.special(x.date).firstOrNull { it.pictured }?.god
-            if (god != null) panCoin(art, god, Offset(c, y + r + 14), r * .88f, a) else panMoon(art, x.t, Offset(c, y + r + 14), r, a)
-            txt(t.n(x.date.dayOfMonth), c, y + 2 * r + 47, 34f, Pan.ink.copy(alpha = a))
-            if (x.good) drawCircle(Pan.verdict[2], 6f, Offset(c + 40, y + 2 * r + 36), alpha = a)
+            if (god != null) panCoin(art, god, Offset(c, y + r + 14), r * .88f) else panMoon(art, x.t, Offset(c, y + r + 14), r)
+            txt(t.n(x.date.dayOfMonth), c, y + 2 * r + 47, 34f, Pan.ink)
+            if (x.good) drawCircle(Pan.verdict[2], 6f, Offset(c + 40, y + 2 * r + 36))
         }
         drawCircle(Pan.verdict[2], 8f, Offset(392f, 1229f))
         txt(t("शुभ दिन", "शुभ दिन", "Good day"), 412f, 1239f, 28f, Pan.ink2, false, TextAlign.Left, 160f)
@@ -282,62 +243,23 @@ internal class PanPainter(private val ui: PanUi, private val t: PanTx, private v
         foot(Pan.moonlight)
     }
 
-    private fun DrawScope.lotus() {
-        back(null)
-        val x = ui.x
-        head(t("शुभ समय", "शुभ समय", "Good hours"), t.full(x.date))
-        val k = 1000f / 336f
-        withTransform({ translate(40f, 206f); scale(k, k, Offset.Zero) }) { panLotus(x.petals, null, null) }
-        panLotusTimes(tm, t, x, Offset(40f, 206f), k, CREAM, CREAM)
-        box(60f, 884f, 960f, 370f, 40f)
-        val ab = x.abhijit?.takeIf { a -> x.hours.any { it.z > a.a + 10 && it.a < a.z - 10 } }
-        val rows = listOfNotNull(
-            Triple(2, t("शुभ समय", "शुभ समय", "Good"), x.hours.joinToString(", ") { t.span(it) }.ifEmpty { "–" }),
-            ab?.let { Triple(2, t("अभिजित", "अभिजीत", "Abhijit"), t.span(it)) },
-            Triple(0, t(PanWords.HOUR.getValue(PanHour.RAHU).first), t.span(x.rahu)),
-            Triple(2, t(PanWords.AARTI), t.span(x.sandhya)),
-        )
-        val h = 342f / rows.size
-        rows.forEachIndexed { i, (v, name, time) ->
-            val y = 898 + h * (i + .5f)
-            drawCircle(Pan.verdict[v], 12f, Offset(108f, y))
-            txt(name, 142f, y + 13, 36f, Pan.ink, true, TextAlign.Left, 230f)
-            if (time.count { it == ',' } > 1) para(time, 392f, y - 14, 30f, Pan.ink2, 604f, 2) else txt(time, 392f, y + 12, 36f, Pan.ink2, false, TextAlign.Left, 604f)
-        }
-        foot(Pan.plum)
-    }
-
     private fun DrawScope.fests() {
-        val list = book.festsFrom(ui.day, 3)
-        val (d, s) = list.firstOrNull() ?: return
+        val (d, s) = coming.firstOrNull() ?: return
         fun date(q: LocalDate) = "${t.weekday(q)}, ${t.n(q.dayOfMonth)} ${t.month(q.monthValue)}"
-        val god = festGod(d, s)
+        val god = s.god!!
         drawRect(Brush.radialGradient(0f to Color(0xFFFFDFA0), .42f to god.c, 1f to god.c, center = Offset(540f, 450f), radius = 900f), Offset.Zero, whole)
         panArch(art, god, 288f, 56f, 504f)
         txt(t.name(s), 540f, 752f, 72f, Color(0xFFFFF4DA), true)
         txt(date(d), 540f, 814f, 42f, PALE)
-        s.kind?.let { para(t(it.line), 540f, 876f, 34f, Color(0xFFFFF4DA), 880f, 2, center = true) }
-        list.drop(1).forEachIndexed { i, (q, e) ->
+        s.kind?.let { para(t(it.todo), 540f, 876f, 34f, Color(0xFFFFF4DA), 880f, 2, center = true) }
+        coming.drop(1).forEachIndexed { i, (q, e) ->
             val x = 60f + i * 490
             box(x, 972f, 470f, 270f, 36f)
-            panArch(art, festGod(q, e), x + 20, 1000f, 180f)
+            panArch(art, e.god!!, x + 20, 1000f, 180f)
             val y = para(t.name(e), x + 220, 1066f, 36f, Pan.ink, 232f, 3, tiro = true)
             txt(date(q), x + 220, y + 8, 27f, Pan.brown, false, TextAlign.Left, 232f)
         }
         foot(Color(0xFFFFF4DA))
-    }
-
-    private fun DrawScope.sky() {
-        night()
-        val x = book.day(ui.anchor) ?: return
-        head(t("हमर आकाश", "मेरा आकाश", "My sky"), t("${t.n(27)} मे सँ ${t.n(won.size)} तारा भेटल", "${t.n(27)} में से ${t.n(won.size)} तारे मिले", "${won.size} of 27 stars found"))
-        val k = 960f / PAN_MAP_W
-        withTransform({ translate(60f, 196f); scale(k, k, Offset.Zero) }) { panMap(won, x.nak, null) }
-        panNak(x.nak, Offset(225f, 1075f), 128f)
-        txt(t.date(x.date).let { t("$it केँ चान", "$it का चाँद", "The Moon on $it") }, 410f, 1010f, 34f, PALE, false, TextAlign.Left, 600f)
-        txt(t.nak(x), 410f, 1084f, 70f, CREAM, true, TextAlign.Left, 600f)
-        txt(t(PanWords.NAK[x.nak].sign).let { t("चिह्न: $it", "चिह्न: $it", "Its sign is $it") }, 410f, 1142f, 36f, CREAM, false, TextAlign.Left, 600f)
-        foot(Pan.moonlight)
     }
 }
 
@@ -355,27 +277,26 @@ private enum class PanApp(val title: Localized, val c: Color, val icon: PanIcon,
 }
 
 @Composable
-internal fun PanShareSheet(ui: PanUi, first: PanCard, t: PanTx) {
+internal fun PanShare(art: PanArt, book: PanBook, day: LocalDate, real: LocalDate, t: PanTx) {
     val ctx = LocalContext.current
     val fonts = LocalFontFamilyResolver.current
-    val won = QuizPrefs.sky(ctx)
-    val painter = remember(ui, t, won) { PanPainter(ui, t, won, fonts) }
+    fun new() = PanPainter(art, book, day, real, t, fonts)
+    val painter = remember(day, t) { new() }
     val cards = painter.cards
-    var picked by remember { mutableStateOf(setOf(if (first in cards) first else PanCard.DAY)) }
+    var picked by remember { mutableStateOf(setOf(PanCard.ADVICE)) }
     val thumbs = remember(painter) { mutableStateMapOf<PanCard, ImageBitmap>() }
     LaunchedEffect(painter) {
         // its own painter, so that a card being sent is never painted at the same time by the same one
-        val small = PanPainter(ui, t, won, fonts)
-        cards.sortedByDescending { it in picked }.forEach { c -> thumbs[c] = withContext(Dispatchers.Default) { small.paint(c, .36f) } }
+        val small = new()
+        cards.forEach { c -> thumbs[c] = withContext(Dispatchers.Default) { small.paint(c, .36f) } }
     }
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var said by remember { mutableStateOf<String?>(null) }
 
-    PanSheetTitle(null, t("पंचांग पठाउ", "पंचांग भेजें", "Share the Panchang"))
+    PanTitle(t("पंचांग पठाउ", "पंचांग भेजें", "Share the Panchang"), 23, modifier = Modifier.fillMaxWidth().padding(horizontal = 44.dp).semantics { heading() }, align = TextAlign.Center)
     Text(t("चित्र चुनू, फेर ऐप चुनू", "चित्र चुनें, फिर ऐप चुनें", "Choose pictures, then an app"), fontSize = 14.sp, color = Pan.soft, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     val gallery = rememberScrollState()
-    LaunchedEffect(gallery.maxValue) { if (gallery.maxValue in 1 until Int.MAX_VALUE) gallery.scrollTo(gallery.maxValue * cards.indexOf(first).coerceAtLeast(0) / (cards.size - 1).coerceAtLeast(1)) }
     Row(Modifier.padding(top = 12.dp).fillMaxWidth().horizontalScroll(gallery), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         cards.forEach { c ->
             val on = c in picked
@@ -407,7 +328,7 @@ internal fun PanShareSheet(ui: PanUi, first: PanCard, t: PanTx) {
                         busy = true
                         said = t("चित्र बनि रहल अछि…", "चित्र बन रहे हैं…", "Making the pictures…")
                         scope.launch {
-                            said = try { send(ctx, app, painter, cards.filter { it in picked }, ui, t) } finally { busy = false }
+                            said = try { send(ctx, app, painter, cards.filter { it in picked }, book.tell(book.day(day)!!, t), t) } finally { busy = false }
                         }
                     }.padding(vertical = 5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -421,19 +342,12 @@ internal fun PanShareSheet(ui: PanUi, first: PanCard, t: PanTx) {
             }
         }
     }
-    Box(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) { said?.let { PanNote(it) } }
-}
-
-/** The words that go with the pictures. */
-private fun words(ui: PanUi, t: PanTx): String {
-    val (name, use) = PanWords.LEVEL[ui.x.level]
-    return "${t.full(ui.day)}\n${t.lunarDate(ui.x)}\n${t(name)}: ${t(use)}\n${t("शुभ समय", "शुभ समय", "Best time")}: ${t.span(ui.x.best)}"
+    Box(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) { said?.let { Text(it, fontSize = 14.5.sp, lineHeight = 20.sp, color = Pan.ink2, modifier = Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(15.dp)).background(Pan.cream).padding(horizontal = 14.dp, vertical = 11.dp)) } }
 }
 
 /** Paints and sends the cards; returns what to tell the person, or null when another app has opened. */
-private suspend fun send(ctx: Context, app: PanApp, painter: PanPainter, cards: List<PanCard>, ui: PanUi, t: PanTx): String? {
+private suspend fun send(ctx: Context, app: PanApp, painter: PanPainter, cards: List<PanCard>, text: String, t: PanTx): String? {
     val failed = t("चित्र नहि बनल। फेरसँ करू।", "चित्र नहीं बने। फिर से करें।", "The pictures could not be made. Please try again.")
-    val day = ui.day
     if (app == PanApp.SAVE) {
         val n = withContext(Dispatchers.Default) { cards.count { runCatching { savePicture(ctx, painter.paint(it)) }.getOrDefault(false) } }
         if (n == cards.size) return t("${t.n(n)} चित्र सेव भऽ गेल।", "${t.n(n)} चित्र सेव हो गए।", if (n == 1) "Picture saved." else "$n pictures saved.")
@@ -445,13 +359,12 @@ private suspend fun send(ctx: Context, app: PanApp, painter: PanPainter, cards: 
             // cards sent on an earlier day are no longer being read
             dir.listFiles { f -> f.name.startsWith("panchang-") && f.lastModified() < System.currentTimeMillis() - 86_400_000 }?.forEach { it.delete() }
             cards.map { c ->
-                val f = File(dir, "panchang-$day-${c.name.lowercase()}.jpg")
+                val f = File(dir, "panchang-${painter.day}-${c.name.lowercase()}.jpg")
                 f.outputStream().use { painter.paint(c).asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, 92, it) }
                 FileProvider.getUriForFile(ctx, ctx.packageName + ".share", f)
             }
         }
     } catch (e: CancellationException) { throw e } catch (_: Exception) { return failed }
-    val text = words(ui, t)
     val base = (if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0]) else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList<Uri>(uris)))
         .setType("image/jpeg").putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     base.clipData = ClipData.newRawUri(null, uris[0]).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }

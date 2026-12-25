@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Version | **2.0** |
+| Version | **3.0** |
 | Date | 25 Dec 2026 |
 | Owner | Akhil Anand |
-| Status | The foundation (sections 1–6) was approved on 22 Dec 2026. The four final screen designs in section 0 were approved on 25 Dec 2026. |
+| Status | The foundation (sections 1–6) was approved on 22 Dec 2026. The final screen designs in section 0 were approved on 25 Dec 2026. |
 | Related | [PRD](PRD.md) · [Engineering Requirements](ENGINEERING.md) · [Database Design](DATABASE.md) · [API Design](API.md) |
 
 **How to read this document:** section 1 is the idea behind the design. Sections 2–6 are the building blocks (colour, letters, shapes, icons, motion). Sections 7–9 show how screens are put together. Sections 10–11 are the rules that keep the app honest, accessible and in the right language. The visual reference for each screen is the file named in section 0 (open it in Chrome).
@@ -18,10 +18,17 @@ This table says which design is in force. The file is the visual reference; this
 
 | Screen | Final design | Section | Approved |
 |---|---|---|---|
-| Home, puja page | `design/home-premium-v7.html` with `design/puja-shared.js` | 7.1, 7.3 | 25 Dec 2026 |
-| Bookings | `design/bookings-v4.html` | 7.6 | 25 Dec 2026 |
+| Home, puja page | `design/home-premium-v8.html` | 7.1, 7.3 | 25 Dec 2026 |
+| Bookings, all pujas, same-day puja | `design/bookings-v5.html` with `design/same-day.js` | 7.6 | 25 Dec 2026 |
+| Panchang | `design/panchang-v23.html` | 7.8 | 25 Dec 2026 |
 | Library: Granthalaya and reader | `design/granth-v4.html` | 7.7 | 25 Dec 2026 |
-| Panchang | `design/panchang-v15.html` | 7.8 | 25 Dec 2026 |
+| First screen, the Panditji's app | `design/panditji-v5.html` | 7.4 | In the app since 0.13 |
+| Pop-up for name, mobile and city | `design/onboarding-v1.html` | 7.4 | In the app since 0.14 |
+| Audio paath (demo, not in the app yet) | `design/reader-audio-demo.html` | 7.9 | Not yet |
+
+Shared by several designs: `design/puja-shared.js` (the nine pujas) and the pictures in `design/coming-soon`, `design/granth-assets` and `design/panchang-assets`.
+
+**Only the current designs are kept in `design/`.** When a new version of a screen becomes final, the old one is deleted in the same commit. Older versions can still be found in the git history.
 
 **Rule: a design change is finished only when this document is changed with it.** In the same commit as the app change: update the table above, the screen's section and the change log. Where this document and an older design file differ, this document is right.
 
@@ -171,14 +178,14 @@ Body text is larger than usual because many users are elders. Every size scales 
 
 Top to bottom:
 
-1. **Sky.** Dark sky with the day's real moon; an arc of moons to look at other days. Header: logo, name and city on the left; search, bell and bag on the right. "Read today" suggests one granth for the day.
-2. **Compact Panchang.** Tithi with its end, and nakshatra. A **day bar** of eight equal parts from sunrise to sunset: gold is good, clay is Rahu kaal, sand is ordinary. The sun stands at the present time, can be slid to any other, and "↺ now" brings it back. Below it a **road of festivals**: the day and the next four. Then **Learn today**: one question a day, closed until tapped; a petal of the lotus fills for each day of the week answered. "Just tell me" always works, and nothing is lost by a wrong answer or a missed day.
+1. **Sky.** Dark sky with the day's real moon; an arc of moons to look at other days. Header: logo, name and city on the left; search, bell, bag and the gold **language button** on the right. The language button changes the whole app between English and Hindi at one tap (Maithili is chosen on the profile tab). Under the day's name: its festival, and "Kharmas · day 10" while Kharmas lasts. **Read today** suggests one granth, with the chapter reached, and 🪔 with the days read in a row.
+2. **Today's journey.** One small card in place of the old compact Panchang: the day's times as steps up to a temple, in the order they come: sunrise, Rahu kaal (red edge), Abhijit (green edge), sunset, moonrise. A diya stands on the step of the present time. Above: the tithi with its end, and one line about now ("Now Rahu kaal, till 12:00 pm"). A tap opens the Panchang; the WhatsApp button shares the day.
 3. **Puja from Panditji.** A switch: At home, On call, Same day. Small cards with the deity's picture, name, best day and full price.
-4. **Ask Panditji.** One illustrated card and three ready questions, which the Panchang chat answers.
-5. **Coming soon.** Puja kit (seven dots name what is in the box), Audio paath, Brahman Bhoj. "Notify me" is kept on the phone.
-6. **Continue reading**, last, only when a granth is open.
+4. **Ask Panditji.** No chat. The design has a message (typed or recorded, required) and "Request a call". See 7.9 for what the app shows today.
+5. **Coming soon.** One row to swipe: Audio paath, Brahman Bhoj, puja kit. "Notify me" is kept on the phone.
+6. **Continue reading**, last, only when a granth is open: cover, place, progress, "Continue".
 
-A floating button opens the Panchang chat. The bell lists the coming festivals and vrats, each with a reminder for the evening before. The bag shows bookings, or the three ways to have a puja.
+There are **no pop-ups and no floating button** on Home. The bell opens a page of the coming festivals and vrats, each with a reminder for the evening before. The bag goes straight to Bookings.
 
 **Deity colours** (card tint · button · text). They are used on that puja's cards and page only:
 
@@ -209,6 +216,7 @@ A floating button opens the Panchang chat. The bell lists the coming festivals a
 
 ### 7.4 Forms and onboarding
 
+- The first screen (`panditji-v5`) asks who is coming in: a devotee or a Panditji. A new devotee goes straight to Home, where one pop-up (`onboarding-v1`) asks for name, mobile and city, and can be put off with "Later".
 - One question per screen where possible; large choice cards with a clear selected state (deep border + tint).
 - The main button sits at the bottom, always in the same place.
 
@@ -219,12 +227,16 @@ A floating button opens the Panchang chat. The bell lists the coming festivals a
 ### 7.6 Bookings
 
 1. Title, greeting and city.
-2. **Your puja journey**: a dark violet card with the pujas done and the next good day.
-3. **Upcoming puja**: a card with the Panditji, a five-step tracker (booked, Panditji assigned, call, puja day, done), and actions.
+2. **Your puja journey**: a dark violet card. For a family with no booking it says so, and shows the **recommended puja**: Satyanarayan Katha on the next Purnima, with a reminder bell, **Book puja** (opens that puja's page) and **Explore all pujas**. After the first booking it shows the pujas done as a road.
+3. **Upcoming puja**, only when there is one: a card with the Panditji, a five-step tracker (request, token, Panditji, puja day, done), and Call, Cancel, Details.
 4. **Puja from Panditji**: At home and On call, with the same cards as Home.
-5. **Same day**: "Need a puja today?" with its three steps.
+5. **Same day**: "Need a puja today?" with its three steps, and a button to its page.
 
-Further states in the design: cancel page (amounts and a reason), puja day (cancelling is closed), same-day form, request sent.
+**All pujas** is its own page: a switch (at home, on call) and all nine pujas as cards, two in a row.
+
+**A puja for today** is its own page: the three steps, which puja (with "Change"), when, why (required), and Send.
+
+Further states in the design: cancel page (amounts and a reason), puja day (cancelling is closed), request sent.
 
 **Cancellation rule:** a family can cancel until 11:59 pm the day before. 10% of the total price is kept, only from what was paid, and a reason is needed. The date cannot be changed; cancel and book again. If no Panditji is found, or Vidhilok cancels, everything is returned.
 
@@ -252,16 +264,17 @@ Further states in the design: cancel page (amounts and a reason), puja day (canc
 
 Top to bottom:
 
-1. **Sky.** The sky at that hour with the sun or moon in its true place; slide it through the day. Five stars open tithi, nakshatra, yoga, karana and day.
-2. **What this day is good for**: the works it suits, as a journey.
-3. **When is it good?** A month calendar with filters (puja, travel, buying, new work, vivah, griha pravesh, mundan, upanayan, dviragaman).
-4. **Lotus of the day**: the timings as petals.
-5. **Festivals**, with the deity's picture and how many days are left.
-6. **My sky**: the 27 nakshatras. A star lights when the day's question is answered. It starts empty.
+1. **The day.** Night sky, the day's deity in a gold arch, the main event ("Purnima vrat", or "Maa Durga's day"), the tithi, and the advice in one or two plain sentences. Arrows or a swipe move a day; one button shares.
+2. **Next festival**: how many days away, Remind me, Book puja, share.
+3. **What to do** (green) and **What to avoid** (red). Each opens a list of at most a few tips with the reason, then the works: what else can be done today, or the next good day for each.
+4. **The Panchang, made simple.** Panchang means five parts, so there are **five steps down a ghat**: tithi, weekday, nakshatra, yoga, karana. Each says what it is, its own timings, and "For you today". At the river: the day's advice.
+5. **Coming festivals**: three, with picture, days left and Book puja.
+6. **The year's calendar**: the month as a board standing on a road, with the real moon on each date and a deity on festival days. A tap opens the date's card: do, avoid, book.
+7. **The year's road**: the whole year as one road to walk, with filters (festivals, weddings, new home, good days, Ekadashi, Purnima, Amavasya). Kharmas is a stretch of fog.
 
-Sheets: learn, a clear answer for a chosen work and day, the daily question, sharing (seven card styles, 4:5). Every date, time and verdict is worked out from the app's own Panchang data. Words that carry a verdict always say it; colour alone never does.
+A work's answer (buying, new work, wedding …) is a **gate**: open, half open or closed, with the reason in words and the next good day. Sharing makes four pictures (4:5): the day's advice, festivals, good dates, the month. A festival's phone message the evening before has Book puja, See the day and Share.
 
-The chat "Ask the panchang" and the festival reminders are on **Home** (floating button, and the bell).
+Every date, time and verdict is worked out from the app's own Panchang data and the printed rules of the Mithila Panchang 1434. Words that carry a verdict always say it; colour alone never does.
 
 ### 7.9 Designed, waiting for the server
 
@@ -270,11 +283,13 @@ These parts are final in the design but are not shown as working in the app, bec
 | Part | What the app shows until then |
 |---|---|
 | Booking a puja, tokens and payment | Full page with price and rules; the button says booking opens soon |
-| Upcoming card, tracker, cancel page, puja-day page | An honest empty state |
-| Same-day request | The three steps and "this opens soon"; no form |
+| Journey road, upcoming card, tracker, cancel page, puja-day page | The screen for a family with no booking |
+| Same-day request | Its page with the three steps and the pujas it covers; "Tell me when it opens" in place of the form |
+| Ask Panditji: message, recording, call | The card with examples and "Tell me when it opens"; no field and no recording, because nobody would receive them |
+| "Notify me" and "Tell me when it opens" | The wish is kept on the phone and shown as kept |
 | Price for a puja on call | "Price soon" |
 | Community puja | Hidden (the design shows it only when a Panditji is available) |
-| Message to a Panditji | "This opens soon"; the Panchang chat answers questions about dates |
+| Audio paath | "Coming soon" card |
 | GST line in the bill | Not shown, until GST registration and an accountant's confirmation |
 
 ---
@@ -294,7 +309,12 @@ These parts are final in the design but are not shown as working in the app, bec
 | `ModeSwitch` | Rounded switch between ways of doing a puja; 48 dp tall |
 | `PujaRow` | Swipeable puja cards, 158 dp wide, with dots; the same on Home and Bookings |
 | `GodPicture` | A deity's picture, cropped so the face is never cut |
-| `HomePanchangCard` | Day bar, festival road and the daily question |
+| `PujaPicCard` | One puja: picture, name, best day, full price; used by the rows and by All pujas |
+| `JourneyCard` | The day's times as steps up to a temple |
+| `NotifyButton` | "Tell me when it opens"; the wish stays on the phone |
+| `PageHead` | Round back button and title, for pages without a coloured header |
+| `PanSlab` | A button with a thick lower edge: Book puja, What to do, What to avoid |
+| `PanArch` | A deity in the gold arch, on the screen and on shared pictures |
 | `SameDayCard` | "Need a puja today?" and its three steps |
 | `BillCard` | Itemised price with total, now and later |
 | `AripanScene(progress)` | The opening drawing, any progress from 0 to 1 |
@@ -340,3 +360,4 @@ These parts are final in the design but are not shown as working in the app, bec
 |---|---|---|
 | 1.0 | 22 Dec 2026 | First version, from design concept v2 ("Aripan + Pancha Tattva"), approved by Akhil. |
 | 2.0 | 25 Dec 2026 | Four final designs: Home v7, Bookings v4, Granthalaya v4, Panchang v15. New section 0 with the rule that every design change updates this document. Deity pictures and colours, puja page, cancellation rule, and the list of parts waiting for the server. |
+| 3.0 | 25 Dec 2026 | Home v8, Bookings v5 and Panchang v23 are final. Home: "Today's journey" card, language button, no pop-ups, no chat. Bookings: recommended puja, All pujas page, same-day page. Panchang: advice first, five ghat steps, calendar, the year's road. The Panchang chat, the daily question, the lotus and "My sky" are gone. All older design files were deleted. |

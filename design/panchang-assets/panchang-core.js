@@ -1,4 +1,4 @@
-/* The Panchang's reckoning for panchang-v14.html.
+/* The Panchang's reckoning for panchang-v23.html.
    First source: the printed Mithila Panchang 1434 (window.PD, from the app's own data) and its printed rules
    (pages 3 and 33: siddha, amrit, mrityu and adham days, adhpahara, dikshool, travel nakshatras).
    Yoga, nakshatra change and moonrise: the same reckoning as the app's PanchangSky.kt. */

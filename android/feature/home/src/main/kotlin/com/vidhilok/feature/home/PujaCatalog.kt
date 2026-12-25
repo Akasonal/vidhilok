@@ -262,6 +262,7 @@ internal object PjC {
         L("हम कॉल कऽ पंडित जी ताकब", "हम कॉल करके पंडित जी खोजेंगे", "We call and find a Panditji"),
         L("समय तय, टोकन, पुष्टि", "समय तय, टोकन, पुष्टि", "Time fixed, token, confirmed"),
     )
+    val sdOpen = L("आइक पूजा कोना होएत, देखू", "आज की पूजा कैसे होगी, देखें", "See how a same-day puja works")
     val sdFine = L("पंडित जी भेटलापर मात्र टोकन। पहिने किछु नहि।", "पंडित जी मिलने पर ही टोकन। पहले कुछ नहीं।", "Token only once a Panditji is found. Nothing before that.")
 }
 
@@ -289,6 +290,42 @@ internal fun <T> ModeSwitch(options: List<Pair<T, String>>, selected: T, modifie
     }
 }
 
+/** A puja's card: its deity, name, when it is done, its full price if we have one. */
+@Composable
+internal fun PujaPicCard(c: PujaInfo, mode: PujaMode, price: PujaService?, p: Panchang?, today: LocalDate, lang: String, modifier: Modifier = Modifier, onOpen: () -> Unit) {
+    val g = c.god
+    val shape = RoundedCornerShape(20.dp)
+    Column(modifier.clip(shape).background(g.tint).border(1.dp, g.accent.copy(alpha = .28f), shape).clickable(role = Role.Button) { onOpen() }) {
+        Box(Modifier.fillMaxWidth().height(128.dp)) {
+            GodPicture(g, Modifier.fillMaxSize())
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(34.dp).background(Brush.verticalGradient(listOf(g.tint.copy(alpha = 0f), g.tint))))
+            if (mode == PujaMode.HOME && c.sameDay) Text(
+                PjC.sameToo.pick(lang), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold, color = g.text,
+                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(CircleShape).background(Color(0xFFFFFCF6)).padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+        Column(Modifier.padding(start = 12.dp, end = 10.dp, top = 2.dp, bottom = 10.dp)) {
+            Box(Modifier.heightIn(min = 42.dp), contentAlignment = Alignment.CenterStart) {
+                Text(c.name.pick(lang), fontFamily = TiroFamily, fontSize = 16.sp, lineHeight = 20.sp, color = g.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Text(
+                if (mode == PujaMode.CALL) c.call!!.pick(lang) else c.deity.pick(lang) + " · " + c.bestTime(p, today, lang),
+                fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = g.text.copy(alpha = .85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Row(Modifier.padding(top = 7.dp).heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+                val s = price.takeIf { mode == PujaMode.HOME }
+                Column(Modifier.weight(1f)) {
+                    if (s != null) {
+                        Text(formatRupees(s.dakshinaPaise + s.kitPaise), fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, color = g.text)
+                        Text(PjC.full.pick(lang), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = g.text.copy(alpha = .85f), maxLines = 1)
+                    } else if (mode == PujaMode.CALL) Text(PjC.priceSoon.pick(lang), fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = g.text.copy(alpha = .85f))
+                }
+                Text(PjC.see.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.clip(CircleShape).background(g.accent).padding(horizontal = 13.dp, vertical = 6.dp))
+            }
+        }
+    }
+}
+
 /** The swipeable row of puja cards for [mode], with a dot for each. Without a price list, cards still open their page. */
 @Composable
 internal fun PujaRow(mode: PujaMode, services: ServicesState, p: Panchang?, today: LocalDate, lang: String, onOpen: (String, PujaMode) -> Unit) {
@@ -297,39 +334,7 @@ internal fun PujaRow(mode: PujaMode, services: ServicesState, p: Panchang?, toda
     val state = rememberLazyListState()
     Column {
         LazyRow(state = state, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = rememberSnapFlingBehavior(state)) {
-            items(list, key = { it.id }) { c ->
-                val g = c.god
-                val shape = RoundedCornerShape(20.dp)
-                Column(Modifier.width(158.dp).clip(shape).background(g.tint).border(1.dp, g.accent.copy(alpha = .28f), shape).clickable(role = Role.Button) { onOpen(c.id, mode) }) {
-                    Box(Modifier.fillMaxWidth().height(128.dp)) {
-                        GodPicture(g, Modifier.fillMaxSize())
-                        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(34.dp).background(Brush.verticalGradient(listOf(g.tint.copy(alpha = 0f), g.tint))))
-                        if (mode == PujaMode.HOME && c.sameDay) Text(
-                            PjC.sameToo.pick(lang), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold, color = g.text,
-                            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).clip(CircleShape).background(Color(0xFFFFFCF6)).padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
-                    }
-                    Column(Modifier.padding(start = 12.dp, end = 10.dp, top = 2.dp, bottom = 10.dp)) {
-                        Box(Modifier.heightIn(min = 42.dp), contentAlignment = Alignment.CenterStart) {
-                            Text(c.name.pick(lang), fontFamily = TiroFamily, fontSize = 16.sp, lineHeight = 20.sp, color = g.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        }
-                        Text(
-                            if (mode == PujaMode.CALL) c.call!!.pick(lang) else c.deity.pick(lang) + " · " + c.bestTime(p, today, lang),
-                            fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = g.text.copy(alpha = .85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                        Row(Modifier.padding(top = 7.dp).heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val s = prices[c.id].takeIf { mode == PujaMode.HOME }
-                            Column(Modifier.weight(1f)) {
-                                if (s != null) {
-                                    Text(formatRupees(s.dakshinaPaise + s.kitPaise), fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, color = g.text)
-                                    Text(PjC.full.pick(lang), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = g.text.copy(alpha = .85f), maxLines = 1)
-                                } else if (mode == PujaMode.CALL) Text(PjC.priceSoon.pick(lang), fontSize = 11.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = g.text.copy(alpha = .85f))
-                            }
-                            Text(PjC.see.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.clip(CircleShape).background(g.accent).padding(horizontal = 13.dp, vertical = 6.dp))
-                        }
-                    }
-                }
-            }
+            items(list, key = { it.id }) { c -> PujaPicCard(c, mode, prices[c.id], p, today, lang, Modifier.width(158.dp)) { onOpen(c.id, mode) } }
         }
         val at by remember { derivedStateOf { if (!state.canScrollForward) Int.MAX_VALUE else state.firstVisibleItemIndex } }
         Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -343,7 +348,7 @@ internal fun PujaRow(mode: PujaMode, services: ServicesState, p: Panchang?, toda
 
 /** "Need a puja today?": what will happen. It takes no message yet, because nothing on the server would receive it. */
 @Composable
-internal fun SameDayCard(lang: String, modifier: Modifier = Modifier) {
+internal fun SameDayCard(lang: String, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
     val shape = RoundedCornerShape(24.dp)
     Column(modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(shape).background(Brush.linearGradient(listOf(Color(0xFF2A1418), Color(0xFF4A1E22), Color(0xFF7A3A1E)))).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -363,5 +368,6 @@ internal fun SameDayCard(lang: String, modifier: Modifier = Modifier) {
             }
         }
         Text(PjC.sdFine.pick(lang), fontSize = 12.sp, lineHeight = 16.sp, color = Color(0xFFE9CFA8), modifier = Modifier.padding(top = 10.dp))
+        if (onOpen != null) PanSlab(PjC.sdOpen.pick(lang), Pan.book, Pan.bookFoot, Modifier.padding(top = 12.dp).fillMaxWidth()) { onOpen() }
     }
 }

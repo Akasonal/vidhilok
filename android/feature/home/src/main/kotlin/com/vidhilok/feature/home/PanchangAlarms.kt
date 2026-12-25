@@ -50,12 +50,17 @@ object PanchangPrefs {
     }
 }
 
-/** A tapped notification asks the app to open the Panchang on this day. */
+/** A tapped notification asks the app to open the Panchang on this day, and [act] says what to do there. */
 object PanchangLink {
     const val EXTRA = "vidhilok_panchang_date"
+    const val EXTRA_ACT = "vidhilok_panchang_act"
+    const val BOOK = "book"
+    const val SHARE = "share"
     val date = mutableStateOf<LocalDate?>(null)
+    val act = mutableStateOf<String?>(null)
 
     fun from(intent: Intent?) {
+        act.value = intent?.getStringExtra(EXTRA_ACT)
         intent?.getStringExtra(EXTRA)?.let { s -> runCatching { LocalDate.parse(s) }.getOrNull()?.let { date.value = it } }
     }
 }
@@ -105,18 +110,23 @@ object PanchangAlarms {
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, PTx.title.pick(lang), NotificationManager.IMPORTANCE_DEFAULT),
         )
-        val open = c.packageManager.getLaunchIntentForPackage(c.packageName)?.apply {
-            putExtra(PanchangLink.EXTRA, n.date.toString())
-            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        fun open(act: String?): PendingIntent? = c.packageManager.getLaunchIntentForPackage(c.packageName)?.let { go ->
+            go.putExtra(PanchangLink.EXTRA, n.date.toString()).putExtra(PanchangLink.EXTRA_ACT, act).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            PendingIntent.getActivity(c, id + act.hashCode(), go, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
-        val pi = open?.let { PendingIntent.getActivity(c, id, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+        val t = PanTx(lang)
+        // the evening before a festival: book its puja, see the day, or tell the family
+        val acts = if (!n.festival) emptyList() else listOf(t.bookPuja to PanchangLink.BOOK, t("दिन देखू", "दिन देखें", "See the day") to null, t("पठाउ", "भेजें", "Share") to PanchangLink.SHARE)
         val note = android.app.Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_panchang_diya)
             .setContentTitle(n.title)
             .setContentText(n.body)
             .setStyle(android.app.Notification.BigTextStyle().bigText(n.body))
             .setAutoCancel(true)
-            .apply { if (pi != null) setContentIntent(pi) }
+            .apply {
+                open(null)?.let { setContentIntent(it) }
+                acts.forEach { (name, act) -> open(act)?.let { addAction(android.app.Notification.Action.Builder(null, name, it).build()) } }
+            }
             .build()
         runCatching { nm.notify(id, note) }
     }

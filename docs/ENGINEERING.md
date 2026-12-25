@@ -191,7 +191,7 @@ Notifications are written to `notifications_log` with a unique key, so the same 
 |---|---|---|---|
 | F1 | Onboarding, login, role | Credential Manager + Firebase; consent versions stored; Panditji 18+; under-18 parent consent flow (parent approves from their own Google account via a one-time link) | Built, except parent-consent approval and phone/birth year (asked before first booking) |
 | F2 | Home | Cached, loads < 1 s; switches decide "coming soon" tiles | Temporary home built |
-| F3 | Panchang and festivals | Mithila edition comes from the printed Mithila Panchang 1434 (`content/panchangs/mithila-1434`: 354 days, 64 festivals, muhurat dates, in Maithili, Hindi and English), bundled in the app and refreshed through the content API. Ghati times are converted to clock times with that day's sunrise. "Ask the Panchang" answers on the phone from the same data (section 9.2). Astronomy Engine stays the plan for the Hindi-belt edition; test set checked against Vishwavidyalaya Panchang (R-PAN-1) | Data ready; screen design v1 (`design/panchang-v1.html`) |
+| F3 | Panchang and festivals | Mithila edition comes from the printed Mithila Panchang 1434 (`content/panchangs/mithila-1434`: 354 days, 64 festivals, muhurat dates, in Maithili, Hindi and English), bundled in the app and refreshed through the content API. Ghati times are converted to clock times with that day's sunrise. Astronomy Engine stays the plan for the Hindi-belt edition; test set checked against Vishwavidyalaya Panchang (R-PAN-1) | Done for Mithila; design in [DESIGN.md](DESIGN.md) 7.8 |
 | F4 | Shubhkamna card | Templates from content DB; image drawn on phone and shared | Planned |
 | F5 | Library | Books → chapters → verses with permanent IDs; full-text search (FTS5) in Devanagari and Roman | Schema ready; screens planned |
 | F6 | Free consultation | Slots, 1 per family per month (checked on server), WebRTC call, summary within 2 h, 2 follow-ups max | Schema ready |
@@ -273,6 +273,8 @@ Every change writes a `booking_events` row (who, from, to, when). A change that 
 - **Tests:** a unit test builds N1 and N2 for all 354 days in all three languages, and checks that no day produces more than one message.
 
 ### 9.2 "Ask the Panchang" (पंचांग से पूछें)
+
+**Not in the app since 0.16.0 (25 Dec 2026).** The final designs (Home v8, Panchang v23) have no chat; the Panchang gives its advice in plain words instead. Kept here as the plan, in case it comes back.
 - Typed or spoken questions are answered on the phone from the panchang data, so no server, no AI cost, and it works offline.
 - It understands questions in Maithili, Hindi, English and Roman Hindi ("holi kab hai") about: today and tomorrow; the next एकादशी, पूर्णिमा, अमावस्या, चतुर्थी or प्रदोष; a festival's date (by name or common alias); muhurat dates for विवाह, मुंडन, उपनयन, द्विरागमन, गृह प्रवेश; and today's भद्रा or पंचक.
 - Every answer names its source ("मिथिला पंचांग १४३४") and shows a small card that opens that day.

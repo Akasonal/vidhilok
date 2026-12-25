@@ -87,6 +87,10 @@ fun MainScreen(
     lastChapterOf: (String) -> Int = { -1 },
     services: ServicesState = ServicesState.Loading,
     onOpenPuja: (String, PujaMode) -> Unit = { _, _ -> },
+    /** The page for a puja today, with a puja already picked or none. */
+    onOpenSameDay: (String?) -> Unit = {},
+    /** The language button on Home. */
+    onSetLanguage: (String) -> Unit = {},
     /** Shown on the profile tab to the few people who are a devotee and a Panditji. */
     onSwitchRole: () -> Unit = {},
     today: java.time.LocalDate = java.time.LocalDate.now(),
@@ -96,10 +100,6 @@ fun MainScreen(
     // content, so a tab's own Back (an open search, sheet or book) is handled first.
     androidx.activity.compose.BackHandler(enabled = tab != MainTab.HOME) { tab = MainTab.HOME }
     var searchNext by remember { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val soonText = stringResource(R.string.opening_soon_message)
-    val showSoon: () -> Unit = { scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar(soonText) } }
 
     val titles = (library as? Load.Ready)?.value.orEmpty().associate { it.id to it.title }
     val lang = appLanguage()
@@ -118,12 +118,13 @@ fun MainScreen(
                         LightStatusIcons()
                         CosmosHome(
                             user, library, services, onLoadLibrary, open, onOpenPujas, onOpenPuja,
-                            onOpenPanchang = { tab = MainTab.PANCHANG }, onOpenDay = { PanchangLink.date.value = it }, onSearch = { searchNext = true; tab = MainTab.LIBRARY }, onSoon = showSoon,
+                            onOpenPanchang = { tab = MainTab.PANCHANG }, onOpenDay = { PanchangLink.date.value = it }, onSearch = { searchNext = true; tab = MainTab.LIBRARY },
+                            onOpenBookings = { tab = MainTab.BOOKINGS }, onOpenSameDay = { onOpenSameDay(null) }, onSetLanguage = onSetLanguage,
                             lastBook = lastBook, lastChapterOf = lastChapterOf, today = today,
                         )
                     }
-                    MainTab.PANCHANG -> PanchangTab(onOpenPujas = onOpenPujas, onOpenBook = open, onAskPandit = showSoon)
-                    MainTab.BOOKINGS -> BookingsTab(user, services, onOpenPujas, onOpenPuja, onOpenDay = { PanchangLink.date.value = it }, today = today)
+                    MainTab.PANCHANG -> PanchangTab(onBook = { d, id -> if (d == today) onOpenSameDay(id) else if (id != null) onOpenPuja(id, PujaMode.HOME) else onOpenPujas() }, today = today)
+                    MainTab.BOOKINGS -> BookingsTab(user, services, onOpenPujas, onOpenPuja, onOpenDay = { PanchangLink.date.value = it }, onOpenSameDay = { onOpenSameDay(null) }, today = today)
                     MainTab.LIBRARY -> LibraryTab(
                         library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started,
                         startSearch = searchNext, onSearchStarted = { searchNext = false },
@@ -131,7 +132,6 @@ fun MainScreen(
                     MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion, onSwitchRole)
                 }
                 }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = BAR_SPACE))
             FloatingBar(MainTab.entries.map { it.icon to stringResource(it.label) }, tab.ordinal, Modifier.align(Alignment.BottomCenter)) { tab = MainTab.entries[it] }
         }
     }

@@ -53,6 +53,12 @@ internal class GranthHistory private constructor(ctx: Context) {
     /** The last seven days, today last. */
     fun week(today: LocalDate): List<DayRead> = (6 downTo 0).map { day(today.minusDays(it.toLong())) }
 
+    /** Days read in a row up to today; a day not read yet today does not break it. */
+    fun streak(today: LocalDate): Int {
+        val from = if (day(today).lit) today else today.minusDays(1)
+        return generateSequence(from) { it.minusDays(1) }.takeWhile { day(it).lit }.take(60).count()
+    }
+
     fun add(book: String, seconds: Int, verses: Int, today: LocalDate = LocalDate.now()) {
         val e = p.edit().putString(key(today), day(today).plus(book, seconds, verses).text()).putLong("last/$book", System.currentTimeMillis())
         // Older days are of no use to the page.

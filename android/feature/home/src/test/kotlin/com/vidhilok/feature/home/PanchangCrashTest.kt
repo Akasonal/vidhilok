@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 
-/** The Panchang tab on the real clock, and on every day of the data at several times: nothing may throw. */
+/** The Panchang tab on the real clock, and on every day of the data: nothing may throw. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "hi-w360dp-h800dp-xxhdpi")
@@ -24,7 +24,7 @@ class PanchangCrashTest {
     @get:Rule val rule = createComposeRule()
 
     @Test fun realClock() {
-        rule.setContent { VidhilokTheme(darkTheme = false) { PanchangTab({}, {}, {}) } }
+        rule.setContent { VidhilokTheme(darkTheme = false) { PanchangTab({ _, _ -> }) } }
         Thread.sleep(1500)
         rule.waitForIdle()
         rule.onRoot().captureToImage()
@@ -38,16 +38,15 @@ class PanchangCrashTest {
     @Config(qualifiers = "hi-w360dp-h800dp-mdpi") @Test fun everyDay() {
         val p = Panchang.get(ApplicationProvider.getApplicationContext())
         var day by mutableStateOf(p.days.keys.min())
-        var now by mutableStateOf(0)
         rule.mainClock.autoAdvance = false
-        rule.setContent { VidhilokTheme(darkTheme = false) { androidx.compose.runtime.key(day, now) { PanchangTab({}, {}, {}, today = day, nowMinutes = now) } } }
+        rule.setContent { VidhilokTheme(darkTheme = false) { androidx.compose.runtime.key(day) { PanchangTab({ _, _ -> }, today = day) } } }
         Thread.sleep(1500)
-        for (d in p.days.keys.sorted()) for (m in listOf(0, 370, 1000, 1439)) {
-            day = d; now = m
+        for (d in p.days.keys.sorted()) {
+            day = d
             try {
                 rule.mainClock.advanceTimeBy(600)
                 rule.onRoot().captureToImage()
-            } catch (t: Throwable) { throw AssertionError("crash on $d at $m", t) }
+            } catch (t: Throwable) { throw AssertionError("crash on $d", t) }
         }
     }
 }

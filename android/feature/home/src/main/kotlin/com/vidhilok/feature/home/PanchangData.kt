@@ -9,7 +9,7 @@ import kotlin.math.min
 
 /*
  * The Mithila Panchang 1434 (30 Jul 2026 – 18 Jul 2027), bundled in assets/panchang. Everything
- * the Panchang screens, "Ask the Panchang" and the notifications show is built from this data on
+ * the Panchang screens and the notifications show is built from this data on
  * the phone, offline. Ghati times were converted to clock minutes when the data was built.
  */
 

@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -105,6 +106,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.fillMaxHeight
 import java.time.LocalDate
 import kotlin.math.PI
 import kotlin.math.abs
@@ -112,7 +118,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /*
- * Home (design home-premium-v7): the sky with the day's moon, a compact Panchang, pujas with the
+ * Home (design home-premium-v8): the sky with the day's moon, a compact Panchang, pujas with the
  * deities' pictures, ask a Panditji, coming soon, and where the reading stopped.
  * All dates and times come from the Mithila Panchang and all prices from the server's price list.
  * Community pujas are not shown: the design hides them until a Panditji is available for one.
@@ -130,7 +136,7 @@ internal object HC {
 
 internal object HcTx {
     private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
-    val tagline = L("विधिसँ, श्रद्धासँ", "विधि से, श्रद्धा से", "Rooted in ritual, guided by faith")
+    val tagline = L("विधिसँ, श्रद्धासँ", "विधि से, श्रद्धा से", "by vidhi, with shraddha")
     val readToday = L("आइ पढ़ू", "आज पढ़ें", "Read today")
     val readThat = L("एहि दिन पढ़ू", "इस दिन पढ़ें", "Read that day")
     val min = L("मि", "मि", "min")
@@ -144,19 +150,16 @@ internal object HcTx {
     )
     fun dayOf(w: Int, lang: String) = planets[w].pick(lang) + when (lang) { "en" -> "’s day"; "mai" -> "क दिन"; else -> " का दिन" }
     fun nak(name: String, lang: String) = if (lang == "en") "$name nakshatra" else "$name नक्षत्र"
-    val fullPanchang = L("पूरा पंचांग ›", "पूरा पंचांग ›", "Full panchang ›")
     val rahu = L("राहु काल", "राहु काल", "Rahu kaal")
-    val send = L("पंचांग परिवारकेँ पठाउ", "पंचांग परिवार को भेजें", "Send the panchang to family")
     val contHead = L("पढ़ब जारी राखू", "पढ़ना जारी रखें", "Continue reading")
     val coming = L("आगामी पाबनि", "आने वाले पर्व", "Coming festivals")
     val comingSub = L("घंटी दबाउ, एक दिन पहिने साँझमे याद दियाएब", "घंटी दबाएँ, एक दिन पहले शाम को याद दिलाएँगे", "Tap a bell and we remind you the evening before")
     val remind = L("याद दियाउ", "याद दिलाएँ", "Remind me")
     val bag = L("अहाँक बुकिंग", "आपकी बुकिंग", "Your bookings")
-    val noBooking = L("एखन कोनो बुकिंग नहि", "अभी कोई बुकिंग नहीं", "No bookings yet")
-    val howPuja = L("पूजा कोना कराबए चाहब?", "पूजा कैसे कराना चाहेंगे?", "How would you like your puja?")
-    val homeLine = L("सत्यापित पंडित जी घर औताह", "सत्यापित पंडित जी घर आएँ", "A verified Panditji comes home")
-    val callLine = L("पंडित जी करताह, अहाँ कॉलपर संकल्प लेब", "पंडित जी करें, आप कॉल पर संकल्प लें", "Panditji performs, you join on call")
-    fun from(price: String, lang: String) = when (lang) { "en" -> "from $price"; "mai" -> "$price सँ"; else -> "$price से" }
+    val back = L("वापस", "वापस", "Back")
+    val left = L("जतय छोड़ने छलहुँ", "जहाँ छोड़ा था", "Where you left off")
+    fun inRow(n: Int, lang: String) = when (lang) { "en" -> "$n days of reading in a row"; else -> "लगातार $n दिन पाठ" }
+    fun kharmas(n: String, lang: String) = when (lang) { "en" -> "Kharmas · day $n"; else -> "खरमास · दिन $n" }
     val searchBooks = L("ग्रंथ ताकू", "ग्रंथ खोजें", "Search granths")
     val cont = L("जारी राखू", "जारी रखें", "Continue")
 }
@@ -224,8 +227,6 @@ internal fun bookFor(x: PDay): String {
 
 private val BOOK_MIN = mapOf("hanuman-chalisa" to 7, "shiv-chalisa" to 8, "ganesh-stuti" to 5, "vishnu-sahasranama" to 22, "satyanarayan-katha" to 35, "durga-saptashati" to 150, "aditya-hridayam" to 10)
 
-private enum class HomeSheet { CHAT, COMING, BOOK }
-
 @Composable
 internal fun CosmosHome(
     user: HomeUser,
@@ -238,7 +239,9 @@ internal fun CosmosHome(
     onOpenPanchang: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     onSearch: () -> Unit,
-    onSoon: () -> Unit,
+    onOpenBookings: () -> Unit,
+    onOpenSameDay: () -> Unit,
+    onSetLanguage: (String) -> Unit,
     lastBook: String?,
     lastChapterOf: (String) -> Int,
     today: LocalDate = LocalDate.now(),
@@ -246,25 +249,25 @@ internal fun CosmosHome(
     val lang = appLanguage()
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { onLoad() }
-    val p by produceState<Panchang?>(null) { value = withContext(Dispatchers.IO) { Panchang.get(ctx) } }
+    val p by produceState<Panchang?>(null) { value = withContext(Dispatchers.IO) { Panchang.get(ctx).also { it.book } } }
     val books = (library as? Load.Ready)?.value.orEmpty()
     var sel by remember(today) { mutableStateOf(today) }
     var share by remember { mutableStateOf<ShareReq?>(null) }
-    var sheet by remember { mutableStateOf<HomeSheet?>(null) }
-    var asked by remember { mutableStateOf<String?>(null) }
+    var coming by rememberSaveable { mutableStateOf(false) }
+    val list = rememberLazyListState()
     var mode by rememberSaveable { mutableStateOf(PujaMode.HOME) }
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { delay(2200); toast = null } }
 
     Box(Modifier.fillMaxSize().background(HC.ivory)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 170.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 120.dp)) {
             item(key = "sky") {
                 val x = p?.day(p!!.clamp(sel))
-                Hero(user, p, x, today, lang, books, onSearch, onOpenBook, onComing = { sheet = HomeSheet.COMING }, onBag = { sheet = HomeSheet.BOOK }) { sel = it }
+                Hero(user, p, x, today, lang, books, onSearch, onOpenBook, onComing = { coming = true }, onBag = onOpenBookings, onSetLanguage, lastChapterOf) { sel = it }
             }
             item(key = "panchang") {
                 val pan = p; val x = pan?.day(pan.clamp(sel))
-                Box(Modifier.padding(top = 14.dp)) { if (pan != null && x != null) HomePanchangCard(pan, x, pan.clamp(today), lang, onOpenPanchang, onOpenDay, onSend = { share = ShareReq.Day(x, false) }) else Spacer(Modifier.height(300.dp)) }
+                if (pan != null && x != null) JourneyCard(pan.book, x, today, lang, onOpen = { if (x.date == pan.clamp(today)) onOpenPanchang() else onOpenDay(x.date) }, onSend = { share = ShareReq.Day(x, false) }) else Spacer(Modifier.height(170.dp))
             }
             item(key = "puja") {
                 Column {
@@ -272,47 +275,27 @@ internal fun CosmosHome(
                     Spacer(Modifier.height(10.dp))
                     ModeSwitch(listOf(PujaMode.HOME to PjC.home.pick(lang), PujaMode.CALL to PjC.call.pick(lang), PujaMode.SAME_DAY to PjC.same.pick(lang)), mode, Modifier.padding(horizontal = 14.dp)) { mode = it }
                     Spacer(Modifier.height(6.dp))
-                    if (mode == PujaMode.SAME_DAY) SameDayCard(lang, Modifier.padding(top = 6.dp)) else PujaRow(mode, services, p, today, lang, onOpenPuja)
+                    if (mode == PujaMode.SAME_DAY) SameDayCard(lang, Modifier.padding(top = 6.dp), onOpenSameDay) else PujaRow(mode, services, p, today, lang, onOpenPuja)
                 }
             }
-            item(key = "ask") { AskPanditji(lang) { asked = it; sheet = HomeSheet.CHAT } }
+            item(key = "ask") { AskPanditji(lang) }
             item(key = "soon") { ComingSoon(lang) }
             books.firstOrNull { it.id == lastBook }?.let { b ->
                 item(key = "cont") {
                     Column {
                         SectionHead(HcTx.contHead.pick(lang))
-                        ContinueLine(b, lastChapterOf(b.id), lang) { onOpenBook(b.id) }
+                        ContinueCard(b, lastChapterOf(b.id), lang) { onOpenBook(b.id) }
                     }
                 }
             }
         }
-        val chat = P4.chatT.pick(lang)
-        Box(
-            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.navigationBars).padding(end = 16.dp, bottom = BAR_SPACE + 6.dp).size(54.dp).shadow(8.dp, CircleShape, spotColor = Color(0xFFC77A1E)).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Color(0xFFFFE7A8), Color(0xFFE8A64A), Color(0xFFC77A1E)))).clickable(role = Role.Button) { asked = null; sheet = HomeSheet.CHAT }.semantics { contentDescription = chat },
-            contentAlignment = Alignment.Center,
-        ) { Text("💬", fontSize = 22.sp) }
-        val above = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = BAR_SPACE)
         p?.let { pan ->
-            if (sheet != null) {
-                BackHandler { sheet = null }
-                Box(Modifier.fillMaxSize().background(Color(0xA0120A24)).clickable(remember { MutableInteractionSource() }, null) { sheet = null })
-            }
-            when (sheet) {
-                HomeSheet.CHAT -> {
-                    val (bells, onBell) = rememberBells()
-                    Box(above.windowInsetsPadding(WindowInsets.statusBars)) {
-                        ChatSheet(
-                            pan, lang, pan.clamp(today), bells, onBell,
-                            preset = emptyList(), onClose = { sheet = null }, onAskPandit = onSoon, onCalendar = { sheet = null; onOpenDay(it) }, firstQuestion = asked,
-                        )
-                    }
-                }
-                HomeSheet.COMING -> Box(above.windowInsetsPadding(WindowInsets.statusBars).padding(top = 24.dp), contentAlignment = Alignment.BottomCenter) { ComingSheet(pan, today, lang) { sheet = null; onOpenDay(it) } }
-                HomeSheet.BOOK -> Box(above.windowInsetsPadding(WindowInsets.statusBars).padding(top = 24.dp), contentAlignment = Alignment.BottomCenter) { BookSheet(pan, today, lang, services) { m -> sheet = null; mode = m } }
-                null -> Unit
-            }
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (share != null) BAR_SPACE else 0.dp)) { ShareSheet(share, lang, pan, sourceOf = { null }, onClose = { share = null }, onToast = { t -> toast = t }, wholeGraphic = false) }
+        }
+        if (coming) p?.let { pan ->
+            BackHandler { coming = false }
+            LightStatusIcons(false)
+            ComingPage(pan, today, lang, onBack = { coming = false }) { coming = false; onOpenDay(it) }
         }
         toast?.let {
             Text(
@@ -320,20 +303,6 @@ internal fun CosmosHome(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp).clip(CircleShape).background(HC.ink).padding(horizontal = 16.dp, vertical = 9.dp),
             )
         }
-    }
-}
-
-@Composable
-private fun SheetBox(title: String, sub: String?, content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
-    Column(
-        Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(shape).background(Color(0xFFFFFCF7)).clickable(remember { MutableInteractionSource() }, null) {}
-            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(title, fontFamily = TiroFamily, fontSize = 21.sp, lineHeight = 28.sp, color = HC.ink)
-        if (sub != null) Text(sub, fontSize = 14.sp, lineHeight = 19.sp, color = HC.ink2)
-        content()
     }
 }
 
@@ -352,44 +321,40 @@ internal fun rememberBells(): Pair<Set<LocalDate>, (LocalDate) -> Unit> {
     }
 }
 
-/** The bell: the coming festivals and vrats, each with its own reminder bell; a tap on the name opens the day. */
+/** The bell's page: the coming festivals and vrats, each with its own reminder; a tap on the name opens the day. */
 @Composable
-private fun ComingSheet(p: Panchang, today: LocalDate, lang: String, onOpen: (LocalDate) -> Unit) = SheetBox(HcTx.coming.pick(lang), HcTx.comingSub.pick(lang)) {
+private fun ComingPage(p: Panchang, today: LocalDate, lang: String, onBack: () -> Unit, onOpen: (LocalDate) -> Unit) {
     val (bells, onBell) = rememberBells()
-    remember(p, today) { p.upcoming(today, 12) }.forEach { f ->
-        val on = f.date in bells
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(HC.ivory).clickable { onOpen(f.date) }.heightIn(min = 56.dp).padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(f.name.pick(lang).short(), fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = HC.ink)
-                Text("${dateLabel(f.date, lang)} · ${PTx.inDays(daysBetween(today, f.date), lang)}", fontSize = 13.sp, lineHeight = 18.sp, color = HC.ink2)
-            }
-            val label = HcTx.remind.pick(lang) + ": " + f.name.pick(lang).short()
-            Box(Modifier.size(48.dp).clip(CircleShape).toggleable(on, role = Role.Switch) { onBell(f.date) }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(if (on) HC.gold else Color.White).border(1.dp, HC.gold, CircleShape), contentAlignment = Alignment.Center) { StrokeIcon(BELL, if (on) Color.White else HC.gold2) }
+    val list = remember(p, today) { p.upcoming(today, 20) }
+    LazyColumn(
+        Modifier.fillMaxSize().background(HC.ivory).clickable(remember { MutableInteractionSource() }, null) {}.windowInsetsPadding(WindowInsets.statusBars),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item { PageHead(HcTx.coming.pick(lang), lang, onBack); Text(HcTx.comingSub.pick(lang), fontSize = 14.sp, lineHeight = 19.sp, color = HC.ink2, modifier = Modifier.padding(horizontal = 4.dp)) }
+        items(list, key = { it.date.toEpochDay() }) { f ->
+            val on = f.date in bells
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable { onOpen(f.date) }.heightIn(min = 60.dp).padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(f.name.pick(lang).short(), fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = HC.ink)
+                    Text("${dateLabel(f.date, lang)} · ${PTx.inDays(daysBetween(today, f.date), lang)}", fontSize = 13.sp, lineHeight = 18.sp, color = HC.ink2)
+                }
+                val label = HcTx.remind.pick(lang) + ": " + f.name.pick(lang).short()
+                Box(Modifier.size(48.dp).clip(CircleShape).toggleable(on, role = Role.Switch) { onBell(f.date) }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(if (on) HC.gold else Color.White).border(1.dp, HC.gold, CircleShape), contentAlignment = Alignment.Center) { StrokeIcon(BELL, if (on) Color.White else HC.gold2) }
+                }
             }
         }
     }
 }
 
-/** The bag: no bookings yet, so the three ways to have a puja and the next good day. */
+/** The top of a page inside Home and Bookings: back and its name. */
 @Composable
-private fun BookSheet(p: Panchang, today: LocalDate, lang: String, services: ServicesState, onPick: (PujaMode) -> Unit) = SheetBox(HcTx.noBooking.pick(lang), HcTx.howPuja.pick(lang)) {
-    val low = (services as? ServicesState.Ready)?.services?.filter { it.kind == "home_puja" }?.minOfOrNull { it.dakshinaPaise + it.kitPaise }
-    val rows = listOf(
-        Triple(PujaMode.HOME, PjC.home, HcTx.homeLine.pick(lang) + (low?.let { " · " + HcTx.from(formatRupees(it), lang) } ?: "")),
-        Triple(PujaMode.CALL, PjC.call, HcTx.callLine.pick(lang)),
-        Triple(PujaMode.SAME_DAY, PjC.same, PjC.sdSub.pick(lang)),
-    )
-    rows.forEach { (m, t, s) ->
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).border(1.dp, Color(0xFFEBE2D3), RoundedCornerShape(18.dp)).clickable { onPick(m) }.heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(t.pick(lang), fontSize = 15.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = HC.ink)
-                Text(s, fontSize = 13.sp, lineHeight = 18.sp, color = HC.ink2)
-            }
-            Text("›", fontSize = 20.sp, color = HC.gold2)
-        }
+internal fun PageHead(title: String, lang: String, onBack: () -> Unit) {
+    val back = HcTx.back.pick(lang)
+    Row(Modifier.padding(top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White).border(1.dp, Color(0xFFE8DFD0), CircleShape).clickable(role = Role.Button, onClick = onBack).semantics { contentDescription = back }, contentAlignment = Alignment.Center) { LineIconView(LineIcon.BACK, HC.ink, Modifier.size(22.dp), strokeWidth = 2.2f) }
+        Text(title, fontFamily = TiroFamily, fontSize = 23.sp, lineHeight = 30.sp, color = HC.ink, modifier = Modifier.padding(start = 12.dp).semantics { heading() })
     }
-    p.nextPurnima(today)?.let { Text("🪔 " + purnimaLine(it, today, lang), fontSize = 13.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6B4A1A), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFF8EFD9)).padding(12.dp)) }
 }
 
 // ───────────────────────── the sky ─────────────────────────
@@ -397,19 +362,19 @@ private fun BookSheet(p: Panchang, today: LocalDate, lang: String, services: Ser
 @Composable
 private fun Hero(
     user: HomeUser, p: Panchang?, x: PDay?, today: LocalDate, lang: String, books: List<BookSummary>,
-    onSearch: () -> Unit, onOpenBook: (String) -> Unit, onComing: () -> Unit, onBag: () -> Unit, onSelect: (LocalDate) -> Unit,
+    onSearch: () -> Unit, onOpenBook: (String) -> Unit, onComing: () -> Unit, onBag: () -> Unit, onSetLanguage: (String) -> Unit, lastChapterOf: (String) -> Int, onSelect: (LocalDate) -> Unit,
 ) {
     val shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
     Box(Modifier.fillMaxWidth().shadow(16.dp, shape, spotColor = Color(0xFF0B0926)).clip(shape)) {
         Sky(Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-            HeroBar(user, lang, onSearch, onComing, onBag)
+            HeroBar(user, lang, onSearch, onComing, onBag, onSetLanguage)
             if (x == null || p == null) {
                 Spacer(Modifier.height(390.dp))
             } else {
                 Stage(x, lang)
                 DayTitle(p, x, today, lang)
-                ReadRow(x, today, lang, books, onOpenBook)
+                ReadRow(x, today, lang, books, lastChapterOf, onOpenBook)
                 MonthRow(x, today, p, lang) { onSelect(p.clamp(today)) }
                 MoonArc(p, x.date, today, lang, onSelect)
             }
@@ -490,7 +455,7 @@ private fun starField(n: Int, seed: Int, w: Float, h: Float): List<Triple<Offset
 }
 
 @Composable
-private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing: () -> Unit, onBag: () -> Unit) {
+private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing: () -> Unit, onBag: () -> Unit, onSetLanguage: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 12.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -510,10 +475,16 @@ private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing
         HeroButton(HcTx.searchBooks.pick(lang), onSearch) { LineIconView(LineIcon.SEARCH, Color(0xFFECE9FF), Modifier.size(18.dp)) }
         HeroButton(HcTx.coming.pick(lang), onComing) { StrokeIcon(BELL) }
         HeroButton(HcTx.bag.pick(lang), onBag) { StrokeIcon(BAG) }
+        // English and Hindi change places at one tap; Maithili is chosen on the profile tab
+        val other = if (lang == "en") "hi" else "en"
+        val change = if (lang == "en") "भाषा हिन्दी करें" else "Change language to English"
+        Box(Modifier.padding(start = 2.dp).size(44.dp, 48.dp).clip(CircleShape).clickable(role = Role.Button) { onSetLanguage(other) }.semantics { contentDescription = change }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(Color(0xFFF6D990)), contentAlignment = Alignment.Center) { Text(if (lang == "en") "हिं" else "EN", fontSize = 13.dp.fixedSp(), fontWeight = FontWeight.ExtraBold, color = Color(0xFF2A1406), modifier = Modifier.clearAndSetSemantics {}) }
+        }
     }
 }
 
-private const val BELL = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
+internal const val BELL = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
 private const val BAG = "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"
 
 @Composable
@@ -525,7 +496,7 @@ private fun HeroButton(label: String, onClick: () -> Unit, icon: @Composable () 
 
 /** A 24-unit outline icon. */
 @Composable
-private fun StrokeIcon(d: String, color: Color = Color(0xFFECE9FF)) {
+internal fun StrokeIcon(d: String, color: Color = Color(0xFFECE9FF)) {
     val path = remember(d) { PathParser().parsePathString(d).toPath() }
     Canvas(Modifier.size(18.dp)) { val k = size.width / 24f; scale(k, k, Offset.Zero) { drawPath(path, color, style = Stroke(2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
 }
@@ -607,36 +578,46 @@ private fun DayTitle(p: Panchang, x: PDay, today: LocalDate, lang: String) {
         Text((if (x.date == today) PTx.today.pick(lang) + " · " else "") + date, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .5.sp, color = HC.haze)
         Text(x.title(lang), fontFamily = TiroFamily, fontSize = 23.sp, lineHeight = 31.sp, color = HC.moonGold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val ev = x.headline(p, lang)
-        Text(
-            if (ev != null) "✦ $ev" else "", fontSize = 11.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.ExtraBold, color = HC.night, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 5.dp).alpha(if (ev == null) 0f else 1f).clip(CircleShape).background(Brush.horizontalGradient(listOf(HC.saffron, HC.orange))).padding(horizontal = 12.dp, vertical = 4.dp),
-        )
+        val khar = p.book.khar(x.date)?.let { HcTx.kharmas(num(daysBetween(it.start, x.date) + 1, lang), lang) }
+        FlowRow(Modifier.padding(top = 5.dp).heightIn(min = 26.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (ev != null) Text("✦ $ev", fontSize = 11.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.ExtraBold, color = HC.night, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clip(CircleShape).background(Brush.horizontalGradient(listOf(HC.saffron, HC.orange))).padding(horizontal = 12.dp, vertical = 4.dp))
+            if (khar != null) Text(khar, fontSize = 11.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFE2DFFF), maxLines = 1, modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = .1f)).border(1.dp, Color.White.copy(alpha = .16f), CircleShape).padding(horizontal = 12.dp, vertical = 4.dp))
+        }
     }
 }
 
 @Composable
-private fun ReadRow(x: PDay, today: LocalDate, lang: String, books: List<BookSummary>, onOpen: (String) -> Unit) {
+private fun ReadRow(x: PDay, today: LocalDate, lang: String, books: List<BookSummary>, lastChapterOf: (String) -> Int, onOpen: (String) -> Unit) {
     val book = books.firstOrNull { it.id == bookFor(x) } ?: books.firstOrNull { it.id == "hanuman-chalisa" } ?: return Spacer(Modifier.height(56.dp))
     val shape = RoundedCornerShape(16.dp)
     val d = lookOf(book.id).deity
     Row(
-        Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).fillMaxWidth().heightIn(min = 48.dp).clip(shape).background(Color.White.copy(alpha = .065f)).border(1.dp, Color.White.copy(alpha = .11f), shape)
+        Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).fillMaxWidth().heightIn(min = 58.dp).clip(shape).background(Color.White.copy(alpha = .065f)).border(1.dp, Color.White.copy(alpha = .11f), shape)
             .clickable { onOpen(book.id) }.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(22.dp, 29.dp).clip(RoundedCornerShape(3.dp, 6.dp, 6.dp, 3.dp)).background(Brush.linearGradient(listOf(d.c2, d.c3))))
-        Spacer(Modifier.width(9.dp))
+        val ctx = LocalContext.current
+        val days = remember { GranthHistory.get(ctx) }.streak(today)
+        Box(Modifier.size(36.dp, 40.dp)) {
+            Box(Modifier.align(Alignment.BottomStart).size(25.dp, 33.dp).clip(RoundedCornerShape(3.dp, 6.dp, 6.dp, 3.dp)).background(Brush.linearGradient(listOf(d.c2, d.c3))))
+            // days read in a row, from the reader's own history on this phone
+            val said = HcTx.inRow(days, lang)
+            if (days >= 2) Text("🪔${num(days, lang)}", fontSize = 9.dp.fixedSp(), lineHeight = 13.dp.fixedSp(), fontWeight = FontWeight.ExtraBold, color = HC.night, modifier = Modifier.align(Alignment.TopEnd).clip(CircleShape).background(HC.saffron).padding(horizontal = 3.dp).clearAndSetSemantics { contentDescription = said })
+        }
+        Spacer(Modifier.width(7.dp))
+        val spot = readingSpot(book.id, lastChapterOf(book.id), lang)?.first
         Text(
             buildAnnotatedString {
                 append((if (x.date == today) HcTx.readToday else HcTx.readThat).pick(lang) + ": " + book.title.pick(lang))
-                BOOK_MIN[book.id]?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = HC.haze, fontWeight = FontWeight.SemiBold)) { append(" · ${num(it, lang)} ${HcTx.min.pick(lang)}") } }
+                // a long book is read a chapter at a time, so its place says more than its length
+                if (spot != null) withStyle(androidx.compose.ui.text.SpanStyle(color = HC.haze, fontWeight = FontWeight.SemiBold)) { append(" · " + spot.replace(' ', '\u00a0')) }
+                else BOOK_MIN[book.id]?.let { withStyle(androidx.compose.ui.text.SpanStyle(color = HC.haze, fontWeight = FontWeight.SemiBold)) { append(" · ${num(it, lang)} ${HcTx.min.pick(lang)}") } }
             },
-            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFE2DFFF), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            fontSize = 12.5.sp, fontWeight = FontWeight.Bold, lineHeight = 17.sp, color = Color(0xFFE2DFFF), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
-        Text(
-            Tx.read.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = HC.night,
-            modifier = Modifier.clip(CircleShape).background(Brush.horizontalGradient(listOf(HC.moonGold, HC.saffron))).padding(horizontal = 14.dp, vertical = 5.dp),
-        )
+        Box(Modifier.padding(start = 6.dp).defaultMinSize(46.dp, 46.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(HC.moonGold, HC.saffron))).padding(horizontal = 7.dp), contentAlignment = Alignment.Center) {
+            Text(Tx.read.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = HC.night)
+        }
     }
 }
 
@@ -721,33 +702,39 @@ private fun MoonArc(p: Panchang, sel: LocalDate, today: LocalDate, lang: String,
     }
 }
 
-@Composable
-internal fun WhatsPill(text: String, onClick: () -> Unit) {
-    Box(Modifier.clip(CircleShape).clickable(onClick = onClick).padding(vertical = 3.dp)) {
-        Text("✆ $text", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.clip(CircleShape).background(HC.whats).padding(horizontal = 14.dp, vertical = 6.dp))
-    }
-}
-
 private fun Modifier.card(radius: Int = 22): Modifier {
     val shape = RoundedCornerShape(radius.dp)
     return shadow(5.dp, shape, spotColor = Color(0xFF2A1F44), ambientColor = Color(0x222A1F44)).clip(shape).background(Color.White)
 }
 
+/** Where the reading was left: the cover, the place, how far, and on. */
 @Composable
-private fun ContinueLine(b: BookSummary, chapter: Int, lang: String, onOpen: () -> Unit) {
+private fun ContinueCard(b: BookSummary, chapter: Int, lang: String, onOpen: () -> Unit) {
     val spot = readingSpot(b.id, chapter, lang)
-    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().card(16).clickable(onClick = onOpen).heightIn(min = 52.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        val d = lookOf(b.id).deity
-        Box(Modifier.size(22.dp, 29.dp).clip(RoundedCornerShape(3.dp, 6.dp, 6.dp, 3.dp)).background(Brush.linearGradient(listOf(d.c2, d.c3))))
-        Spacer(Modifier.width(10.dp))
-        Text(
-            buildAnnotatedString {
-                append(HcTx.cont.pick(lang) + ": ")
-                withStyle(androidx.compose.ui.text.SpanStyle(color = HC.ink, fontWeight = FontWeight.ExtraBold)) { append(b.title.pick(lang)) }
-                spot?.let { append(" · " + it.first) }
-            },
-            fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = HC.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-        )
-        Text("›", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB25519))
+    Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().card(20).clickable(role = Role.Button, onClick = onOpen).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        GranthCover(b.id, 54.dp, Modifier.size(54.dp, 76.dp))
+        Column(Modifier.padding(start = 12.dp, end = 8.dp).weight(1f)) {
+            Text(HcTx.left.pick(lang), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = HC.ink3)
+            Text(b.title.pick(lang), fontFamily = TiroFamily, fontSize = 17.sp, lineHeight = 23.sp, color = HC.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            spot?.let { (where, far) ->
+                Text(where, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = HC.ink2)
+                Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(5.dp).clip(CircleShape).background(Color(0xFFEFE6D6))) { Box(Modifier.fillMaxWidth(far.coerceIn(.03f, 1f)).fillMaxHeight().clip(CircleShape).background(HC.orange)) }
+            }
+        }
+        Text(HcTx.cont.pick(lang), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.clip(CircleShape).background(HC.ink).padding(horizontal = 13.dp, vertical = 9.dp))
     }
+}
+
+/** The lit part of a moon of radius [r] at [c], [f] 0…1 lit, growing on the right when [wax]. */
+private fun moonLitPath(c: Offset, r: Float, f: Float, wax: Boolean): Path {
+    val p = Path()
+    if (f >= .995f) { p.addOval(Rect(c, r)); return p }
+    if (f <= .005f) return p
+    val rx = abs(2 * f - 1) * r
+    val side = if (wax) 1f else -1f
+    // the lit half of the rim, then back along the terminator (an ellipse)
+    p.arcTo(Rect(c, r), -90f, 180f * side, true)
+    p.arcTo(Rect(c.x - rx, c.y - r, c.x + rx, c.y + r), 90f, if (f > .5f) 180f * side else -180f * side, false)
+    p.close()
+    return p
 }

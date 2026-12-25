@@ -2,6 +2,10 @@ package com.vidhilok.feature.home
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -30,22 +34,16 @@ import androidx.compose.ui.unit.IntSize
 import com.vidhilok.core.designsystem.MuktaFamily
 import com.vidhilok.core.designsystem.TiroFamily
 import java.lang.ref.SoftReference
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /*
- * The pictures and drawing of the Panchang tab (design v15). The screen and the share cards are drawn
+ * The pictures and drawing of the Panchang tab (design v23). The screen and the share cards are drawn
  * with the same functions, so a shared picture is what the screen shows.
  */
 
-/** The colours of design v15. */
+/** The colours of design v23. */
 internal object Pan {
     val paper = Color(0xFFF8F2E7)
     val card = Color(0xFFFFFDF7)
@@ -66,13 +64,23 @@ internal object Pan {
     val moonlight = Color(0xFFFFF1CF)
     val moonGold = Color(0xFFFFD88A)
     val plum = Color(0xFF3A1230)
+    val good = Color(0xFF3F8F38)
+    val bad = Color(0xFFC4432B)
+    val book = Color(0xFFE8751A)
+    val bookFoot = Color(0xFFA94A08)
+
+    /** Behind an icon and its colour, by verdict. */
+    val soft3 = listOf(Color(0xFFFBE0D3) to Color(0xFF8F351C), Color(0xFFFBEFD0) to Color(0xFF8A5A0C), Color(0xFFE2EFD6) to Color(0xFF2F5D24))
+
+    /** A verdict in words. */
+    val say3 = listOf(Color(0xFFA02F19), Color(0xFF8A5A0C), Color(0xFF27641F))
 
     /** 0 not good · 1 with care · 2 good. */
     val verdict = listOf(Color(0xFFA9482C), Color(0xFFB98016), Color(0xFF4B7A3E))
 }
 
 /** The tab's pictures, decoded once off the main thread and let go when memory is short. */
-internal class PanArt private constructor(val sky: ImageBitmap, val moons: ImageBitmap, private val gods: Map<PanGod, ImageBitmap>) {
+internal class PanArt private constructor(val sky: ImageBitmap, val moons: ImageBitmap, val road: ImageBitmap, val trees: ImageBitmap, private val gods: Map<PanGod, ImageBitmap>) {
     fun god(g: PanGod): ImageBitmap = gods.getValue(g)
 
     companion object {
@@ -88,7 +96,7 @@ internal class PanArt private constructor(val sky: ImageBitmap, val moons: Image
 
         private fun load(c: Context): PanArt {
             fun read(id: Int) = BitmapFactory.decodeResource(c.resources, id, BitmapFactory.Options().apply { inScaled = false }).asImageBitmap()
-            return PanArt(read(R.drawable.pan_sky), read(R.drawable.pan_moons), PanGod.entries.associateWith { read(it.pic) })
+            return PanArt(read(R.drawable.pan_sky), read(R.drawable.pan_moons), read(R.drawable.pan_raah), read(R.drawable.pan_ped), PanGod.entries.associateWith { read(it.pic) })
         }
     }
 }
@@ -98,7 +106,6 @@ private fun p(d: String): Path = PathParser().parsePathString(d).toPath()
 /** The mandir arch around a deity's picture, on the design's 432 × 514 field that starts at (84, 58). */
 private val ARCH by lazy { p("M110 556V270C110 206 160 186 212 160C252 140 282 124 300 92C318 124 348 140 388 160C440 186 490 206 490 270V556Z") }
 internal const val PAN_ARCH_RATIO = 514f / 432f
-internal val PAN_STAR by lazy { p("M0 -10L2.9 -3.6L9.8 -3.1L4.6 1.5L6.2 8.3L0 4.7L-6.2 8.3L-4.6 1.5L-9.8 -3.1L-2.9 -3.6Z") }
 private val SPARK by lazy { p("M0 -7L1.7 -1.7L7 0L1.7 1.7L0 7L-1.7 1.7L-7 0L-1.7 -1.7Z") }
 
 /** Line icons in a 24 box. */
@@ -122,6 +129,11 @@ internal enum class PanIcon(d: String) {
     X("M5 4.5l14 15M19 4.5l-14 15"),
     MESSAGES("M4 5h16v11H11l-4 4v-4H4z"),
     MORE("M6 12h.01M12 12h.01M18 12h.01"),
+    OLD("M5 12.5l4 4L19 6.5M4 20h16"),
+    RICE("M3 12h18c-.5 5-4 8-9 8s-8.5-3-9-8zM6 12c1-4 3.5-6 6-6s5 2 6 6"),
+    CLOCK("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5.5l3.5 2"),
+    BELL("M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.5h4"),
+    TAP("M9 11V5a1.6 1.6 0 0 1 3.2 0v5.5l4.8 1c1.500.3 2.200 1.300 2 2.800l-.6 3.700c-.3 1.800-1.400 3-3.400 3h-2.500c-1.300 0-2.300-.5-3.100-1.500L5.500 15a1.500 1.500 0 0 1 2.300-1.900z"),
     SAVE("M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14");
 
     val path: Path by lazy { p(d) }
@@ -130,7 +142,7 @@ internal enum class PanIcon(d: String) {
         /** By verdict: 0 no · 1 with care · 2 yes. */
         val VERDICT = listOf(NO, MID, OK)
         fun of(w: PanWork) = when (w) {
-            PanWork.PUJA -> PUJA; PanWork.TRAVEL -> TRAVEL; PanWork.BUY -> BUY; PanWork.NAYA -> NAYA; PanWork.VIVAH -> VIVAH
+            PanWork.TRAVEL -> TRAVEL; PanWork.BUY -> BUY; PanWork.NAYA -> NAYA; PanWork.VIVAH -> VIVAH
             PanWork.GRIHA -> GRIHA; PanWork.MUNDAN -> MUNDAN; PanWork.JANEU -> JANEU; PanWork.GAUNA -> GAUNA
         }
     }
@@ -183,15 +195,6 @@ internal fun DrawScope.panArch(art: PanArt, g: PanGod, left: Float, top: Float, 
     edge(Color(0xFF8A5A14), 3f)
 }
 
-/** One of the day's five stars: [v] 2 full · 1 pale · 0 empty with a broken edge. [s] is the size of one of the design's units. */
-internal fun DrawScope.panStar(v: Int, c: Offset, s: Float) = withTransform({ translate(c.x, c.y); scale(s, s, Offset.Zero) }) {
-    drawPath(PAN_STAR, listOf(Color(0xFFE6DCCB), Color(0xFFF7D98C), Color(0xFFEFA527))[v])
-    drawPath(
-        PAN_STAR, listOf(Color(0xFFA9482C), Color(0xFFC48A2C), Color(0xFFB36E0E))[v],
-        style = Stroke(1.3f, join = StrokeJoin.Round, pathEffect = if (v == 0) PathEffect.dashPathEffect(floatArrayOf(2.5f, 2f)) else null),
-    )
-}
-
 /** Where the stars of nakshatra [n] stand in a disc of radius 46: always the same for a nakshatra. */
 private val NAK_STARS: List<List<Offset>> by lazy {
     val r = 46.0
@@ -223,78 +226,6 @@ internal fun DrawScope.panNak(n: Int, c: Offset, r: Float) = withTransform({ tra
     val pts = NAK_STARS[n]
     joined(pts, Color(0xFFF3CF7A), 1f, .65f)
     pts.forEach { withTransform({ translate(it.x, it.y) }) { drawPath(SPARK, Color(0xFFFFF3CF)) } }
-}
-
-/** A nakshatra on the map of "my sky": bright once its star is won ([has]), ringed when the Moon is there ([now]). */
-internal fun DrawScope.panNakOnMap(n: Int, c: Offset, k: Float, has: Boolean, now: Boolean) = withTransform({ translate(c.x, c.y); scale(k, k, Offset.Zero) }) {
-    val dim = Color(0xFFC9C3EE)
-    if (has) drawCircle(Pan.moonGold, 21f, Offset.Zero, alpha = .22f)
-    drawCircle(if (has) Color(0xFF2D2768) else Color(0x1CFFFFFF), 15.5f, Offset.Zero)
-    drawCircle(if (has) Pan.moonGold else dim, 15.5f, Offset.Zero, alpha = if (has) 1f else .55f, style = Stroke(if (has) 2f else .8f))
-    val pts = NAK_STARS[n].map { it * .3f }
-    joined(pts, if (has) Pan.moonGold else dim, 1f, if (has) .9f else .45f)
-    pts.forEach { drawCircle(if (has) Color(0xFFFFF3CF) else dim, if (has) 1.9f else 1.3f, it, alpha = if (has) 1f else .8f) }
-    if (now) drawCircle(Pan.moonGold, 19.5f, Offset.Zero, style = Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 3f))))
-}
-
-private val RAY by lazy { p("M-3.2 -12L0 -19L3.2 -12Z") }
-
-/** A small sun; at [k] 1 its disc has a radius of 11. */
-internal fun DrawScope.panSun(c: Offset, k: Float) = withTransform({ translate(c.x, c.y); scale(k, k, Offset.Zero) }) {
-    repeat(12) { i -> withTransform({ rotate(i * 30f, Offset.Zero) }) { drawPath(RAY, Color(0xFFE8932C)) } }
-    drawCircle(Color(0xFFF7B733), 11f, Offset.Zero)
-    drawCircle(Color(0xFFD07F1B), 11f, Offset.Zero, style = Stroke(1.5f))
-}
-
-/** What each day shows in the sky: its moon, or, through a lens, one of the five limbs. */
-internal fun DrawScope.panFace(art: PanArt, book: PanBook, x: PanDay, lens: Int?, front: Boolean, c: Offset, r: Float, alpha: Float = 1f) {
-    fun plate() { drawCircle(Color(0xFFF6E6C5), r, c); drawCircle(Pan.gold, r, c, style = Stroke(r / 23f)) }
-    when (lens) {
-        1 -> panCoin(art, PAN_VAAR[x.w], c, r * .9f, alpha)
-        2 -> panNak(x.nak, c, r)
-        3 -> { plate(); panSun(c + Offset(-r * .3f, 0f), r / 34f); panMoon(art, x.t, c + Offset(r * .36f, 0f), r * .37f) }
-        4 -> {
-            plate()
-            panMoon(art, x.t, c, r * .74f)
-            // the half of the tithi that is not this karana is veiled
-            val m = r * .76f
-            drawArc(Color(0xC7F6E6C5), if (x.karana.firstHalf) -90f else 90f, 180f, true, c - Offset(m, m), Size(2 * m, 2 * m))
-            drawLine(Color(0xFF97391F), c - Offset(0f, r * .87f), c + Offset(0f, r * .87f), r / 23f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(r / 15f, r / 11f)))
-        }
-        else -> {
-            val god = if (front || lens != null) null else book.special(x.date).firstOrNull { it.pictured }?.god
-            if (god != null) panCoin(art, god, c, r * .9f, alpha) else panMoon(art, x.t, c, r, alpha)
-        }
-    }
-}
-
-/** A day's place on the orbit, in the design's 360 × 430 field; [z] is 1 in front and 0 behind the deity. */
-internal class PanPlace(val c: Offset, val r: Float, val z: Float, val alpha: Float)
-
-/** [q] is how many days the moon stands from the front. */
-internal fun panPlace(q: Float): PanPlace {
-    val far = abs(q)
-    val a = (if (q < 0) -1f else 1f) * min(180f, 10.2f * far + 27f * (1 - exp(-.9f * far))) * PI.toFloat() / 180f
-    val z = (cos(a) + 1) / 2
-    return PanPlace(Offset(180 + 162 * sin(a), 262 + 58 * cos(a)), (10 + 31 * z * z + 50 * exp(-2.9f * q * q)) / 2, z, .5f + .5f * z)
-}
-
-/** The days around [pos] circling [god]: far moons, the deity, then the near moons. Drawn on the design's field. */
-internal fun DrawScope.panOrbit(art: PanArt, book: PanBook, pos: Float, lens: Int?, god: PanGod) {
-    val c = pos.roundToInt()
-    val days = (max(0, c - 14)..min(book.size - 1, c + 15)).mapNotNull { i -> book.day(book.p.first.plusDays(i.toLong()))?.let { Triple(it, panPlace(i - pos), i == c) } }
-        .sortedBy { it.second.z }
-    fun draw(d: Triple<PanDay, PanPlace, Boolean>) {
-        val at = d.second
-        if (d.third) drawCircle(Brush.radialGradient(listOf(Color(0xCCFFE7AE), Color(0x00FFE7AE)), at.c, at.r * 1.4f), at.r * 1.4f, at.c)
-        panFace(art, book, d.first, lens, d.third, at.c, at.r, at.alpha)
-    }
-    val box = Offset(18f, 204f) to Size(324f, 116f)
-    drawArc(Color(0xFFF3CF7A), 180f, 180f, false, box.first, box.second, alpha = .6f, style = Stroke(1.5f))
-    days.filter { it.second.z <= .5f }.forEach(::draw)
-    panArch(art, god, 105f, 78f, 150f)
-    drawArc(Color(0xFFFFE3A2), 0f, 180f, false, box.first, box.second, alpha = .85f, style = Stroke(2f))
-    days.filter { it.second.z > .5f }.forEach(::draw)
 }
 
 /**
@@ -335,91 +266,8 @@ internal fun DrawScope.panText(
     return l.size.width <= max
 }
 
-/** The clock times around the lotus, on a field [k] times the design's. */
-internal fun DrawScope.panLotusTimes(tm: TextMeasurer, t: PanTx, x: PanDay, topLeft: Offset, k: Float, ends: Color, others: Color) {
-    for (i in 0..8) {
-        val m = if (i < 8) x.petals[i].span.a else x.ss
-        val at = panLotusPoint(-90f + 22.5f * i, 151f)
-        val time = t.digits("${(m / 60 + 11) % 12 + 1}:${(m % 60).toString().padStart(2, '0')}")
-        val end = i == 0 || i == 8
-        panText(tm, time, topLeft.x + at.x.coerceIn(18f, 318f) * k, topLeft.y + (if (end) 214f else at.y + 4f) * k, 12.5f * k, if (end) ends else others)
-    }
-}
-
-/** A petal of the lotus, [len] long and [w] wide, pointing up from the flower's heart. */
-private fun petalPath(len: Float, w: Float) = Path().apply {
-    moveTo(0f, -14f)
-    cubicTo(-w, -len * .42f, -w * .86f, -len * .8f, 0f, -len)
-    cubicTo(w * .86f, -len * .8f, w, -len * .42f, 0f, -14f)
-    close()
-}
-
-private val OPEN_PETAL by lazy { petalPath(126f, 31f) }
-private val OPEN_PICKED by lazy { petalPath(134f, 31f) }
-private val SHUT_PETAL by lazy { petalPath(92f, 17f) }
-private val SHUT_PICKED by lazy { petalPath(100f, 17f) }
-private val PETAL_FILL = listOf(
-    listOf(Color(0xFF7A6A9C), Color(0xFF3F3568)), listOf(Color(0xFFFFE9B8), Color(0xFFC98F6A)), listOf(Color(0xFFFFF9E2), Color(0xFFEFA93A)),
-)
-
-/** The heart of the lotus on its 336 × 222 field, and the angle of part [i] of the day (up is 0). */
-internal val PAN_LOTUS_HEART = Offset(168f, 196f)
-internal fun panPetalAngle(i: Int) = -78.75f + 22.5f * i
-internal fun panLotusPoint(angle: Float, r: Float) = (angle * PI.toFloat() / 180f).let { PAN_LOTUS_HEART + Offset(r * sin(it), -r * cos(it)) }
-
-/** The day's eight parts as petals, open where the time is good. [picked] stands out; the sun is at [now]. */
-internal fun DrawScope.panLotus(petals: List<PanPetal>, picked: Int?, now: Int?) {
-    drawOval(Color(0xFF17143F), Offset(18f, 187f), Size(300f, 26f), alpha = .28f)
-    for (i in listOf(0, 7, 1, 6, 2, 5, 3, 4)) {
-        val p = petals[i]
-        val on = i == picked
-        val open = p.v > 0
-        val len = (if (open) 126f else 92f) + if (on) 8f else 0f
-        withTransform({ translate(PAN_LOTUS_HEART.x, PAN_LOTUS_HEART.y); rotate(panPetalAngle(i), Offset.Zero) }) {
-            val path = if (open) (if (on) OPEN_PICKED else OPEN_PETAL) else if (on) SHUT_PICKED else SHUT_PETAL
-            drawPath(path, Brush.verticalGradient(PETAL_FILL[p.v], -len, -14f))
-            drawPath(path, if (on) Color.White else if (open) Color(0xFFB9761C) else Color(0xFFA79BC6), style = Stroke(if (on) 2.5f else 1.2f))
-            drawLine(if (open) Color(0xFFD58F2A) else Color(0xFFA79BC6), Offset(0f, -24f), Offset(0f, -len * .8f), 1f, alpha = .5f)
-        }
-    }
-    if (now != null) panSun(panLotusPoint(panPetalAngle(now), (if (petals[now].v > 0) 126f else 92f) + 17f), .62f)
-    val heart = Offset(168f, 194f)
-    drawCircle(Color(0xFFF7C95C), 17f, heart)
-    drawCircle(Color(0xFFA8661A), 17f, heart, style = Stroke(1.5f))
-    repeat(7) { k ->
-        val a = k * PI.toFloat() / 3
-        drawCircle(Color(0xFFA8661A), 1.7f, if (k == 0) heart else heart + Offset(9 * cos(a), 9 * sin(a)))
-    }
-}
-
-/** The seal of an answer: a scalloped disc with a tick, a dash or a cross. */
-internal fun DrawScope.panSeal(v: Int, c: Offset, r: Float) = withTransform({ translate(c.x, c.y); scale(r / 38f, r / 38f, Offset.Zero) }) {
-    val edge = Path()
-    repeat(36) { i ->
-        val a = i * PI.toFloat() / 18
-        val q = if (i % 2 == 0) 38f else 33f
-        if (i == 0) edge.moveTo(q * cos(a), q * sin(a)) else edge.lineTo(q * cos(a), q * sin(a))
-    }
-    edge.close()
-    drawPath(edge, Pan.verdict[v])
-    drawCircle(Color(0xFFFFF1CF), 27f, Offset.Zero, style = Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(2f, 3.5f))))
-    panIcon(PanIcon.VERDICT[v], Color(0xFFFFF7E4), Offset.Zero, 36f, 3f)
-}
-
-/** "My sky" lays the 27 star houses out in rows of seven, the path winding back and forth, on a 336 × 248 field. */
-internal const val PAN_MAP_W = 336f
-internal const val PAN_MAP_H = 248f
-internal fun panMapPoint(i: Int): Offset {
-    val row = i / 7
-    val col = i % 7
-    return Offset(24f + (if (row % 2 == 1) 6 - col else col) * 48f, 34f + row * 59f + sin(col * .9f + row) * 7f)
-}
-
-internal fun DrawScope.panMap(won: Set<Int>, moonAt: Int?, picked: Int?) {
-    for (i in 1..26) drawLine(Color(0xFFFFE7AE), panMapPoint(i - 1), panMapPoint(i), 1f, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(1f, 6f)), alpha = .5f)
-    for (i in 0..26) {
-        val c = panMapPoint(i)
-        if (i == picked) drawRoundRect(Color(0x2BFFFFFF), c - Offset(23f, 27f), Size(46f, 54f), androidx.compose.ui.geometry.CornerRadius(14f))
-        panNakOnMap(i, c, 1.1f, i in won, i == moonAt)
-    }
+/** The deity in the arch as a picture of its own, [PAN_ARCH_RATIO] times as high as it is wide. */
+@Composable
+internal fun PanArch(art: PanArt, g: PanGod, modifier: Modifier = Modifier) {
+    Canvas(modifier.aspectRatio(1 / PAN_ARCH_RATIO)) { panArch(art, g, 0f, 0f, size.width) }
 }

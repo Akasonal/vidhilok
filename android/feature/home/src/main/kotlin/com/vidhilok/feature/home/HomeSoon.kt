@@ -1,6 +1,15 @@
 package com.vidhilok.feature.home
 
 import android.content.Context
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -54,36 +63,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vidhilok.core.designsystem.TiroFamily
 
-/* Home's lower half (design home-premium-v7): ask a Panditji, and what is coming soon. */
+/* Home's lower half (design home-premium-v8): ask a Panditji, and what is coming soon. */
 
 private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
 
 private object HsTx {
     val ask = L("पंडित जीसँ पूछू", "पंडित जी से पूछें", "Ask Panditji")
-    val mind = L("मनमे कोनो दुविधा अछि?", "मन में कोई उलझन है?", "Something on your mind?")
-    val free = L("निःशुल्क", "मुफ़्त", "Free")
-    val body = L(
-        "तारीख, व्रत वा विधि लऽ कऽ दुविधा हो तँ पंडित जी कॉल कऽ बुझेताह। ई सुविधा जल्दी खुजत।",
-        "तारीख़, व्रत या विधि को लेकर दुविधा हो तो पंडित जी कॉल करके समझाएँगे। यह सुविधा जल्द खुलेगी।",
-        "Unsure about a date, a vrat or a vidhi? Panditji will call and explain. This opens soon.",
-    )
-    val till = L("ताधरि पंचांगसँ पूछू:", "तब तक पंचांग से पूछें:", "Until then, ask the panchang:")
+    val mind = L("कोनो परेशानी अछि जे पंडित जीकेँ कहए चाहैत छी?", "कोई परेशानी है जो पंडित जी को बताना चाहें?", "Any problem you want to share with Panditji?")
+    val free = L("जल्दी खुजत", "जल्द खुलेगा", "Opens soon")
+    val body = L("अपन बात लिखि वा बाजि कऽ बताउ। पंडित जी अहाँकेँ कॉल करताह।", "अपनी बात लिखकर या बोलकर बताएँ। पंडित जी आपको कॉल करेंगे।", "Type it or say it. Panditji will call you.")
+    val such = L("जेना:", "जैसे:", "For example:")
     val qs = listOf(
-        L("अगिला एकादशी कहिया अछि?", "अगली एकादशी कब है?", "When is the next Ekadashi?"),
-        L("गृह प्रवेशक मुहूर्त?", "गृह प्रवेश का मुहूर्त?", "Griha pravesh muhurat?"),
-        L("आइ भद्रा अछि?", "आज भद्रा है?", "Is there Bhadra today?"),
+        L("तारीखक दुविधा", "तारीख़ की उलझन", "Choosing a date"),
+        L("घरक परेशानी", "घर की परेशानी", "A problem at home"),
+        L("कोन पूजा कराबी?", "कौन-सी पूजा कराऊँ?", "Which puja do I need?"),
     )
     val soon = L("जल्दी आबि रहल अछि", "जल्द आ रहा है", "Coming soon")
-    val soonSub = L("बिंदु छुउ आ देखू जे किटमे की अछि", "बिंदु छुएँ और देखें कि किट में क्या है", "Tap the dots to see what is in the kit")
     val notify = L("हमरा बताउ", "मुझे बताएँ", "Notify me")
+    val whenOpen = L("खुजलापर हमरा बताउ", "खुलने पर मुझे बताएँ", "Tell me when it opens")
+    val told = L("हम बताएब", "हम बताएँगे", "We’ll tell you")
     val noted = L("खुजलापर ऐपमे बताएब", "खुलते ही ऐप में बताएँगे", "We’ll tell you in the app")
 }
-
-private val KIT = listOf(
-    Triple(.31f, .50f, L("ताम्बाक कलश", "ताँबे का कलश", "Copper kalash")), Triple(.30f, .25f, L("नारियल आ आमक पल्लव", "नारियल और आम के पत्ते", "Coconut and mango leaves")),
-    Triple(.48f, .72f, L("हरदि", "हल्दी", "Haldi")), Triple(.635f, .72f, L("कुमकुम", "कुमकुम", "Kumkum")), Triple(.79f, .72f, L("अक्षत", "अक्षत", "Akshat (rice)")),
-    Triple(.55f, .53f, L("पितरिक दीप", "पीतल का दीया", "Brass diya")), Triple(.73f, .62f, L("कपूर", "कपूर", "Camphor")),
-)
 
 /** Which coming features the person wants to hear about, kept on the phone; read when one of them opens. */
 internal object SoonPrefs {
@@ -96,7 +96,7 @@ internal object SoonPrefs {
     }
 }
 
-/** The scene of design v7: a tangled thought on the left becomes a straight line to a Panditji who calls (332 × 112 units). */
+/** The scene of the design: a tangled thought on the left becomes a straight line to a Panditji who calls (332 × 112 units). */
 private val SCENE = listOf(
     PMark("M92 44c-16-22 22-34 30-12s-34 28-34 6 40-20 38 2-36 18-28-2 34-14 30 6-20 14-26 4", null, 0xFF7A66C8, 2f),
     PMark("M128 46c22 14 34 14 52 14h50", null, 0xFF2F9D5A, 2f, dashed = true),
@@ -124,7 +124,9 @@ private val SCENE = listOf(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AskPanditji(lang: String, onAsk: (String) -> Unit) {
+internal fun AskPanditji(lang: String) {
+    val ctx = LocalContext.current
+    var wanted by remember { mutableStateOf("ask" in SoonPrefs.wanted(ctx)) }
     val shape = RoundedCornerShape(24.dp)
     Column {
         SectionHead(HsTx.ask.pick(lang))
@@ -139,23 +141,30 @@ internal fun AskPanditji(lang: String, onAsk: (String) -> Unit) {
                     Text(HsTx.free.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1E6B3E), modifier = Modifier.clip(CircleShape).background(Color(0xFFE3F1E6)).padding(horizontal = 9.dp, vertical = 3.dp))
                 }
                 Text(HsTx.body.pick(lang), fontSize = 14.sp, lineHeight = 20.sp, color = HC.ink2)
-                Text(HsTx.till.pick(lang), fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = HC.ink)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    HsTx.qs.forEach { q ->
-                        val t = q.pick(lang)
-                        Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable { onAsk(t) }, contentAlignment = Alignment.Center) {
-                            Text(t, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4A3A7A), modifier = Modifier.clip(RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)).background(Color(0xFFF1ECFF)).padding(horizontal = 12.dp, vertical = 7.dp))
-                        }
-                    }
+                Text(HsTx.such.pick(lang), fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = HC.ink)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HsTx.qs.forEach { q -> Text(q.pick(lang), fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4A3A7A), modifier = Modifier.clip(RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)).background(Color(0xFFF1ECFF)).padding(horizontal = 12.dp, vertical = 9.dp)) }
                 }
+                // it takes no message yet, because nothing on the server would receive it
+                NotifyButton(wanted, lang) { wanted = "ask" in SoonPrefs.toggle(ctx, "ask") }
             }
         }
     }
 }
 
+/** A wide "tell me when it opens" button; the wish is kept on the phone. */
+@Composable
+internal fun NotifyButton(on: Boolean, lang: String, onTap: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(16.dp)).background(if (on) Color(0xFFE3F1E6) else Color(0xFF1F7A48)).clickable(role = Role.Switch, onClick = onTap)
+            .semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off }.padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(if (on) "✓ " + HsTx.told.pick(lang) else "🔔 " + HsTx.whenOpen.pick(lang), fontSize = 15.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold, color = if (on) Color(0xFF1E6B3E) else Color.White, textAlign = TextAlign.Center) }
+}
+
 private class Soon(val id: String, @param:DrawableRes val pic: Int, val tint: Color, val accent: Color, val text: Color, val title: Localized, val line: Localized)
 
-private val SOON_KIT = Soon("kit", R.drawable.soon_kit, Color(0xFFFCE7CB), Color(0xFFA34A0E), Color(0xFF5A2A0A), L("अपन किट मँगाउ", "अपनी किट मँगाएँ", "Order your kit"), L("पूजाक सभ सामग्री, एक्के डिब्बामे", "पूजा की सारी सामग्री, एक ही डिब्बे में", "Everything for your puja, in one box"))
+private val SOON_KIT = Soon("kit", R.drawable.soon_kit, Color(0xFFFCE7CB), Color(0xFFA34A0E), Color(0xFF5A2A0A), L("अपन किट मँगाउ", "अपनी किट मँगाएँ", "Order your kit"), L("पूजाक सभ सामग्री, एक डिब्बामे", "पूजा की सारी सामग्री, एक डिब्बे में", "Everything for your puja, in one box"))
 private val SOON_AUDIO = Soon("audio", R.drawable.soon_audio, Color(0xFFE9E3F8), Color(0xFF5B47A0), Color(0xFF33246E), L("ऑडियो पाठ", "ऑडियो पाठ", "Audio paath"), L("पोथी सुनू, पंडित जीक स्वरमे", "पोथी सुनें, पंडित जी की आवाज़ में", "Listen to the pothi in a Panditji’s voice"))
 private val SOON_BHOJ = Soon("bhoj", R.drawable.soon_bhoj, Color(0xFFE6F1D8), Color(0xFF4A7530), Color(0xFF2B481A), L("ब्राह्मण भोज", "ब्राह्मण भोज", "Brahman Bhoj"), L("श्राद्ध, बरखी, शुभ अवसरपर", "श्राद्ध, बरसी, शुभ अवसर पर", "For shraddh, barsi, good occasions"))
 
@@ -164,53 +173,37 @@ internal fun ComingSoon(lang: String) {
     val ctx = LocalContext.current
     var wanted by remember { mutableStateOf(SoonPrefs.wanted(ctx)) }
     val toggle: (String) -> Unit = { wanted = SoonPrefs.toggle(ctx, it) }
+    val list = listOf(SOON_AUDIO, SOON_BHOJ, SOON_KIT)
+    val state = rememberLazyListState()
     Column {
-        SectionHead(HsTx.soon.pick(lang), HsTx.soonSub.pick(lang))
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SoonCard(SOON_KIT, SOON_KIT.id in wanted, lang, 5f / 3f, Modifier.fillMaxWidth(), toggle) { KitDots(lang) }
-            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (s in listOf(SOON_AUDIO, SOON_BHOJ)) SoonCard(s, s.id in wanted, lang, 1.08f, Modifier.weight(1f).fillMaxHeight(), toggle)
-            }
+        SectionHead(HsTx.soon.pick(lang))
+        LazyRow(state = state, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = rememberSnapFlingBehavior(state)) {
+            items(list, key = { it.id }) { s -> SoonCard(s, s.id in wanted, lang, Modifier.width(158.dp), toggle) }
+        }
+        val at by remember { derivedStateOf { if (!state.canScrollForward) list.lastIndex else state.firstVisibleItemIndex } }
+        Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            repeat(list.size) { val on = it == at; Box(Modifier.height(6.dp).width(if (on) 20.dp else 6.dp).clip(CircleShape).background(if (on) HC.gold else Color(0xFFE2D8C6))) }
         }
     }
 }
 
 @Composable
-private fun SoonCard(s: Soon, on: Boolean, lang: String, ratio: Float, modifier: Modifier, onNotify: (String) -> Unit, over: @Composable () -> Unit = {}) {
+private fun SoonCard(s: Soon, on: Boolean, lang: String, modifier: Modifier, onNotify: (String) -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     Column(modifier.clip(shape).background(s.tint).border(1.dp, s.accent.copy(alpha = .28f), shape)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(ratio)) {
+        Box(Modifier.fillMaxWidth().height(122.dp)) {
             Image(painterResource(s.pic), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp).background(Brush.verticalGradient(listOf(s.tint.copy(alpha = 0f), s.tint))))
-            over()
         }
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)) {
-            Text(s.title.pick(lang), fontFamily = TiroFamily, fontSize = 19.sp, lineHeight = 26.sp, color = s.text)
-            Text(s.line.pick(lang), fontSize = 13.sp, lineHeight = 18.sp, color = s.text)
+            Text(s.title.pick(lang), fontFamily = TiroFamily, fontSize = 16.5.sp, lineHeight = 22.sp, color = s.text)
+            Text(s.line.pick(lang), fontSize = 12.sp, lineHeight = 17.sp, color = s.text, minLines = 2)
             Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable { onNotify(s.id) }.semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off }, contentAlignment = Alignment.CenterStart) {
                 Text(
-                    (if (on) "✓ " + HsTx.noted.pick(lang) else "🔔 " + HsTx.notify.pick(lang)), fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold, color = if (on) s.text else Color.White,
+                    (if (on) "✓ " + HsTx.told.pick(lang) else "🔔 " + HsTx.notify.pick(lang)), fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold, color = if (on) s.text else Color.White,
                     modifier = Modifier.clip(CircleShape).background(if (on) Color.White else s.accent).padding(horizontal = 13.dp, vertical = 7.dp),
                 )
             }
         }
-    }
-}
-
-/** The dots on the kit's picture; the one tapped is named in the corner. */
-@Composable
-private fun KitDots(lang: String) {
-    var sel by remember { mutableIntStateOf(0) }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        KIT.forEachIndexed { i, (x, y, name) ->
-            val label = name.pick(lang)
-            Box(Modifier.offset(maxWidth * x - 20.dp, maxHeight * y - 20.dp).size(40.dp).clip(CircleShape).clickable { sel = i }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-                Box(Modifier.size(19.dp).clip(CircleShape).background(Color.White.copy(alpha = .45f)), contentAlignment = Alignment.Center) { Box(Modifier.size(11.dp).clip(CircleShape).background(if (i == sel) SOON_KIT.accent else Color.White)) }
-            }
-        }
-        Text(
-            KIT[sel].third.pick(lang), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF3A1E08),
-            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Color(0xFFFFFCF6)).padding(horizontal = 12.dp, vertical = 5.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        )
     }
 }

@@ -74,7 +74,7 @@ class DesignPreviewActivity : AppCompatActivity() {
                         val state by vm.state.collectAsStateWithLifecycle()
                         LaunchedEffect(Unit) { vm.load("patna") }
                         if (screen == "pujas") {
-                            PujaListScreen(state, "Patna", onLoad = {}, onBack = {}, onOpen = {})
+                            PujaListScreen(state, "Patna", onLoad = {}, onBack = {}, onOpen = { _, _ -> })
                         } else if (state is ServicesState.Ready) {
                             PujaDetailScreen(vm.find("griha-pravesh"), "Patna", onBack = {})
                         }
