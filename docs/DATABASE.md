@@ -178,7 +178,7 @@ The "1 free per family per month" rule (R-CON-2) is checked by the API.
 | `token_waived` | 1 for Vishwasniya Parivar |
 | `total_paise` | **Calculated by the database**: dakshina + travel + kit |
 | `balance_paise` | **Calculated by the database**: dakshina + travel − token (unless waived) |
-| `reschedules` | 0 or 1 — one free reschedule (R-PAY-5) |
+| `reschedules` | Always 0: the date of a booking cannot be changed since 25 Dec 2026 (R-PAY-5) |
 | `kit_decision` | JSON: who buys and brings the kit (R-KIT-2) |
 | `unpaid_alert_at` | When "Payment not received" was tapped (R-PAY-8) |
 

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vidhilok · Granthalaya v4</title>
+<!-- Design for review. The app code is not changed. Add ?lang=hi for Hindi, ?still for screenshots. -->
+<style>
+@font-face{font-family:Tiro;src:url(../android/core/designsystem/src/main/res/font/tiro_devanagari_hindi.ttf)}
+@font-face{font-family:Mukta;src:url(../android/core/designsystem/src/main/res/font/mukta_regular.ttf)}
+@font-face{font-family:Mukta;font-weight:600 900;src:url(../android/core/designsystem/src/main/res/font/mukta_semibold.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#E9E3DA;color:#2B1B14;font-family:Mukta,"Nirmala UI",system-ui,sans-serif;padding:26px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:3px solid #E8762B;outline-offset:2px}
+header{max-width:1540px;margin:0 auto 18px}header h1{font:400 30px/1.2 Tiro;margin:0 0 4px}header p{margin:0;max-width:760px;font-size:15px;line-height:1.5;color:#5d4a3f}
+.lang{float:right;display:flex;gap:6px}.lang a{padding:5px 14px;border-radius:99px;background:#fff;color:#5d4a3f;text-decoration:none;font-weight:700;font-size:14px}.lang a.on{background:#2B1B14;color:#fff}
+#row{display:flex;flex-wrap:wrap;gap:26px;max-width:1600px;margin:0 auto}
+.col>b{display:block;margin:0 0 8px 12px;font-size:13.5px}
+.phone{width:360px;height:740px;margin:10px;border-radius:40px;position:relative;overflow:hidden;background:#F6F2EB;box-shadow:0 0 0 10px #1F1D24,0 30px 60px -26px #0008;isolation:isolate}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:96px}.scroll::-webkit-scrollbar{display:none}
+/* stage */
+.stage{position:relative;height:354px;background:#E9BD85;overflow:hidden}
+.stage .bg{position:absolute;left:0;bottom:0;width:360px;height:380px;object-fit:cover}
+.stage .fade{position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(#F6F2EB00,#F6F2EB)}
+.hd{position:absolute;left:14px;right:14px;top:28px;z-index:9;display:flex;justify-content:space-between;align-items:center}
+.hd h2{margin:0;font:400 21px/1 Tiro;background:#FFFAF0F2;padding:9px 16px 8px;border-radius:99px;color:#5C1F0E}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#FFFAF0F2;color:#5C1F0E}
+.glow{position:absolute;left:50%;top:144px;width:330px;height:330px;margin:-165px;border-radius:50%;background:radial-gradient(circle,#FFF3C8 0,color-mix(in srgb,var(--c) 34%,#ffd98a00) 42%,transparent 68%);opacity:.75;transition:background .5s;mix-blend-mode:soft-light}
+.flow{position:absolute;inset:0;perspective:820px;touch-action:pan-y;cursor:grab}
+.bk{position:absolute;left:50%;bottom:71px;width:142px;height:199px;margin-left:-71px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s}
+.cvr{position:absolute;inset:0;border-radius:3px 6px 6px 3px;background-size:100% 100%;box-shadow:inset 7px 0 7px -5px #0007,inset 9px 0 0 -8px #fff5,inset 0 0 0 .5px #0004}
+.bk .side{position:absolute;top:3px;bottom:3px;width:20px;background:repeating-linear-gradient(90deg,#EAD9B4 0 1px,#CDB483 1px 2px)}
+.bk .r{right:0;transform-origin:right;transform:rotateY(90deg)}.bk .l{left:0;top:0;bottom:0;transform-origin:left;transform:rotateY(-90deg);background:color-mix(in srgb,var(--b) 72%,#000);border-block:12px solid #C89A45}
+.bk::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-7px;height:14px;background:radial-gradient(closest-side,#2a0f05b0,transparent);transform:translateZ(-10px)}
+.bk.on{animation:brth 4.5s ease-in-out infinite}@keyframes brth{50%{translate:0 -4px}}
+/* caption */
+.cap{padding:0 20px;text-align:center;margin-top:-6px;position:relative}
+.cap small{display:inline-block;font-size:12.5px;font-weight:700;color:var(--c)}
+.cap h3{font:400 25px/1.25 Tiro;margin:1px 0 0}.cap p{margin:0 0 10px;font-size:14px;color:#6b574b}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:16px;background:var(--c);color:#fff;font-weight:700;font-size:16px;transition:background .4s,transform .1s}.cta:active{transform:scale(.98)}
+.h{font:400 19px/1.2 Tiro;margin:20px 18px 10px}
+/* deities */
+.gods{display:flex;gap:12px;overflow-x:auto;padding:2px 18px 4px;scrollbar-width:none}.gods::-webkit-scrollbar{display:none}
+.god{flex:none;width:76px;text-align:center;font-size:13px;font-weight:600;line-height:1.2}
+.god i{display:block;height:82px;margin-bottom:5px;border-radius:38px 38px 12px 12px;padding:3px;background:linear-gradient(#E9C36B,#B27A24)}
+.god i span{display:block;height:100%;border-radius:35px 35px 9px 9px;background-size:128%;background-position:50% 12%;box-shadow:inset 0 0 0 2px #FFF6DF}
+/* continue */
+.cont{margin:22px 16px 0;width:calc(100% - 32px);display:flex;gap:14px;align-items:center;background:#fff;border-radius:18px;padding:12px 14px 12px 12px;box-shadow:0 10px 24px -18px #3b1a4588}
+.cont .mini{position:relative;width:50px;height:70px;flex:none}.cont .mini::after{content:"";position:absolute;right:9px;top:-3px;width:9px;height:26px;background:#E8A72B;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.cont div.t{flex:1;min-width:0}.cont b{font-size:15.5px;display:block;line-height:1.25}.cont span{font-size:13px;color:#6b574b}.bar{height:5px;border-radius:5px;background:#EFE4D4;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px;background:#B8304F}
+/* shelves */
+.case{margin:0 12px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #A9692F,0 18px 30px -20px #3b1a0a}
+.shelf{position:relative;height:178px;background:url(granth-assets/shelf.jpg) 50% 100%/100% 100%}
+.shelf em{position:absolute;left:12px;top:17px;font:400 14px/1 Tiro;color:#5C1F0E;background:#FFF3DCE8;border-radius:99px;padding:5px 11px 4px;z-index:2}
+.shelf .in{position:absolute;inset:auto 0 23px;display:flex;gap:9px;padding:0 13px;overflow-x:auto;overflow-y:hidden;height:122px;align-items:flex-end;scrollbar-width:none}.shelf .in::-webkit-scrollbar{display:none}
+.sb{position:relative;flex:none;width:74px;height:104px;box-shadow:5px 1px 7px -1px #2a0f0599;border-radius:2px 4px 4px 2px;transition:transform .2s}.sb:active{transform:translateY(-8px)}.sb .cvr{border-radius:2px 4px 4px 2px}
+/* my reading */
+.my{margin:22px 16px 0;padding:16px 16px 14px;border-radius:20px;background:#FFFAEF;box-shadow:0 0 0 1px #EAD9B8,0 14px 28px -22px #3b1a0a}
+.mh{display:flex;justify-content:space-between;align-items:baseline;font:400 19px/1.2 Tiro}.mh span{font:600 13px Mukta;color:#6b574b}
+.pr{margin:6px 0 8px;font-size:14.5px;line-height:1.45;color:#4c3427}
+.ds{display:flex;margin:0 -8px}.ds button{flex:1;text-align:center;font-size:12.5px;font-weight:600;color:#6b574b;padding:0 0 6px;border-radius:14px;min-height:44px}.ds svg{display:block;width:40px;height:78px;margin:0 auto 1px}.ds .on{background:#F6E6C5;color:#5C1F0E}
+.ds .fl{transform-box:fill-box;transform-origin:50% 100%;animation:flk 2.4s ease-in-out infinite}@keyframes flk{30%{transform:scale(.94,1.05)}60%{transform:scale(1.04,.96) rotate(1.500deg)}}
+.dt{display:flex;gap:12px;align-items:center;min-height:62px;margin-top:10px}.dt .sb{width:42px;height:59px}.dt b{display:block;font-size:15.5px}.dt span{font-size:14px;color:#6b574b}.dt .cvr{display:block}
+.nm{display:flex;border-top:1px solid #EAD9B8;margin-top:10px;padding-top:10px}.nm div{flex:1;font-size:13px;color:#6b574b;line-height:1.25}.nm b{display:block;font:400 25px/1.15 Tiro;color:#97391F}
+.nav{position:absolute;left:10px;right:10px;bottom:10px;height:64px;border-radius:24px;background:#FFFCF7;box-shadow:0 14px 30px -14px #3B1A4566,0 0 0 1px #EFE6D8;display:flex;align-items:center;padding:0 6px;z-index:20}
+.nav div{flex:1;text-align:center;font-size:10.5px;font-weight:700;color:#7A6F72;white-space:nowrap}.nav svg{display:block;margin:0 auto 3px}.nav .on{color:#B0531C}.nav .on svg{background:#FBE3D0;border-radius:12px;width:44px;height:28px;padding:4px 0}
+/* pop-out */
+.ov{position:absolute;inset:0;z-index:40;visibility:hidden;--e:cubic-bezier(.2,.8,.2,1)}
+.ov.show{visibility:visible}
+.ov .wall{position:absolute;inset:0;background:radial-gradient(90% 46% at 50% 27%,color-mix(in srgb,var(--c) 26%,#FFE9B8),color-mix(in srgb,var(--c) 72%,#3a1408) 78%,color-mix(in srgb,var(--c) 55%,#220a04));opacity:0;transition:opacity .4s}
+.ov.show.in .wall{opacity:1}
+.rays{position:absolute;left:50%;top:205px;width:760px;height:760px;margin:-380px;border-radius:50%;background:repeating-conic-gradient(#FFF1C055 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(#000 12%,transparent 62%);mask:radial-gradient(#000 12%,transparent 62%);opacity:0;scale:.6;transition:opacity .8s,scale 1s var(--e);animation:spin 90s linear infinite}@keyframes spin{to{rotate:360deg}}
+.pop .rays{opacity:1;scale:1}
+.x{position:absolute;right:14px;top:30px;z-index:9;background:#FFFAF0;opacity:0;transition:opacity .3s}.in .x{opacity:1}
+.scn{position:absolute;left:0;right:0;top:0;height:400px;perspective:900px;perspective-origin:50% 20%}
+.b3{position:absolute;left:50%;top:128px;width:150px;height:210px;transform-style:preserve-3d;transform-origin:0 100%;transform:translate(-75px,var(--dy,0)) translateX(var(--dx,0)) scale(var(--ds,1));transition:transform .75s var(--e)}
+.in .b3{transform:translate(-75px,-14px) scale(1.12)}
+.open .b3{transform:translate(0,34px) rotateX(58deg) scale(1.08)}
+.b3 .pg{position:absolute;inset:3px 4px 3px 0;background:linear-gradient(90deg,#CDB07A,#F8EBCB 12%,#FBF1D8);border-radius:0 4px 4px 0;box-shadow:1px 1px 0 #D8C196,3px 3px 0 #EBDAB5,4px 4px 0 #CDB483,6px 10px 18px #0006;padding:16px 10px 0 16px}
+.ln{font:400 9.5px/1.55 Tiro;color:#5C1F0E;overflow:hidden;height:170px}
+.b3 .cv{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.5,.05,.2,1)}
+.open .b3 .cv{transform:rotateY(-180deg)}
+.cv .cvr,.cv .ins{backface-visibility:hidden;position:absolute;inset:0}
+.cv .ins{transform:rotateY(180deg);background:linear-gradient(270deg,#CDB07A,#F8EBCB 12%,#FBF1D8);border:4px solid color-mix(in srgb,var(--c) 75%,#000);border-right:0;border-radius:4px 0 0 4px;display:grid;place-items:center;font:400 64px Tiro;color:var(--c)}
+/* standing deity */
+.up{position:absolute;left:50%;top:76px;width:200px;height:247px;margin-left:-100px;transform-origin:50% 100%;transform:perspective(900px) rotateX(-92deg);opacity:0;transition:transform .85s cubic-bezier(.2,1.25,.4,1),opacity .15s;pointer-events:none}
+.pop .up{transform:perspective(900px) rotateX(0);opacity:1}
+.up svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 12px 14px #2a0a0488)}
+.up .lot{position:absolute;left:50%;bottom:-20px;width:230px;margin-left:-115px;height:70px;inset-block-start:auto;filter:drop-shadow(0 5px 5px #2a0a0466)}
+.sheet{position:absolute;left:0;right:0;top:386px;bottom:0;background:#FBF5E9;border-radius:28px 28px 0 0;padding:18px 20px 88px;overflow-y:auto;scrollbar-width:none;transform:translateY(105%);transition:transform .6s var(--e)}
+.pop .sheet{transform:none}.sheet::-webkit-scrollbar{display:none}
+.sheet h3{font:400 24px/1.25 Tiro;margin:0;text-align:center}.sheet .s{text-align:center;font-size:14px;color:#6b574b;margin:0 0 12px}
+.vs{font:400 17.5px/1.62 Tiro;text-align:center;color:#6A1F10;margin:0 -8px;padding:12px 0;border-block:1px solid #DFC48C}
+.vs.p{font-size:16px}.vs.q{font-size:15px}
+.vs small{display:block;font:600 12.5px/1.3 Mukta;color:#80674F;margin-bottom:5px}
+.ab{font-size:14.5px;line-height:1.5;margin:12px 0}
+.fx{display:flex;justify-content:center;gap:22px;font-size:14px;font-weight:700;color:var(--c);margin-top:10px}
+.ch{border:0;border-top:1px solid #EBDFC9;display:flex;gap:12px;width:100%;padding:11px 2px;font-size:14.5px;line-height:1.35}.ch i{font:400 16px/1.2 Tiro;color:var(--c);width:22px;flex:none;text-align:center}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 18px;pointer-events:none;background:linear-gradient(#FBF5E900,#FBF5E9 34%);transform:translateY(110%);transition:transform .6s var(--e)}.pop .foot{transform:none}.foot .cta{pointer-events:auto}
+.mt{font:400 21px/1.3 Tiro;text-align:center;color:var(--c);margin:3px 0 14px}
+.trio{display:flex;justify-content:center;align-items:flex-start;gap:16px}.trio button{width:96px;font-size:13.5px;font-weight:600;text-align:center;line-height:1.25}.trio .sb{display:block;width:96px;height:134px;margin-bottom:9px}
+.trio.one{align-items:center;gap:18px}.trio.one button{text-align:left;width:auto;display:flex;gap:16px;align-items:center}.trio.one .sb{margin:0;flex:none;width:76px;height:106px}.trio.one+.vs{padding:8px 0}.trio.one b{font:400 19px/1.25 Tiro;display:block;margin-bottom:4px}.trio.one span.d{font-size:14px;font-weight:400;color:#6b574b;line-height:1.4;display:block}
+/* opening moment */
+.ttl0{position:absolute;left:0;right:0;top:440px;text-align:center;color:#FFF3D6;padding:0 24px;opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}.pop .ttl0{opacity:1;transform:none}
+.ttl0 b{display:block;font:400 33px/1.25 Tiro}.ttl0 span{font-size:16px}.ttl0 p{font:400 18px/1.7 Tiro;margin:20px -10px 0}
+.ov.full{z-index:80}
+/* reader */
+@property --ly{syntax:"<length>";inherits:true;initial-value:200px}@property --lh{syntax:"<length>";inherits:true;initial-value:120px}
+.rd{position:absolute;inset:0;z-index:60;--lv:0;background:var(--bg);color:var(--tx);opacity:0;visibility:hidden;clip-path:circle(8% at 50% 40%);transition:clip-path .7s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .7s,background .5s,--ly .6s cubic-bezier(.3,.8,.3,1),--lh .6s}
+.rd.show{opacity:1;visibility:visible;clip-path:circle(125% at 50% 40%)}
+.tb{position:absolute;left:8px;right:8px;top:24px;height:48px;display:flex;align-items:center;gap:4px;z-index:5}.rd .ic{background:none;color:var(--tx);flex:none}
+.ttl{flex:1;min-width:0;text-align:center;height:48px}.ttl b{display:block;font:400 18px/1.25 Tiro;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttl span{font-size:13px;color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.ttl svg{display:inline-block;vertical-align:-3px}
+.gar{position:absolute;left:17px;top:74px;width:326px;height:36px;z-index:4;overflow:visible}.cnt{position:absolute;left:0;right:0;top:77px;text-align:center;font-size:12px;font-weight:600;color:var(--mu);z-index:4}
+.book{position:absolute;left:12px;right:12px;top:118px;bottom:120px;perspective:1300px;perspective-origin:50% 45%}
+.book::before{content:"";position:absolute;inset:4px -5px -5px 6px;border-radius:5px 12px 12px 5px;background:repeating-linear-gradient(90deg,var(--ln) 0 1px,var(--lt) 1px 2.500px);box-shadow:0 14px 22px -14px #0009}
+.pile{position:absolute;inset:0;transform-style:preserve-3d;touch-action:pan-y}
+.leaf{--r:0deg;position:absolute;inset:0;border-radius:4px 11px 11px 4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),linear-gradient(90deg,color-mix(in srgb,var(--bg) 78%,#000) 0,var(--lt) 9%,var(--lt) 82%,color-mix(in srgb,var(--lt) 80%,var(--bg)));transform-origin:0 50%;transform:rotateY(var(--r));backface-visibility:visible}
+.leaf::before{content:"";position:absolute;inset:9px 9px 9px 14px;border:1px solid var(--gd);border-radius:3px;box-shadow:0 0 0 3px var(--lt),0 0 0 4px color-mix(in srgb,var(--gd) 55%,transparent);opacity:.75;pointer-events:none}
+.leaf.flip{transition:transform .72s cubic-bezier(.45,.05,.3,1)}.leaf .sh{position:absolute;inset:0;border-radius:inherit;pointer-events:none}.flip .sh,.held .sh{background:linear-gradient(90deg,#0000 30%,#00000030 70%,#ffffff38 88%,#0002)}
+.leaf .in{display:flex;flex-direction:column;position:absolute;inset:20px 14px 24px 20px;overflow-y:auto;scrollbar-width:none}.leaf .in::-webkit-scrollbar{display:none}
+.leaf .u:first-child{margin-top:auto}.leaf .u:last-child{margin-bottom:auto}.leaf .u{flex:none}
+.pn{position:absolute;bottom:2px;left:50%;translate:-50%;font:400 13px Tiro;color:var(--mu);background:var(--lt);padding:0 9px;z-index:1}
+.meas{position:absolute;left:20px;right:14px;top:0;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
+.u{padding:9px 5px;text-align:center;border-radius:12px;cursor:pointer;opacity:.74;transition:opacity .5s}.u.on{opacity:1}
+.u .tx{font:400 var(--fs)/1.62 Tiro}.u .l{display:block;text-wrap:balance}.u .hw{border-bottom:1.500px dotted var(--gd)}
+.u.on .tx{text-shadow:0 0 18px color-mix(in srgb,var(--gd) 40%,transparent)}
+.u .w{transition:color .3s,opacity .3s,background .3s;border-radius:7px}.vo .u.on .w{opacity:.58}.vo .u.on .w.past{opacity:1;color:var(--ac)}.vo .u.on .w.now{opacity:1;background:color-mix(in srgb,var(--gd) 34%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--gd) 34%,transparent),0 0 20px 5px color-mix(in srgb,var(--gd) 45%,transparent)}
+.mn{font:400 15.5px/1.5 Mukta;color:var(--mu);margin-top:4px}.rub{font:400 16px/1.5 Tiro;color:var(--ac)}
+.hd2{display:flex;align-items:center;gap:10px;justify-content:center;font:400 18px/1.5 Tiro;color:var(--ac);margin-bottom:4px}.hd2 i{width:52px;height:1px;background:linear-gradient(90deg,transparent,var(--gd))}.hd2 i:last-child{transform:scaleX(-1)}
+.open{font:400 21px/1.4 Tiro;color:var(--ac);padding-bottom:8px}.open .med{display:block;width:104px;height:124px;margin:0 auto 4px;filter:drop-shadow(0 7px 9px #2a0a0455)}
+.lamp{position:absolute;inset:0;border-radius:4px 11px 11px 4px;pointer-events:none;z-index:3;mix-blend-mode:multiply;background:radial-gradient(88% calc(var(--lh)*(1.450 + var(--lv)*.35)) at 50% var(--ly),#FFF6DC00 40%,#D2A96838 85%,#B9884A52)}
+.dark .lamp{mix-blend-mode:normal;background:radial-gradient(88% calc(var(--lh)*(1.450 + var(--lv)*.35)) at 50% var(--ly),color-mix(in srgb,var(--gd) 15%,transparent),transparent 45%,#0000006e 95%)}
+.rd canvas{position:absolute;inset:0;pointer-events:none;z-index:40}
+.dock{position:absolute;left:12px;right:12px;bottom:14px;z-index:6;background:var(--lt);border-radius:22px;box-shadow:0 0 0 1px var(--ln),0 14px 24px -16px #000a}
+.dock{display:flex;height:72px;padding:6px}.dock[hidden]{display:none}.dock button{flex:1;text-align:center;font-size:13.5px;font-weight:600;border-radius:16px;color:var(--tx)}.dock button[hidden]{display:none}.dock svg{display:block;margin:0 auto 3px;color:var(--ac)}.dock button:disabled{opacity:.4;cursor:default}.zi{display:block;height:27px;font:400 24px/29px Tiro;color:var(--ac)}.zo .zi{font-size:19px}.zn .zi{font-size:27px}.zi sup{font:700 17px/1 Mukta;margin-left:2px;vertical-align:5px}.ci{display:block;width:24px;height:24px;margin:0 auto 3px;border-radius:50%;background:conic-gradient(#EBD6B0 0 25%,#2F6A4C 0 50%,#2A3473 0 75%,#A8432A 0);box-shadow:0 0 0 2px var(--lt),0 0 0 3.500px var(--gd)}.dock .on{background:color-mix(in srgb,var(--gd) 24%,transparent)}
+.rd .cta{background:var(--ac);color:var(--lt)}.dark .cta{color:var(--bg)!important}
+.rs{position:absolute;inset:0;z-index:50;visibility:hidden;transition:visibility .35s}.rs.show{visibility:visible}.rs .bd{position:absolute;inset:0;background:#0005;opacity:0;transition:opacity .3s}.rs.show .bd{opacity:1}
+.rs .bx{position:absolute;left:0;right:0;bottom:0;background:var(--lt);border-radius:26px 26px 0 0;padding:20px 18px 22px;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}.rs.show .bx{transform:none}
+.bx h4{font:400 20px/1.2 Tiro;margin:0 0 10px}.bx p{font-size:14.5px;color:var(--mu);margin:-6px 0 14px}.bx .rem{margin:12px 0 0;text-align:center}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:6px}.sw button{height:80px;border-radius:15px;text-align:center;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px #0002}.sw span{display:block;font:400 25px/1.2 Tiro}.sw .on{box-shadow:0 0 0 2px var(--lt),0 0 0 5px var(--g)}
+.cta:disabled{opacity:.5}
+.bub{position:absolute;left:40px;right:40px;z-index:45;background:#2A1406;color:#FCE7B2;border-radius:14px;padding:10px 14px;text-align:center;box-shadow:0 12px 22px -10px #000a}.bub b{display:block;font:400 21px/1.3 Tiro}.bub span{font-size:15px}
+.fin{position:absolute;inset:0;z-index:30;background:radial-gradient(80% 45% at 50% 34%,var(--lt),var(--bg) 85%);text-align:center;padding:0 26px;visibility:hidden;opacity:0;transition:opacity .6s,visibility .6s}.fin.show{visibility:visible;opacity:1}
+.fin .rays{top:220px;opacity:.55;scale:.8;background:repeating-conic-gradient(color-mix(in srgb,var(--gd) 26%,transparent) 0 5deg,transparent 5deg 15deg)}.fin.given .rays{opacity:1;scale:1.1}
+.off{position:relative;height:400px;margin-top:52px}.off .g{position:absolute;left:50%;top:0;width:230px;height:284px;margin-left:-115px}.off .g>svg:first-child{width:100%;height:100%}.off .lot{position:absolute;left:50%;bottom:-18px;width:240px;margin-left:-120px;height:72px}
+.mal{position:absolute;left:50%;top:318px;width:230px;margin-left:-115px;height:86px;transition:all 1.3s cubic-bezier(.3,.9,.3,1);filter:drop-shadow(0 5px 5px #2a0a0455)}.given .mal{top:44px;height:221px}
+.fin h3{font:400 26px/1.25 Tiro;margin:14px 0 4px;color:var(--ac)}.fin p{font-size:15.500px;color:var(--mu);margin:0 0 16px}.aft{display:none}.given .aft{display:block}.given>[data-k=offer]{display:none}.lk{height:46px;width:100%;text-align:center;font-weight:600;font-size:15px}
+/* chapters */
+.ix{position:absolute;inset:0;z-index:55;background:#F6EEDF;overflow-y:auto;scrollbar-width:none;padding-bottom:26px;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}.ix.show{opacity:1;visibility:visible;transform:none}.ix::-webkit-scrollbar{display:none}
+.ix .top{position:relative;height:176px;background:radial-gradient(75% 100% at 82% 62%,color-mix(in srgb,var(--c) 55%,#FFD98A),transparent 70%),linear-gradient(120deg,color-mix(in srgb,var(--c) 45%,#1c0508),var(--c));color:#FFF1CF;overflow:hidden}.ix .top .ic{position:absolute;left:12px;top:24px;background:#0003;color:#FFF1CF}
+.ix .tw{position:absolute;left:20px;top:78px;width:200px}.ix h3{font:400 25px/1.2 Tiro;margin:0}.ix .tw p{margin:3px 0 0;font-size:14px}.ix .pic{position:absolute;right:14px;top:27px;width:128px;height:158px}.ix .pic svg{width:100%;height:100%}
+.srch{position:relative;margin:-22px 14px 0;display:flex;align-items:center;gap:9px;height:48px;background:#fff;border-radius:15px;padding:0 14px;box-shadow:0 8px 18px -12px #3b1a0a99;color:#6b574b}.srch input{border:0;outline:0;flex:1;min-width:0;font:inherit;font-size:15.500px;background:none}.srch:focus-within{box-shadow:0 0 0 2px var(--c)}
+.res{display:flex;align-items:center;gap:10px;width:calc(100% - 28px);margin:12px 14px 0;background:var(--c);color:#fff;border-radius:17px;padding:12px 12px 12px 16px}.res[hidden]{display:none}.res div{flex:1}.res span{font-size:13px;display:block}.res b{font-size:16.500px;line-height:1.25;display:block}.res i{font-style:normal;font-weight:700;background:#FFF6E2;color:var(--c);border-radius:12px;padding:10px 18px}
+.cols{display:grid;gap:6px;padding:14px 8px 0;align-items:start}.cols.n3{grid-template-columns:1.12fr 1fr 1fr}.cols.n2{grid-template-columns:1fr 1fr}.cols section{border-radius:16px;overflow:hidden;padding:0 5px 6px;--k:#97391F;background:#F1E0C8}.cols .s0{--k:#8A6418;background:#F1E6CB}.cols .s2{--k:#4B7040;background:#E6EAD4}
+.cols header{margin:0 -5px 6px;max-width:none;padding:9px 5px 8px;text-align:center;background:var(--k);color:#fff}.cols header b{display:block;font:400 16px/1.2 Tiro}.cols header span{font-size:12px}
+.cols em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--k);text-align:center;margin:8px 0 5px}
+.cd{position:relative;display:block;width:100%;min-height:52px;background:#FFFBF2;border-radius:11px;padding:7px 8px;margin-bottom:5px}.cd i{font:400 19px/1.15 Tiro;color:var(--k);display:block}.cd b{display:block;font-size:13.500px;line-height:1.28;font-weight:600;overflow-wrap:anywhere}.cd span{font-size:12px;color:#6b574b}.cd.nx{box-shadow:0 0 0 2px var(--k)}.cd.dn{background:#FFFBF288;padding-right:20px}.cd u{position:absolute;right:5px;top:6px;color:var(--k)}
+.fl{padding:12px 14px}.fl .cd b{font-size:15.500px}.no{padding:20px;text-align:center}
+/* search */
+.sr{position:absolute;inset:0;z-index:50;background:#F6F2EB;padding:30px 16px;visibility:hidden;opacity:0;transition:opacity .2s;overflow-y:auto;scrollbar-width:none}.sr.show{visibility:visible;opacity:1}
+.sr .f{display:flex;gap:8px;margin-bottom:12px}.sr input{flex:1;min-width:0;height:46px;border-radius:14px;border:1.5px solid #D9C6A6;background:#fff;padding:0 14px;font:inherit;font-size:16px}
+.sr .rw{display:flex;gap:14px;align-items:center;width:100%;padding:9px 0;border-top:1px solid #E8DCC8}.sr .rw .sb{width:44px;height:62px}.sr .rw b{font-size:16px;display:block}.sr .rw span.d{font-size:13.5px;color:#6b574b}
+.still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation:none!important}}
+</style></head><body>
+<header><div class="lang" id="lang"></div><h1 id="ti"></h1><p id="su"></p></header><div id="row"></div>
+<script src="granth-assets/granth-data.js"></script><script src="granth-assets/granth-text.js"></script><script src="granth-assets/granth-reader-v4.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')=='hi',STILL=Q.has('still'),T=(h,e)=>HI?h:e,A='granth-assets/';
+if(STILL)document.documentElement.classList.add('still');document.documentElement.lang=HI?'hi':'en';
+const BY=Object.fromEntries(GR.map(b=>[b.id,b])),nm=b=>T(b.hn,b.en),ln=b=>T(b.hl,b.el);
+const GODS=[['dev','माँ दुर्गा','Maa Durga','durga-saptashati','ॐ दुं दुर्गायै नमः'],['han','हनुमान जी','Hanuman ji','hanuman-chalisa','ॐ हनुमते नमः'],['shi','शिव जी','Shiv ji','shiv-chalisa','ॐ नमः शिवाय'],['gan','गणेश जी','Ganesh ji','ganesh-stuti','ॐ गं गणपतये नमः'],['sur','सूर्यदेव','Suryadev','aditya-hridayam','ॐ सूर्याय नमः'],['vis','विष्णु जी','Vishnu ji','vishnu-sahasranama','ॐ नमो भगवते वासुदेवाय'],['sat','सत्यनारायण','Satyanarayan','satyanarayan-katha','ॐ श्री सत्यनारायणाय नमः'],['mit','मिथिला','Mithila','sama-chakeva','']];
+const SH=[[T('रोज़ का पाठ','Daily paath'),['hanuman-chalisa','shiv-chalisa','bajrang-baan','shiv-stuti','ganesh-stuti']],[T('महान ग्रंथ','The great granths'),['durga-saptashati','sundarkand','vishnu-sahasranama','aditya-hridayam']],[T('व्रत और मिथिला की कथाएँ','Vrat and Mithila kathas'),['satyanarayan-katha','sama-chakeva','jitiya-vrat-katha','madhushravani']]];
+const ORD=['durga-saptashati','hanuman-chalisa','shiv-chalisa','ganesh-stuti','vishnu-sahasranama','satyanarayan-katha','sundarkand','aditya-hridayam','shiv-stuti','sama-chakeva','bajrang-baan','jitiya-vrat-katha','madhushravani'];
+const I=(d,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={x:'<path d="M6 6l12 12M18 6L6 18"/>',s:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',b:'<path d="M15 5l-7 7 7 7"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',doc:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 9h6M9 13h6"/>',book:'<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'};
+const cvr=id=>`<span class="cvr" style="background-image:url(${A+id}.jpg)"></span>`,sb=id=>`<span class="sb">${cvr(id)}</span>`;
+const P='M110 556V270C110 206 160 186 212 160C252 140 282 124 300 92C318 124 348 140 388 160C440 186 490 206 490 270V556Z';
+let uid=0;
+const arch=id=>{const u='a'+uid++;return `<svg viewBox="84 58 432 514"><clipPath id="${u}"><path d="${P}"/></clipPath><path d="${P}" fill="#FFF3CF" stroke="#FFF3CF" stroke-width="42" stroke-linejoin="round"/><path d="${P}" fill="none" stroke="#C48A2C" stroke-width="34" stroke-linejoin="round"/><path d="${P}" fill="none" stroke="#F3CF7A" stroke-width="24" stroke-linejoin="round"/><path d="${P}" fill="none" stroke="#8A5A14" stroke-width="6" stroke-linejoin="round" stroke-dasharray="1 13" stroke-linecap="round" transform="translate(300 330) scale(1.045 1.035) translate(-300 -330)"/><image href="${A}god-${id}.jpg" x="110" y="92" width="380" height="464" preserveAspectRatio="none" clip-path="url(#${u})"/><path d="${P}" fill="none" stroke="#8A5A14" stroke-width="3"/></svg>`};
+const lotus=`<svg class="lot" viewBox="-160 -92 320 98"><defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FBD3DB"/><stop offset="1" stop-color="#D84C77"/></linearGradient></defs>${[-78,78,-58,58,-38,38,-19,19,0].map((a,i)=>`<path transform="translate(${a*1.05} 0) rotate(${a*.62}) scale(${i>7?1:.96})" d="M0 0C-24 -14 -22 -48 0 -70C22 -48 24 -14 0 0Z" fill="url(#lg)" stroke="#A92F58" stroke-width="1.5"/>`).join('')}</svg>`;
+const later=(f,ms)=>STILL?f():setTimeout(f,ms);
+
+function Phone(host,o={}){
+ const $=s=>host.querySelector(s);let cur=0,src=null,tm=[],reading=null;
+ const wait=(f,ms)=>{if(STILL)f();else tm.push(setTimeout(f,ms))};
+ host.innerHTML=`<div class="scroll"><div class="stage"><img class="bg" src="${A}stage.jpg" alt=""><div class="glow"></div><div class="flow">${ORD.map((id,i)=>`<button class="bk" data-i="${i}" aria-label="${nm(BY[id])}" style="--b:${BY[id].c}"><span class="side l"></span><span class="side r"></span>${cvr(id)}</button>`).join('')}</div><div class="fade"></div><div class="hd"><h2>${T('ग्रंथालय','Granthalaya')}</h2><button class="ic" data-search aria-label="${T('खोजें','Search')}">${I(IC.s)}</button></div></div><div class="cap"></div>
+ <div class="h">${T('अपने आराध्य को चुनें','Choose your deity')}</div><div class="gods">${GODS.map(g=>`<button class="god" data-g="${g[0]}"><i><span style="background-image:url(${A}god-${g[3]}.jpg)"></span></i>${T(g[1],g[2])}</button>`).join('')}</div>
+ <button class="cont" data-cont><span class="mini">${cvr('durga-saptashati')}</span><div class="t"><b>${T('अध्याय 4 से आगे पढ़ें','Continue from chapter 4')}</b><span>${T('दुर्गा सप्तशती · 13 में से 3 पूरे','Durga Saptashati · 3 of 13 done')}</span><div class="bar"><i style="width:23%"></i></div></div></button>
+ <div class="h">${T('सभी ग्रंथ','All granths')}</div><div class="case">${SH.map(([t,l])=>`<div class="shelf"><em>${t}</em><div class="in">${l.map(id=>`<button class="sb" data-b="${id}" aria-label="${nm(BY[id])}">${cvr(id)}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="my"></div></div>
+ <div class="nav">${[['home','होम','Home'],['cal','पंचांग','Panchang'],['doc','बुकिंग','Bookings'],['book','ग्रंथालय','Granthalaya'],['user','प्रोफ़ाइल','Profile']].map(([k,h,e])=>`<div class="${k=='book'?'on':''}">${I(IC[k],20)}${T(h,e)}</div>`).join('')}</div>
+ <div class="ov" role="dialog" aria-modal="true"></div><div class="sr"></div><div class="ix"></div><div class="rd"></div>`;
+ const ov=$('.ov'),bks=[...host.querySelectorAll('.bk')],N=ORD.length;
+ function spin(i){cur=(i+N)%N;bks.forEach((b,j)=>{let d=j-cur;if(d>N/2)d-=N;if(d<-N/2)d+=N;const a=Math.abs(d),s=Math.sign(d);
+   b.style.transform=d?`translateX(${s*(78+a*30)}px) translateZ(${-70-a*42}px) rotateY(${-s*48}deg)`:'translateZ(18px) rotateY(-9deg)';b.style.opacity=a>2?0:1;b.style.pointerEvents=a>2?'none':'';b.style.zIndex=20-a;b.tabIndex=a>2?-1:0;b.style.filter=d?`brightness(${1-a*.1})`:'';b.classList.toggle('on',!d)});
+  const b=BY[ORD[cur]],td=cur==0;host.style.setProperty('--c',b.c);
+  $('.cap').innerHTML=`<small>${td?T('आज शुक्रवार, माँ दुर्गा का दिन','Today is Friday, Maa Durga’s day'):T(GODS.find(g=>g[0]==b.d)[1],GODS.find(g=>g[0]==b.d)[2])}</small><h3>${nm(b)}</h3><p>${ln(b)} · ${T(b.hf,b.ef)[0]}</p><button class="cta" data-hero>${T('ग्रंथ खोलें','Open the granth')}</button>`}
+ spin(0);
+ const clr=()=>{tm.forEach(clearTimeout);tm=[]};
+ function begin(html,c,fly){clr();ov.className='ov';ov.style.setProperty('--c',c);ov.innerHTML=html;ov.classList.add('show');ov.offsetWidth}
+ function openBook(id,from,full){const b=BY[id],go=id=='durga-saptashati',main=T('ग्रंथ पढ़ें','Read the granth');
+  begin(`<div class="wall"></div><div class="rays"></div><div class="scn"><div class="b3"><div class="pg"><div class="ln">${b.more.join('<br>')}</div></div><div class="cv">${cvr(id)}<div class="ins">ॐ</div></div></div><div class="up">${arch(id)}${lotus}</div></div><button class="ic x" data-x aria-label="${T('बंद करें','Close')}">${I(IC.x)}</button>
+  ${full?'':`<div class="ttl0"><b>${nm(b)}</b><span>${ln(b)}</span><p>${b.v.slice(0,2).join('<br>')}</p></div>`}<div class="sheet" ${full?'':'hidden'}><h3>${nm(b)}</h3><p class="s">${ln(b)}</p><div class="vs ${b.prose?'p':b.v.length>2||Math.max(...b.v.map(x=>x.length))>43?'q':''}"><small>${go?T('आप यहाँ रुके थे: अध्याय 4','You stopped here: chapter 4'):T('ग्रंथ का आरम्भ','How it begins')}</small>${b.v.join('<br>')}</div><div class="fx">${T(b.hf,b.ef).map(f=>`<span>${f}</span>`).join('')}<span>${T('निःशुल्क','Free')}</span></div><p class="ab">${T(b.ha,b.ea)}</p>${b.nsec>1?b.sec.map((s,i)=>`<button class="ch" data-r="${id}"><i>${(i+1).toLocaleString('hi-IN-u-nu-deva')}</i><span>${s}</span></button>`).join(''):''}${b.nsec>b.sec.length?`<p class="s" style="margin-top:10px">${T(`और ${b.nsec-b.sec.length} भाग`,`${b.nsec-b.sec.length} more parts`)}</p>`:''}</div>
+  <div class="foot" ${full?'':'hidden'}><button class="cta" data-r="${id}">${go?T('अध्याय 4 से आगे पढ़ें','Continue from chapter 4'):main}</button></div>`,b.c);
+  ov.classList.toggle('full',!!full);src=from;const b3=ov.querySelector('.b3');if(from&&!STILL){const h=host.getBoundingClientRect(),k=h.width/360,r=from.getBoundingClientRect(),w=r.height/k/210;b3.style.setProperty('--dx',(r.left+r.width/2-h.left)/k-180-75*(w-1)+'px');b3.style.setProperty('--dy',(r.bottom-h.top)/k-338+'px');b3.style.setProperty('--ds',w);b3.style.transition='none';b3.offsetWidth;b3.style.transition='';from.style.visibility='hidden'}
+  wait(()=>ov.classList.add('in'),20);wait(()=>ov.classList.add('open'),720);wait(()=>ov.classList.add('pop'),1350);if(!full&&!o.hold){ov.dataset.go=id;wait(()=>land(id),3300)}else delete ov.dataset.go}
+ function openGod(g){const G=GODS.find(x=>x[0]==g),l=GR.filter(b=>b.d==g);src=null;
+  begin(`<div class="wall"></div><div class="rays"></div><div class="scn"><div class="up" style="top:58px;width:240px;height:296px;margin-left:-120px">${arch(G[3])}${lotus}</div></div><button class="ic x" data-x aria-label="${T('बंद करें','Close')}">${I(IC.x)}</button><div class="sheet" style="padding-bottom:24px"><h3>${T(G[1],G[2])}</h3><div class="mt">${G[4]||T('हमारी माटी की कथाएँ','Stories of our soil')}</div><div class="trio ${l.length==1?'one':''}">${l.map(b=>`<button data-b="${b.id}">${sb(b.id)}<span>${l.length==1?`<b>${nm(b)}</b><span class="d">${T(b.ha,b.ea)}</span>`:nm(b)}</span></button>`).join('')}</div>${l.length==1?`<div class="vs ${l[0].prose?'p':l[0].v.length>2||Math.max(...l[0].v.map(x=>x.length))>43?'q':''}" style="margin-top:12px;margin-bottom:12px">${l[0].v.slice(0,2).join('<br>')}</div><button class="cta" data-b="${l[0].id}">${T('ग्रंथ खोलें','Open the granth')}</button>`:''}</div>`,BY[G[3]].c);
+  wait(()=>ov.classList.add('in'),20);wait(()=>ov.classList.add('pop'),180)}
+ function close(){clr();const s=src;src=null;const done=()=>{ov.className='ov';if(s)s.style.visibility=''};if(!ov.classList.contains('open'))ov.classList.remove('in','pop');else{ov.classList.remove('pop');wait(()=>ov.classList.remove('open'),260);wait(()=>ov.classList.remove('in'),800)}wait(done,s||ov.querySelector('.b3')?1450:450)}
+ function hideOv(){clr();ov.className='ov';delete ov.dataset.go;if(src)src.style.visibility='';src=null}
+ function land(id,sec){const L=LONG[id];if(L&&sec==null)ix.open(id);else if(L)rd.open(id,L.parts.find(p=>sec>=p.a&&sec<=p.z));else rd.open(id);wait(hideOv,STILL?0:500)}
+ const my=MyReading($('.my'));
+ const ix=Chapters($('.ix'),{back(){},read(id,p){rd.open(id,p)}});
+ const rd=Reader($('.rd'),{...o.rd,back(id){if(LONG[id])ix.open(id)},index:id=>ix.open(id),info:id=>openBook(id,null,true),read:id=>my.verse(id),finish:(id,p)=>ix.mark(id,p)});
+ const low=s=>s.toLowerCase().normalize('NFC');
+ function find(q){$('.sr .ls').innerHTML=GR.filter(b=>low(b.hn+b.en+b.hl+b.el+b.id+GODS.find(g=>g[0]==b.d).join(' ')).includes(low(q.trim()))).map(b=>`<button class="rw" data-b="${b.id}">${sb(b.id)}<span><b>${nm(b)}</b><span class="d">${ln(b)}</span></span></button>`).join('')||`<p>${T('यह ग्रंथ नहीं मिला। देवता का नाम लिखकर देखें।','No granth found. Try the deity’s name.')}</p>`}
+ let x0=null,mv=false;const fl=$('.flow');fl.onpointerdown=e=>{x0=e.clientX;mv=false};fl.onpointermove=e=>{if(x0!=null&&Math.abs(e.clientX-x0)>32){spin(cur+(e.clientX<x0?1:-1));x0=e.clientX;mv=true}};fl.onpointerup=fl.onpointerleave=()=>x0=null;
+ host.onclick=e=>{const t=e.target.closest('button');if(!t){if(ov.dataset.go&&ov.classList.contains('pop'))land(ov.dataset.go);return}const d=t.dataset;
+  if('i' in d){if(mv){mv=false;return}+d.i==cur?openBook(ORD[cur],t):spin(+d.i)}
+  else if('hero' in d)openBook(ORD[cur],bks[cur]);else if(d.g)openGod(d.g);else if('cont' in d)land('durga-saptashati',14);
+  else if(d.b){const s=$('.sr').classList.contains('show')||t.closest('.ov');const go=t.closest('.ov')?ov.querySelector(`.trio [data-b="${d.b}"] .sb`):t;$('.sr').classList.remove('show');openBook(d.b,s?null:go)}
+  else if(d.r){if(rd.shown())hideOv();else land(d.r)}else if('x' in d)close();
+  else if('search' in d){$('.sr').innerHTML=`<div class="f"><button class="ic" data-sx aria-label="${T('वापस','Back')}">${I(IC.b)}</button><input aria-label="${T('ग्रंथ या देवता खोजें','Search a granth or deity')}" placeholder="${T('ग्रंथ या देवता का नाम','Granth or deity name')}"></div><div class="ls"></div>`;$('.sr input').oninput=e=>find(e.target.value);find('');$('.sr').classList.add('show');if(!STILL)$('.sr input').focus({preventScroll:true})}
+  else if('sx' in d)$('.sr').classList.remove('show')};
+ host.onkeydown=e=>{if(e.key=='Escape'){if(ov.classList.contains('show')&&ov.classList.contains('full'))close();else if(rd.shown())$('[data-k=back]').click();else if(ix.shown())$('[data-ib]').click();else if($('.sr').classList.contains('show'))$('.sr').classList.remove('show');else if(ov.classList.contains('show'))close()}};
+ if(o.book)openBook(o.book,null);if(o.ix)ix.open(o.ix);if(o.read){rd.open(o.read,o.sec!=null?LONG[o.read].parts.find(p=>p.a==o.sec):null,o.at);o.then&&o.then(rd)}if(o.god)openGod(o.god);if(o.y)$('.scroll').scrollTop=o.y;
+ return{spin,openBook,openGod,rd,ix,my}}
+document.getElementById('lang').innerHTML=`<a href="?lang=en" class="${HI?'':'on'}">English</a><a href="?lang=hi" class="${HI?'on':''}">हिन्दी</a>`;
+document.getElementById('ti').textContent=T('ग्रंथालय','Granthalaya');document.getElementById('su').textContent=T('हर फ़ोन चलता है: किताबें सरकाएँ, देवता चुनें, कोई भी ग्रंथ छूकर पढ़ें। पन्ना पलटने के लिए सरकाएँ, अगले पद के लिए छुएँ।','Every phone works. Swipe the books, choose a deity, or tap any granth to read it. In the reader, swipe to turn the page and tap the verse to move on.');
+window.PH=[[T('1. ग्रंथालय','1. Granthalaya'),{}],[T('2. ग्रंथ खुलता है','2. The granth opens'),{book:'shiv-chalisa',hold:1}],[T('3. पढ़ने का पन्ना (चंदन)','3. The reading page (Sandal)'),{read:'shiv-chalisa',at:0,rd:{theme:'chandan'}}],[T('4. अध्याय','4. Chapters'),{ix:'durga-saptashati'}],[T('5. पन्ने का रंग','5. Page colours'),{read:'shiv-stuti',at:2,rd:{theme:'chandan'},then:r=>r.look()}],[T('6. माला अर्पण','6. Offering the garland'),{read:'hanuman-chalisa',at:42,rd:{theme:'chandan'},then:r=>{r.finish();if(STILL)r.offer()}}],[T('7. मेरा पाठ','7. My reading'),{y:9999}]].map(([t,o])=>{const c=document.createElement('div');c.className='col';c.innerHTML=`<b>${t}</b><div class="phone"></div>`;document.getElementById('row').append(c);return Phone(c.lastChild,o)});
+</script></body></html>

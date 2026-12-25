@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.click
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -12,8 +12,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -110,7 +112,7 @@ class ScreenshotTest {
 
     @Test fun library() = shot("library", main(MainTab.LIBRARY))
 
-    /** Tap a deity: Hanuman ji's books grow upward, Shiv ji's downward. */
+    /** Tap a deity: its page opens. */
     @Test fun libraryHanuman() {
         shot("library-pre", main(MainTab.LIBRARY))
         rule.onAllNodes(hasText("हनुमान जी"))[0].performClick()
@@ -168,13 +170,13 @@ class ScreenshotTest {
         BookScreen(Load.Ready(book), onRetry = {}, onBack = {}, showMeaning = meaning, senderName = "Sunita")
     }
 
-    /** Tapping a verse opens what can be done with it; "meaning" unrolls under it. */
+    /** Holding a verse opens what can be done with it; "meaning" unrolls under it. */
     @Test fun reader() {
         shot("reader", reading())
-        rule.onAllNodes(hasText("जय हनुमान", substring = true) and hasClickAction()).onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(right - 20f, 20f)) }
+        rule.onAllNodes(hasText("जय हनुमान", substring = true) and hasClickAction()).onFirst().performTouchInput { longClick() }
         settle()
         save("reader-actions")
-        rule.onAllNodes(hasClickAction() and hasText("📜")).onFirst().performClick()
+        rule.onAllNodes(hasClickAction() and hasText("📜")).onLast().performClick() // the first is the dock's, behind the panel
         settle()
         save("reader-tap")
         rule.onAllNodes(hasText("आप ज्ञान और गुणों के सागर", substring = true)).onFirst().assertExists()
@@ -189,7 +191,7 @@ class ScreenshotTest {
         save("reader-colour")
         rule.onNode(hasClickAction() and hasText("नीलकंठ")).performClick()
         settle()
-        rule.onNode(hasClickAction() and hasText("अक्षर")).performClick()
+        rule.onNode(hasClickAction() and hasText("बड़ा")).performClick()
         settle()
         save("reader-size")
         org.junit.Assert.assertEquals("neel", prefs.theme("hanuman-chalisa").id)
@@ -197,22 +199,20 @@ class ScreenshotTest {
 
     @Test fun readerCoach() { prefs.coachSeen = false; shot("reader-coach", reading()) }
 
-    @Test fun readerOpening() {
-        PothiOpening.seen.clear()
-        rule.mainClock.autoAdvance = false
-        rule.setContent { VidhilokTheme(darkTheme = false) { reading()() } }
-        rule.mainClock.advanceTimeBy(1750); save("reader-opening-1")
-        rule.mainClock.advanceTimeBy(1700); save("reader-opening-2")
-        rule.mainClock.advanceTimeBy(2000)
-        rule.onNode(hasClickAction() and hasText("साथ पढ़ें")).assertExists()
+    /** Swiping leaf by leaf comes to the end, however many leaves the book has on this phone. */
+    private fun swipeUntil(text: String) {
+        repeat(60) {
+            if (rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()) return
+            rule.onRoot().performTouchInput { swipeLeft(startX = right * .85f, endX = right * .2f, durationMillis = 150) }
+            settle()
+        }
     }
 
     @Test fun readerEnd() {
         shot("reader-end-pre", reading(true))
-        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(16)
-        rule.mainClock.advanceTimeBy(1500)
+        swipeUntil("आपका पाठ पूरा हुआ")
         save("reader-end")
-        rule.onNodeWithText("पाठ पूरा").assertExists()
+        rule.onAllNodes(hasText("आपका पाठ पूरा हुआ", substring = true)).onFirst().assertExists()
     }
 
     // ── Books with an index (design durga-chapters-v5) ──
@@ -232,12 +232,12 @@ class ScreenshotTest {
 
     @Test @Config(qualifiers = "en-w360dp-h1500dp") fun durgaEnglish() = shot("durga-english", durgaAt(-1))
 
-    /** The doors halfway open. */
-    @Test fun durgaDoors() {
+    /** The chapters page while it is still arriving. */
+    @Test fun durgaArriving() {
         rule.mainClock.autoAdvance = false
         rule.setContent { VidhilokTheme(darkTheme = false) { durgaAt()() } }
         rule.mainClock.advanceTimeBy(1000)
-        save("durga-doors")
+        save("durga-arriving")
     }
 
     @Test fun durgaSearch() {
@@ -260,10 +260,11 @@ class ScreenshotTest {
         }
         rule.onNodeWithText("▶ पढ़ें").performClick()
         rule.mainClock.advanceTimeBy(1000)
-        rule.onNode(androidx.compose.ui.test.hasScrollToIndexAction()).performScrollToIndex(19) // the top, the heading, 17 verses, then the end
-        rule.mainClock.advanceTimeBy(1000)
+        swipeUntil("अर्पित करें")
         save("durga-done")
-        rule.onNode(hasClickAction() and hasText("आगे ›")).performClick()
+        rule.onNode(hasClickAction() and hasText("अर्पित करें", substring = true)).performClick()
+        settle(); settle()
+        rule.onNode(hasClickAction() and hasText("आगे: ", substring = true)).performClick()
         rule.mainClock.advanceTimeBy(1000)
         save("durga-next")
         org.junit.Assert.assertEquals(setOf(3, 4, 5), read)

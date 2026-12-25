@@ -1,32 +1,20 @@
 package com.vidhilok.feature.home
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,20 +31,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.vidhilok.core.designsystem.TiroFamily
-import kotlinx.coroutines.delay
 import kotlin.math.max
 
 /** A book's cover shape: a narrow bound edge on the left, rounder on the open side. */
@@ -68,7 +50,7 @@ val CoverShape = RoundedCornerShape(topStartPercent = 5, bottomStartPercent = 5,
  * Drawn on a 120 × 160 grid; other sizes are filled from the centre.
  */
 @Composable
-fun BookCover(id: String, modifier: Modifier) {
+internal fun DrawnCover(id: String, modifier: Modifier) {
     val look = lookOf(id)
     val d = look.deity
     val emblem = remember(look.emblem) { PathParser().parsePathString(look.emblem.d).toPath() }
@@ -151,7 +133,7 @@ fun BookObject(id: String, w: Dp, h: Dp, modifier: Modifier = Modifier, ribbon: 
                 }
             },
     ) {
-        BookCover(id, Modifier.fillMaxSize().shadow(elevation, CoverShape, ambientColor = d.c3, spotColor = d.c3))
+        GranthCover(id, w, Modifier.fillMaxSize().shadow(elevation, GranthCoverShape, ambientColor = d.c3, spotColor = d.c3))
         if (ribbon) {
             Canvas(Modifier.align(Alignment.BottomEnd).padding(end = (w * 0.14f)).size(5.dp, 12.dp).graphicsLayer { translationY = 7.dp.toPx() }) {
                 drawPath(
@@ -188,101 +170,6 @@ fun PageTurnIcon(color: Color, modifier: Modifier = Modifier) {
             drawPath(right, color.copy(alpha = 0.13f)); drawPath(right, color, style = st)
             scale(s, 1f, pivot = Offset(17f, 0f)) {
                 drawPath(page, color); drawPath(page, color, style = st)
-            }
-        }
-    }
-}
-
-/**
- * Wraps a screen that opens books: [content] gets `open(id)`. Opening lifts the book to the middle
- * and swings its cover open on the first page (title and ॐ), then calls [onOpenBook]. Coming back
- * to this screen plays it in reverse: the book closes and sinks away.
- */
-@Composable
-fun BookOpenerHost(titleOf: (String) -> String, onOpenBook: (String) -> Unit, content: @Composable BoxScope.(open: (String) -> Unit) -> Unit) {
-    var opening by remember { mutableStateOf<String?>(null) }
-    var closing by rememberSaveable { mutableStateOf<String?>(null) }
-    val start = if (closing != null) 1f else 0f
-    val lid = remember { Animatable(start) }
-    val lift = remember { Animatable(start) }
-
-    Box(Modifier.fillMaxSize()) {
-        content { id -> if (opening == null && closing == null) opening = id }
-        (opening ?: closing)?.let { id -> OpeningBook(id, titleOf(id), lid.value, lift.value) }
-    }
-    LaunchedEffect(Unit) {
-        if (closing != null) {
-            delay(120)
-            lid.animateTo(0f, tween(480, easing = FastOutSlowInEasing))
-            lift.animateTo(0f, tween(240))
-            closing = null
-        }
-    }
-    LaunchedEffect(opening) {
-        val id = opening ?: return@LaunchedEffect
-        lid.snapTo(0f)
-        lift.animateTo(1f, tween(240))
-        lid.animateTo(1f, tween(620, easing = FastOutSlowInEasing))
-        delay(80)
-        closing = id // saved: when we come back to this screen, the book closes
-        onOpenBook(id)
-        // If nothing navigated away (a preview), close it here.
-        delay(700)
-        lid.animateTo(0f, tween(400)); lift.animateTo(0f, tween(200))
-        closing = null
-        opening = null
-    }
-}
-
-@Composable
-private fun OpeningBook(id: String, title: String, lid: Float, lift: Float) {
-    val shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 8.dp, bottomEnd = 8.dp)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color(0xFF0A1028).copy(alpha = 0.55f * lift))
-            .pointerInput(Unit) { detectTapGestures { } },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .size(150.dp, 200.dp)
-                .graphicsLayer {
-                    val s = 0.7f + 0.3f * lift
-                    scaleX = s; scaleY = s; alpha = lift
-                    translationX = lid * 40.dp.toPx() // keep the open spread centred
-                },
-        ) {
-            // The first page.
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .shadow(20.dp, shape)
-                    .clip(shape)
-                    .background(Brush.horizontalGradient(0f to Color(0xFFEFE4CC), 0.12f to Color(0xFFFFFCF4)))
-                    .drawBehind { drawRoundRect(Color(0xFFE2CFA6), Offset(8.dp.toPx(), 8.dp.toPx()), Size(size.width - 16.dp.toPx(), size.height - 16.dp.toPx()), CornerRadius(4.dp.toPx()), style = Stroke(1.dp.toPx())) }
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("ॐ", fontFamily = TiroFamily, fontSize = 28.sp, color = Color(0xFFC8322A))
-                Text(title, fontFamily = TiroFamily, fontSize = 18.sp, lineHeight = 24.sp, color = Color(0xFF6B3A12), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-            }
-            // The cover, swinging open on its left edge; past halfway we see its inside.
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                        rotationY = -165f * lid
-                        cameraDistance = 14f * density
-                    },
-            ) {
-                if (lid < 0.55f) {
-                    BookCover(id, Modifier.fillMaxSize())
-                } else {
-                    Box(Modifier.fillMaxSize().clip(shape).background(Brush.horizontalGradient(listOf(Color(0xFFEADFC6), Color(0xFFFFFCF4)))))
-                }
             }
         }
     }

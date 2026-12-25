@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -38,8 +38,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -51,8 +51,8 @@ import com.vidhilok.core.designsystem.LineIconView
 import com.vidhilok.core.designsystem.SecondaryButton
 import com.vidhilok.core.designsystem.TiroFamily
 import com.vidhilok.core.designsystem.Vidhilok
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
+import kotlinx.coroutines.flow.map
 
 // ───────────────────────── Library tab ─────────────────────────
 
@@ -167,7 +167,6 @@ private fun LongBookScreen(
     val opened: (Int) -> Unit = { last = it; onChapterOpened(it) }
     val setRead: (Set<Int>) -> Unit = { read = it; onReadPartsChange(it) }
     var reading by rememberSaveable(book.id) { mutableIntStateOf(-1) } // the section reading started at
-    var doorsOpen by rememberSaveable(book.id) { mutableStateOf(false) }
     var toVerse by rememberSaveable(book.id) { mutableStateOf<String?>(null) } // a bookmark to open at
     val open: (Int) -> Unit = { reading = it; toVerse = null; opened(it) }
     BackHandler(enabled = reading >= 0) { reading = -1 }
@@ -175,7 +174,7 @@ private fun LongBookScreen(
     val part = if (reading >= 0) long.partOf(reading) else null
     if (part == null) {
         LongBookIndex(
-            book, long, last, read, doorsOpen, onDoorsOpened = { doorsOpen = true }, onBack = onBack, onOpen = open,
+            book, long, last, read, onBack = onBack, onOpen = open,
             onRestart = { setRead(emptySet()); open(long.path.first().id) },
         )
         return

@@ -8,6 +8,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,8 +41,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -49,6 +56,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -66,12 +74,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -83,8 +93,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -104,10 +112,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /*
- * Home (design home-cosmos-v6, "v17"): one dark sky with the day's moon, then calm ivory.
- * One accent (gold), ink for the main action; colour only where it means something.
+ * Home (design home-premium-v7): the sky with the day's moon, a compact Panchang, pujas with the
+ * deities' pictures, ask a Panditji, coming soon, and where the reading stopped.
  * All dates and times come from the Mithila Panchang and all prices from the server's price list.
- * Calls, questions and samuhik pujas have no server side yet: their buttons say so ([onSoon]).
+ * Community pujas are not shown: the design hides them until a Panditji is available for one.
  */
 
 internal object HC {
@@ -120,7 +128,7 @@ internal object HC {
     val whats = Color(0xFF1E8E4A)
 }
 
-private object HcTx {
+internal object HcTx {
     private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
     val tagline = L("विधिसँ, श्रद्धासँ", "विधि से, श्रद्धा से", "Rooted in ritual, guided by faith")
     val readToday = L("आइ पढ़ू", "आज पढ़ें", "Read today")
@@ -138,30 +146,18 @@ private object HcTx {
     fun nak(name: String, lang: String) = if (lang == "en") "$name nakshatra" else "$name नक्षत्र"
     val fullPanchang = L("पूरा पंचांग ›", "पूरा पंचांग ›", "Full panchang ›")
     val rahu = L("राहु काल", "राहु काल", "Rahu kaal")
-    val abhijit = L("अभिजित मुहूर्त", "अभिजित मुहूर्त", "Abhijit muhurat")
     val send = L("पंचांग परिवारकेँ पठाउ", "पंचांग परिवार को भेजें", "Send the panchang to family")
-    val puja = L("पंडित जीसँ पूजा", "पंडित जी से पूजा", "Puja with a Panditji")
-    val pujaSub = L("अहाँक नाम आ गोत्रसँ संकल्प", "आपके नाम और गोत्र से संकल्प", "Sankalp in your name and gotra")
-    val all = L("सभ ›", "सब ›", "All ›")
-    val atHome = L("🏠 घरपर पूजा", "🏠 घर पर पूजा", "🏠 Puja at home")
-    val onCall = L("📞 कॉलपर पूजा", "📞 कॉल पर पूजा", "📞 Puja on call")
-    val video = L("📞 वीडियो कॉल", "📞 वीडियो कॉल", "📞 Video call")
-    val from = L("सँ", "से", "from")
-    val book = L("बुक करू", "बुक करें", "Book")
-    val soon = L("जल्दी", "जल्द", "Soon")
-    val ask = L("पंडित जीसँ पूछू", "पंडित जी से पूछें", "Ask a Panditji")
-    val askSub = L("मुहूर्त, व्रत, विधि: कोनो प्रश्न", "मुहूर्त, व्रत, विधि: कोई भी सवाल", "Muhurat, fasting, rituals: any question")
-    val call = L("कॉलक अनुरोध", "कॉल का अनुरोध", "Request a call")
-    val callSub = L("पंडित जी अहाँकेँ कॉल करताह", "पंडित जी आपको कॉल करेंगे", "Panditji calls you back")
-    val callDo = L("अनुरोध करू ›", "अनुरोध करें ›", "Request ›")
-    val msg = L("प्रश्न पठाउ", "सवाल भेजें", "Message a question")
-    val msgSub = L("लिखि कऽ वा बाजि कऽ", "लिखकर या बोलकर", "Type or speak")
-    val msgDo = L("लिखू ›", "लिखें ›", "Write ›")
-    val sam = L("सामूहिक पूजा", "सामूहिक पूजा", "Samuhik puja")
-    val samSub = L("पंचांगक अगिला पाबनि · मिलि कऽ कराउ", "पंचांग के अगले पर्व · मिलकर करवाएँ", "Next festivals from the Panchang · done together")
-    val samLine = L("कएक परिवार मिलि कऽ, एक्के संकल्पमे", "कई परिवार मिलकर, एक ही संकल्प में", "Many families together, in one sankalp")
-    val request = L("🙏 अनुरोध", "🙏 अनुरोध", "🙏 Request")
-    val share = L("शेयर", "शेयर", "Share")
+    val contHead = L("पढ़ब जारी राखू", "पढ़ना जारी रखें", "Continue reading")
+    val coming = L("आगामी पाबनि", "आने वाले पर्व", "Coming festivals")
+    val comingSub = L("घंटी दबाउ, एक दिन पहिने साँझमे याद दियाएब", "घंटी दबाएँ, एक दिन पहले शाम को याद दिलाएँगे", "Tap a bell and we remind you the evening before")
+    val remind = L("याद दियाउ", "याद दिलाएँ", "Remind me")
+    val bag = L("अहाँक बुकिंग", "आपकी बुकिंग", "Your bookings")
+    val noBooking = L("एखन कोनो बुकिंग नहि", "अभी कोई बुकिंग नहीं", "No bookings yet")
+    val howPuja = L("पूजा कोना कराबए चाहब?", "पूजा कैसे कराना चाहेंगे?", "How would you like your puja?")
+    val homeLine = L("सत्यापित पंडित जी घर औताह", "सत्यापित पंडित जी घर आएँ", "A verified Panditji comes home")
+    val callLine = L("पंडित जी करताह, अहाँ कॉलपर संकल्प लेब", "पंडित जी करें, आप कॉल पर संकल्प लें", "Panditji performs, you join on call")
+    fun from(price: String, lang: String) = when (lang) { "en" -> "from $price"; "mai" -> "$price सँ"; else -> "$price से" }
+    val searchBooks = L("ग्रंथ ताकू", "ग्रंथ खोजें", "Search granths")
     val cont = L("जारी राखू", "जारी रखें", "Continue")
 }
 
@@ -228,6 +224,8 @@ internal fun bookFor(x: PDay): String {
 
 private val BOOK_MIN = mapOf("hanuman-chalisa" to 7, "shiv-chalisa" to 8, "ganesh-stuti" to 5, "vishnu-sahasranama" to 22, "satyanarayan-katha" to 35, "durga-saptashati" to 150, "aditya-hridayam" to 10)
 
+private enum class HomeSheet { CHAT, COMING, BOOK }
+
 @Composable
 internal fun CosmosHome(
     user: HomeUser,
@@ -236,8 +234,9 @@ internal fun CosmosHome(
     onLoad: () -> Unit,
     onOpenBook: (String) -> Unit,
     onOpenPujas: () -> Unit,
-    onOpenPuja: (String) -> Unit,
+    onOpenPuja: (String, PujaMode) -> Unit,
     onOpenPanchang: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     onSearch: () -> Unit,
     onSoon: () -> Unit,
     lastBook: String?,
@@ -251,27 +250,70 @@ internal fun CosmosHome(
     val books = (library as? Load.Ready)?.value.orEmpty()
     var sel by remember(today) { mutableStateOf(today) }
     var share by remember { mutableStateOf<ShareReq?>(null) }
+    var sheet by remember { mutableStateOf<HomeSheet?>(null) }
+    var asked by remember { mutableStateOf<String?>(null) }
+    var mode by rememberSaveable { mutableStateOf(PujaMode.HOME) }
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { delay(2200); toast = null } }
 
     Box(Modifier.fillMaxSize().background(HC.ivory)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 110.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 170.dp)) {
             item(key = "sky") {
                 val x = p?.day(p!!.clamp(sel))
-                val cardHeight = 204.dp * LocalDensity.current.fontScale.coerceAtLeast(1f) // grows with the phone's text size
-                Box {
-                    Hero(cardHeight, user, p, x, today, lang, books, onSearch, onOpenBook) { sel = it }
-                    if (x != null) PanchangCard(x, lang, Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp).height(cardHeight), onOpenPanchang) { share = ShareReq.Day(x, false) }
+                Hero(user, p, x, today, lang, books, onSearch, onOpenBook, onComing = { sheet = HomeSheet.COMING }, onBag = { sheet = HomeSheet.BOOK }) { sel = it }
+            }
+            item(key = "panchang") {
+                val pan = p; val x = pan?.day(pan.clamp(sel))
+                Box(Modifier.padding(top = 14.dp)) { if (pan != null && x != null) HomePanchangCard(pan, x, pan.clamp(today), lang, onOpenPanchang, onOpenDay, onSend = { share = ShareReq.Day(x, false) }) else Spacer(Modifier.height(300.dp)) }
+            }
+            item(key = "puja") {
+                Column {
+                    SectionHead(PjC.title.pick(lang), PjC.sub.pick(lang), PjC.all.pick(lang), onOpenPujas)
+                    Spacer(Modifier.height(10.dp))
+                    ModeSwitch(listOf(PujaMode.HOME to PjC.home.pick(lang), PujaMode.CALL to PjC.call.pick(lang), PujaMode.SAME_DAY to PjC.same.pick(lang)), mode, Modifier.padding(horizontal = 14.dp)) { mode = it }
+                    Spacer(Modifier.height(6.dp))
+                    if (mode == PujaMode.SAME_DAY) SameDayCard(lang, Modifier.padding(top = 6.dp)) else PujaRow(mode, services, p, today, lang, onOpenPuja)
                 }
             }
-            item(key = "puja") { Pujas(user, services, lang, onOpenPujas, onOpenPuja, onSoon) }
-            item(key = "ask") { Ask(lang, onSoon) }
-            p?.let { item(key = "sam") { Samuhik(it, today, lang, user.cityName, onSoon) } }
+            item(key = "ask") { AskPanditji(lang) { asked = it; sheet = HomeSheet.CHAT } }
+            item(key = "soon") { ComingSoon(lang) }
             books.firstOrNull { it.id == lastBook }?.let { b ->
-                item(key = "cont") { ContinueLine(b, lastChapterOf(b.id), lang) { onOpenBook(b.id) } }
+                item(key = "cont") {
+                    Column {
+                        SectionHead(HcTx.contHead.pick(lang))
+                        ContinueLine(b, lastChapterOf(b.id), lang) { onOpenBook(b.id) }
+                    }
+                }
             }
         }
-        p?.let { Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (share != null) BAR_SPACE else 0.dp)) { ShareSheet(share, lang, it, sourceOf = { null }, onClose = { share = null }, onToast = { t -> toast = t }, wholeGraphic = false) } }
+        val chat = P4.chatT.pick(lang)
+        Box(
+            Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.navigationBars).padding(end = 16.dp, bottom = BAR_SPACE + 6.dp).size(54.dp).shadow(8.dp, CircleShape, spotColor = Color(0xFFC77A1E)).clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Color(0xFFFFE7A8), Color(0xFFE8A64A), Color(0xFFC77A1E)))).clickable(role = Role.Button) { asked = null; sheet = HomeSheet.CHAT }.semantics { contentDescription = chat },
+            contentAlignment = Alignment.Center,
+        ) { Text("💬", fontSize = 22.sp) }
+        val above = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = BAR_SPACE)
+        p?.let { pan ->
+            if (sheet != null) {
+                BackHandler { sheet = null }
+                Box(Modifier.fillMaxSize().background(Color(0xA0120A24)).clickable(remember { MutableInteractionSource() }, null) { sheet = null })
+            }
+            when (sheet) {
+                HomeSheet.CHAT -> {
+                    val (bells, onBell) = rememberBells()
+                    Box(above.windowInsetsPadding(WindowInsets.statusBars)) {
+                        ChatSheet(
+                            pan, lang, pan.clamp(today), bells, onBell,
+                            preset = emptyList(), onClose = { sheet = null }, onAskPandit = onSoon, onCalendar = { sheet = null; onOpenDay(it) }, firstQuestion = asked,
+                        )
+                    }
+                }
+                HomeSheet.COMING -> Box(above.windowInsetsPadding(WindowInsets.statusBars).padding(top = 24.dp), contentAlignment = Alignment.BottomCenter) { ComingSheet(pan, today, lang) { sheet = null; onOpenDay(it) } }
+                HomeSheet.BOOK -> Box(above.windowInsetsPadding(WindowInsets.statusBars).padding(top = 24.dp), contentAlignment = Alignment.BottomCenter) { BookSheet(pan, today, lang, services) { m -> sheet = null; mode = m } }
+                null -> Unit
+            }
+            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (share != null) BAR_SPACE else 0.dp)) { ShareSheet(share, lang, pan, sourceOf = { null }, onClose = { share = null }, onToast = { t -> toast = t }, wholeGraphic = false) }
+        }
         toast?.let {
             Text(
                 it, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -281,20 +323,87 @@ internal fun CosmosHome(
     }
 }
 
+@Composable
+private fun SheetBox(title: String, sub: String?, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(shape).background(Color(0xFFFFFCF7)).clickable(remember { MutableInteractionSource() }, null) {}
+            .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(title, fontFamily = TiroFamily, fontSize = 21.sp, lineHeight = 28.sp, color = HC.ink)
+        if (sub != null) Text(sub, fontSize = 14.sp, lineHeight = 19.sp, color = HC.ink2)
+        content()
+    }
+}
+
+/** The festivals belled on this phone, and a tap on one bell: it plans the evening-before reminder and asks to show notifications if needed. */
+@Composable
+internal fun rememberBells(): Pair<Set<LocalDate>, (LocalDate) -> Unit> {
+    val ctx = LocalContext.current
+    var bells by remember { mutableStateOf(PanchangPrefs.bells(ctx)) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    return bells to { d ->
+        val adding = d !in bells
+        bells = if (adding) bells + d else bells - d
+        PanchangPrefs.setBells(ctx, bells)
+        PanchangAlarms.schedule(ctx)
+        if (adding && Build.VERSION.SDK_INT >= 33 && !PanchangAlarms.canNotify(ctx)) runCatching { permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+    }
+}
+
+/** The bell: the coming festivals and vrats, each with its own reminder bell; a tap on the name opens the day. */
+@Composable
+private fun ComingSheet(p: Panchang, today: LocalDate, lang: String, onOpen: (LocalDate) -> Unit) = SheetBox(HcTx.coming.pick(lang), HcTx.comingSub.pick(lang)) {
+    val (bells, onBell) = rememberBells()
+    remember(p, today) { p.upcoming(today, 12) }.forEach { f ->
+        val on = f.date in bells
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(HC.ivory).clickable { onOpen(f.date) }.heightIn(min = 56.dp).padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(f.name.pick(lang).short(), fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = HC.ink)
+                Text("${dateLabel(f.date, lang)} · ${PTx.inDays(daysBetween(today, f.date), lang)}", fontSize = 13.sp, lineHeight = 18.sp, color = HC.ink2)
+            }
+            val label = HcTx.remind.pick(lang) + ": " + f.name.pick(lang).short()
+            Box(Modifier.size(48.dp).clip(CircleShape).toggleable(on, role = Role.Switch) { onBell(f.date) }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(if (on) HC.gold else Color.White).border(1.dp, HC.gold, CircleShape), contentAlignment = Alignment.Center) { StrokeIcon(BELL, if (on) Color.White else HC.gold2) }
+            }
+        }
+    }
+}
+
+/** The bag: no bookings yet, so the three ways to have a puja and the next good day. */
+@Composable
+private fun BookSheet(p: Panchang, today: LocalDate, lang: String, services: ServicesState, onPick: (PujaMode) -> Unit) = SheetBox(HcTx.noBooking.pick(lang), HcTx.howPuja.pick(lang)) {
+    val low = (services as? ServicesState.Ready)?.services?.filter { it.kind == "home_puja" }?.minOfOrNull { it.dakshinaPaise + it.kitPaise }
+    val rows = listOf(
+        Triple(PujaMode.HOME, PjC.home, HcTx.homeLine.pick(lang) + (low?.let { " · " + HcTx.from(formatRupees(it), lang) } ?: "")),
+        Triple(PujaMode.CALL, PjC.call, HcTx.callLine.pick(lang)),
+        Triple(PujaMode.SAME_DAY, PjC.same, PjC.sdSub.pick(lang)),
+    )
+    rows.forEach { (m, t, s) ->
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).border(1.dp, Color(0xFFEBE2D3), RoundedCornerShape(18.dp)).clickable { onPick(m) }.heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(t.pick(lang), fontSize = 15.5.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, color = HC.ink)
+                Text(s, fontSize = 13.sp, lineHeight = 18.sp, color = HC.ink2)
+            }
+            Text("›", fontSize = 20.sp, color = HC.gold2)
+        }
+    }
+    p.nextPurnima(today)?.let { Text("🪔 " + purnimaLine(it, today, lang), fontSize = 13.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6B4A1A), modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFF8EFD9)).padding(12.dp)) }
+}
+
 // ───────────────────────── the sky ─────────────────────────
 
 @Composable
 private fun Hero(
-    cardHeight: Dp,
     user: HomeUser, p: Panchang?, x: PDay?, today: LocalDate, lang: String, books: List<BookSummary>,
-    onSearch: () -> Unit, onOpenBook: (String) -> Unit, onSelect: (LocalDate) -> Unit,
+    onSearch: () -> Unit, onOpenBook: (String) -> Unit, onComing: () -> Unit, onBag: () -> Unit, onSelect: (LocalDate) -> Unit,
 ) {
     val shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
-    // The card below floats over the edge of the sky; it is taller than the part it covers.
-    Box(Modifier.fillMaxWidth().padding(bottom = cardHeight - 54.dp).shadow(16.dp, shape, spotColor = Color(0xFF0B0926)).clip(shape)) {
+    Box(Modifier.fillMaxWidth().shadow(16.dp, shape, spotColor = Color(0xFF0B0926)).clip(shape)) {
         Sky(Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().padding(bottom = 66.dp)) {
-            HeroBar(user, lang, onSearch)
+        Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+            HeroBar(user, lang, onSearch, onComing, onBag)
             if (x == null || p == null) {
                 Spacer(Modifier.height(390.dp))
             } else {
@@ -342,7 +451,7 @@ private fun Sky(modifier: Modifier) {
                 drawCircle(Color.White, 2.2f * u, c)
             }
             // a small ringed planet and a red one
-            val s = Offset(252 * u, 52 * u)
+            val s = Offset(334 * u, 268 * u) // clear of the buttons and the title
             drawCircle(Color(0xFFC7A970), 7 * u, s)
             rotate(-18f, s) { drawOval(Color(0xFFEAD8AE), Offset(s.x - 13 * u, s.y - 3 * u), Size(26 * u, 6 * u), style = Stroke(u)) }
             drawCircle(Color(0x2EFF8A66), 6 * u, Offset(56 * u, 132 * u)); drawCircle(Color(0xFFFF8A66), 2.6f * u, Offset(56 * u, 132 * u))
@@ -381,7 +490,7 @@ private fun starField(n: Int, seed: Int, w: Float, h: Float): List<Triple<Offset
 }
 
 @Composable
-private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit) {
+private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing: () -> Unit, onBag: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 12.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -392,23 +501,33 @@ private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit) {
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(Tx.brand.pick(lang), fontFamily = TiroFamily, fontSize = 20.sp, lineHeight = 24.sp, color = Color(0xFFFFF4DE), maxLines = 1)
-            Text(HcTx.tagline.pick(lang), fontSize = 10.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = HC.haze, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (user.cityName != null) {
-            Text(
-                "◉ " + user.cityName, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFD9D6FF), maxLines = 1,
-                modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = .08f)).border(1.dp, Color.White.copy(alpha = .11f), CircleShape).padding(horizontal = 10.dp, vertical = 5.dp),
+            Text(HcTx.tagline.pick(lang), fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = HC.haze, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (user.cityName != null) Text(
+                "📍 " + user.cityName, fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFE2DEFF), maxLines = 1,
+                modifier = Modifier.padding(top = 3.dp).clip(CircleShape).background(Color.White.copy(alpha = .08f)).padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
-        Box(
-            Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onSearch).semantics { contentDescription = "Search" },
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = .08f)).border(1.dp, Color.White.copy(alpha = .11f), CircleShape), contentAlignment = Alignment.Center) {
-                LineIconView(LineIcon.SEARCH, Color(0xFFECE9FF), Modifier.size(18.dp))
-            }
-        }
+        HeroButton(HcTx.searchBooks.pick(lang), onSearch) { LineIconView(LineIcon.SEARCH, Color(0xFFECE9FF), Modifier.size(18.dp)) }
+        HeroButton(HcTx.coming.pick(lang), onComing) { StrokeIcon(BELL) }
+        HeroButton(HcTx.bag.pick(lang), onBag) { StrokeIcon(BAG) }
     }
+}
+
+private const val BELL = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
+private const val BAG = "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"
+
+@Composable
+private fun HeroButton(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+    Box(Modifier.size(width = 42.dp, height = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = .08f)).border(1.dp, Color.White.copy(alpha = .11f), CircleShape), contentAlignment = Alignment.Center) { icon() }
+    }
+}
+
+/** A 24-unit outline icon. */
+@Composable
+private fun StrokeIcon(d: String, color: Color = Color(0xFFECE9FF)) {
+    val path = remember(d) { PathParser().parsePathString(d).toPath() }
+    Canvas(Modifier.size(18.dp)) { val k = size.width / 24f; scale(k, k, Offset.Zero) { drawPath(path, color, style = Stroke(2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
 }
 
 private val CRATERS = listOf(Triple(-16f, -14f, 8f), Triple(14f, 10f, 11f), Triple(-6f, 24f, 6f), Triple(20f, -20f, 5f), Triple(-26f, 8f, 4f), Triple(4f, -4f, 3.5f), Triple(-12f, 34f, 3f))
@@ -602,43 +721,6 @@ private fun MoonArc(p: Panchang, sel: LocalDate, today: LocalDate, lang: String,
     }
 }
 
-// ───────────────────────── the panchang card ─────────────────────────
-
-@Composable
-private fun PanchangCard(x: PDay, lang: String, modifier: Modifier, onOpen: () -> Unit, onSend: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier.fillMaxWidth().shadow(14.dp, shape, spotColor = Color(0xFF2A1F44), ambientColor = Color(0x332A1F44)).clip(shape).background(Color.White)
-            .clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${PTx.title.pick(lang)} · ${dateLabel(x.date, if (lang == "en") "enFull" else lang)}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = HC.ink, modifier = Modifier.weight(1f), maxLines = 1)
-            Text(HcTx.fullPanchang.pick(lang), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = HC.gold2)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Cell(PTx.sunrise.pick(lang), "☀ " + hm(x.sunrise), HC.ink, HC.ivory, Modifier.weight(1f))
-            Cell(PTx.sunset.pick(lang), "☾ " + hm(x.sunset), HC.ink, HC.ivory, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Cell(HcTx.rahu.pick(lang), hmRange(x.rahu), HC.bad, HC.badBg, Modifier.weight(1f))
-            Cell(HcTx.abhijit.pick(lang), hmRange(x.abhijit), HC.good, HC.goodBg, Modifier.weight(1f))
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(HcTx.send.pick(lang), fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = HC.ink2, modifier = Modifier.weight(1f))
-            WhatsPill("WhatsApp", onSend)
-        }
-    }
-}
-
-@Composable
-private fun Cell(label: String, value: String, color: Color, bg: Color, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(bg).padding(horizontal = 10.dp, vertical = 4.dp)) {
-        Text(label, fontSize = 10.5.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (color == HC.ink) HC.ink3 else color.copy(alpha = .85f), maxLines = 1)
-        Text(value, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
-    }
-}
-
 @Composable
 internal fun WhatsPill(text: String, onClick: () -> Unit) {
     Box(Modifier.clip(CircleShape).clickable(onClick = onClick).padding(vertical = 3.dp)) {
@@ -646,179 +728,9 @@ internal fun WhatsPill(text: String, onClick: () -> Unit) {
     }
 }
 
-/** A section's heading: its name, a thin gold thread, and a link where there is more to see. */
-@Composable
-private fun Heading(title: String, sub: String, link: String? = null, onLink: () -> Unit = {}) {
-    Column(Modifier.padding(start = 18.dp, end = 10.dp, top = 24.dp)) {
-        Row(Modifier.heightIn(min = 30.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, fontSize = 16.5.sp, fontWeight = FontWeight.Bold, color = HC.ink)
-            Spacer(Modifier.width(10.dp))
-            Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(Color(0xFFD9B26A), Color.Transparent))))
-            if (link != null) Text(link, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = HC.gold2, modifier = Modifier.clip(CircleShape).clickable(onClick = onLink).padding(horizontal = 10.dp, vertical = 8.dp))
-        }
-        Text(sub, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, color = HC.ink3)
-    }
-}
-
 private fun Modifier.card(radius: Int = 22): Modifier {
     val shape = RoundedCornerShape(radius.dp)
     return shadow(5.dp, shape, spotColor = Color(0xFF2A1F44), ambientColor = Color(0x222A1F44)).clip(shape).background(Color.White)
-}
-
-// ───────────────────────── pujas ─────────────────────────
-
-private class PujaCard(val id: String, val name: Localized, val sub: Localized, val sign: PujaSign, val tint: Color, val onCall: Boolean = true)
-
-private val PUJA_CARDS = listOf(
-    PujaCard("satyanarayan-katha", Localized("सत्यनारायण कथा", "सत्यनारायण कथा", "Satyanarayan Katha"), Localized("पूर्णिमा, नव काज", "पूर्णिमा, नया काम", "Purnima, new beginnings"), PujaSign.KALASH, Color(0xFFFBEBD2)),
-    PujaCard("rudrabhishek", Localized("रुद्राभिषेक", "रुद्राभिषेक", "Rudrabhishek"), Localized("सोम दिन, प्रदोष", "सोमवार, प्रदोष", "Mondays, Pradosh"), PujaSign.SHIV, Color(0xFFE6E9F8)),
-    PujaCard("lakshmi-ganesh-puja", Localized("लक्ष्मी–गणेश पूजा", "लक्ष्मी–गणेश पूजा", "Lakshmi–Ganesh Puja"), Localized("हर शुभ शुरुआत", "हर शुभ शुरुआत", "Every good start"), PujaSign.MODAK, Color(0xFFE3F2E8)),
-    PujaCard("sundarkand-path", Localized("सुन्दरकाण्ड पाठ", "सुंदरकांड पाठ", "Sundarkand Paath"), Localized("मंगल, शनि", "मंगलवार, शनिवार", "Tuesdays, Saturdays"), PujaSign.GADA, Color(0xFFFBE5DC)),
-    PujaCard("durga-saptashati-path", Localized("दुर्गा सप्तशती पाठ", "दुर्गा सप्तशती पाठ", "Durga Saptashati"), Localized("नवरात्र, शुक्र", "नवरात्रि, शुक्रवार", "Navratri, Fridays"), PujaSign.TRISHUL, Color(0xFFF9E3EA)),
-    PujaCard("griha-pravesh", Localized("गृह प्रवेश", "गृह प्रवेश", "Griha Pravesh"), Localized("नव घरमे", "नए घर में", "A new home"), PujaSign.HOME, Color(0xFFF7EDD2), onCall = false),
-    PujaCard("navgraha-shanti", Localized("नवग्रह शांति", "नवग्रह शांति", "Navagraha Shanti"), Localized("ग्रह शांति", "ग्रह शांति", "Planetary peace"), PujaSign.NAVA, Color(0xFFECE7F8)),
-    PujaCard("barsi-shraddh", Localized("बरखी / श्राद्ध", "बरसी / श्राद्ध", "Barsi / Shraddh"), Localized("पितरक स्मरण", "पितरों का स्मरण", "In memory of ancestors"), PujaSign.LOTA, Color(0xFFE3EEF5)),
-)
-
-@Composable
-private fun Pujas(user: HomeUser, services: ServicesState, lang: String, onAll: () -> Unit, onOpen: (String) -> Unit, onSoon: () -> Unit) {
-    var call by remember { mutableStateOf(false) }
-    val prices = (services as? ServicesState.Ready)?.services?.associate { it.id to it.dakshinaPaise + it.kitPaise }.orEmpty()
-    val cards = PUJA_CARDS.filter { if (call) it.onCall else prices.isEmpty() || it.id in prices }
-    Column {
-        Heading(HcTx.puja.pick(lang), HcTx.pujaSub.pick(lang), HcTx.all.pick(lang), onAll)
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFEFE8DC)).padding(4.dp)) {
-            for ((k, text) in listOf(false to HcTx.atHome, true to HcTx.onCall)) {
-                val on = k == call
-                val shape = RoundedCornerShape(12.dp)
-                Box(
-                    Modifier.weight(1f).heightIn(min = 44.dp).then(if (on) Modifier.shadow(2.dp, shape) else Modifier).clip(shape).background(if (on) Color.White else Color.Transparent)
-                        .clickable { call = k }.semantics { selected = on },
-                    contentAlignment = Alignment.Center,
-                ) { Text(text.pick(lang), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = if (on) HC.ink else Color(0xFF6B6275)) }
-            }
-        }
-        val state = rememberLazyListState()
-        LazyRow(state = state, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = rememberSnapFlingBehavior(state)) {
-            itemsIndexed(cards, key = { _, c -> c.id }) { _, c ->
-                val open = { if (call) onSoon() else if (c.id in prices) onOpen(c.id) else onAll() }
-                Column(Modifier.width(196.dp).card().clickable(onClick = open)) {
-                    Box(Modifier.fillMaxWidth().height(136.dp)) {
-                        PujaArt(c.sign, c.tint, Modifier.fillMaxSize())
-                        if (call) Text(HcTx.video.pick(lang), fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = HC.ink, modifier = Modifier.padding(10.dp).clip(CircleShape).background(Color.White.copy(alpha = .85f)).padding(horizontal = 9.dp, vertical = 2.dp))
-                    }
-                    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
-                        Text(c.name.pick(lang), fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = HC.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(c.sub.pick(lang), fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = HC.ink3, maxLines = 1)
-                        Row(Modifier.padding(top = 8.dp).heightIn(min = 30.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val price = if (call) null else prices[c.id]
-                            Text(
-                                if (price == null) AnnotatedPlain(if (call) HcTx.soon.pick(lang) else "") else buildAnnotatedString {
-                                    val small = androidx.compose.ui.text.SpanStyle(fontSize = 11.sp, color = HC.ink3, fontWeight = FontWeight.Bold)
-                                    if (lang == "en") withStyle(small) { append("from ") }
-                                    append(formatRupees(price))
-                                    if (lang != "en") withStyle(small) { append(" " + HcTx.from.pick(lang)) }
-                                },
-                                fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (price == null) HC.ink3 else HC.ink, modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                HcTx.book.pick(lang), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = HC.gold2,
-                                modifier = Modifier.clip(CircleShape).background(HC.goldBg).border(1.dp, Color(0xFFEBD9B5), CircleShape).padding(horizontal = 13.dp, vertical = 5.dp),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        Row(Modifier.align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            val at by remember { derivedStateOf { state.firstVisibleItemIndex } }
-            repeat(cards.size) { Box(Modifier.height(5.dp).width(if (it == at) 14.dp else 5.dp).clip(CircleShape).background(if (it == at) HC.gold else Color(0xFFE3DACB))) }
-        }
-        if (user.cityTier == null || user.cityTier == "other") {
-            Text(androidx.compose.ui.res.stringResource(R.string.not_in_city_short), fontSize = 12.5.sp, lineHeight = 18.sp, color = HC.ink2, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
-        }
-    }
-}
-
-private fun AnnotatedPlain(s: String) = androidx.compose.ui.text.AnnotatedString(s)
-
-// ───────────────────────── ask, together, continue ─────────────────────────
-
-@Composable
-private fun Ask(lang: String, onSoon: () -> Unit) {
-    Column {
-        Heading(HcTx.ask.pick(lang), HcTx.askSub.pick(lang))
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AskCard(Emblem.CALL, Color(0xFFEAF5EE), HC.good, HcTx.call.pick(lang), HcTx.callSub.pick(lang), HcTx.callDo.pick(lang), Modifier.weight(1f), onSoon)
-            AskCard(Emblem.ASK, Color(0xFFFBF0E3), Color(0xFFB25519), HcTx.msg.pick(lang), HcTx.msgSub.pick(lang), HcTx.msgDo.pick(lang), Modifier.weight(1f), onSoon)
-        }
-    }
-}
-
-@Composable
-private fun AskCard(icon: Emblem, tint: Color, color: Color, title: String, sub: String, action: String, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.card().clickable(onClick = onClick).padding(14.dp)) {
-        Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(tint), contentAlignment = Alignment.Center) { EmblemIcon(icon, color, Modifier.size(26.dp), strokeWidth = 3f) }
-        Text(title, fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = HC.ink, modifier = Modifier.padding(top = 10.dp))
-        Text(sub, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, color = HC.ink3)
-        Text(action, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = color, modifier = Modifier.padding(top = 10.dp))
-    }
-}
-
-private fun signFor(name: String): Pair<PujaSign, Color> = when {
-    "गणेश" in name || "चतुर्थी" in name || "चौठ" in name -> PujaSign.MODAK to Color(0xFFF9EBCB)
-    "एकादशी" in name || "गीता" in name -> PujaSign.SHANKH to Color(0xFFE6EBF7)
-    "शिव" in name || "प्रदोष" in name || "नरक" in name -> PujaSign.SHIV to Color(0xFFE6E9F8)
-    "दुर्गा" in name || "सरस्वती" in name || "काली" in name || "देवी" in name -> PujaSign.TRISHUL to Color(0xFFF9E3EA)
-    "राम" in name || "हनुमान" in name -> PujaSign.GADA to Color(0xFFFBE5DC)
-    else -> PujaSign.KALASH to Color(0xFFFBE6D2)
-}
-
-/** The next festivals, for families to have a puja done together. No numbers are shown until there are real ones. */
-@Composable
-private fun Samuhik(p: Panchang, today: LocalDate, lang: String, city: String?, onSoon: () -> Unit) {
-    val next = remember(p, today) { p.upcoming(today.plusDays(1), 5) }
-    if (next.isEmpty()) return
-    val state = rememberLazyListState()
-    Column {
-        Heading(HcTx.sam.pick(lang), HcTx.samSub.pick(lang))
-        LazyRow(state = state, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = rememberSnapFlingBehavior(state)) {
-            itemsIndexed(next, key = { _, f -> f.date.toEpochDay() }) { _, f ->
-                val (sign, tint) = signFor(f.name.hi.orEmpty())
-                Column(Modifier.width(268.dp).card(24)) {
-                    Box(Modifier.fillMaxWidth().height(112.dp)) {
-                        PujaArt(sign, tint, Modifier.fillMaxSize(), signScale = .8f)
-                        Column(Modifier.padding(10.dp).shadow(3.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(horizontal = 10.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(f.date.dayOfMonth.toString(), fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = HC.ink)
-                            Text(monthName(f.date.monthValue, lang).take(if (lang == "en") 3 else 5), fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFB25519))
-                        }
-                        Text(
-                            PTx.inDays(daysBetween(today, f.date), lang), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = HC.ink2,
-                            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Color.White.copy(alpha = .85f)).padding(horizontal = 9.dp, vertical = 2.dp),
-                        )
-                    }
-                    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
-                        Text(f.name.pick(lang).short(), fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = HC.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(listOfNotNull(Tx.daysFull[f.date.dayOfWeek.value - 1].pick(lang), city).joinToString(" · "), fontSize = 11.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = HC.ink3)
-                        Text(HcTx.samLine.pick(lang), fontSize = 12.sp, lineHeight = 17.sp, color = HC.ink2, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SmButton(HcTx.request.pick(lang), Color.White, HC.ink, null, Modifier.weight(1f), onSoon)
-                            SmButton("✆ " + HcTx.share.pick(lang), HC.whats, Color.White, HC.line, Modifier.weight(1f), onSoon)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SmButton(text: String, color: Color, bg: Color, edge: Color?, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
-    Box(
-        modifier.heightIn(min = 44.dp).clip(shape).background(bg).then(if (edge != null) Modifier.border(1.dp, edge, shape) else Modifier).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = color) }
 }
 
 @Composable

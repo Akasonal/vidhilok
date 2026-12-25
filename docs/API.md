@@ -217,7 +217,6 @@ Errors: `400 invalid_*`, `404 not_registered`.
 | `POST /v1/bookings` | Devotee (adult, phone saved) | Send the request: service, date/time, address, kit, Brahman count. Creates the booking and pending token/kit payments. Returns the UPI payment link. Needs `Idempotency-Key`. | F7, R-PAY-1 |
 | `GET /v1/bookings`, `GET /v1/bookings/{id}` | Devotee | Mine, with status, assigned Panditji's profile once confirmed, payment status | F7 |
 | `POST /v1/bookings/{id}/cancel` | Devotee | Cancel; refund decided by R-PAY-4 | R-PAY-4 |
-| `POST /v1/bookings/{id}/reschedule` | Devotee | One free reschedule | R-PAY-5 |
 | `POST /v1/bookings/{id}/kit` | Devotee | Remove the kit (refund if ≥ 24 h before) | R-KIT-3 |
 | `GET /v1/bookings/{id}/share` | Devotee | Text to share booking details with a family member | R-SAFE-2 |
 | `POST /v1/payments/{id}/reported` | Devotee | "I have paid": UPI reference from the family's UPI app; status stays pending until the admin confirms | R-PAY-3 |

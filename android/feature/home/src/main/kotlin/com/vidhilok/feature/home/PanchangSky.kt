@@ -130,12 +130,37 @@ internal object Sky {
     /** The tithi of the day 1…30 (Shukla 1–15, Krishna 16–30). */
     fun tithiIndex(x: PDay) = if (x.tithiN == 30) 30 else if (x.shukla) x.tithiN else 15 + x.tithiN
 
+    /** The nakshatra the panchang prints for the day, 0 Ashwini … 26 Revati, or -1. */
+    fun nakIndex(x: PDay) = NAK_EN.indexOf(x.nakshatra.en.orEmpty().trim())
+
+    /** The karana at sunrise, when it ends, and whether it is the first half of the tithi. */
+    data class Karana(val index: Int, val end: Int?, val firstHalf: Boolean)
+
+    /** When the day's tithi ends, in minutes from the day's midnight; a tithi that runs through the whole day ends the next day. */
+    fun tithiEnd(p: Panchang, x: PDay): Int? {
+        val next = p.day(x.date.plusDays(1))
+        return x.tithiEndAbs ?: next?.tithiEndAbs?.takeIf { next.tithiN == x.tithiN }?.plus(1440)
+    }
+
+    /** From the panchang's own tithi times: which half of the tithi sunrise falls in. */
+    fun karana(p: Panchang, x: PDay): Karana {
+        val t = tithiIndex(x)
+        val end = tithiEnd(p, x)
+        val prevDay = p.day(x.date.minusDays(1))
+        val start = prevDay?.let { pd -> pd.tithiEndAbs?.takeIf { tithiIndex(pd) % 30 + 1 == t || tithiIndex(pd) == t - 1 }?.minus(1440) }
+            ?: end?.minus(1417)
+        val mid = if (start != null && end != null) (start + end) / 2 else null
+        val firstHalf = mid != null && x.sunrise < mid
+        val k = 2 * (t - 1) + if (firstHalf) 0 else 1
+        return Karana(karanaName(k), if (firstHalf) mid else end, firstHalf)
+    }
+
     fun day(p: Panchang, x: PDay): SkyDay {
         val d = x.date
         val sr = x.sunrise
         val j = jd(d, sr.toDouble())
         val yoga = yogaAt(j)
-        val nakOk = NAK_EN.indexOf(x.nakshatra.en.orEmpty().trim()).let { it >= 0 && it == nakAt(j) }
+        val nakOk = nakIndex(x).let { it >= 0 && it == nakAt(j) }
         // moonrise and moonset: the Moon's centre at +0.125° (parallax, refraction and its size)
         var rise: Int? = null
         var set: Int? = null
@@ -147,23 +172,14 @@ internal object Sky {
             if (prev >= 0 && cur < 0 && set == null) set = (m - 10 + 10 * prev / (prev - cur)).toInt()
             prev = cur; m += 10
         }
-        // karana at sunrise, from the panchang's tithi: which half of the tithi sunrise falls in
-        val t = tithiIndex(x)
-        val next = p.day(d.plusDays(1))
-        val end = x.tithiEndAbs ?: next?.tithiEndAbs?.takeIf { next.tithiN == x.tithiN }?.plus(1440)
-        val prevDay = p.day(d.minusDays(1))
-        val start = prevDay?.let { pd -> pd.tithiEndAbs?.takeIf { tithiIndex(pd) % 30 + 1 == t || tithiIndex(pd) == t - 1 }?.minus(1440) }
-            ?: end?.minus(1417)
-        val mid = if (start != null && end != null) (start + end) / 2 else null
-        val firstHalf = mid != null && sr < mid
-        val k = 2 * (t - 1) + if (firstHalf) 0 else 1
+        val kar = karana(p, x)
         return SkyDay(
             yoga = yoga,
             yogaEnd = change(d, sr) { yogaAt(it) },
             nakEnd = if (nakOk) change(d, sr) { nakAt(it) } else null,
             moonrise = rise, moonset = set,
-            karana = karanaName(k),
-            karanaEnd = if (firstHalf) mid else end,
+            karana = kar.index,
+            karanaEnd = kar.end,
         )
     }
 

@@ -86,7 +86,7 @@ fun MainScreen(
     lastBook: String? = null,
     lastChapterOf: (String) -> Int = { -1 },
     services: ServicesState = ServicesState.Loading,
-    onOpenPuja: (String) -> Unit = {},
+    onOpenPuja: (String, PujaMode) -> Unit = { _, _ -> },
     /** Shown on the profile tab to the few people who are a devotee and a Panditji. */
     onSwitchRole: () -> Unit = {},
     today: java.time.LocalDate = java.time.LocalDate.now(),
@@ -118,12 +118,12 @@ fun MainScreen(
                         LightStatusIcons()
                         CosmosHome(
                             user, library, services, onLoadLibrary, open, onOpenPujas, onOpenPuja,
-                            onOpenPanchang = { tab = MainTab.PANCHANG }, onSearch = { searchNext = true; tab = MainTab.LIBRARY }, onSoon = showSoon,
+                            onOpenPanchang = { tab = MainTab.PANCHANG }, onOpenDay = { PanchangLink.date.value = it }, onSearch = { searchNext = true; tab = MainTab.LIBRARY }, onSoon = showSoon,
                             lastBook = lastBook, lastChapterOf = lastChapterOf, today = today,
                         )
                     }
                     MainTab.PANCHANG -> PanchangTab(onOpenPujas = onOpenPujas, onOpenBook = open, onAskPandit = showSoon)
-                    MainTab.BOOKINGS -> BookingsTab(user, onOpenPujas)
+                    MainTab.BOOKINGS -> BookingsTab(user, services, onOpenPujas, onOpenPuja, onOpenDay = { PanchangLink.date.value = it }, today = today)
                     MainTab.LIBRARY -> LibraryTab(
                         library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started,
                         startSearch = searchNext, onSearchStarted = { searchNext = false },
@@ -174,17 +174,6 @@ internal fun FloatingBar(tabs: List<Pair<LineIcon, String>>, selected: Int, modi
 private val HeaderText = Color(0xFFF2EBDD)
 
 // ───────────────────────── Other tabs ─────────────────────────
-
-@Composable
-private fun BookingsTab(user: HomeUser, onOpenPujas: () -> Unit) {
-    EmptyState(
-        Tattva.AGNI,
-        stringResource(R.string.bookings_empty_title),
-        stringResource(if (user.isPanditji) R.string.bookings_empty_panditji else R.string.bookings_empty_body),
-    ) {
-        if (!user.isPanditji) PrimaryButton(stringResource(R.string.see_pujas), onClick = onOpenPujas)
-    }
-}
 
 @Composable
 fun EmptyState(tattva: Tattva, title: String, body: String, actions: @Composable () -> Unit = {}) {

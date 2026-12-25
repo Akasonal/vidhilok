@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidhilok — Home premium v7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans Devanagari","Mukta","Segoe UI",system-ui,sans-serif;background:#ECE7DF;color:#1E1B24}
+.wrap{max-width:1700px;margin:0 auto;padding:26px 22px 60px}
+h1{font-size:26px;margin:0 0 4px}h1 small{font-size:13px;color:#9A94A3;font-weight:600;margin-left:8px}
+h2{font-size:18px;margin:26px 0 6px}
+.langs{float:right;font-size:13px}.langs a{margin-left:8px;color:#5A5563;font-weight:700;text-decoration:none;padding:3px 10px;border-radius:99px;background:#fff}.langs a.on{background:#1E1B24;color:#fff}
+ul.ch{margin:8px 0 10px;padding-left:18px;font-size:14px;line-height:1.75;color:#5A5563;max-width:1200px}ul.ch b{color:#1E1B24}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:6px;width:382px}
+.cap{font-size:13px;line-height:1.5;color:#5A5563;padding:0 11px}
+.tag{align-self:flex-start;font-size:11px;font-weight:800;background:#1E1B24;color:#fff;border-radius:6px;padding:2px 8px;margin-left:11px}
+.phone{width:360px;height:740px;border-radius:40px;box-shadow:0 30px 60px -30px #1E1B2466,0 0 0 10px #1F1D24,0 0 0 11px #3B3842;overflow:hidden;position:relative;flex:none;margin:11px;background:#F6F2EB}
+.gods{display:flex;gap:10px;flex-wrap:wrap}.gods div{width:150px;border-radius:16px;overflow:hidden;background:var(--t);color:var(--k);font-size:13px;font-weight:900;text-align:center;padding-bottom:9px}.gods img{height:140px}.gods small{display:block;font-size:10.5px;font-weight:700}
+.note2{background:#fff;border-radius:16px;padding:12px 16px;max-width:1200px;font-size:13.5px;line-height:1.7;color:#4A4553;box-shadow:0 0 0 1px #E6DCCB;margin-top:10px}
+
+@keyframes tw{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{opacity:.55}}
+@keyframes shoot{0%,84%{opacity:0;transform:translate(0,0) rotate(-24deg)}86%{opacity:1}100%{opacity:0;transform:translate(-230px,100px) rotate(-24deg)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@keyframes fl{50%{transform:scale(.86,1.12)}}
+@keyframes pulse{50%{box-shadow:0 0 0 7px #F4C06A33}}
+@keyframes halo{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+
+.app{position:absolute;inset:0;background:#F6F2EB;color:#1E1B24}
+.scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:96px}.scroll::-webkit-scrollbar{display:none}
+
+/* ===== cosmos (current app, lighter) ===== */
+.cz{position:relative;overflow:hidden;color:#ECE9FF;padding-bottom:14px;border-radius:0 0 30px 30px;background:radial-gradient(120% 70% at 80% 30%,#2A1656 0%,transparent 60%),radial-gradient(90% 60% at 10% 80%,#0F2A5A 0%,transparent 60%),linear-gradient(180deg,#05061C,#0B0926 55%,#16103A);box-shadow:0 18px 30px -18px #0B092699}
+.cz>*{position:relative}
+.stars{position:absolute;left:0;top:0;width:1px;height:1px;border-radius:50%}
+.stars.b{animation:tw 4s ease-in-out infinite}.stars.c{animation:tw 6s 2s ease-in-out infinite}
+.shoot{position:absolute;width:86px;height:1.6px;background:linear-gradient(90deg,#fff,#ffffff00);border-radius:2px;opacity:0;animation:shoot 9s linear infinite}
+.gx{transform-box:fill-box;transform-origin:center;animation:spin 240s linear infinite}
+.hd{display:flex;align-items:flex-start;gap:9px;padding:40px 14px 0}
+.lg{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(140deg,#F4C06A,#E8742B);box-shadow:0 0 18px #E8742B66;flex:none}
+.hd .nm{flex:1;min-width:0}.hd .nm b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:20px;line-height:1.1;color:#FFF4DE}
+.hd .nm>span:not(.loc){display:block;font-size:10px;color:#A9A6D6;font-weight:600;margin-top:1px}
+.loc{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:10.5px;font-weight:800;color:#E2DEFF;padding:2px 8px 2px 6px;border-radius:99px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1c}
+.ib{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1c;position:relative;flex:none;cursor:pointer}
+.ib .dot{position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#F4A64A;box-shadow:0 0 0 2px #0B0926}
+.stage{position:relative;height:150px;margin-top:4px}
+.stage .halo{position:absolute;left:50%;top:72px;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle,#F3EED955 0%,#B9B4FF18 35%,transparent 65%);animation:glow 6s ease-in-out infinite}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .nk{position:absolute;left:16px;bottom:6px;font-size:9.5px;font-weight:800;color:#A9C4FF}
+.stage .ph{position:absolute;right:16px;bottom:6px;font-size:9.5px;font-weight:800;color:#C9C5F5;text-align:right}
+.tx{text-align:center;padding:2px 16px 0;animation:up .4s both}
+.tx small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.8px;color:#A9A6D6;text-transform:uppercase}
+.tx b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:23px;line-height:1.3;color:#F6D990;margin-top:2px;text-shadow:0 0 18px #F4C06A55}
+.tx .cs{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.tx .c1{padding:4px 12px;border-radius:99px;background:linear-gradient(90deg,#F4C06A,#E8742B);color:#2A1406;font-size:11px;font-weight:900}
+.tx .c2{padding:4px 11px;border-radius:99px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff22;color:#E2DEFF;font-size:11px;font-weight:800}
+.rd{margin:12px 14px 0;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:18px;background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff1f}
+.rd .bk{width:26px;height:34px;border-radius:5px;background:linear-gradient(160deg,#E07A9E,#9E2E5C);position:relative;flex:none;box-shadow:inset -3px 0 0 #00000030}
+.rd .bk b{position:absolute;right:-8px;top:-7px;font-size:9px;font-weight:900;color:#2A1406;background:linear-gradient(90deg,#F6C873,#E8742B);border-radius:99px;padding:1px 5px;box-shadow:0 0 0 2px #1A1440}
+.rd .t{flex:1;font-size:12px;font-weight:800;color:#EDEAFF;line-height:1.35}.rd .t small{color:#B6B1E6;font-weight:700}
+.rd .go{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#FFE7A8,#F0B44C);color:#2A1406;font-size:12px;font-weight:900;flex:none;cursor:pointer}
+.mo{display:flex;align-items:baseline;gap:8px;padding:14px 16px 0}.mo b{font-size:13px;color:#EDEAFF}.mo span{font-size:12px;color:#A9A6D6;font-weight:700}
+.arc{position:relative;height:96px}.arc svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ===== panchang: day path ===== */
+.card{margin:14px 14px 0;border-radius:24px;background:#fff;box-shadow:0 14px 30px -22px #3B1A4555,0 0 0 1px #EFE6D8}
+.ph1{display:flex;align-items:center;gap:8px;padding:14px 16px 0}.ph1 b{flex:1;font-size:15px;font-weight:900}.ph1 b small{display:block;font-size:10.5px;color:#8F8898;font-weight:700}
+.wa{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#E8F6EE}
+.lnk{font-size:11.5px;font-weight:900;color:#9A6B1F}
+.nl{display:flex;align-items:center;gap:6px;margin:8px 14px 0;height:22px;font-size:11.5px;white-space:nowrap}.nl i{width:8px;height:8px;border-radius:50%;flex:none}.nl b{font-weight:900}.nl span{flex:1;color:#5A5563;font-weight:700;overflow:hidden;text-overflow:ellipsis}.nl em{font-style:normal;font-size:10.5px;font-weight:800;color:#80590F}.nl button{border:0;font:inherit;font-size:10.5px;font-weight:900;color:#80590F;background:#F8EFD9;border-radius:99px;padding:3px 9px;cursor:pointer}
+.db{display:flex;align-items:center;gap:8px;margin:0 14px;height:30px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:10px}.db small{font-size:9.5px;font-weight:800;color:#7A7484}.db .tr{flex:1;position:relative;display:flex;gap:2px}.db u{flex:1;height:6px;border-radius:3px}.db s{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#E9A93C;border:3px solid #fff;box-shadow:0 2px 7px -1px #8A5A12aa}.db:focus-visible{outline:2px solid #C79A45}
+.rm{position:relative;display:flex;margin:8px 14px 0;padding-top:4px;border-top:1px solid #F1E9DC}.rm svg{position:absolute;left:0;top:11px;width:100%;height:24px}.rm button{flex:1;position:relative;border:0;background:none;font:inherit;padding:4px 0 0;cursor:pointer;color:#5A5563;min-width:0}.rm i{display:block;width:12px;height:12px;border-radius:50%;margin-left:auto;margin-right:auto;background:#fff;box-shadow:inset 0 0 0 2.500px #C79A45;transition:.2s}.rm button.on i{background:#C79A45;box-shadow:0 0 0 4px #F3E3BE}.rm b{display:block;font-size:10.5px;font-weight:900;color:#1E1B24}.rm span{display:block;font-size:9.5px;font-weight:700}.rm button.on span{color:#80590F}
+.evn{margin:5px 14px 0;font-size:11px;font-weight:600;color:#5A5563;text-align:center;line-height:1.4}.evn b{color:#1E1B24}
+.card{padding-bottom:12px}.know{margin:9px 14px 0;border-radius:16px;background:#F7F4FC;box-shadow:inset 0 0 0 1px #E6DFF3}
+.know button{font:inherit;border:0;cursor:pointer}.know .kh{display:flex;align-items:center;gap:9px;width:100%;padding:8px 11px;background:none;text-align:left;color:#2E2658}.know .kt{flex:1}.know .kt small{display:block;font-size:10px;font-weight:800;color:#6B5FA0}.know .kt u{text-decoration:none}.know .kt b{display:block;font-size:12.5px;font-weight:900;line-height:1.3}
+.know .gs{font-size:19px;font-weight:700;color:#6B5FA0;transition:transform .2s}.know.op1 .gs{transform:rotate(90deg)}.know .lw svg{display:block}
+.know .lw path{fill:#fff;stroke:#CFC4E4;stroke-width:1.4;transition:fill .8s}.know .lw path.f{fill:#E9B9C8;stroke:#CF8FA5}.know .lw path.t{stroke:#8A7AC0;stroke-dasharray:2 1.6}.know .lw path.t.f{fill:#D98BA6;stroke:#B8637F;stroke-dasharray:none}
+.know .kb{display:none;padding:0 11px 11px}.know.op1 .kb{display:block;animation:up .25s both}
+.know .op{display:block;width:100%;text-align:left;font-size:12px;font-weight:700;color:#3A3350;background:#fff;box-shadow:inset 0 0 0 1px #E3DCEF;border-radius:11px;padding:7px 11px;margin-top:5px}
+.know.dn .op{display:none}.know.dn .op.ok{display:block;cursor:default;box-shadow:inset 0 0 0 1.5px #8A7AC0;font-weight:900}
+.know .tell{display:block;margin:7px auto 0;background:none;font-size:11px;font-weight:800;color:#6B5FA0;text-decoration:underline;text-underline-offset:3px}.know.dn .tell{display:none}
+.know .an{display:none;margin-top:7px;font-size:11.5px;line-height:1.55;color:#4A4553}.know.dn .an{display:block}.know .an b{color:#2E2658}
+
+/* ===== puja ===== */
+.secx{display:flex;align-items:center;gap:10px;margin:22px 18px 2px}.secx b{font-size:16px;font-weight:900;white-space:nowrap}.secx i{flex:1;height:1px;background:linear-gradient(90deg,#D9B676,transparent)}.secx span{font-size:11.5px;font-weight:900;color:#9A6B1F}
+.secs{margin:0 18px 10px;font-size:11.5px;color:#8F8898;font-weight:600}
+.seg{display:flex;margin:0 14px 12px;background:#EDE5D7;border-radius:16px;padding:4px;gap:2px}
+.seg span{flex:1;text-align:center;font-size:12px;font-weight:900;padding:9px 2px;border-radius:12px;color:#7A7484;cursor:pointer;white-space:nowrap}.seg span.on{background:#1E1B24;color:#FFE8B8}
+/* same-day */
+.sd{margin:0 14px;border-radius:24px;overflow:hidden;background:#FBF0DC;color:#5A3A12;box-shadow:inset 0 0 0 1px #E8D2A6}
+.sd .top{display:flex;gap:11px;align-items:center;padding:13px 14px 10px;background:radial-gradient(80% 120% at 100% 0,#F8D3A6,transparent 70%)}
+.sd .top i{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#F6C873,#D9862A);font-style:normal;font-size:18px;animation:bob 2.4s ease-in-out infinite}
+.sd .top b{display:block;font-size:15px;font-weight:900;color:#4A2A0A}.sd .top span{font-size:11px;color:#805A2A;font-weight:700}
+.sd .bd{padding:0 14px 14px}
+.sd .stp{display:flex;gap:6px;margin-bottom:10px}.sd .stp div{flex:1;font-size:9.5px;font-weight:800;color:#71502A;background:#ffffff90;border-radius:11px;padding:6px 7px;line-height:1.35}.sd .stp b{display:block;font-size:11px;color:#A8610A}
+.sd .msg{border-radius:16px;background:#FFFCF6;color:#2A2230;padding:10px 11px}
+.sd .msg label{display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;color:#8A3A22}
+.sd .msg p{margin:5px 0 8px;font-size:12px;line-height:1.55;min-height:36px}
+.sd .msg .bar{display:flex;align-items:center;gap:8px;border-top:1px dashed #EADFCC;padding-top:8px}
+.mic{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,#D4568A,#A8336A);position:relative}
+.mic.rec::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #D4568A66;animation:pulse 1.4s infinite}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:26px}.wave i{width:3px;border-radius:3px;background:#D4568A}
+.sd .send{display:block;margin-top:10px;text-align:center;font-size:13px;font-weight:900;color:#2A1406;background:linear-gradient(90deg,#F6D990,#E2A64A);border-radius:14px;padding:11px}
+.sd .fine{font-size:10px;color:#80623A;font-weight:700;margin-top:7px;text-align:center}
+/* ask panditji */
+.rq{margin:0 14px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px #EFE6D8;overflow:hidden}
+.rq .sc{display:block;width:100%;height:auto;background:linear-gradient(100deg,#ECE7FA,#F6EEF1 48%,#E4F3E9)}
+.rq .knot{stroke-dasharray:5 3;animation:dash 5s linear infinite}
+.rq .run{stroke-dasharray:2 6;animation:dash 3s linear infinite}
+.rq .qm{animation:bob 2.8s ease-in-out infinite}.rq .qm.b{animation-delay:.9s}
+.rq .rg{animation:glow 1.6s ease-in-out infinite}
+.rq .bx{padding:12px 14px 14px}
+.rq .h{display:flex;align-items:flex-start;gap:8px}.rq .h b{flex:1;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:17.5px;line-height:1.35;white-space:nowrap;color:#2E2658}
+.rq .h em{font-style:normal;font-size:10px;font-weight:900;color:#1E6B3E;background:#E3F1E6;border-radius:99px;padding:4px 8px;white-space:nowrap}
+.rq p{margin:3px 0 9px;font-size:11.5px;line-height:1.5;color:#6B6577;font-weight:600}
+.rq .tq{display:flex;gap:6px;flex-wrap:wrap}.rq .tq span{cursor:pointer;font-size:11px;font-weight:800;color:#4A3A7A;background:#F1ECFF;border-radius:14px 14px 14px 4px;padding:6px 10px}
+.rq .tq span.on{background:#4A3A7A;color:#fff}
+.rq .in{display:flex;align-items:center;gap:8px;margin-top:10px;border-radius:16px;background:#F8F3EA;padding:6px 6px 6px 12px}
+.rq .in>span{flex:1;font-size:12px;color:#7A7484;font-weight:600}.rq .in>span.v{color:#1E1B24}
+.rq .in .mic{width:36px;height:36px;cursor:pointer}
+.rq .btn{display:block;margin-top:9px;text-align:center;font-size:13px;font-weight:900;color:#fff;background:#1F7A48;border-radius:14px;padding:11px}
+@keyframes dash{to{stroke-dashoffset:-48}}
+/* community */
+.sam{margin:14px 14px 0;border-radius:24px;overflow:hidden;position:relative;color:#fff;padding:14px;background:linear-gradient(130deg,#1C3F6E,#2F2A7A 55%,#5B2C83)}
+.sam::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 70% at 90% 10%,#F4C06A44,transparent 70%)}
+.sam>*{position:relative}
+.sam small{font-size:10px;font-weight:900;letter-spacing:.8px;color:#BFD2FF;text-transform:uppercase}
+.sam b{display:block;font-size:16px;font-weight:900;margin-top:3px}
+.sam .ok{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#D9F5E3;background:#ffffff18;border-radius:99px;padding:3px 9px;margin-top:6px}
+.sam p{margin:4px 0 10px;font-size:11.5px;color:#DCD6FF;line-height:1.5}
+.avs{display:flex;align-items:center}
+.avs i{width:24px;height:24px;border-radius:50%;margin-right:-8px;box-shadow:0 0 0 2px #2F2A7A;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:900;color:#2A1406}
+.avs span{margin-left:16px;flex:1;font-size:11px;font-weight:700;color:#DCD6FF}
+.avs a{font-size:11.5px;font-weight:900;color:#2A1406;background:linear-gradient(90deg,#F6C873,#F4A64A);border-radius:99px;padding:7px 13px}
+/* coming soon */
+.cs2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+.soon{border-radius:22px;overflow:hidden;background:var(--t);color:var(--k);box-shadow:0 10px 20px -16px var(--k),inset 0 0 0 1px color-mix(in srgb,var(--a) 28%,transparent)}
+.soon.w{grid-column:1/-1}
+.soon .pic{position:relative;overflow:hidden;height:148px}.soon.w .pic{height:199px}
+.soon .pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.3,.8,.3,1)}.soon.on .pic img{transform:scale(1.05)}
+.soon .pic::after{content:"";position:absolute;inset:auto 0 0;height:30px;background:linear-gradient(transparent,var(--t));pointer-events:none}
+.soon .bd{padding:4px 12px 12px}.soon .bd b{display:block;font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;font-size:17px;line-height:1.25}.soon.w .bd b{font-size:20px}
+.soon .bd>span{display:block;font-size:11px;font-weight:600;line-height:1.45;margin-top:2px;min-height:32px}.soon.w .bd>span{min-height:0;font-size:12px}
+.soon.w .bd{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}.soon.w .bd>span{grid-column:1}.soon.w .bd a{grid-column:2;grid-row:1/3;margin:0}
+.soon a{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;font-weight:900;color:#fff;border-radius:99px;padding:6px 12px 6px 8px;background:var(--a);cursor:pointer;white-space:nowrap}
+.soon.on a{background:#fff;color:var(--k)}
+.hot{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border:0;background:none;padding:0;cursor:pointer;z-index:1}
+.hot::before{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffffff55,0 1px 5px #0007;transition:.2s}.hot::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.5px solid #fff;animation:ping 2.4s ease-out infinite}
+.hot.on::before{background:var(--a);box-shadow:0 0 0 3px #fff,0 1px 5px #0007}
+@keyframes ping{0%{transform:scale(.7);opacity:.9}70%,100%{transform:scale(1.7);opacity:0}}
+.hl{position:absolute;right:10px;top:10px;z-index:1;font-size:11.5px;font-weight:800;color:#3A1E08;background:#FFFCF6;border-radius:99px;padding:5px 11px;box-shadow:0 3px 10px -3px #0008}
+.eqs{position:absolute;left:0;right:0;bottom:12px;z-index:1;display:flex;gap:3px;justify-content:center;align-items:flex-end;height:22px}.eqs i{width:3px;border-radius:3px;background:#FFE7B0;box-shadow:0 0 6px #FFC96A99;animation:eq 1.3s ease-in-out infinite}
+.stm{position:absolute;left:40%;top:16%;width:30%;height:34%;z-index:1;overflow:visible}
+.bud path{transform-origin:12px 20px;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.soon.on .bud .p1{transform:rotate(-62deg)}.soon.on .bud .p2{transform:rotate(-31deg)}.soon.on .bud .p4{transform:rotate(31deg)}.soon.on .bud .p5{transform:rotate(62deg)}
+.rise{animation:rise 5s ease-out infinite}.rise.b{animation-delay:1.7s}.rise.c{animation-delay:3.3s}
+@keyframes rise{0%{opacity:0;transform:translateY(12px)}30%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.eq{transform-box:fill-box;transform-origin:bottom;animation:eq 1.3s ease-in-out infinite}
+@keyframes eq{50%{transform:scaleY(.4)}}
+/* continue reading */
+.cr{margin:14px 14px 0;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #EFE6D8;padding:11px 12px;display:flex;gap:12px;align-items:center}
+.cr .cv{width:46px;height:62px;border-radius:7px;flex:none;position:relative;background:linear-gradient(160deg,#E56B3A,#9A2E1C);box-shadow:inset -4px 0 0 #00000030,0 8px 14px -8px #9A2E1C}
+.cr .cv::after{content:"";position:absolute;left:8px;right:10px;top:12px;height:2px;background:#FFE2A8;box-shadow:0 6px 0 #FFE2A8aa,0 12px 0 #FFE2A866}
+.cr div.w{flex:1;min-width:0}.cr small{display:block;font-size:10px;font-weight:800;color:#9A6B1F}.cr b{display:block;font-size:14px;font-weight:900}.cr span{display:block;font-size:10.5px;color:#8F8898;font-weight:700}
+.cr .pb{height:5px;border-radius:9px;background:#EFE6D8;margin-top:6px;overflow:hidden}.cr .pb i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#F6C873,#E8742B);border-radius:9px}
+.cr .go{font-size:11.5px;font-weight:900;color:#fff;background:#1E1B24;border-radius:12px;padding:9px 12px;flex:none}
+/* chat fab */
+.fab{position:absolute;right:16px;bottom:86px;z-index:4;display:flex;align-items:center;gap:6px;cursor:pointer}
+.fab span{display:none;font-size:11px;font-weight:900;color:#2A1406;background:#FFF6E3;border-radius:99px;padding:5px 10px;box-shadow:0 6px 14px -6px #0004}
+.fab i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFE7A8,#E8A64A 60%,#C77A1E);box-shadow:0 12px 24px -10px #C77A1Ecc;animation:pulse 2.6s infinite}
+/* nav */
+.nav{position:absolute;left:10px;right:10px;bottom:10px;height:64px;border-radius:24px;background:#FFFCF7F2;backdrop-filter:blur(10px);box-shadow:0 14px 30px -14px #3B1A4566,0 0 0 1px #EFE6D8;display:flex;align-items:center;justify-content:space-around;padding:0 6px;z-index:3}
+.nav div{flex:1;text-align:center;font-size:9.5px;font-weight:800;color:#8F8898}.nav div svg{display:block;margin:0 auto 3px}
+.nav .on{color:#B0531C}.nav .on span.pill{display:grid;place-items:center;width:44px;height:28px;border-radius:12px;background:#FBE3D0;margin:0 auto 2px}.nav .on span.pill svg{margin:0}
+/* sheets */
+.dim{position:absolute;inset:0;background:#120A24a0;z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#FFFCF7;border-radius:28px 28px 0 0;padding:10px 16px 18px}
+.sheet .hd2{width:40px;height:4px;border-radius:9px;background:#E4DCCD;margin:0 auto 12px}
+.sheet h5{margin:0;font-size:18px;font-weight:900}.sheet p.s{margin:3px 0 12px;font-size:12px;color:#6B6577}
+.opt{display:flex;align-items:center;gap:12px;border-radius:18px;padding:11px 12px;margin-bottom:8px;background:#fff;box-shadow:0 0 0 1px #EBE2D3}
+.opt i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:19px;flex:none}
+.opt div{flex:1}.opt b{display:block;font-size:14px;font-weight:900}.opt span{font-size:11px;color:#8F8898;font-weight:700}
+.opt em{font-style:normal;font-size:16px;color:#B9AE9C}
+.sug{margin-top:6px;border-radius:16px;background:#F8EFD9;padding:10px 12px;font-size:11.5px;font-weight:800;color:#6B4A1A;line-height:1.5}
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bub{max-width:84%;font-size:12.5px;line-height:1.55;padding:9px 12px;border-radius:16px}
+.bub.me{align-self:flex-end;background:#1E1B24;color:#fff;border-bottom-right-radius:5px}
+.bub.pg{align-self:flex-start;background:#fff;box-shadow:0 0 0 1px #EBE2D3;border-bottom-left-radius:5px}
+.bub.pg small{display:block;font-size:10px;color:#9A6B1F;font-weight:900;margin-bottom:2px}
+.qs{display:flex;flex-wrap:wrap;gap:6px}.qs span{font-size:11.5px;font-weight:800;color:#4A3A7A;background:#F1ECFF;border-radius:99px;padding:7px 11px}
+.inp{display:flex;align-items:center;gap:8px;margin-top:12px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #E8DFD0;padding:6px 6px 6px 12px}.inp span{flex:1;font-size:12px;color:#A9A2B3}
+.inp i{width:34px;height:34px;border-radius:50%;background:#1E1B24;display:grid;place-items:center}
+.still *,.still *::before,.still *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
+.still .rise{animation:none!important;opacity:.9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.still .shoot{animation:none!important;opacity:.85;transform:rotate(-24deg)}.still .gx,.still .hr{animation:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="langs"><a id="len" href="?lang=en">English</a><a id="lhi" href="?lang=hi">हिन्दी</a></div>
+<h1 id="h1"></h1>
+<ul class="ch" id="ch"></ul>
+<div class="row" id="row"></div>
+<h2 id="g1"></h2>
+<div class="gods" id="gods"></div>
+<div class="note2" id="note"></div>
+</div>
+<script src="puja-shared.js"></script>
+<script>
+const Q=new URLSearchParams(location.search),HI=Q.get('lang')==='hi',STILL=Q.has('still');
+if(STILL)document.body.classList.add('still');
+document.getElementById(HI?'lhi':'len').classList.add('on');
+const T=(h,e)=>HI?h:e,$=id=>document.getElementById(id);
+const R=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+
+$('h1').innerHTML=T('होम — प्रीमियम v7','Home — premium v7')+`<small>${T('असली जैसे चित्रों वाला "जल्द आ रहा है"','coming soon, with lifelike pictures')}</small>`;
+$('ch').innerHTML=[
+ T('<b>अपनी किट मँगाएँ</b>: नया, सबसे बड़ा कार्ड। चित्र के बिंदु छुएँ और देखें कि किट में क्या है।','<b>Order your kit</b>: new, and the largest card. Tap the dots on the picture to see what is in the box.'),
+ T('<b>ऑडियो पाठ और ब्राह्मण भोज</b>: अब असली जैसे चित्र और अपने रंग, पूजा कार्डों की तरह।','<b>Audio paath and Brahman Bhoj</b>: lifelike pictures and their own colours, like the puja cards.'),
+ T('बाक़ी सब v6 जैसा।','Everything else is as in v6.'),
+].map(x=>`<li>${x}</li>`).join('');
+
+/* ---------- helpers ---------- */
+function moonSvg(r,lit,wax,id){const k=1-2*lit,sw=wax?1:0;
+ return `<defs><radialGradient id="m${id}" cx="40%" cy="35%"><stop offset="0" stop-color="#FFFBEE"/><stop offset=".7" stop-color="#EDE4C8"/><stop offset="1" stop-color="#CFC4A2"/></radialGradient></defs><circle r="${r}" fill="#2A2350"/><path d="M0,${-r} A${r},${r} 0 0,${sw} 0,${r} A${Math.abs(k*r)},${r} 0 0,${k>0?1-sw:sw} 0,${-r}Z" fill="url(#m${id})"/><circle cx="${-r*.3}" cy="${-r*.2}" r="${r*.16}" fill="#000" opacity=".07"/><circle cx="${r*.28}" cy="${r*.32}" r="${r*.22}" fill="#000" opacity=".06"/><circle cx="${r*.05}" cy="${-r*.5}" r="${r*.1}" fill="#000" opacity=".07"/>`}
+function stars(n,seed,w,h){let s=seed,o=[];const Rn=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)o.push(`${(Rn()*w)|0}px ${(Rn()*h)|0}px 0 ${Rn()<.15?1:0}px #fff${Rn()<.5?'':'a'}`);return o.join(',')}
+const icon={
+ search:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E7E3FF" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>`,
+ bell:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E7E3FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>`,
+ bag:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E7E3FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+ mic:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,
+ phone:c=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>`,
+ wa:`<svg width="16" height="16" viewBox="0 0 24 24" fill="#1F9D55"><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm5.6 13.7c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1a16 16 0 0 1-1.6-.6c-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.3.5-.5.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3z"/></svg>`,
+ chat:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1406" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>`,
+};
+const wave=n=>`<div class="wave">${Array.from({length:n},(_,i)=>`<i style="height:${5+Math.round(Math.abs(Math.sin(i*1.7)*13+Math.sin(i*.6)*6))}px"></i>`).join('')}</div>`;
+
+/* pujas, pictures, colours and the puja page come from puja-shared.js */
+const god=VP.god,vars=VP.vars,cards=m=>VP.row(m);
+const sameDay=(filled)=>`<div class="sd"><div class="top"><i>⚡</i><div><b>${T('आज ही पूजा का अनुरोध','Request a same‑day puja')}</b><span>${T('हमारी टीम 30 मिनट में कॉल करेगी','Our team calls you within 30 minutes')}</span></div></div><div class="bd">
+ <div class="stp"><div><b>1</b>${T('ज़रूरत बताएँ','Tell us why')}</div><div><b>2</b>${T('टीम का कॉल','Team calls')}</div><div><b>3</b>${T('टोकन + अतिरिक्त शुल्क','Token + extra fee')}</div></div>
+ <div class="msg"><label><span>${T('आज ही क्यों? *','Why today? *')}</span><span style="color:#9A94A3">${T('ज़रूरी','required')}</span></label>
+ <p>${filled?T('पिताजी कल सुबह बाहर जा रहे हैं, उससे पहले नए घर में सत्यनारायण कथा करानी है।','Father leaves tomorrow morning; we want a Satyanarayan Katha in the new house before that.'):`<span style="color:#A9A2B3">${T('लिखें, या 🎙 दबाकर बोलें…','Type, or hold 🎙 and speak…')}</span>`}</p>
+ <div class="bar"><div class="mic ${filled?'rec':''}">${icon.mic}</div>${filled?wave(30)+'<span style="font-size:10px;font-weight:800;color:#8F8898">0:12</span>':`<span style="font-size:10.5px;color:#9A94A3;font-weight:700">${T('लिखना या बोलना — एक ज़रूरी','Typing or a voice note — one is required')}</span>`}</div></div>
+ <span class="send" style="${filled?'':'opacity:.45'}">${T('अनुरोध भेजें','Send request')}</span>
+ <div class="fine">${T('अभी कोई पैसा नहीं · पंडित जी मिलने पर टोकन और "आज ही" शुल्क','No payment now · token and same‑day fee once a Panditji is found')}</div></div></div>`;
+const askScene=()=>`<svg class="sc" viewBox="0 0 332 112" aria-hidden="true">
+ <g fill="none" stroke="#7A66C8" stroke-width="2" stroke-linecap="round"><path class="knot" d="M92 44c-16-22 22-34 30-12s-34 28-34 6 40-20 38 2-36 18-28-2 34-14 30 6-20 14-26 4"/><path class="run" d="M128 46c22 14 34 14 52 14h50" stroke="#2F9D5A"/></g>
+ <g fill="#7A66C8"><circle cx="76" cy="54" r="3.4"/><circle cx="67" cy="60" r="2.2"/></g>
+ <g font-weight="900" fill="#9A86DC"><text class="qm" x="140" y="28" font-size="17">?</text><text class="qm b" x="72" y="22" font-size="13">?</text></g>
+ <path d="M8 112c2-24 14-32 32-32s31 8 33 32z" fill="#E59A5C"/><path d="M34 70h12v13q-6 5-12 0z" fill="#D9A077"/><circle cx="40" cy="60" r="15" fill="#E8B48C"/><path d="M25 60c-2-22 32-22 30-1-6-2-9-6-11-9-4 5-11 8-19 10z" fill="#33232B"/><path d="M33 61q2.500-2 5 0M43 61q2.500-2 5 0M38 69q3-2 6 0" stroke="#33232B" stroke-width="1.500" fill="none" stroke-linecap="round"/><path d="M60 104C64 92 58 82 50 76" stroke="#E8B48C" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <g class="rg" fill="none" stroke="#2F9D5A" stroke-width="2" stroke-linecap="round"><path d="M238 48q-7 12 0 24M229 42q-11 18 0 36"/></g>
+ <circle cx="282" cy="58" r="40" fill="#fff" opacity=".75"/><path d="M250 112c2-22 14-29 32-29s30 7 32 29z" fill="#FFF8E8" stroke="#E6D3A8"/><path d="M268 85c4 14 10 22 18 27M296 85l-8 27" stroke="#D9862A" stroke-width="5" fill="none"/><path d="M276 72h12v13q-6 5-12 0z" fill="#C98F66"/><circle cx="282" cy="60" r="16" fill="#DDA57C"/><path d="M266 58c0-19 32-19 32 0-5-8-27-8-32 0z" fill="#3A2A2A"/><path d="M281 42c-4-8 6-12 7-5" stroke="#3A2A2A" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M277 50v5q5 3 10 0v-5" fill="none" stroke="#F6C24A" stroke-width="1.800"/><path d="M282 49v7" stroke="#C83A2A" stroke-width="2"/><path d="M273 61q3 2.500 6 0M285 61q3 2.500 6 0M276 68q6 5 12 0" stroke="#33232B" stroke-width="1.500" fill="none" stroke-linecap="round"/>
+ <g transform="translate(300 78)"><circle r="13" fill="#1F7A48"/><g transform="translate(-7.500 -7.500) scale(.78)">${icon.phone('#fff')}</g></g></svg>`;
+const askCall=()=>`<div class="rq">${askScene()}<div class="bx"><div class="h"><b>${T('मन में कोई उलझन है?','Something on your mind?')}</b><em>${T('1 मुफ़्त/माह','1 free/month')}</em></div>
+ <p>${T('तारीख़, व्रत या विधि को लेकर दुविधा हो तो पंडित जी कॉल करके समझाएँगे।','Unsure about a date, a vrat or a vidhi? Panditji will call and explain.')}</p>
+ <div class="tq">${[T('कौन‑सा दिन शुभ है?','Which day is good?'),T('व्रत कैसे करूँ?','How do I keep this vrat?'),T('कौन‑सी पूजा कराऊँ?','Which puja do I need?')].map(q=>`<span>${q}</span>`).join('')}</div>
+ <div class="in"><span>${T('या अपनी बात लिखें, बोलें…','Or type or speak your own…')}</span><div class="mic">${icon.mic}</div></div><span class="btn">${T('कॉल का अनुरोध करें','Request a call')}</span></div></div>`;
+const community=()=>`<div class="secx"><b>${T('सामूहिक पूजा','Community puja')}</b><i></i></div><div class="sam" style="margin-top:8px"><small>${T('रवि, 27 दिसंबर · सभी शहरों के लिए','Sun, 27 December · open to all cities')}</small><b>${T('संकष्टी चंद्र अर्घ्य','Sankashti moon offering')}</b><span class="ok">✓ ${T('पंडित जी उपलब्ध हैं','Panditji available')}</span><p>${T('गंगा घाट, पटना से लाइव · रात 8:41 · अपने घर से जुड़ें · ₹101 प्रति परिवार','Live from Ganga ghat, Patna · 8:41 pm · join from home · ₹101 per family')}</p><div class="avs"><i style="background:#F6C873">स</i><i style="background:#F4A6C4">र</i><i style="background:#A6E0C0">म</i><span>${T('128 परिवार जुड़ रहे हैं','128 families joining')}</span><a>${T('जुड़ें','Join')}</a></div></div>`;
+const bud=`<svg class="bud" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${[1,5,2,4,3].map(i=>`<path class="p${i}" d="M12 20C7 15 8 9 12 4c4 5 5 11 0 16z" fill="${['','#F3A9C4','#EC8DB0','#DF6E99','#EC8DB0','#F3A9C4'][i]}"/>`).join('')}</svg>`;
+const NT=on=>on?T('खिलते ही बताएँगे','We\'ll tell you'):T('मुझे बताएँ','Notify me');
+const KIT=[[31,50,T('ताँबे का कलश','Copper kalash')],[30,25,T('नारियल और आम के पत्ते','Coconut and mango leaves')],[48,72,T('हल्दी','Haldi')],[63.5,72,T('कुमकुम','Kumkum')],[79,72,T('अक्षत','Akshat (rice)')],[55,53,T('पीतल का दीया','Brass diya')],[73,62,T('कपूर','Camphor')]];
+const sn=(cls,col,img,alt,over,t,d,on)=>`<div class="soon ${cls} ${on?'on':''}" style="--t:${col[0]};--a:${col[1]};--k:${col[2]}"><div class="pic"><img src="coming-soon/${img}.jpg" alt="${alt}">${over}</div><div class="bd"><b>${t}</b><span>${d}</span><a role="button" tabindex="0">${bud}<u style="text-decoration:none">${NT(on)}</u></a></div></div>`;
+const soon=()=>`<div class="secx"><b>${T('जल्द आ रहा है','Coming soon')}</b><i></i></div><div class="secs">${T('बिंदु छुएँ और देखें कि किट में क्या है','Tap the dots to see what is in the kit')}</div><div class="cs2" id="sn">
+ ${sn('w',['#FCE7CB','#A34A0E','#5A2A0A'],'kit',T('लकड़ी की ट्रे में पूजा सामग्री','Puja items in a wooden tray'),KIT.map((k,i)=>`<button class="hot ${i==0?'on':''}" style="left:${k[0]}%;top:${k[1]}%" data-n="${k[2]}" aria-label="${k[2]}"></button>`).join('')+`<span class="hl" aria-live="polite">${KIT[0][2]}</span>`,T('अपनी किट मँगाएँ','Order your kit'),T('पूजा की सारी सामग्री, एक ही डिब्बे में','Everything for your puja, in one box'),0)}
+ ${sn('',['#E9E3F8','#5B47A0','#33246E'],'audio',T('खुली पोथी और हेडफ़ोन','An open pothi with headphones'),`<div class="eqs">${[7,13,19,11,22,15,9,17,8].map((h,i)=>`<i style="height:${h}px;animation-delay:${i*-.19}s"></i>`).join('')}</div>`,T('ऑडियो पाठ','Audio paath'),T('पोथी सुनें, पंडित जी की आवाज़ में','Listen to the pothi in a Panditji\'s voice'),1)}
+ ${sn('',['#E6F1D8','#4A7530','#2B481A'],'bhoj',T('केले के पत्ते पर भोजन','A meal on a banana leaf'),`<svg class="stm" viewBox="0 0 60 60" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75" aria-hidden="true"><path class="rise" d="M18 50c-8-10 8-16 0-28"/><path class="rise b" d="M31 46c-8-10 8-16 0-28"/><path class="rise c" d="M44 50c-8-10 8-16 0-28"/></svg>`,T('ब्राह्मण भोज','Brahman Bhoj'),T('श्राद्ध, बरसी, शुभ अवसर पर','For shraddh, barsi, good occasions'),0)}</div>`;
+const reading=()=>`<div class="cr"><div class="cv"></div><div class="w"><small>${T('जहाँ छोड़ा था','Where you left off')}</small><b>${T('सुन्दरकाण्ड','Sundarkand')}</b><span>${T('दोहा 24 / 60 · कल रात','Doha 24 / 60 · last night')}</span><div class="pb"><i></i></div></div><span class="go">${T('जारी रखें','Continue')}</span></div>`;
+
+/* ---------- panchang, compact: day bar + event roadmap + one-line question ---------- */
+const SR=408,SS=1032,NOW=655,SL=(SS-SR)/8; // minutes: 6:48, 17:12, 10:55; day split in 8 parts (Friday order)
+const hm=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,'0')}`;
+const GOLD='#DDB565',CLAY='#C4806A',SAND='#D8CFBF';
+const SLOT=[[T('चर','Char'),T('यात्रा के लिए ठीक','fine for travel'),GOLD],[T('लाभ','Labh'),T('पढ़ाई, व्यापार के लिए अच्छा','good for study, trade'),GOLD],[T('अमृत','Amrit'),T('पूजा, दान के लिए उत्तम','best for puja, daan'),GOLD],[T('राहु काल','Rahu kaal'),T('नया काम रोकें','hold new work'),CLAY],[T('शुभ','Shubh'),T('पूजा, दान के लिए अच्छा','good for puja, daan'),GOLD],[T('रोग','Rog'),T('रोज़ के काम ही करें','daily work only'),SAND],[T('उद्वेग','Udveg'),T('रोज़ के काम ही करें','daily work only'),SAND],[T('चर','Char'),T('यात्रा के लिए ठीक','fine for travel'),GOLD]];
+const slotAt=m=>SLOT[Math.min(7,Math.floor((m-SR)/SL))],pct=m=>(m-SR)/(SS-SR)*100;
+const nowLine=m=>{const s=slotAt(m);return `<i style="background:${s[2]}"></i><b>${m==NOW?T('अभी','Now'):hm(m)} · ${s[0]}</b><span>${s[1]}</span>${m==NOW?`<em>${T('12:00 से शुभ','good from 12:00')}</em>`:`<button class="bkn">↺ ${T('अभी','now')}</button>`}`};
+const bar=()=>`<div class="db" role="slider" tabindex="0" aria-label="${T('दिन का समय','Time of day')}" aria-valuemin="${SR}" aria-valuemax="${SS}" aria-valuenow="${NOW}" aria-valuetext="${hm(NOW)}"><small>6:48</small><div class="tr">${SLOT.map(s=>`<u style="background:${s[2]}"></u>`).join('')}<s style="left:${pct(NOW)}%"></s></div><small>5:12</small></div>`;
+function setSun(d,m){m=Math.max(SR,Math.min(SS,Math.round(m)));if(Math.abs(m-NOW)<6)m=NOW;d.querySelector('s').style.left=pct(m)+'%';d.setAttribute('aria-valuenow',m);d.setAttribute('aria-valuetext',hm(m)+' '+slotAt(m)[0]);d.closest('.card').querySelector('.nl').innerHTML=nowLine(m)}
+/* event roadmap */
+const EV=[[T('आज','Today'),T('खरमास','Kharmas'),T('<b>खरमास, दिन 10/30</b> · विवाह, गृह प्रवेश 14 जन के बाद','<b>Kharmas, day 10/30</b> · weddings and griha pravesh after 14 Jan')],[T('27 दिस','27 Dec'),T('संकष्टी','Sankashti'),T('<b>संकष्टी</b> 2 दिन में · चंद्रोदय रात 8:41','<b>Sankashti</b> in 2 days · moonrise 8:41 pm')],[T('3 जन','3 Jan'),T('एकादशी','Ekadashi'),T('<b>सफला एकादशी</b> 9 दिन में · व्रत रविवार को','<b>Saphala Ekadashi</b> in 9 days · fast on Sunday')],[T('14 जन','14 Jan'),T('संक्रांति','Sankranti'),T('<b>मकर संक्रांति</b> 20 दिन में · खरमास समाप्त','<b>Makar Sankranti</b> in 20 days · Kharmas ends')],[T('22 जन','22 Jan'),T('पूर्णिमा','Purnima'),T('<b>पूर्णिमा</b> 28 दिन में · सत्यनारायण कथा का दिन','<b>Purnima</b> in 28 days · a day for Satyanarayan Katha')]];
+const evRoad=()=>`<div class="rm"><svg viewBox="0 0 304 24" preserveAspectRatio="none" aria-hidden="true"><path d="M30 16C50 16 72 6 91 6S132 18 152 18S193 6 213 6S254 16 274 16" fill="none" stroke="#E6D3A8" stroke-width="3" stroke-linecap="round"/><path d="M30 16C50 16 72 6 91 6" fill="none" stroke="#C79A45" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/></svg>${EV.map((e,i)=>`<button data-ev="${i}" class="${i==1?'on':''}"><i style="margin-top:${[9,0,11,0,9][i]}px;margin-bottom:${[3,12,1,12,3][i]}px"></i><b>${e[0]}</b><span>${e[1]}</span></button>`).join('')}</div><div class="evn" aria-live="polite">${EV[1][2]}</div>`;
+/* one question a day; 3 days of this week already answered */
+const lotus7=d=>`<svg width="36" height="27" viewBox="0 0 46 34" aria-hidden="true">${[0,6,1,5,2,4,3].map(i=>`<path class="${i<3?'f':''}${i==3?'t'+(d?' f':''):''}" d="M23 31C16 24 17 14 23 5c6 9 7 19 0 26z" transform="rotate(${(i-3)*25} 23 31)"/>`).join('')}</svg>`;
+const know=q=>`<div class="know ${q?'op1':''}"><button class="kh" aria-expanded="${!!q}"><span class="lw">${lotus7(0)}</span><span class="kt"><small>${T('आज जानें','Learn today')} · <u>3/7</u></small><b>${T('खरमास में विवाह क्यों नहीं होते?','Why no weddings in Kharmas?')}</b></span><span class="gs">›</span></button>
+ <div class="kb"><button class="op">${T('इन दिनों चाँद नहीं दिखता','The moon is not seen these days')}</button><button class="op ok">${T('सूर्य गुरु के घर, धनु राशि में हैं','The sun is in Dhanu, the house of Guru')}</button><button class="op">${T('इस महीने कोई पूजा नहीं होती','No puja is done this month')}</button><button class="tell">${T('सीधे उत्तर बताएँ','Just tell me')}</button>
+ <div class="an"><b class="vd"></b> ${T('इस महीने सूर्य की शक्ति कम मानी जाती है, इसलिए विवाह जैसे नए संस्कार टाले जाते हैं। पूजा और दान शुभ हैं।','The sun\'s strength is held to be low this month, so new sanskars like weddings wait. Puja and daan remain good.')}</div></div></div>`;
+const panchang=q=>`<div class="card" id="pc"><div class="ph1"><b>${T('आज का पंचांग','Today\'s panchang')}<small>${T('प्रतिपदा रात 9:02 तक · पुनर्वसु नक्षत्र','Pratipada till 9:02 pm · Punarvasu nakshatra')}</small></b><span class="wa">${icon.wa}</span></div>
+ <div class="nl" aria-live="polite">${nowLine(NOW)}</div>${bar()}${evRoad()}${know(q)}</div>`;
+
+/* ---------- hero ---------- */
+const WEEK=[[22,T('मंगल','Tue'),.86,1],[23,T('बुध','Wed'),.95,1],[24,T('गुरु','Thu'),1,1],[25,T('शुक्र','Fri'),.98,0],[26,T('शनि','Sat'),.93,0],[27,T('रवि','Sun'),.85,0],[28,T('सोम','Mon'),.74,0]];
+function hero(n){
+ const ap=WEEK.map((w,i)=>{const x=24+i*52,y=56-Math.sin(Math.PI*i/6)*26;return [x,y]});
+ return `<div class="cz"><div class="stars" style="box-shadow:${stars(80,7+n,360,520)}"></div><div class="stars b" style="box-shadow:${stars(40,31+n,360,520)}"></div><div class="stars c" style="box-shadow:${stars(26,77+n,360,520)}"></div>
+ <div class="shoot" style="right:36px;top:70px"></div><div class="shoot" style="right:160px;top:170px;animation-delay:4.5s;animation-duration:11s"></div>
+ <div class="hd"><div class="lg"><svg width="18" height="18" viewBox="0 0 26 26"><path d="M13 3c2.6 3 3 5.2 0 8-3-2.8-2.6-5 0-8z" fill="#fff"/><path d="M4 14h18c-1 5-4.6 7-9 7s-8-2-9-7z" fill="#fff" opacity=".92"/></svg></div>
+  <div class="nm"><b>${T('विधिलोक','Vidhilok')}</b><span>${T('विधि से, श्रद्धा से','by vidhi, with shraddha')}</span><span class="loc">📍 ${T('पटना','Patna')} ▾</span></div>
+  <span class="ib">${icon.search}</span><span class="ib">${icon.bell}<i class="dot"></i></span><span class="ib" data-cart="${n}">${icon.bag}</span></div>
+ <div class="stage"><div class="halo"></div><svg viewBox="0 0 360 150"><defs><radialGradient id="gx${n}"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#E0D4FF" stop-opacity=".8"/><stop offset="1" stop-color="#7B5CD6" stop-opacity="0"/></radialGradient><radialGradient id="pl${n}" cx="35%" cy="35%"><stop offset="0" stop-color="#FFD9A0"/><stop offset="1" stop-color="#C9742A"/></radialGradient></defs>
+  <g transform="translate(298 62)"><g class="gx"><ellipse rx="56" ry="16" fill="url(#gx${n})" opacity=".55" transform="rotate(-24)"/><ellipse rx="30" ry="8" fill="url(#gx${n})" opacity=".75" transform="rotate(-24)"/></g></g>
+  <g stroke="#9FB8FF" stroke-width=".8" opacity=".7"><path d="M24 112L48 92L74 96L92 80" fill="none"/></g>${[[24,112],[48,92],[74,96],[92,80]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i==1?2.8:1.8}" fill="${i==1?'#FF9B7A':'#DDE6FF'}"/>`).join('')}
+  <g transform="translate(180 72)" style="filter:drop-shadow(0 0 22px #F3EED988)">${moonSvg(46,.98,0,'h'+n)}</g>
+  <ellipse cx="180" cy="74" rx="132" ry="30" fill="none" stroke="#E8C67E" stroke-width="1.3" stroke-dasharray="1.6 5" opacity=".75" transform="rotate(-8 180 74)"/>
+  <g ${STILL?'transform="translate(300 60)"':''}><circle r="13" fill="#F4A64A" opacity=".22"/><circle r="7.5" fill="url(#pl${n})"/>${STILL?'':'<animateMotion dur="18s" repeatCount="indefinite" path="M48,92 a132,30 -8 1,0 264,-36 a132,30 -8 1,0 -264,36" rotate="0"/>'}</g>
+ </svg><div class="nk">✦ ${T('पुनर्वसु नक्षत्र','Punarvasu nakshatra')}</div><div class="ph">${T('घटता चाँद','Waning moon')}<br>${T('शुक्र · देवी का दिन','Friday · Devi\'s day')}</div></div>
+ <div class="tx"><small>${T('आज · शुक्रवार, 25 दिसंबर','Today · Friday, 25 December')}</small><b>${T('पौष कृष्ण प्रतिपदा','Paush Krishna Pratipada')}</b><div class="cs"><span class="c1">✦ ${T('पौष मास आरंभ','Paush begins')}</span><span class="c2">${T('खरमास · दिन 10','Kharmas · day 10')}</span></div></div>
+ <div class="rd"><div class="bk"><b>🪔4</b></div><div class="t">${T('आज पढ़ें: दुर्गा सप्तशती','Read today: Durga Saptashati')} <small>· ${T('अध्याय 4 · 12 मि','Ch. 4 · 12 min')}</small></div><span class="go">${T('पढ़ें','Read')}</span></div>
+ <div class="mo"><b>${T('दिसंबर 2026','December 2026')}</b><span>${T('पौष','Paush')}</span></div>
+ <div class="arc"><svg viewBox="0 0 360 96"><path d="M${ap.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#E8C67E" stroke-width="1" stroke-dasharray="3 4" opacity=".5"/>${WEEK.map(([d,w,l,wx],i)=>{const [x,y]=ap[i],on=d==25;return `<g transform="translate(${x} ${y})">${on?'<circle r="22" fill="#F3EED9" opacity=".12"/>':''}<text y="-16" text-anchor="middle" font-size="9" font-weight="800" fill="${on?'#F6D990':'#9C95CC'}">${w}</text><g>${moonSvg(on?11:8,l,wx,'a'+n+i)}</g><text y="${on?30:26}" text-anchor="middle" font-size="${on?15:12}" font-weight="900" fill="${on?'#F6D990':'#DCD7FF'}">${d}</text></g>`}).join('')}</svg></div>
+ </div>`;
+}
+function nav(){const L=[['home',T('होम','Home')],['cal',T('पंचांग','Panchang')],['doc',T('बुकिंग','Bookings')],['book',T('पोथी','Pothi')],['user',T('प्रोफ़ाइल','Profile')]];
+ const S={home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',doc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
+ return `<div class="nav">${L.map(([k,l],i)=>{const sv=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${S[k]}</svg>`;return `<div class="${i==0?'on':''}">${i==0?`<span class="pill">${sv}</span>`:sv}${l}</div>`}).join('')}</div>`}
+const fab=n=>`<div class="fab" data-chat="${n}"><span>${T('पंचांग से पूछें','Ask the panchang')}</span><i>${icon.chat}</i></div>`;
+function page(n,o){
+ const mode=o.mode||'home';
+ return `${hero(n)}${panchang(o.q)}
+ <div class="secx" id="pj${n}"><b>${T('पंडित जी से पूजा','Puja from Panditji')}</b><i></i><span>${T('सब ›','All ›')}</span></div><div class="secs">${T('आपके नाम और गोत्र से संकल्प','Sankalp in your name and gotra')}</div>
+ <div class="seg" data-n="${n}">${[['home','🏠 '+T('घर पर','At home')],['call','📞 '+T('कॉल पर','On call')],['same','⚡ '+T('आज ही','Same day')]].map(([k,l])=>`<span data-m="${k}" class="${k==mode?'on':''}">${l}</span>`).join('')}</div>
+ <div id="pb${n}">${mode=='same'?sameDay(o.filled):cards(mode)}</div>
+ <div class="secx" id="ak${n}"><b>${T('पंडित जी से पूछें','Ask Panditji')}</b><i></i></div><div style="height:8px"></div>${askCall()}
+ <div id="cm${n}">${o.noCommunity?'':community()}</div>
+ ${soon()}
+ <div class="secx" id="rd${n}"><b>${T('पढ़ना जारी रखें','Continue reading')}</b><i></i></div>${reading()}<div style="height:20px"></div>`;
+}
+const cartSheet=()=>`<div class="dim"></div><div class="sheet"><div class="hd2"></div><h5>${T('अभी कोई बुकिंग नहीं','No bookings yet')}</h5><p class="s">${T('पूजा कैसे कराना चाहेंगे?','How would you like your puja?')}</p>
+ <div class="opt"><i style="background:#FBE6DC">🏠</i><div><b>${T('घर पर पूजा','Puja at home')}</b><span>${T('सत्यापित पंडित जी घर आएँ · ₹1,590 से','A verified Panditji comes home · from ₹1,590')}</span></div><em>›</em></div>
+ <div class="opt"><i style="background:#E6EAF5">📞</i><div><b>${T('कॉल पर पूजा','Puja on call')}</b><span>${T('पंडित जी करें, आप कॉल पर संकल्प लें · ₹1,336 से','Panditji performs, you join on call · from ₹1,336')}</span></div><em>›</em></div>
+ <div class="opt"><i style="background:#FFF1D6">⚡</i><div><b>${T('आज ही पूजा','Same‑day puja')}</b><span>${T('अनुरोध भेजें, टीम 30 मिनट में कॉल करेगी','Send a request, our team calls in 30 min')}</span></div><em>›</em></div>
+ <div class="sug">🪔 ${T('सुझाव: पूर्णिमा 22 जनवरी — सत्यनारायण कथा के लिए उत्तम दिन।','Suggestion: Purnima, 22 January — a fine day for Satyanarayan Katha.')}</div></div>`;
+const chatSheet=()=>`<div class="dim"></div><div class="sheet"><div class="hd2"></div><h5>💬 ${T('पंचांग से पूछें','Ask the panchang')}</h5><p class="s">${T('उत्तर हमारे पंचांग से — पटना के समय','Answers from our panchang — Patna times')}</p>
+ <div class="chat"><div class="bub me">${T('अगली एकादशी कब है?','When is the next Ekadashi?')}</div><div class="bub pg"><small>${T('पंचांग','Panchang')}</small>${T('<b>सफला एकादशी — रविवार, 3 जनवरी।</b> व्रत रविवार को; पारण सोमवार 4 जनवरी सुबह। याद दिलाऊँ?','<b>Saphala Ekadashi — Sunday, 3 January.</b> Fast on Sunday; parana on Monday 4 January morning. Shall I remind you?')}</div></div>
+ <div class="qs">${[T('आज राहु काल कब है?','When is Rahu kaal today?'),T('आज कौन‑सा व्रत है?','Which vrat is today?'),T('संकष्टी पर चंद्रोदय कब?','Moonrise on Sankashti?'),T('गृह प्रवेश का अगला मुहूर्त?','Next griha pravesh muhurat?'),T('खरमास कब ख़त्म होगा?','When does Kharmas end?')].map(q=>`<span>${q}</span>`).join('')}</div>
+ <div class="inp"><span>${T('अपना सवाल लिखें… (जल्द)','Type your own question… (soon)')}</span><i><svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></i></div></div>`;
+
+const PH=[
+ ['A',T('ऊपर: पट्टी + ब्रह्माण्ड','Top: bar + cosmos'),T('बाएँ नाम, वाक्य, 📍 पटना; दाएँ खोज, 🔔, 🛍। ब्रह्माण्ड आज के ऐप जैसा, घूमता घेरा‑ग्रह और टूटते तारे। "आज पढ़ें" एक पंक्ति (🪔4 = लगातार दिन)। नीचे सप्ताह के चाँद।','Left: name, line, 📍 Patna; right: search, 🔔, 🛍. Cosmos as in the app, the circling ring‑planet and shooting stars. "Read today" in one row (🪔4 = days in a row). Below, the week\'s moons.'),{},0],
+ ['B',T('छोटा पंचांग, फिर पूजा','Compact panchang, then puja'),T('दिन की पट्टी पर सूर्य सरकाएँ, रास्ते पर कोई दिन छुएँ, सवाल छूकर खोलें। पूजा के कार्ड अब उसी स्क्रीन पर।','Slide the sun on the day bar, tap a stop on the roadmap, tap the question to open it. The puja cards now fit on the same screen.'),{},'pc'],
+ ['B2',T('सवाल खुला','Question open'),T('छूने पर ही जगह लेता है। दोबारा छूने पर बंद।','It takes space only when tapped. Tap again to close.'),{q:1,sun:745},'pc'],
+ ['C',T('पूजा — घर पर','Puja — at home'),T('तीन रास्ते का बटन। छोटे, हल्के कार्ड पर आपके चित्र: विष्णु पीले में, शिव भस्म‑नीले में, गणेश दूर्वा‑हरे में… <b>बटन छूकर देखें</b>।','The three‑way switch. Small, light cards with your pictures: Vishnu in yellow, Shiva in ash blue, Ganesh in durva green… Swipe for more. <b>Tap the switch</b>.'),{},'pj'],
+ ['C2',T('पूजा छूने पर','After tapping a puja'),T('रुद्राभिषेक का पेज: वही चित्र और रंग, विवरण, कीमत। ← से होम पर वापस। "आज ही" होम के अनुरोध पर ले जाता है।','The Rudrabhishek page: same picture and colour, description, price. ← returns to Home. "Same day" goes to the request on Home.'),{vp:'rud'},'pj'],
+ ['D',T('पूजा — आज ही','Puja — same day'),T('संदेश लिखना या बोलना ज़रूरी — तभी "अनुरोध भेजें" चालू। टीम कॉल करती है, फिर टोकन + अतिरिक्त शुल्क। नीचे पंडित जी से पूछें = सिर्फ़ कॉल का अनुरोध।','A typed or spoken message is required — only then "Send request" turns on. Our team calls, then token + extra fee. Below, Ask Panditji = call request only.'),{mode:'same',filled:1},'pj'],
+ ['E',T('नीचे: सामूहिक + जल्द + पढ़ना','Bottom: community + soon + reading'),T('सामूहिक पूजा (जब पंडित जी उपलब्ध हों, हर शहर के लिए), जल्द आ रहा (किट, ऑडियो पाठ, ब्राह्मण भोज) और सबसे नीचे जहाँ पढ़ना छोड़ा था।','Community puja (when a Panditji is available, for every city), coming soon (order your kit, audio paath, Brahman Bhoj) and at the very bottom, where you stopped reading.'),{},'cm'],
+ ['F',T('जल्द आ रहा है','Coming soon'),T('किट के बिंदु और "मुझे बताएँ" छूकर देखें। यहाँ सामूहिक पूजा के लिए पंडित जी उपलब्ध नहीं, इसलिए वह हिस्सा छिपा है।','Tap the dots on the kit and "Notify me". No Panditji is available for a community puja here, so that part is hidden.'),{noCommunity:1},'sn'],
+ ['G',T('🛍 ख़ाली बुकिंग','🛍 Empty bookings'),T('ऊपर 🛍 छूने पर, बुकिंग न हो तो: तीन रास्ते और पंचांग से एक सुझाव।','Tapping 🛍 with no booking: the three ways and one suggestion from the panchang.'),{sheet:'cart'},0],
+ ['H',T('💬 पंचांग से पूछें','💬 Ask the panchang'),T('बने‑बनाए सवाल, उत्तर पंचांग से। अपना सवाल लिखना अगले संस्करण में (RAG)।','Ready questions, answers from the panchang. Typing your own question comes next (RAG).'),{sheet:'chat'},0],
+];
+$('row').innerHTML=PH.map(([k,t,c,o],i)=>`<div class="col"><span class="tag">${k} · ${t}</span><div class="phone"><div class="app"><div class="scroll" id="s${i}">${page(i,o)}</div>${fab(i)}${nav()}${o.vp?VP.page(o.vp):''}${o.sheet=='cart'?cartSheet():o.sheet=='chat'?chatSheet():''}</div></div><div class="cap">${c}</div></div>`).join('');
+PH.forEach(([k,t,c,o,to],i)=>{if(to){const sc=$('s'+i),el=$(to+i)||sc.querySelector('#'+to);sc.scrollTop=el.offsetTop-(to=='cm'?60:to=='sn'?78:14)}});
+document.querySelectorAll('.seg span').forEach(b=>b.addEventListener('click',()=>{const sg=b.parentNode,n=sg.dataset.n;sg.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===b));$('pb'+n).innerHTML=b.dataset.m=='same'?sameDay(0):cards(b.dataset.m)}));
+
+PH.forEach((p,i)=>{if(p[3].sun)setSun($('s'+i).querySelector('.db'),p[3].sun)});
+document.querySelectorAll('.db').forEach(v=>{
+ const at=e=>{const r=v.querySelector('.tr').getBoundingClientRect();return SR+(e.clientX-r.left)/r.width*(SS-SR)};let on=false;
+ v.addEventListener('pointerdown',e=>{on=true;v.setPointerCapture(e.pointerId);setSun(v,at(e))});
+ v.addEventListener('pointermove',e=>{if(on)setSun(v,at(e))});
+ for(const t of ['pointerup','pointercancel'])v.addEventListener(t,()=>on=false);
+ v.addEventListener('keydown',e=>{const d={ArrowLeft:-10,ArrowDown:-10,ArrowRight:10,ArrowUp:10}[e.key];if(d){e.preventDefault();setSun(v,+v.getAttribute('aria-valuenow')+d)}if(e.key=='Home'){e.preventDefault();setSun(v,NOW)}});
+});
+document.addEventListener('click',e=>{
+ const o=e.target.closest('.know:not(.dn) .op,.know:not(.dn) .tell'),kh=e.target.closest('.know .kh'),ev=e.target.closest('.rm button'),bn=e.target.closest('.bkn');
+ if(kh)kh.setAttribute('aria-expanded',kh.parentNode.classList.toggle('op1'));
+ if(ev){ev.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===ev));ev.parentNode.nextElementSibling.innerHTML=EV[ev.dataset.ev][2]}
+ if(bn)setSun(bn.closest('.card').querySelector('.db'),NOW);
+ if(o){const k=o.closest('.know');k.querySelector('.vd').textContent=o.classList.contains('tell')?'':o.classList.contains('ok')?T('सही!','Right!'):T('अच्छी कोशिश।','Good try.');k.classList.add('dn');k.querySelector('.lw .t').classList.add('f');k.querySelector('.kt u').textContent='4/7'}
+ const ho=e.target.closest('.hot');if(ho){const p=ho.parentNode;p.querySelectorAll('.hot').forEach(x=>x.classList.toggle('on',x===ho));p.querySelector('.hl').textContent=ho.dataset.n}
+ const q=e.target.closest('.rq .tq span'),m=e.target.closest('.rq .mic'),s=e.target.closest('.soon a');
+ if(q){const r=q.closest('.rq'),i=r.querySelector('.in>span');r.querySelectorAll('.tq span').forEach(x=>x.classList.toggle('on',x===q));i.textContent=q.textContent;i.classList.add('v');r.querySelector('.mic').classList.remove('rec')}
+ if(m){const i=m.parentNode.querySelector('span'),on=m.classList.toggle('rec');m.closest('.rq').querySelectorAll('.tq span').forEach(x=>x.classList.remove('on'));i.classList.toggle('v',on);i.innerHTML=on?wave(30):T('या अपनी बात लिखें, बोलें…','Or type or speak your own…')}
+ if(s){const c=s.closest('.soon'),on=c.classList.toggle('on');s.querySelector('u').textContent=NT(on)}
+});
+VP.onSame=app=>{const b=app.querySelector('.seg [data-m=same]'),s=app.querySelector('.scroll');b.click();s.scrollTop=app.querySelector('[id^=pj]').offsetTop-14};
+$('g1').textContent=T('देवता और उनके रंग','The deities and their colours');
+$('gods').innerHTML=[['vishnu',T('विष्णु','Vishnu'),T('पीला · पीताम्बर','Yellow · pitambar')],['shiva',T('शिव','Shiva'),T('भस्म‑श्वेत, नीला','Ash white, blue')],['ganesh',T('गणेश','Ganesh'),T('हरा · दूर्वा','Green · durva grass')],['hanuman',T('हनुमान','Hanuman'),T('सिंदूरी केसरिया','Sindoor saffron')],['lakshmi',T('लक्ष्मी','Lakshmi'),T('कमल गुलाबी','Lotus pink')],['durga',T('दुर्गा','Durga'),T('लाल · चुनरी','Red · chunri')],['surya',T('सूर्य','Surya'),T('सुनहरा','Sun gold')],['saraswati',T('सरस्वती','Saraswati'),T('श्वेत','White')]].map(([k,l,c])=>`<div style="${vars(k)}">${god(k,l)}${l}<small>${c}</small></div>`).join('');
+$('note').innerHTML=T('<b>ऐप में लगाने से पहले:</b> हर देवता की अलग, बड़ी फ़ाइल चाहिए (कम से कम 800px चौड़ी); इस एक चित्र में हर देवता लगभग 210–265px का है। जिस टूल से चित्र बने, उसकी व्यावसायिक उपयोग की अनुमति भी जाँच लें।','<b>Before these go in the app:</b> we need a separate, larger file for each deity (at least 800px wide); in this one picture each is only about 210–265px. Also check that the tool or source of the picture allows commercial use.');
+</script>
+</body>
+</html>

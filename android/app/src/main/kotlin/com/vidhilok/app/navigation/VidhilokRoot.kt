@@ -40,6 +40,7 @@ import com.vidhilok.feature.home.MithilaScreen
 import com.vidhilok.feature.home.PanditApp
 import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
+import com.vidhilok.feature.home.PujaMode
 import com.vidhilok.feature.home.ServicesViewModel
 import com.vidhilok.feature.onboarding.Account
 import com.vidhilok.feature.onboarding.AccountStatus
@@ -66,8 +67,8 @@ private object Routes {
     const val PROFILE_EDIT = "profile_edit"
     const val LANGUAGE_CHANGE = "language_change"
     const val PUJAS = "pujas"
-    const val PUJA = "puja/{id}"
-    fun puja(id: String) = "puja/$id"
+    const val PUJA = "puja/{id}?mode={mode}"
+    fun puja(id: String, mode: PujaMode = PujaMode.HOME) = "puja/$id?mode=${mode.name}"
     const val BOOK = "book/{id}"
     fun book(id: String) = "book/$id"
     const val MITHILA = "mithila"
@@ -262,6 +263,8 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
             val cities by vm.cities.collectAsStateWithLifecycle()
             PujaDetailScreen(
                 service = servicesVm.find(id),
+                id = id,
+                initialMode = PujaMode.entries.firstOrNull { it.name == entry.arguments?.getString("mode") } ?: PujaMode.HOME,
                 cityName = cityName(cities, registered()?.account?.cityId),
                 onBack = { nav.popBackStack() },
             )
@@ -367,7 +370,7 @@ private fun DevoteeHome(
         user = user,
         services = servicesVm.state.collectAsStateWithLifecycle().value,
         onOpenPujas = { nav.next(Routes.PUJAS) },
-        onOpenPuja = { nav.next(Routes.puja(it)) },
+        onOpenPuja = { id, mode -> nav.next(Routes.puja(id, mode)) },
         onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
         onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
         onSignOut = signOut,

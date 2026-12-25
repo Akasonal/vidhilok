@@ -50,6 +50,9 @@ class Panchang(val days: Map<LocalDate, PDay>, val fests: List<PFest>, val muhur
     val first: LocalDate = days.keys.min()
     val last: LocalDate = days.keys.max()
 
+    /** The printed rules (good and quiet days, Bhadra, hours to avoid) applied to this edition. */
+    internal val book: PanBook by lazy { PanBook(this) }
+
     fun day(d: LocalDate): PDay? = days[d]
     fun festsOn(d: LocalDate) = fests.filter { it.date == d }
 

@@ -30,11 +30,12 @@ class PanchangCrashTest {
         rule.onRoot().captureToImage()
     }
 
-    @Config(qualifiers = "en-w360dp-h800dp-xxhdpi") @Test fun everyDayEnglish() = everyDay()
-    @Config(qualifiers = "b+mai-w360dp-h800dp-xxhdpi") @Test fun everyDayMaithili() = everyDay()
+    @Config(qualifiers = "en-w360dp-h800dp-mdpi") @Test fun everyDayEnglish() = everyDay()
+    @Config(qualifiers = "b+mai-w360dp-h800dp-mdpi") @Test fun everyDayMaithili() = everyDay()
     @Config(qualifiers = "en-w360dp-h800dp-xxhdpi") @Test fun realClockEnglish() = realClock()
 
-    @Test fun everyDay() {
+    // mdpi: the same layout and drawing code with a ninth of the pixels, so the whole year takes minutes less.
+    @Config(qualifiers = "hi-w360dp-h800dp-mdpi") @Test fun everyDay() {
         val p = Panchang.get(ApplicationProvider.getApplicationContext())
         var day by mutableStateOf(p.days.keys.min())
         var now by mutableStateOf(0)

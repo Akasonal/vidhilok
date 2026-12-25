@@ -1,0 +1,106 @@
+/* The reading page and the chapters page for granth-v4.html.
+   Uses T, I, IC, A, BY, GR, GODS, arch, lotus, nm, ln, STILL from the page; TXT, LONG, WM from granth-text.js. */
+const THEMES=[ // id, hindi, english, page, page light, ink, quiet, accent, gold, line, dark
+ ['chandan','चंदन','Sandal','#EBD6B0','#FBF0D9','#3A2210','#735536','#97391F','#A87420','#D2B582',0],
+ ['paper','काग़ज़','Paper','#F3EBDB','#FFFCF4','#2A1A12','#70604F','#97391F','#A07828','#DDD0B7',0],
+ ['kamal','कमल','Lotus','#F0D6D2','#FFF3EF','#46151F','#80535A','#A32B4B','#B07A3A','#E0BDB8',0],
+ ['tulsi','तुलसी','Tulsi','#0E1C15','#234A35','#EAF2E4','#A3BAA9','#F2B45C','#D8B85A','#31513F',1],
+ ['neel','नीलकंठ','Neelkanth','#0D1230','#2A3473','#ECEAF8','#ABB0D2','#F2B45C','#D9B15A','#343F75',1],
+ ['kesar','केसरिया','Kesariya','#2A0F0A','#74301D','#FCE7C8','#D3A88C','#FFB37A','#F2C45C','#6A3322',1],
+ ['sindoor','सिंदूरी','Sindoori','#22070F','#6B1833','#F9E8CA','#D0A897','#F4C06A','#E7C27A','#63283A',1],
+ ['night','रात','Night','#15100C','#3C281A','#F1E3CC','#AE9B84','#F0A36B','#E0B455','#46382A',1]];
+const Store={get(k,d){if(STILL)return d;try{const v=localStorage.getItem('vk4.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('vk4.'+k,JSON.stringify(v))}catch(e){}}};
+const dn=n=>T(Number(n).toLocaleString('hi-IN-u-nu-deva'),String(n));
+const RI={mean:'<path d="M5 5h14v11H11l-4 4v-4H5zM9 9h6M9 12h4"/>',look:'<path d="M3 18L8 6l5 12M4.800 14h6.400"/><circle cx="18" cy="14.500" r="3.500"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.2"/>',down:'<path d="M7 10l5 5 5-5"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>'};
+const FLW=(x,y,r,c)=>`<g transform="translate(${x} ${y}) scale(${r})"><path d="${Array.from({length:10},(_,i)=>{const a=i*36*Math.PI/180,b=(i*36+36)*Math.PI/180,m=(i*36+18)*Math.PI/180,p=(t,k)=>`${(Math.cos(t)*k).toFixed(2)} ${(Math.sin(t)*k).toFixed(2)}`;return `${i?'':'M'+p(a,.8)}Q${p(m,1.35)} ${p(b,.8)}`}).join('')}Z" fill="${c}"/><circle r=".55" fill="#0000001f"/><circle r=".32" fill="#FFE08A"/></g>`;
+const FC=['#E07A1F','#EDAA2B'];
+
+const WORD=/[\u0900-\u0963\u0970-\u097F\u200C\u200D]+/g;
+
+/* ---------- the reading page ---------- */
+function Reader(el,o){
+ const $=s=>el.querySelector(s),$$=s=>[...el.querySelectorAll(s)];let S=null,timers=[],raf=0;
+ let theme=o.theme||Store.get('theme','chandan'),size=Store.get('size',21),mean=o.mean??Store.get('mean',false);
+ const wait=(f,ms)=>STILL?f():timers.push(setTimeout(f,ms));
+ function paint(){const t=THEMES.find(x=>x[0]==theme)||THEMES[0];[['--bg',3],['--lt',4],['--tx',5],['--mu',6],['--ac',7],['--gd',8],['--ln',9]].forEach(([k,i])=>el.style.setProperty(k,t[i]));el.classList.toggle('dark',!!t[10]);el.style.setProperty('--fs',size+'px')}
+ function units(id,a,z){const U=[];for(let s=a;s<=z;s++){let head=TXT[id][s][0].split(' — ')[0],rub=[];TXT[id][s][1].forEach(([k,L,m])=>{if(L.length==1&&L[0].length<44&&!/।/.test(L[0])&&!/^कोटि/.test(L[0])){rub.push(L[0]);return}
+   let parts=[L];const all=L.join(' ');if(k=='prose'||L.length==1&&all.length>150||all.length>260&&L.length<3){parts=[];let b='';(all.match(/[^।?!]+[।?!]*\s*/g)||[all]).forEach(x=>{if(b&&(b+x).length>210){parts.push([b.trim()]);b=''}b+=x});if(b.trim())parts.push([b.trim()])}
+   else if(L.length>6){parts=[];for(let i=0;i<L.length;i+=4)parts.push(L.slice(i,i+4))}
+   parts.forEach((p,i)=>{U.push({head,rub,L:p,m:i==parts.length-1?m:null});head='';rub=[]})})
+   if(rub.length&&U.length)U[U.length-1].tail=rub}
+  let n=0;U.forEach(u=>{u.from=n;u.w=u.L.join(' ').match(WORD)||[];n+=u.w.length});return U}
+ const wm=()=>WM[S.id]||{};
+ function uhtml(u,i){let k=0;const M=wm();const body=u.L.map(l=>'<span class="l">'+l.split(/\s+/).map(t=>{const w=(t.match(WORD)||[])[0];if(!w)return `<span class="p">${t}</span>`;const c=(t.match(WORD)||[]).length;const h=`<span class="w${M[w]?' hw':''}" data-i="${k}">${t}</span>`;k+=c;return h}).join(' ')+'</span>').join('');
+  return `<div class="u" data-u="${i}">${i==0?`<div class="open">${arch(S.id).replace('<svg','<svg class="med"')}<div>॥ ${S.part?S.part.t[0]:BY[S.id].hn} ॥</div></div>`:''}${u.head&&(S.z>S.a||!S.part)?`<div class="hd2"><i></i>${u.head}<i></i></div>`:''}${u.rub.map(r=>`<div class="rub">${r}</div>`).join('')}<div class="tx">${body}</div>${mean&&u.m?`<div class="mn">${u.m}</div>`:''}${(u.tail||[]).map(r=>`<div class="rub">${r}</div>`).join('')}</div>`}
+ function paginate(){const ms=$('.meas'),H=$('.book').clientHeight-54;ms.innerHTML=S.U.map(uhtml).join('');const hs=[...ms.children].map(e=>e.offsetHeight+4);ms.innerHTML='';S.P=[];let cur=[],h=0;hs.forEach((x,i)=>{if(cur.length&&h+x>H){S.P.push(cur);cur=[];h=0}cur.push(i);h+=x});if(cur.length)S.P.push(cur)}
+ const leaf=p=>`<div class="leaf" data-p="${p}"><div class="in">${S.P[p].map(i=>uhtml(S.U[i],i)).join('')}</div><span class="pn">${dn(p+1)}</span><div class="sh"></div></div>`;
+ const pageOf=u=>S.P.findIndex(p=>p.includes(u));
+ function show(p){S.p=p;$('.pile').innerHTML=(p+1<S.P.length?leaf(p+1):'')+leaf(p);light()}
+ function turn(p,done){if(p<0||p>=S.P.length||S.turning)return;if(STILL||p==S.p||Math.abs(p-S.p)>1){show(p);return done&&done()}
+  S.turning=true;const fwd=p>S.p,pile=$('.pile');if(fwd)pile.innerHTML=leaf(p)+leaf(S.p);else{pile.innerHTML=leaf(S.p)+leaf(p);pile.lastChild.style.setProperty('--r','-176deg')}
+  const top=pile.lastChild;top.classList.add('flip');top.offsetWidth;const old=S.p;S.p=p;light();top.style.setProperty('--r',fwd?'-176deg':'0deg');wait(()=>{S.turning=false;show(S.p);done&&done()},720)}
+ function garland(){const G=$('.gar'),N=26,n=S.U.length,f=Math.round(S.done.size/n*N);let h='<path d="M8 6Q163 50 318 6" fill="none" stroke="var(--gd)" stroke-width="1.300" opacity=".55"/>';for(let i=0;i<N;i++){const t=(i+.5)/N,x=8*(1-t)**2+2*163*t*(1-t)+318*t*t,y=6*(1-t)**2+2*50*t*(1-t)+6*t*t;h+=i<f||(i==0&&S.done.size)?FLW(x,y,6.6,FC[i%2]):`<circle cx="${x}" cy="${y}" r="2.100" fill="var(--gd)" opacity=".5"/>`}G.innerHTML=h;$('.cnt').textContent=T(`${dn(S.done.size)} / ${dn(n)} फूल`,`${S.done.size} of ${n} flowers`)}
+ function light(){$$('.pile .u').forEach(e=>{const i=+e.dataset.u,on=i==S.u;e.classList.toggle('on',on);e.classList.toggle('did',S.done.has(i));});
+  const c=$(`.leaf[data-p="${S.p}"] .u.on`);if(c){const b=$('.book');let y=c.offsetTop+c.offsetHeight/2+20;el.style.setProperty('--ly',Math.min(b.clientHeight-30,Math.max(50,y))+'px');el.style.setProperty('--lh',Math.max(105,c.offsetHeight*.72)+'px');S.ly=y;const inn=c.parentNode;if(inn.scrollHeight>inn.clientHeight+4)inn.scrollTop=Math.max(0,c.offsetTop-30)}}
+ function focus(u,w=0){S.u=u;S.w=w;const p=pageOf(u);Store.set('place.'+S.id,[S.a,u]);if(p!=S.p)turn(p);else light()}
+ function bloom(){const c=$(`.u[data-u="${S.u}"]`);S.done.add(S.u);garland();if(c)for(let i=0;i<9;i++)motes.push({x:60+Math.random()*240,y:(S.ly||200)+110,vx:(Math.random()-.5)*.6,vy:-1.6-Math.random()*1.4,r:1.8+Math.random()*1.6,a:1,d:.011})}
+ function next(){if(S.turning)return;if(!S.done.has(S.u)){bloom();o.read&&o.read(S.id)}if(S.u+1>=S.U.length)return finish();focus(S.u+1)}
+ const dock=()=>{const has=TXT[S.id].some(s=>s[1].some(v=>v[2])),z=c=>`<span class="zi">अ<sup>${c}</sup></span>`;$('.dock').innerHTML=`${has?`<button data-k="mean" class="${mean?'on':''}" aria-pressed="${mean}">${I(RI.mean,24)}${T('अर्थ','Meaning')}</button>`:''}<button data-sz="-2" class="zo" ${size<=17?'disabled':''}>${z('−')}${T('छोटा करें','Zoom out')}</button><button data-sz="2" class="zn" ${size>=31?'disabled':''}>${z('+')}${T('बड़ा करें','Zoom in')}</button><button data-k="look"><span class="ci"></span>${T('रंग','Colour')}</button>`};
+ /* sheets */
+ function sheet(h){const s=$('.rs');s.innerHTML=`<div class="bd" data-k="shut"></div><div class="bx" role="dialog">${h}</div>`;s.classList.add('show')}
+ const shut=()=>$('.rs').classList.remove('show');
+ function look(){sheet(`<h4>${T('पन्ने का रंग','Page colour')}</h4><div class="sw">${THEMES.map(t=>`<button data-th="${t[0]}" class="${t[0]==theme?'on':''}" aria-pressed="${t[0]==theme}" style="background:radial-gradient(circle at 50% 30%,${t[4]},${t[3]});color:${t[5]};--g:${t[8]}"><span>ॐ</span>${T(t[1],t[2])}</button>`).join('')}</div><p class="rem">${T('आपकी पसंद हर ग्रंथ में याद रहेगी।','Your choice is remembered in every granth.')}</p>`);}
+ function resize(v){size=Math.min(31,Math.max(17,v));Store.set('size',size);paint();relay();dock()}
+ function relay(){paginate();show(pageOf(S.u))}
+ /* the end: offer the garland */
+ function finish(){const b=BY[S.id],g=GODS.find(x=>x[0]==b.d),mit=b.d=='mit',nx=S.part&&LONG[S.id].parts.find(p=>p.need&&p.a>S.z);S.nx=nx;o.finish&&o.finish(S.id,S.part);
+  const F=$('.fin');F.className='fin';F.innerHTML=`<div class="rays"></div><div class="off"><div class="g">${arch(S.id)}${lotus}</div><svg class="mal" viewBox="0 0 260 250" aria-hidden="true">${Array.from({length:31},(_,i)=>{const t=i/30,x=24*(1-t)**2+260*t*(1-t)+236*t*t,y=20*(1-t)**2+2*396*t*(1-t)+20*t*t;return FLW(x,y,i==15?13:9.2,FC[i%2])}).join('')}</svg></div><h3>${mit?T('कथा पूर्ण हुई','The katha is complete'):T('पाठ पूर्ण हुआ','Your paath is complete')}</h3><p>${T(`${dn(S.U.length)} पदों से ${dn(S.U.length)} फूलों की माला बनी।`,`${S.U.length} verses became a garland of ${S.U.length} flowers.`)}</p><button class="cta" data-k="offer">${mit?T('माला अर्पित करें','Offer the garland'):T(g[1]+' को माला अर्पित करें','Offer the garland to '+g[2])}</button><div class="aft"><button class="cta" data-k="${nx?'nx':'leave'}">${nx?T('आगे: ','Next: ')+T(nx.t[0],nx.t[1]):T('ग्रंथालय में लौटें','Back to Granthalaya')}</button><button class="lk" data-k="again">${T('फिर से पढ़ें','Read again')}</button></div>`;F.offsetWidth;F.classList.add('show')}
+ function offer(){$('.fin').classList.add('given');$('.fin h3').textContent=T('स्वीकार हो आपकी श्रद्धा','May your devotion be accepted');for(let i=0;i<54;i++)motes.push({x:Math.random()*360,y:-20-Math.random()*330,vx:(Math.random()-.5)*.7,vy:1.5+Math.random()*1.3,r:4+Math.random()*4,a:1,d:.0016,pt:FC[i%2],s:Math.random()*6})}
+ /* drifting light */
+ let motes=[];const cv=()=>$('canvas');
+ function tick(){raf=requestAnimationFrame(tick);if(!el.classList.contains('show')||document.hidden)return;const bx=el.getBoundingClientRect();if(bx.bottom<0||bx.top>innerHeight)return;const c=cv(),x=c.getContext('2d');x.clearRect(0,0,360,740);while(motes.filter(m=>!m.d).length<20)motes.push({x:Math.random()*360,y:Math.random()*740,vx:(Math.random()-.5)*.14,vy:-.08-Math.random()*.16,r:.7+Math.random()*1.3,a:Math.random()});
+  motes=motes.filter(m=>{m.x+=m.vx+(m.pt?Math.sin(m.y/38+m.s)*.7:0);m.y+=m.vy;if(m.d)m.a-=m.d;else if(m.y<0){m.y=740;m.x=Math.random()*360}if(m.a<=0||m.y>780)return false;const near=m.d?1:Math.max(.12,1-Math.abs(m.y-118-(S&&S.ly||200))/210);x.globalAlpha=Math.max(0,Math.min(1,m.a*near));x.fillStyle=m.pt||(el.classList.contains('dark')?'#FFD98A':'#C07D14');x.beginPath();if(m.pt)x.ellipse(m.x,m.y,m.r,m.r*.55,m.y/40+m.s,0,7);else x.arc(m.x,m.y,m.r,0,7);x.fill();return true})}
+ function open(id,part,at){clear();S={id,part,a:part?part.a:0,z:part?part.z:TXT[id].length-1,u:0,w:0,done:new Set,p:0};S.U=units(id,S.a,S.z);
+  const L=LONG[id];el.innerHTML=`<div class="tb"><button class="ic" data-k="back" aria-label="${T('वापस','Back')}">${I(IC.b)}</button><button class="ttl" ${L?'data-k="idx"':'data-k="info"'}><b>${T(BY[id].hn,BY[id].en)}</b><span>${part?(part.n&&L.unit[0]?T(L.unit[0]+' '+part.n,L.unit[1]+' '+part.n)+' · ':'')+T(part.t[0],part.t[1]):ln(BY[id])}${L?I(RI.down,14):''}</span></button><button class="ic" data-k="info" aria-label="${T('ग्रंथ के बारे में','About this granth')}">${I(RI.info)}</button></div>
+  <svg class="gar" viewBox="0 0 326 36" aria-hidden="true"></svg><div class="cnt"></div><div class="book"><div class="pile"></div><div class="lamp"></div><div class="meas"></div></div><canvas width="360" height="740"></canvas><div class="dock"></div><div class="rs"></div><div class="fin"></div>`;
+  paint();const sv=at!=null?at:(q=>q&&q[0]==S.a?q[1]:0)(Store.get('place.'+id,null));S.u=Math.min(sv,S.U.length-1);if(S.u==S.U.length-1&&at==null)S.u=0;for(let i=0;i<S.u;i++)S.done.add(i);
+  paginate();show(pageOf(S.u));garland();dock();el.classList.add('show');if(!STILL&&!raf&&!matchMedia('(prefers-reduced-motion:reduce)').matches)tick();if(document.fonts&&!STILL)document.fonts.ready.then(()=>{if(S&&S.id==id&&!S.turning)relay()})}
+ function clear(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);raf=0;motes=[]}
+ function close(){clear();el.classList.remove('show')}
+ el.onclick=e=>{const t=e.target.closest('button,[data-k]');e.stopPropagation();if(t){const d=t.dataset;
+   if(d.th){theme=d.th;Store.set('theme',theme);paint();$$('.sw button').forEach(b=>{b.classList.toggle('on',b==t);b.setAttribute('aria-pressed',b==t)});return}
+   if(d.sz)return resize(size+ +d.sz);
+   const k=d.k;if(k=='back'||k=='leave'){close();o.back&&o.back(S.id)}else if(k=='idx'){close();o.index(S.id)}else if(k=='info')o.info(S.id);else if(k=='mean'){mean=!mean;Store.set('mean',mean);relay();dock()}else if(k=='look')look();else if(k=='shut')shut();else if(k=='offer')offer();else if(k=='again')open(S.id,S.part,0);else if(k=='nx')open(S.id,S.nx,0);return}
+  if(drag.moved){drag.moved=false;return}const w=e.target.closest('.w.hw'),u=e.target.closest('.u');const old=$('.bub');if(old){old.remove();return}
+  if(w){const x=(w.textContent.match(WORD)||[])[0],m=wm()[x];sheetless(w,x,m);return}
+  if(u&&!S.turning){const i=+u.dataset.u;i==S.u?next():focus(i)}};
+ function sheetless(w,x,m){const b=document.createElement('div');b.className='bub';b.innerHTML=`<b>${x}</b><span>${T(m[0],m[1])}</span>`;const r=w.getBoundingClientRect(),h=el.getBoundingClientRect(),k=h.width/360;b.style.top=(r.bottom-h.top)/k+8+'px';el.append(b)}
+ /* the page follows the finger */
+ const drag={x:null,moved:false};
+ el.onpointerdown=e=>{if(e.target.closest('.pile'))Object.assign(drag,{x:e.clientX,y:e.clientY,moved:false,dir:0})};
+ el.onpointermove=e=>{if(drag.x==null||S.turning)return;const dx=e.clientX-drag.x;if(!drag.dir){if(Math.abs(dx)<12||Math.abs(e.clientY-drag.y)>Math.abs(dx))return;drag.dir=dx<0?1:-1;const p=S.p+drag.dir;if(p<0||p>=S.P.length){drag.x=null;return}drag.moved=true;const pile=$('.pile');pile.innerHTML=drag.dir>0?leaf(p)+leaf(S.p):leaf(S.p)+leaf(p);light();pile.lastChild.classList.add('held')}
+  const f=Math.min(1,Math.max(0,Math.abs(dx)/250));drag.f=f;$('.pile').lastChild.style.setProperty('--r',(drag.dir>0?-176*f:-176*(1-f))+'deg')};
+ el.onpointerup=el.onpointerleave=()=>{if(drag.x==null)return;drag.x=null;if(!drag.dir||!drag.moved)return;const l=$('.pile').lastChild,go=drag.f>.22,p=S.p+drag.dir;l.classList.remove('held');l.classList.add('flip');l.offsetWidth;S.turning=true;l.style.setProperty('--r',(go==(drag.dir>0))?'-176deg':'0deg');wait(()=>{S.turning=false;if(go){S.p=p;S.u=S.P[p][0];S.w=0;Store.set('place.'+S.id,[S.a,S.u]);}show(S.p);drag.moved=false},560)};
+ return{open,close,next,look,finish,offer,get S(){return S},shown:()=>el.classList.contains('show')}}
+
+/* ---------- the chapters page (long granths), as in the live app: three open panels ---------- */
+function Chapters(el,o){let id=null;const done={'durga-saptashati':new Set([3,4,5,11,12,13])},$=s=>el.querySelector(s);
+ const nextOf=()=>{const L=LONG[id].parts,d=done[id]||new Set,ord=[0,1,2].flatMap(s=>L.filter(p=>p.s==s&&p.need));return ord.find(p=>!d.has(p.a))||ord[0]};
+ function cards(q){const L=LONG[id],d=done[id]||new Set,nx=nextOf(),n=q.trim().toLowerCase(),hit=p=>!n||(p.t.join(' ')+' '+p.q+' '+p.n+' '+L.unit.join(' ')+' '+p.n).toLowerCase().includes(n);
+  const heads=[T('पाठ से पहले','Before'),T(L.main[0],L.main[1]),T('पाठ के बाद','After')],ord=[1,0,2].filter(s=>L.parts.some(p=>p.s==s)),any=L.parts.some(hit);
+  if(n)return any?`<div class="fl">${L.parts.filter(hit).map(p=>`<button data-pt="${p.a}" class="cd s${p.s}"><b>${p.n&&L.unit[0]?T(L.unit[0]+' '+p.n,L.unit[1]+' '+p.n)+' · ':''}${T(p.t[0],p.t[1])}</b><span>${dn(p.m)} ${T('मिनट','min')}</span></button>`).join('')}</div>`:`<p class="no">${T('कुछ नहीं मिला। नाम या संख्या लिखकर देखें।','Nothing found. Try a name or a number.')}</p>`;
+  return `<div class="cols n${ord.length}">${ord.map(s=>{const P=L.parts.filter(p=>p.s==s).sort((a,b)=>b.need-a.need||a.a-b.a);let g=-1,opt=false;const r=P.filter(p=>d.has(p.a)).length;return `<section class="s${s}"><header><b>${heads[s]}</b><span>${r?T(`${dn(P.length)} में ${dn(r)} पढ़े`,`${r} of ${P.length} read`):T(`${dn(P.length)} भाग`,`${P.length} parts`)}</span></header>${P.map(p=>{let h='';if(p.g>=0&&p.g!=g){g=p.g;h=`<em>${T(L.groups[g][0],L.groups[g][1])}</em>`}if(!p.need&&!opt){opt=true;h+=`<em>${T('वैकल्पिक','Optional')}</em>`}return h+`<button data-pt="${p.a}" class="cd ${d.has(p.a)?'dn':''} ${p==nx?'nx':''}">${p.n?`<i>${/^\d+$/.test(p.n)?dn(p.n):T(p.n.replace(/\d+/g,dn),p.n)}</i>`:''}<b>${T(p.t[0],p.t[1])}</b><span>${dn(p.m)} ${T('मिनट','min')}</span>${d.has(p.a)?`<u>${I(RI.ok,15)}</u>`:''}</button>`}).join('')}</section>`}).join('')}</div>`}
+ function open(b){id=b;const B=BY[b],L=LONG[b],nx=nextOf(),began=(done[b]||new Set).size>0,tot=L.parts.filter(p=>p.need).reduce((a,p)=>a+p.m,0),h=Math.floor(tot/60);el.style.setProperty('--c',B.c);
+  el.innerHTML=`<div class="top"><button class="ic" data-ib aria-label="${T('वापस','Back')}">${I(IC.b)}</button><div class="tw"><h3>${nm(B)}</h3><p>${T('पूरा पाठ','Full paath')} ${h?T(`${dn(h)} घंटे `,`${h} h `):''}${dn(tot%60)} ${T('मिनट','min')}</p></div><div class="pic">${arch(b)}</div></div><div class="srch">${I(IC.s,19)}<input aria-label="${T('खोजें','Search')}" placeholder="${T(L.hint[0],L.hint[1])}"></div>
+  <button class="res" data-pt="${nx.a}"><div><span>${began?T('जहाँ रुके थे, वहीं से','Pick up where you stopped'):T('पाठ शुरू करें','Begin the paath')}</span><b>${nx.n&&L.unit[0]?T(L.unit[0]+' '+dn(nx.n),L.unit[1]+' '+nx.n)+' · ':''}${T(nx.t[0],nx.t[1])}</b></div><i>${T('पढ़ें','Read')}</i></button><div class="bdy">${cards('')}</div>`;
+  $('input').oninput=e=>{$('.bdy').innerHTML=cards(e.target.value);$('.res').hidden=!!e.target.value.trim()};el.scrollTop=0;el.classList.add('show')}
+ el.onclick=e=>{e.stopPropagation();const t=e.target.closest('button');if(!t)return;if('ib' in t.dataset){el.classList.remove('show');o.back()}else if(t.dataset.pt){const p=LONG[id].parts.find(x=>x.a==t.dataset.pt);o.read(id,p)}};
+ return{open,close:()=>el.classList.remove('show'),mark(b,p){if(p)(done[b]||(done[b]=new Set)).add(p.a)},get id(){return id},shown:()=>el.classList.contains('show')}}
+
+/* ---------- My reading: seven diyas, one a day; the flame grows with the minutes read ---------- */
+function MyReading(el){const D=[['शनि','Sat',T('शनिवार','Saturday'),24,'sundarkand'],['रवि','Sun',T('रविवार','Sunday'),9,'aditya-hridayam'],['सोम','Mon',T('सोमवार','Monday'),12,'shiv-chalisa'],['मंगल','Tue',T('मंगलवार','Tuesday'),12,'hanuman-chalisa'],['बुध','Wed',T('बुधवार','Wednesday'),0,''],['गुरु','Thu',T('गुरुवार','Thursday'),17,'durga-saptashati'],['शुक्र','Fri',T('आज','Today'),6,'durga-saptashati']];let sel=6,vs=296,add=0;
+ const flameOf=(m,i)=>{const h=m?14+Math.min(1,m/26)*38:0;return `<svg viewBox="0 0 40 78" aria-hidden="true">${m?`<ellipse cx="20" cy="${60-h*.55}" rx="${9+h*.2}" ry="${h*.72}" fill="#FFC95A" opacity=".22"/><path class="fl" style="animation-delay:${-i*.37}s" d="M20 61C${20-h*.27} ${61-h*.22} ${20-h*.18} ${61-h*.6} 20 ${61-h}C${20+h*.18} ${61-h*.6} ${20+h*.27} ${61-h*.22} 20 61Z" fill="#F29A2E"/><path d="M20 60C${20-h*.12} ${60-h*.14} ${20-h*.09} ${60-h*.36} 20 ${60-h*.58}C${20+h*.09} ${60-h*.36} ${20+h*.12} ${60-h*.14} 20 60Z" fill="#FFE9A6"/>`:''}<path d="M5 61H35C34 70 28 75 20 75S6 70 5 61Z" fill="${m?'#A9692F':'#D8C4A6'}"/><path d="M5 61H35L34 64H6Z" fill="${m?'#E2B45C':'#E8DAC2'}"/></svg>`};
+ function draw(){const tot=D.reduce((a,d)=>a+d[3],0),gr=new Set(D.map(d=>d[4]).filter(Boolean)).size,d=D[sel],best=D.reduce((a,b)=>b[3]>a[3]?b:a);
+  el.innerHTML=`<div class="mh">${T('मेरा पाठ','My reading')}<span>${T('यह सप्ताह','This week')}</span></div><p class="pr">${T(`इस सप्ताह आपने ${dn(tot)} मिनट ग्रंथों के साथ बिताए। यह ${dn(Math.floor(tot/12))} हनुमान चालीसा के बराबर है।`,`You gave ${tot} minutes to the granths this week. That is like reading the Hanuman Chalisa ${Math.floor(tot/12)} times.`)}</p><div class="ds">${D.map((x,i)=>`<button data-d="${i}" class="${i==sel?'on':''}" aria-pressed="${i==sel}" aria-label="${x[2]}: ${x[3]} ${T('मिनट','minutes')}">${flameOf(x[3],i)}${T(x[0],x[1])}</button>`).join('')}</div><div class="dt">${d[4]?sb(d[4]):''}<div><b>${d[2]}${d[3]?`: ${dn(d[3])} ${T('मिनट','min')}`:''}</b><span>${d[3]?nm(BY[d[4]])+(d==best?T(' · सबसे लम्बा पाठ',' · your longest sitting'):''):T('विश्राम का दिन। दीया आपकी राह देखता है।','A day of rest. The diya waits for you.')}</span></div></div><div class="nm"><div><b>${dn(vs)}</b>${T('पद पढ़े','verses read')}</div><div><b>${dn(gr)}</b>${T('ग्रंथ','granths')}</div><div><b>${dn(D.filter(x=>x[3]).length)}</b>${T('दिन दीया जला','days lit')}</div></div>`}
+ el.addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(t){e.stopPropagation();sel=+t.dataset.d;draw()}});draw();
+ return{verse(id){vs++;add+=.27;if(add>=1){add-=1;D[6][3]++}D[6][4]=id;draw()},get v(){return vs}}}

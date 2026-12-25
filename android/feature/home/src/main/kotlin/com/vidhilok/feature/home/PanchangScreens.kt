@@ -35,9 +35,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.scale as dsScale
 import androidx.compose.ui.graphics.drawscope.rotate as dsRotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -50,7 +48,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vidhilok.core.designsystem.MuktaFamily
@@ -58,16 +55,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlin.math.abs
 
 /*
  * Panchang colours and helpers shared by the screens, the v3 chat "Ask the Panchang" (answered
- * offline from the same data) and the Home strip. The screens themselves (design v10, in
- * design/vidhilok-final-design.html) are in PanchangV10.kt.
+ * offline from the same data). The tab itself (design v15) is in PanchangV15.kt.
  */
 
 internal val PNight = Color(0xFF0F1E4A)
-internal val Page = Color(0xFFF6F9FC)
 internal val PInk = Color(0xFF141C38)
 internal val PInk2 = Color(0xFF454E6A)
 internal val PMuted = Color(0xFF7D869C)
@@ -97,6 +91,8 @@ internal var chatCtx: PAskCtx? = null
 internal fun ChatSheet(
     p: Panchang, lang: String, today: LocalDate, bells: Set<LocalDate>, onBell: (LocalDate) -> Unit, preset: List<String>,
     onClose: () -> Unit, onAskPandit: () -> Unit, onCalendar: (LocalDate) -> Unit,
+    /** Asked once as the sheet opens, after whatever is already in the chat. */
+    firstQuestion: String? = null,
 ) {
     var input by remember { mutableStateOf("") }
     var typing by remember { mutableIntStateOf(0) }
@@ -121,6 +117,7 @@ internal fun ChatSheet(
         }
     }
     LaunchedEffect(Unit) { if (preset.isNotEmpty() && chatLog.isEmpty()) preset.forEach { send(it, true) } }
+    LaunchedEffect(firstQuestion) { if (firstQuestion != null) send(firstQuestion, false) }
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { send(it, false) }
     }
@@ -379,36 +376,6 @@ private fun TypingDots() {
         (0..2).forEach { i ->
             val y by t.animateFloat(0f, 1f, infiniteRepeatable(tween(500, delayMillis = i * 150), RepeatMode.Reverse), label = "d$i")
             Box(Modifier.size(7.dp).graphicsLayer { translationY = -4.dp.toPx() * y; alpha = 0.4f + 0.6f * y }.clip(CircleShape).background(Color(0xFF8A7FD8)))
-        }
-    }
-}
-
-// ───────────────────────── Home strip ─────────────────────────
-
-/** The moon in the real phase of the tithi, on a night sky (Home strip). */
-@Composable
-private fun Moon(x: PDay, size: Dp, modifier: Modifier = Modifier) {
-    val lit = x.lit
-    Canvas(modifier.size(size)) {
-        val r = this.size.minDimension / 2f * (40f / 46f)
-        val c = center
-        drawCircle(Color(0xFF2B2668), r, c)
-        drawCircle(Color.White.copy(alpha = 0.13f), r, c, style = Stroke(1f))
-        val brush = Brush.radialGradient(
-            0f to Color(0xFFFFFBEA), 0.7f to Color(0xFFFFE9A8), 1f to Color(0xFFF2C86A),
-            center = Offset(c.x - r * 0.2f, c.y - r * 0.3f), radius = r * 1.4f,
-        )
-        when {
-            lit <= 0.01f -> Unit
-            lit >= 0.99f -> drawCircle(brush, r, c)
-            else -> {
-                val wax = x.shukla
-                val rx = r * abs(1 - 2 * lit)
-                val s1 = if (wax) 1 else 0
-                val s2 = if ((lit > 0.5f) == wax) 1 else 0
-                val path = PathParser().parsePathString("M0 ${-r} A$r $r 0 0 $s1 0 $r A$rx $r 0 0 $s2 0 ${-r}Z").toPath()
-                translate(c.x, c.y) { drawPath(path, brush) }
-            }
         }
     }
 }

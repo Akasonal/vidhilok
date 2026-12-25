@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import org.json.JSONObject
 
 /*
- * What the reader (design reader-v3, durga-reader-v2) stands on: its page colours, what it remembers
+ * What the reader (design granth-v4) stands on: its page colours, what it remembers
  * on this phone, the word meanings, and following a voice through the text.
  */
 
@@ -26,37 +26,41 @@ internal class RT(val id: String, val name: Localized, val bg: Color, val glow: 
 
 private fun c(hex: Long) = Color(0xFF000000 or hex)
 
-internal val SINDOOR = RT("sindoor", Localized("सिंदूरी", "सिंदूरी", "Sindoori"), c(0x22070F), c(0x6E1530), c(0xF7E6C4), c(0xC9A08F), c(0xF4C06A), c(0xE7C27A), c(0x33101B), c(0x55202F))
+private fun rt(id: String, name: Localized, page: Long, leaf: Long, tx: Long, mu: Long, ac: Long, gd: Long, line: Long, dark: Boolean) =
+    RT(id, name, c(page), c(leaf), c(tx), c(mu), c(ac), c(gd), c(leaf), c(line), dark)
+
+/** The eight page colours of design granth-v4; the first is for whoever has not chosen. */
 internal val THEMES = listOf(
-    RT("night", Localized("राति", "रात", "Night"), c(0x15100C), c(0x3A2416), c(0xF1E3CC), c(0xA8957E), c(0xF0A36B), c(0xE0B455), c(0x221A14), c(0x3A2D22)),
-    RT("kesar", Localized("केसरिया", "केसरिया", "Kesariya"), c(0x2A0F0A), c(0x7A2A18), c(0xFCE7C8), c(0xCFA184), c(0xFFB37A), c(0xF2C45C), c(0x3B1810), c(0x5A2A1B)),
-    RT("neel", Localized("नीलकंठ", "नीलकंठ", "Neelkanth"), c(0x0D1230), c(0x27306A), c(0xE9E7F6), c(0xA2A7CB), c(0xF2B45C), c(0xD9B15A), c(0x171F47), c(0x2A3468)),
-    RT("tulsi", Localized("तुलसी", "तुलसी", "Tulsi"), c(0x0E1C15), c(0x1F4430), c(0xE8F1E3), c(0x97B19F), c(0xF2B45C), c(0xD8B85A), c(0x16291F), c(0x264231)),
-    RT("paper", Localized("काग़ज़", "काग़ज़", "Paper"), c(0xFBF3E4), c(0xFFF9EE), c(0x2A1A12), c(0x7A6553), c(0x9E3B24), c(0x9A6F1E), c(0xFFF9EE), c(0xEADBC2), dark = false),
-    RT("chandan", Localized("चंदन", "चंदन", "Sandal"), c(0xF3E3C6), c(0xFAEFD9), c(0x3A2210), c(0x765A3D), c(0x9E3B24), c(0x8A621B), c(0xFAEFD9), c(0xE2CBA2), dark = false),
+    rt("chandan", Localized("चंदन", "चंदन", "Sandal"), 0xEBD6B0, 0xFBF0D9, 0x3A2210, 0x735536, 0x97391F, 0xA87420, 0xD2B582, dark = false),
+    rt("paper", Localized("काग़ज़", "काग़ज़", "Paper"), 0xF3EBDB, 0xFFFCF4, 0x2A1A12, 0x70604F, 0x97391F, 0xA07828, 0xDDD0B7, dark = false),
+    rt("kamal", Localized("कमल", "कमल", "Lotus"), 0xF0D6D2, 0xFFF3EF, 0x46151F, 0x80535A, 0xA32B4B, 0xB07A3A, 0xE0BDB8, dark = false),
+    rt("tulsi", Localized("तुलसी", "तुलसी", "Tulsi"), 0x0E1C15, 0x234A35, 0xEAF2E4, 0xA3BAA9, 0xF2B45C, 0xD8B85A, 0x31513F, dark = true),
+    rt("neel", Localized("नीलकंठ", "नीलकंठ", "Neelkanth"), 0x0D1230, 0x2A3473, 0xECEAF8, 0xABB0D2, 0xF2B45C, 0xD9B15A, 0x343F75, dark = true),
+    rt("kesar", Localized("केसरिया", "केसरिया", "Kesariya"), 0x2A0F0A, 0x74301D, 0xFCE7C8, 0xD3A88C, 0xFFB37A, 0xF2C45C, 0x6A3322, dark = true),
+    rt("sindoor", Localized("सिंदूरी", "सिंदूरी", "Sindoori"), 0x22070F, 0x6B1833, 0xF9E8CA, 0xD0A897, 0xF4C06A, 0xE7C27A, 0x63283A, dark = true),
+    rt("night", Localized("राति", "रात", "Night"), 0x15100C, 0x3C281A, 0xF1E3CC, 0xAE9B84, 0xF0A36B, 0xE0B455, 0x46382A, dark = true),
 )
+
+internal fun themeOf(id: String): RT = THEMES.first { it.id == id }
 
 /** What the reader remembers on this phone. Nothing here is sent anywhere. */
 internal class ReaderPrefs private constructor(ctx: Context) {
     private val p = ctx.applicationContext.getSharedPreferences("vidhilok_reader", Context.MODE_PRIVATE)
     private var themeId by mutableStateOf(p.getString("theme", null))
-    private var _size by mutableFloatStateOf(p.getFloat("size", 19f))
+    private var _size by mutableFloatStateOf(p.getFloat("size", 21f))
     private var _layer by mutableStateOf(p.getString("layer", "both")!!)
-    private var _coach by mutableStateOf(p.getBoolean("coach", false))
+    private var _coach by mutableStateOf(p.getBoolean("coach4", false))
     private var _marks by mutableStateOf(p.getStringSet("marks", emptySet())!!.toSet())
     private var _colors by mutableStateOf(p.getStringSet("colors", emptySet())!!.associate { it.substringBeforeLast('=') to it.substringAfterLast('=') })
 
-    /** The chosen colour for every book; until one is chosen, Durga Saptashati wears its own. */
-    fun theme(bookId: String): RT = when (themeId) {
-        null -> if (bookId == DURGA) SINDOOR else THEMES[0]
-        SINDOOR.id -> if (bookId == DURGA) SINDOOR else THEMES[0]
-        else -> THEMES.firstOrNull { it.id == themeId } ?: THEMES[0]
-    }
+    /** The chosen colour, the same for every book. */
+    @Suppress("UNUSED_PARAMETER")
+    fun theme(bookId: String): RT = THEMES.firstOrNull { it.id == themeId } ?: THEMES[0]
     fun setTheme(id: String) { themeId = id; p.edit().putString("theme", id).apply() }
 
     var size: Float
         get() = _size
-        set(v) { _size = v.coerceIn(15f, 30f); p.edit().putFloat("size", _size).apply() }
+        set(v) { _size = v.coerceIn(MIN_SIZE, MAX_SIZE); p.edit().putFloat("size", _size).apply() }
     /** With meanings on: "mool" (the text), "both" or "arth" (only the meaning). */
     var layer: String
         // "Meaning only" was removed: a saved "arth" now shows the text with its meaning.
@@ -64,7 +68,7 @@ internal class ReaderPrefs private constructor(ctx: Context) {
         set(v) { _layer = v; p.edit().putString("layer", v).apply() }
     var coachSeen: Boolean
         get() = _coach
-        set(v) { _coach = v; p.edit().putBoolean("coach", v).apply() }
+        set(v) { _coach = v; p.edit().putBoolean("coach4", v).apply() }
 
     private fun key(bookId: String, verseId: String) = "$bookId/$verseId"
     fun marked(bookId: String, verseId: String) = key(bookId, verseId) in _marks
@@ -88,6 +92,8 @@ internal class ReaderPrefs private constructor(ctx: Context) {
     fun setPlace(bookId: String, verseId: String?) = p.edit().putString("place/$bookId", verseId).apply()
 
     companion object {
+        const val MIN_SIZE = 15f
+        const val MAX_SIZE = 31f
         @Volatile private var one: ReaderPrefs? = null
         fun get(ctx: Context) = one ?: synchronized(this) { one ?: ReaderPrefs(ctx).also { one = it } }
     }
