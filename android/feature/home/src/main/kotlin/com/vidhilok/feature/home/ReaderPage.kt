@@ -76,7 +76,7 @@ internal object RdTx {
     val sizeHead = L("अक्षर छोट-पैघ करू", "अक्षर छोटे-बड़े करें", "Make the text smaller or bigger")
     val pinch = L("दू आंगुरसँ सेहो: पसारू तँ पैघ, समेटू तँ छोट", "दो उँगलियों से भी: फैलाएँ तो बड़ा, सिकोड़ें तो छोटा", "Pinch works too: spread for bigger, pinch for smaller")
     val colourHead = L("पन्नाक रंग चुनू", "पन्ने का रंग चुनें", "Choose the page colour")
-    val own = L("एहि पोथीक अपन रंग · सिंदूरी", "इस पोथी का अपना रंग · सिंदूरी", "This pothi’s own colour · Sindoori")
+    val own = L("एहि किताबक अपन रंग · सिंदूरी", "इस किताब का अपना रंग · सिंदूरी", "This pothi’s own colour · Sindoori")
     val what = L("की करी?", "क्या करें?", "what would you like?")
     val highlight = L("रंग लगाउ", "रंग लगाएँ", "Highlight"); val close = L("बंद", "बंद", "Close")
     val listening = L("सुनि रहल छी… अहाँ बाजि कऽ पढ़ू", "सुन रहा हूँ… आप बोलकर पढ़ें", "Listening… read aloud")
@@ -104,11 +104,11 @@ internal object RdTx {
     val stopHere = L("एतहि रुकू", "यहीं रुकें", "Stop here"); val saved = L("जगह राखल रहत", "जगह सहेजी जाएगी", "your place is saved")
     val next = L("आगाँ", "आगे", "Next"); val fullDone = L("सम्पूर्ण पाठ पूरा", "सम्पूर्ण पाठ पूरा", "Full paath complete"); val finish = L("🙏 पाठ पूरा करू", "🙏 पाठ पूरा करें", "🙏 Finish the paath")
     val where = L("कतय जाउ?", "कहाँ जाएँ?", "go to…"); val before = L("पाठसँ पहिने", "पाठ से पहले", "Before the paath"); val after = L("पाठक बाद", "पाठ के बाद", "After the paath")
-    val marks = L("अहाँक निशान", "आपके निशान", "Your bookmarks"); val now = L("अखन", "अभी", "now"); val index = L("पोथीक पहिल पन्ना", "पोथी का पहला पन्ना", "The book’s first page")
+    val marks = L("अहाँक निशान", "आपके निशान", "Your bookmarks"); val now = L("अखन", "अभी", "now"); val index = L("किताबक पहिल पन्ना", "किताब का पहला पन्ना", "The book’s first page")
     val samput = L("सम्पुट मंत्र", "सम्पुट मंत्र", "Samput mantra"); val samputSub = L("हर श्लोकक पहिने आ बाद एक मंत्र (अपन इच्छासँ)", "हर श्लोक के पहले और बाद एक मंत्र (अपनी इच्छा से)", "A mantra before and after each verse (if you wish)")
     val on = L("चालू", "चालू", "On"); val off = L("बंद", "बंद", "Off"); val samputOn = L("⟲ सम्पुट चालू: हर श्लोकक पहिने आ बाद", "⟲ सम्पुट चालू: हर श्लोक के पहले और बाद", "⟲ Samput on: before and after every verse"); val turnOff = L("बंद करू", "बंद करें", "Turn off")
     val fold = L("विनियोग · ध्यान", "विनियोग · ध्यान", "Viniyoga · Dhyana"); val full = L("पूरा पढ़ू ▾", "पूरा पढ़ें ▾", "Read in full ▾")
-    val about = L("पोथीक परिचय", "पोथी का परिचय", "About this pothi"); val hideAbout = L("परिचय बंद करू", "परिचय बंद करें", "Close")
+    val about = L("किताबक परिचय", "किताब का परिचय", "About this book"); val hideAbout = L("परिचय बंद करू", "परिचय बंद करें", "Close")
 }
 
 internal val HL = mapOf("k" to Color(0xFFE8742B), "h" to Color(0xFFE9B530), "t" to Color(0xFF3FA56C))

@@ -74,7 +74,7 @@ class ScreenshotTest {
     private fun main(tab: MainTab) = @Composable {
         MainScreen(
             user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0.11.0",
-            library = Load.Ready(books), onLoadLibrary = {}, onOpenBook = {}, onOpenMithila = {}, initialTab = tab,
+            library = Load.Ready(books), onLoadLibrary = {}, onOpenBook = {}, initialTab = tab,
             services = services, today = java.time.LocalDate.of(2026, 12, 24),
             lastBook = "durga-saptashati", lastChapterOf = { if (it == "durga-saptashati") 14 else -1 },
         )
@@ -134,15 +134,15 @@ class ScreenshotTest {
         save("library-scrolled")
     }
 
-    @Test fun libraryMithila() {
-        shot("mithila-pre", main(MainTab.LIBRARY))
+    @Test fun libraryFoot() {
+        shot("library-foot-pre", main(MainTab.LIBRARY))
         repeat(3) { rule.onAllNodes(androidx.compose.ui.test.hasScrollAction()).onFirst().performTouchInput { swipeUp(startY = bottom * 0.9f, endY = bottom * 0.1f, durationMillis = 400) } }
         rule.mainClock.advanceTimeBy(1500)
-        save("library-mithila")
+        save("library-foot")
     }
 
     private fun search(name: String, q: String) = shot(name) {
-        LibraryTab(Load.Ready(books), onLoad = {}, onOpen = {}, onOpenMithila = {}, initialQuery = q)
+        LibraryTab(Load.Ready(books), onLoad = {}, onOpen = {}, initialQuery = q)
     }
 
     @Test fun searchChalisa() = search("search-chalisa", "chalisa")
@@ -292,7 +292,7 @@ class ScreenshotTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             VidhilokTheme(darkTheme = false) {
-                PanditApp(who, Load.Ready(books), {}, {}, {}, {}, {}, {}, {}, "0.12.0", welcomed = welcomed, initialTab = tab, today = java.time.LocalDate.of(2026, 12, 24))
+                PanditApp(who, Load.Ready(books), {}, {}, {}, {}, {}, {}, "0.12.0", welcomed = welcomed, initialTab = tab, today = java.time.LocalDate.of(2026, 12, 24))
             }
         }
         rule.mainClock.advanceTimeBy(300)

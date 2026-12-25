@@ -36,7 +36,6 @@ import com.vidhilok.feature.home.HomeLoading
 import com.vidhilok.feature.home.HomeUser
 import com.vidhilok.feature.home.LibraryViewModel
 import com.vidhilok.feature.home.MainScreen
-import com.vidhilok.feature.home.MithilaScreen
 import com.vidhilok.feature.home.PanditApp
 import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
@@ -74,7 +73,6 @@ private object Routes {
     fun puja(id: String, mode: PujaMode = PujaMode.HOME) = "puja/$id?mode=${mode.name}"
     const val BOOK = "book/{id}"
     fun book(id: String) = "book/$id"
-    const val MITHILA = "mithila"
 }
 
 /** Current per-app language tag ("mai", "hi", "en"), or null if never chosen. */
@@ -205,7 +203,6 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                         library = libraryVm.books.collectAsStateWithLifecycle().value,
                         onLoadLibrary = { libraryVm.loadBooks() },
                         onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
-                        onOpenMithila = { nav.next(Routes.MITHILA) },
                         onJoin = {},
                         onEditProfile = { nav.next(Routes.PROFILE_EDIT) },
                         onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
@@ -294,15 +291,6 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 senderName = registered()?.account?.name,
             )
         }
-        composable(Routes.MITHILA) {
-            val books by libraryVm.books.collectAsStateWithLifecycle()
-            MithilaScreen(
-                library = books,
-                onLoadLibrary = { libraryVm.loadBooks() },
-                onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
-                onBack = { nav.popBackStack() },
-            )
-        }
         composable(Routes.LANGUAGE_CHANGE) {
             LanguageScreen(currentTag = currentLanguageTag()) { tag ->
                 // Leave this screen first, so the app reopens on Home in the new language.
@@ -330,14 +318,13 @@ private fun AppNavHost(container: AppContainer, vm: OnboardingViewModel) {
                 onLeave = { PanditjiPhoto.delete(context); vm.signOut { nav.navigate(Routes.WELCOME) { popUpTo(0) } } },
             )
         }
-        // Looking around before joining: Panchang and Pothi are open, bookings are samples.
+        // Looking around before joining: Panchang and Books are open, bookings are samples.
         composable(Routes.EXPLORE) {
             PanditApp(
                 user = null,
                 library = libraryVm.books.collectAsStateWithLifecycle().value,
                 onLoadLibrary = { libraryVm.loadBooks() },
                 onOpenBook = { nav.next(Routes.book(it)) },
-                onOpenMithila = { nav.next(Routes.MITHILA) },
                 onJoin = { container.roleDoor.role = Role.PANDITJI; nav.popBackStack() },
                 onEditProfile = {},
                 onChangeLanguage = { nav.next(Routes.LANGUAGE_CHANGE) },
@@ -370,7 +357,6 @@ private fun DevoteeHome(
         library = libraryVm.books.collectAsStateWithLifecycle().value,
         onLoadLibrary = { libraryVm.loadBooks() },
         onOpenBook = { container.lastBook = it; nav.next(Routes.book(it)) },
-        onOpenMithila = { nav.next(Routes.MITHILA) },
         lastBook = container.lastBook,
         lastChapterOf = container::lastChapter,
         user = user,

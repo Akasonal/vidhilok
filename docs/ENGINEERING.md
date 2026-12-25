@@ -102,7 +102,7 @@ Not in version 1 (PRD section 14): iOS, AI answers (Sahayak), Premium, payment g
 | `core:designsystem` | Pancha Tattva colours (light and night), Tiro + Mukta fonts, shapes, buttons, cards, tattva icons, line icons, Aripan opening scene (see Design System) | Built |
 | `core:network` | API client and data shapes | Built |
 | `feature:onboarding` | Opening, language, role, consent, sign-in, profile | Built |
-| `feature:home` | Home (help first), bottom bar, Panditji at Home list and puja detail with full price, profile tab | Built (booking button not yet live) |
+| `feature:home` | Home (help first), bottom bar, Panditji at Home list and puja detail with full price, Ask the Panchang chat, Books and Audio tabs, account page | Built (booking button not yet live) |
 | `core:database` | Room offline cache | Planned (panchang/library step) |
 | `core:panchang` | Panchang calculation | Planned |
 | `feature:panchang`, `feature:library`, `feature:consult`, `feature:booking`, `feature:grouppuja`, `feature:feedback`, `feature:profile`, `feature:pandit` | One module per feature | Planned |
@@ -193,7 +193,7 @@ Notifications are written to `notifications_log` with a unique key, so the same 
 | F2 | Home | Cached, loads < 1 s; switches decide "coming soon" tiles | Temporary home built |
 | F3 | Panchang and festivals | Mithila edition comes from the printed Mithila Panchang 1434 (`content/panchangs/mithila-1434`: 354 days, 64 festivals, muhurat dates, in Maithili, Hindi and English), bundled in the app and refreshed through the content API. Ghati times are converted to clock times with that day's sunrise. Astronomy Engine stays the plan for the Hindi-belt edition; test set checked against Vishwavidyalaya Panchang (R-PAN-1) | Done for Mithila; design in [DESIGN.md](DESIGN.md) 7.8 |
 | F4 | Shubhkamna card | Templates from content DB; image drawn on phone and shared | Planned |
-| F5 | Library | Books → chapters → verses with permanent IDs; full-text search (FTS5) in Devanagari and Roman | Schema ready; screens planned |
+| F5 | Books (library) | Books → chapters → verses with permanent IDs; full-text search (FTS5) in Devanagari and Roman | Schema ready; screens planned |
 | F6 | Free consultation | Slots, 1 per family per month (checked on server), WebRTC call, summary within 2 h, 2 follow-ups max | Schema ready |
 | F7 | Panditji at Home | Quote → request + token → admin assigns → accept within 2 h → status flow (section 8) | Schema ready |
 | F8 | Group Puja | Events, enrolment with names/gotra, live link and backup link, auto-refund if cancelled | Schema ready |
@@ -274,11 +274,13 @@ Every change writes a `booking_events` row (who, from, to, when). A change that 
 
 ### 9.2 "Ask the Panchang" (पंचांग से पूछें)
 
-**Not in the app since 0.16.0 (25 Dec 2026).** The final designs (Home v8, Panchang v23) have no chat; the Panchang gives its advice in plain words instead. Kept here as the plan, in case it comes back.
+In the app as a chat on Home (`HomeChat.kt`, answers in `PanchangAsk.kt`).
+
+- **Kept for 2 hours.** Only the questions are stored (`noBackupFilesDir/home_chat.json`, never backed up or sent); answers are worked out again. A question is deleted 2 hours after it was asked: by a check every 20 s while the chat is open, when the app opens, and by an alarm (`HomeChatEraser`) when it is closed. The phone may run that alarm a little late to save battery; an expired question is never shown. A follow-up is deleted with the question it depends on. Signing out clears the chat.
 - Typed or spoken questions are answered on the phone from the panchang data, so no server, no AI cost, and it works offline.
 - It understands questions in Maithili, Hindi, English and Roman Hindi ("holi kab hai") about: today and tomorrow; the next एकादशी, पूर्णिमा, अमावस्या, चतुर्थी or प्रदोष; a festival's date (by name or common alias); muhurat dates for विवाह, मुंडन, उपनयन, द्विरागमन, गृह प्रवेश; and today's भद्रा or पंचक.
 - Every answer names its source ("मिथिला पंचांग १४३४") and shows a small card that opens that day.
-- If the panchang has no answer, it offers "पंडित जी से पूछें" (the free question flow). The question is sent only when the person taps it.
+- If the panchang has no answer, it says so and does not guess. Later it can offer "पंडित जी से पूछें", once the server can receive a question.
 
 ---
 

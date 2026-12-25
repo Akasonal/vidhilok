@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 
 /** Interface icons: simple outlines, rounded ends (Design System section 5). Drawn on a 24-unit grid. */
-enum class LineIcon { HOME, CALENDAR, BOOKINGS, BOOK, PROFILE, BACK, SEARCH, CLOCK, CHECK }
+enum class LineIcon { HOME, CALENDAR, BOOKINGS, BOOK, PROFILE, BACK, SEARCH, CLOCK, CHECK, AUDIO }
 
 @Composable
 fun LineIconView(icon: LineIcon, color: Color, modifier: Modifier = Modifier, strokeWidth: Float = 1.8f) {
@@ -55,6 +55,14 @@ fun LineIconView(icon: LineIcon, color: Color, modifier: Modifier = Modifier, st
                     cubicTo(5.5f * u, 15.5f * u, 8.5f * u, 14f * u, 12f * u, 14f * u)
                     cubicTo(15.5f * u, 14f * u, 18.5f * u, 15.5f * u, 19.5f * u, 20f * u)
                 }
+            }
+            LineIcon.AUDIO -> {
+                path {
+                    moveTo(4.2f * u, 15f * u); lineTo(4.2f * u, 12.5f * u)
+                    cubicTo(4.2f * u, 1.8f * u, 19.8f * u, 1.8f * u, 19.8f * u, 12.5f * u); lineTo(19.8f * u, 15f * u)
+                }
+                drawRoundRect(color, o(4.2f, 13f), Size(4f * u, 7f * u), CornerRadius(1.8f * u), style = st)
+                drawRoundRect(color, o(15.8f, 13f), Size(4f * u, 7f * u), CornerRadius(1.8f * u), style = st)
             }
             LineIcon.BACK -> path {
                 moveTo(14.5f * u, 5.5f * u); lineTo(8f * u, 12f * u); lineTo(14.5f * u, 18.5f * u)

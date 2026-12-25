@@ -189,7 +189,7 @@ internal fun granthProgress(id: String, last: Int): GProgress {
 
 /** The words of Granthalaya v4. */
 internal object GTx {
-    val title = g("ग्रन्थालय", "ग्रंथालय", "Granthalaya")
+    val title = g("किताब", "किताबें", "Books")
     val search = g("ग्रन्थ खोजू", "ग्रंथ खोजें", "Search the granths")
     val open = g("ग्रन्थ खोलू", "ग्रंथ खोलें", "Open the granth")
     val choose = g("अपन आराध्य चुनू", "अपने आराध्य को चुनें", "Choose your deity")
@@ -219,7 +219,7 @@ internal object GTx {
     val offered = g("अहाँक श्रद्धा स्वीकार हो", "स्वीकार हो आपकी श्रद्धा", "May your devotion be accepted")
     val paathDone = g("अहाँक पाठ पूरा भेल", "आपका पाठ पूरा हुआ", "Your paath is complete")
     val kathaDone = g("कथा पूरा भेल", "कथा पूरी हुई", "The katha is complete")
-    val home = g("ग्रन्थालय घुरू", "ग्रंथालय लौटें", "Back to Granthalaya")
+    val home = g("किताब पर घुरू", "किताबों पर लौटें", "Back to Books")
     val beads = g("पाठ-माला", "पाठ-माला", "Garland")
 
     fun today(day: Int, lang: String): String {

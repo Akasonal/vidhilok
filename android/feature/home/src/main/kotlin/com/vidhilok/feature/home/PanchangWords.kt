@@ -68,7 +68,7 @@ private fun K(key: String, god: PanGod, line: Localized, todo: Localized) = PanK
 
 /** Looked through in order; the first match is the festival's kind. */
 private val PAN_KINDS = listOf(
-    K("सरस्वती|वसंत", PanGod.SARASWATI, L("विद्याक देवीक पूजा", "विद्या की देवी की पूजा", "Puja of the goddess of learning"), L("पीयर वस्त्र, पोथी-कलमक पूजा", "पीले वस्त्र, किताब-कलम की पूजा", "Yellow clothes, puja of books and pens")),
+    K("सरस्वती|वसंत", PanGod.SARASWATI, L("विद्याक देवीक पूजा", "विद्या की देवी की पूजा", "Puja of the goddess of learning"), L("पीयर वस्त्र, किताब-कलमक पूजा", "पीले वस्त्र, किताब-कलम की पूजा", "Yellow clothes, puja of books and pens")),
     K("संक्रांति|संक्रान्ति|सतुआन", PanGod.SURYA, L("सूर्य नव राशिमे", "सूर्य नई राशि में", "The Sun enters a new sign"), L("स्नान, सूर्यकेँ अर्घ्य, तिल आ गुड़क दान", "स्नान, सूर्य को अर्घ्य, तिल और गुड़ का दान", "Bath, arghya to the Sun, daan of sesame and jaggery")),
     K("छठ|रवि ?व्रत|सप्तमी|सूर्य", PanGod.SURYA, L("सूर्यक उपासना", "सूर्य उपासना", "Worship of the Sun"), L("सूर्यकेँ अर्घ्य, फल आ ठकुआ", "सूर्य को अर्घ्य, फल और ठेकुआ", "Arghya to the Sun, fruit and thekua")),
     K("शिवरात्रि|प्रदोष|नरक निवारण|श्रावण सोम", PanGod.SHIV, L("शिव पूजा", "शिव पूजा", "Shiv puja"), L("सूर्यास्तक बाद जल आ बेलपत्र, दीप जराउ", "सूर्यास्त के बाद जल और बेलपत्र, दीपक जलाएँ", "After sunset, water and bel leaves; light a diya")),

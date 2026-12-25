@@ -24,6 +24,26 @@ class PanchangDataTest {
         assertEquals("सुबह 10:25", clockText(p.day(today)!!.tithiEnd!!, "hi"))
     }
 
+    @Test fun answers() {
+        assertEquals(LocalDate.of(2027, 1, 15), p.ask("मकर संक्रांति कब है?", today, "hi").date)
+        val holi = p.ask("holli kab hai", today, "en")
+        assertEquals(PKind.FEST, holi.kind)
+        assertTrue("typo fixed", holi.tags.any { it.fixed })
+        val ek = p.ask("अगली एकादशी कब है?", today, "hi")
+        assertEquals(PKind.VRAT, ek.kind)
+        val ctx = nextCtx(ek, null, "अगली एकादशी कब है?")
+        val after = p.ask("उसके बाद वाली?", today, "hi", ctx)
+        assertTrue(after.date!!.isAfter(ek.date))
+        val parana = p.ask("उसका पारण कब?", today, "hi", ctx)
+        assertEquals(PKind.DAY, parana.kind)
+        assertTrue(!parana.date!!.isBefore(ek.date))
+        assertEquals(PKind.CAUT, p.ask("आज भद्रा कब है?", today, "hi").kind)
+        val wed = p.ask("shaadi ka muhurat february", today, "en")
+        assertTrue(wed.muhDates.isNotEmpty() && wed.muhDates.all { it.monthValue == 2 })
+        assertEquals(PKind.NONE, p.ask("नई दुकान के लिए कौन सी पूजा?", today, "hi").kind)
+        assertEquals(1, editDistance("holli", "holi"))
+    }
+
     @Test fun dayBar() {
         val x = p.day(today)!!
         assertEquals(x.tithiEnd, x.tithiEndAbs)

@@ -94,7 +94,7 @@ private val GRust = Color(0xFF5C1F0E)
 @Composable
 internal fun GranthHome(
     books: List<BookSummary>, lang: String, lastChapterOf: (String) -> Int, started: (String) -> Boolean,
-    onOpen: (String) -> Unit, onOpenMithila: () -> Unit, onSearch: () -> Unit, onDeity: (String) -> Unit,
+    onOpen: (String) -> Unit, onSearch: () -> Unit, onDeity: (String) -> Unit,
 ) {
     val ctx = LocalContext.current
     val still = remember { stillPhone(ctx) }
@@ -111,7 +111,6 @@ internal fun GranthHome(
         }
         GHead(GTx.all.pick(lang), Modifier.padding(top = 26.dp))
         WoodenCase(shelvesOf(books), lang, onOpen)
-        MithilaEntry(onOpenMithila, Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp))
         MyReading(history.week(today), books, lang, still)
         Spacer(Modifier.height(26.dp))
     }

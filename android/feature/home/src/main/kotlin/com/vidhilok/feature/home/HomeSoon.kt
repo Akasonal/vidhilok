@@ -165,7 +165,7 @@ internal fun NotifyButton(on: Boolean, lang: String, onTap: () -> Unit) {
 private class Soon(val id: String, @param:DrawableRes val pic: Int, val tint: Color, val accent: Color, val text: Color, val title: Localized, val line: Localized)
 
 private val SOON_KIT = Soon("kit", R.drawable.soon_kit, Color(0xFFFCE7CB), Color(0xFFA34A0E), Color(0xFF5A2A0A), L("अपन किट मँगाउ", "अपनी किट मँगाएँ", "Order your kit"), L("पूजाक सभ सामग्री, एक डिब्बामे", "पूजा की सारी सामग्री, एक डिब्बे में", "Everything for your puja, in one box"))
-private val SOON_AUDIO = Soon("audio", R.drawable.soon_audio, Color(0xFFE9E3F8), Color(0xFF5B47A0), Color(0xFF33246E), L("ऑडियो पाठ", "ऑडियो पाठ", "Audio paath"), L("पोथी सुनू, पंडित जीक स्वरमे", "पोथी सुनें, पंडित जी की आवाज़ में", "Listen to the pothi in a Panditji’s voice"))
+private val SOON_AUDIO = Soon("audio", R.drawable.soon_audio, Color(0xFFE9E3F8), Color(0xFF5B47A0), Color(0xFF33246E), L("ऑडियो पाठ", "ऑडियो पाठ", "Audio paath"), L("किताब सुनू, पंडित जीक स्वरमे", "किताब सुनें, पंडित जी की आवाज़ में", "Listen to the books in a Panditji’s voice"))
 private val SOON_BHOJ = Soon("bhoj", R.drawable.soon_bhoj, Color(0xFFE6F1D8), Color(0xFF4A7530), Color(0xFF2B481A), L("ब्राह्मण भोज", "ब्राह्मण भोज", "Brahman Bhoj"), L("श्राद्ध, बरखी, शुभ अवसरपर", "श्राद्ध, बरसी, शुभ अवसर पर", "For shraddh, barsi, good occasions"))
 
 @Composable

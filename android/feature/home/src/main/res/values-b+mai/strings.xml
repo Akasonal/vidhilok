@@ -3,7 +3,8 @@
     <string name="tab_home">होम</string>
     <string name="tab_panchang">पंचांग</string>
     <string name="tab_bookings">बुकिंग</string>
-    <string name="tab_library">ग्रंथालय</string>
+    <string name="tab_library">किताब</string>
+    <string name="tab_audio">ऑडियो</string>
     <string name="tab_profile">प्रोफ़ाइल</string>
     <string name="date_line">%1$s, %2$d %3$s</string>
     <string name="section_need_panditji">जखन पंडितजी चाही</string>

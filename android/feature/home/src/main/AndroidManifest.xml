@@ -28,6 +28,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- Deletes the Home chat two hours after it was typed -->
+        <receiver
+            android:name=".HomeChatEraser"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Panchang pictures sent to WhatsApp or any app -->
         <provider
             android:name="androidx.core.content.FileProvider"

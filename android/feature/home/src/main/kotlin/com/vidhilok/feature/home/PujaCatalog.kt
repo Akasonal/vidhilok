@@ -1,5 +1,16 @@
 package com.vidhilok.feature.home
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.animation.core.tween
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -326,12 +337,34 @@ internal fun PujaPicCard(c: PujaInfo, mode: PujaMode, price: PujaService?, p: Pa
     }
 }
 
+/**
+ * Moves a row of cards on by one ([step]) every few seconds, and back to the start after the last. It stops for good once
+ * the person swipes the row, and never moves with animations off or a screen reader on. [key]: a new list starts afresh.
+ */
+@Composable
+internal fun DriftingRow(state: LazyListState, key: Any?, step: Dp) {
+    val ctx = LocalContext.current
+    val px = with(LocalDensity.current) { step.toPx() }
+    val still = remember { stillPhone(ctx) || ctx.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isTouchExplorationEnabled == true }
+    val dragged by state.interactionSource.collectIsDraggedAsState()
+    var held by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(dragged, key) { if (dragged) held = true }
+    LaunchedEffect(key, held) {
+        if (still || held) return@LaunchedEffect
+        while (true) {
+            delay(3000)
+            if (state.canScrollForward) state.animateScrollBy(px, tween(900)) else state.animateScrollToItem(0)
+        }
+    }
+}
+
 /** The swipeable row of puja cards for [mode], with a dot for each. Without a price list, cards still open their page. */
 @Composable
 internal fun PujaRow(mode: PujaMode, services: ServicesState, p: Panchang?, today: LocalDate, lang: String, onOpen: (String, PujaMode) -> Unit) {
     val prices = (services as? ServicesState.Ready)?.services?.associateBy { it.id }.orEmpty()
     val list = PUJAS.filter { if (mode == PujaMode.CALL) it.call != null else prices.isEmpty() || it.id in prices }
     val state = rememberLazyListState()
+    DriftingRow(state, mode, 170.dp)
     Column {
         LazyRow(state = state, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), flingBehavior = rememberSnapFlingBehavior(state)) {
             items(list, key = { it.id }) { c -> PujaPicCard(c, mode, prices[c.id], p, today, lang, Modifier.width(158.dp)) { onOpen(c.id, mode) } }

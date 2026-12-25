@@ -78,7 +78,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /*
- * The Panditji's app (design panditji-v5): big buttons, few taps. Today, Requests, Panchang, Pothi, Me.
+ * The Panditji's app (design panditji-v5): big buttons, few taps. Today, Requests, Panchang, Books, Me.
  * The server has no bookings, calls, messages or payments yet, so those places say plainly that they
  * are empty. Sample bookings appear only while looking around, and always say that they are samples.
  */
@@ -90,14 +90,14 @@ private object PC {
 
 private object PjTx {
     private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
-    val tabs = listOf(L("आइ", "आज", "Today"), L("अनुरोध", "अनुरोध", "Requests"), L("पंचांग", "पंचांग", "Panchang"), L("पोथी", "पोथी", "Pothi"), L("हम", "मैं", "Me"))
+    val tabs = listOf(L("आइ", "आज", "Today"), L("अनुरोध", "अनुरोध", "Requests"), L("पंचांग", "पंचांग", "Panchang"), L("किताब", "किताब", "Books"), L("हम", "मैं", "Me"))
     fun pranam(name: String?, lang: String) = when (lang) { "en" -> "Pranam, ${name ?: "Panditji"}"; else -> "प्रणाम, ${name?.let { "$it जी" } ?: "पंडित जी"}" }
     val exploring = L("👀 अहाँ ऐप देखि रहल छी। ई नमूना बुकिंग अछि।", "👀 आप ऐप देख रहे हैं। ये नमूना बुकिंग हैं।", "👀 You are looking around. These are sample bookings.")
     val join = L("जुड़ू", "जुड़ें", "Join")
     val sampleHead = L("अहाँ लेल बुकिंग (नमूना)", "आपके लिए बुकिंग (नमूना)", "Bookings for you (sample)")
     val accept = L("स्वीकार", "स्वीकार", "Accept"); val no = L("नहि", "नहीं", "No")
-    val openNote = L("पंचांग आ पोथी पूरा खुजल अछि। बुकिंग लेबा लेल जुड़ए पड़त।", "पंचांग और पोथी पूरी खुली हैं। बुकिंग लेने के लिए जुड़ना होगा।", "Panchang and Pothi are fully open. Taking bookings needs you to join.")
-    val openNotePending = L("पंचांग आ पोथी पूरा खुजल अछि। जाँच पूरा भेला पर असली बुकिंग एतय आओत।", "पंचांग और पोथी पूरी खुली हैं। जाँच पूरी होने पर असली बुकिंग यहाँ आएँगी।", "Panchang and Pothi are fully open. Real bookings come here once your review is done.")
+    val openNote = L("पंचांग आ किताब पूरा खुजल अछि। बुकिंग लेबा लेल जुड़ए पड़त।", "पंचांग और किताब पूरी खुली हैं। बुकिंग लेने के लिए जुड़ना होगा।", "Panchang and Books are fully open. Taking bookings needs you to join.")
+    val openNotePending = L("पंचांग आ किताब पूरा खुजल अछि। जाँच पूरा भेला पर असली बुकिंग एतय आओत।", "पंचांग और किताब पूरी खुली हैं। जाँच पूरी होने पर असली बुकिंग यहाँ आएँगी।", "Panchang and Books are fully open. Real bookings come here once your review is done.")
     val joinHead = L("बुकिंग लेबा लेल जुड़ू", "बुकिंग लेने के लिए जुड़ें", "Join to take bookings")
     val joinBody = L("3 छोट डेग: अहाँक विवरण, फोटो, फोन।", "3 छोटे क़दम: आपका विवरण, फ़ोटो, फ़ोन।", "3 short steps: your details, photo, phone.")
     val joinDo = L("Google सँ जुड़ू", "Google से जुड़ें", "Join with Google"); val notNow = L("अखन नहि", "अभी नहीं", "Not now")
@@ -167,7 +167,6 @@ fun PanditApp(
     library: Load<List<BookSummary>>,
     onLoadLibrary: () -> Unit,
     onOpenBook: (String) -> Unit,
-    onOpenMithila: () -> Unit,
     onJoin: () -> Unit,
     onEditProfile: () -> Unit,
     onChangeLanguage: () -> Unit,
@@ -214,7 +213,7 @@ fun PanditApp(
                     }
                     1 -> Requests(lang)
                     2 -> PanditPanchang(today, lang, open, soon)
-                    3 -> LibraryTab(library, onLoadLibrary, open, onOpenMithila, lastChapterOf, { lastChapterOf(it) >= 0 || it == lastBook })
+                    3 -> LibraryTab(library, onLoadLibrary, open, lastChapterOf, { lastChapterOf(it) >= 0 || it == lastBook })
                     else -> Me(user, photo, lang, soon, { joinSheet = true }, onEditProfile, onChangeLanguage, onSignOut, onSwitchRole, appVersion)
                 }
             }

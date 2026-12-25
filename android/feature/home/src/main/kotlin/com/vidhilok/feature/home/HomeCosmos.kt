@@ -111,6 +111,8 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.style.LineBreak
 import java.time.LocalDate
 import kotlin.math.PI
 import kotlin.math.abs
@@ -136,7 +138,8 @@ internal object HC {
 
 internal object HcTx {
     private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
-    val tagline = L("विधिसँ, श्रद्धासँ", "विधि से, श्रद्धा से", "by vidhi, with shraddha")
+    /** The same line in every language, as on the first screen. */
+    val tagline = "Rooted in ritual, guided by faith".let { L(it, it, it) }
     val readToday = L("आइ पढ़ू", "आज पढ़ें", "Read today")
     val readThat = L("एहि दिन पढ़ू", "इस दिन पढ़ें", "Read that day")
     val min = L("मि", "मि", "min")
@@ -155,7 +158,7 @@ internal object HcTx {
     val coming = L("आगामी पाबनि", "आने वाले पर्व", "Coming festivals")
     val comingSub = L("घंटी दबाउ, एक दिन पहिने साँझमे याद दियाएब", "घंटी दबाएँ, एक दिन पहले शाम को याद दिलाएँगे", "Tap a bell and we remind you the evening before")
     val remind = L("याद दियाउ", "याद दिलाएँ", "Remind me")
-    val bag = L("अहाँक बुकिंग", "आपकी बुकिंग", "Your bookings")
+    val account = L("अहाँक खाता", "आपका खाता", "Your account")
     val back = L("वापस", "वापस", "Back")
     val left = L("जतय छोड़ने छलहुँ", "जहाँ छोड़ा था", "Where you left off")
     fun inRow(n: Int, lang: String) = when (lang) { "en" -> "$n days of reading in a row"; else -> "लगातार $n दिन पाठ" }
@@ -239,9 +242,11 @@ internal fun CosmosHome(
     onOpenPanchang: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     onSearch: () -> Unit,
-    onOpenBookings: () -> Unit,
+    onOpenAccount: () -> Unit,
     onOpenSameDay: () -> Unit,
     onSetLanguage: (String) -> Unit,
+    /** The chat is open over the whole screen, or closed again. */
+    onChat: (Boolean) -> Unit,
     lastBook: String?,
     lastChapterOf: (String) -> Int,
     today: LocalDate = LocalDate.now(),
@@ -254,16 +259,17 @@ internal fun CosmosHome(
     var sel by remember(today) { mutableStateOf(today) }
     var share by remember { mutableStateOf<ShareReq?>(null) }
     var coming by rememberSaveable { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf(false) }
     val list = rememberLazyListState()
     var mode by rememberSaveable { mutableStateOf(PujaMode.HOME) }
     var toast by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(toast) { if (toast != null) { delay(2200); toast = null } }
 
     Box(Modifier.fillMaxSize().background(HC.ivory)) {
-        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 120.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 170.dp)) {
             item(key = "sky") {
                 val x = p?.day(p!!.clamp(sel))
-                Hero(user, p, x, today, lang, books, onSearch, onOpenBook, onComing = { coming = true }, onBag = onOpenBookings, onSetLanguage, lastChapterOf) { sel = it }
+                Hero(user, p, x, today, lang, books, onSearch, onOpenBook, onComing = { coming = true }, onAccount = onOpenAccount, onSetLanguage, lastChapterOf) { sel = it }
             }
             item(key = "panchang") {
                 val pan = p; val x = pan?.day(pan.clamp(sel))
@@ -292,10 +298,17 @@ internal fun CosmosHome(
         p?.let { pan ->
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = if (share != null) BAR_SPACE else 0.dp)) { ShareSheet(share, lang, pan, sourceOf = { null }, onClose = { share = null }, onToast = { t -> toast = t }, wholeGraphic = false) }
         }
+        if (p != null && !coming && !asking && share == null) ChatButton(lang, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.navigationBars).padding(end = 16.dp, bottom = BAR_SPACE + 6.dp)) { asking = true }
         if (coming) p?.let { pan ->
             BackHandler { coming = false }
             LightStatusIcons(false)
             ComingPage(pan, today, lang, onBack = { coming = false }) { coming = false; onOpenDay(it) }
+        }
+        val chat = p.takeIf { asking }
+        DisposableEffect(chat != null) { onChat(chat != null); onDispose { onChat(false) } }
+        if (chat != null) {
+            LightStatusIcons(false)
+            ChatPage(chat, chat.clamp(today), lang, onClose = { asking = false }, onOpenDay = { asking = false; onOpenDay(it) })
         }
         toast?.let {
             Text(
@@ -362,13 +375,13 @@ internal fun PageHead(title: String, lang: String, onBack: () -> Unit) {
 @Composable
 private fun Hero(
     user: HomeUser, p: Panchang?, x: PDay?, today: LocalDate, lang: String, books: List<BookSummary>,
-    onSearch: () -> Unit, onOpenBook: (String) -> Unit, onComing: () -> Unit, onBag: () -> Unit, onSetLanguage: (String) -> Unit, lastChapterOf: (String) -> Int, onSelect: (LocalDate) -> Unit,
+    onSearch: () -> Unit, onOpenBook: (String) -> Unit, onComing: () -> Unit, onAccount: () -> Unit, onSetLanguage: (String) -> Unit, lastChapterOf: (String) -> Int, onSelect: (LocalDate) -> Unit,
 ) {
     val shape = RoundedCornerShape(bottomStart = 34.dp, bottomEnd = 34.dp)
     Box(Modifier.fillMaxWidth().shadow(16.dp, shape, spotColor = Color(0xFF0B0926)).clip(shape)) {
         Sky(Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-            HeroBar(user, lang, onSearch, onComing, onBag, onSetLanguage)
+            HeroBar(user, lang, onSearch, onComing, onAccount, onSetLanguage)
             if (x == null || p == null) {
                 Spacer(Modifier.height(390.dp))
             } else {
@@ -455,7 +468,7 @@ private fun starField(n: Int, seed: Int, w: Float, h: Float): List<Triple<Offset
 }
 
 @Composable
-private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing: () -> Unit, onBag: () -> Unit, onSetLanguage: (String) -> Unit) {
+private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing: () -> Unit, onAccount: () -> Unit, onSetLanguage: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(start = 16.dp, end = 12.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -465,8 +478,8 @@ private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(Tx.brand.pick(lang), fontFamily = TiroFamily, fontSize = 20.sp, lineHeight = 24.sp, color = Color(0xFFFFF4DE), maxLines = 1)
-            Text(HcTx.tagline.pick(lang), fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = HC.haze, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(Tx.brand.pick(lang), fontFamily = TiroFamily, fontSize = 20.sp, lineHeight = 24.sp, color = Color(0xFFFFF4DE), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
+            Text(HcTx.tagline.pick(lang), style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading), fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = HC.haze, maxLines = 3, overflow = TextOverflow.Ellipsis)
             if (user.cityName != null) Text(
                 "📍 " + user.cityName, fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFE2DEFF), maxLines = 1,
                 modifier = Modifier.padding(top = 3.dp).clip(CircleShape).background(Color.White.copy(alpha = .08f)).padding(horizontal = 8.dp, vertical = 2.dp),
@@ -474,8 +487,8 @@ private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing
         }
         HeroButton(HcTx.searchBooks.pick(lang), onSearch) { LineIconView(LineIcon.SEARCH, Color(0xFFECE9FF), Modifier.size(18.dp)) }
         HeroButton(HcTx.coming.pick(lang), onComing) { StrokeIcon(BELL) }
-        HeroButton(HcTx.bag.pick(lang), onBag) { StrokeIcon(BAG) }
-        // English and Hindi change places at one tap; Maithili is chosen on the profile tab
+        HeroButton(HcTx.account.pick(lang), onAccount) { LineIconView(LineIcon.PROFILE, Color(0xFFECE9FF), Modifier.size(20.dp), strokeWidth = 2f) }
+        // English and Hindi change places at one tap; Maithili is chosen on the account page
         val other = if (lang == "en") "hi" else "en"
         val change = if (lang == "en") "भाषा हिन्दी करें" else "Change language to English"
         Box(Modifier.padding(start = 2.dp).size(44.dp, 48.dp).clip(CircleShape).clickable(role = Role.Button) { onSetLanguage(other) }.semantics { contentDescription = change }, contentAlignment = Alignment.Center) {
@@ -485,7 +498,6 @@ private fun HeroBar(user: HomeUser, lang: String, onSearch: () -> Unit, onComing
 }
 
 internal const val BELL = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
-private const val BAG = "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"
 
 @Composable
 private fun HeroButton(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {

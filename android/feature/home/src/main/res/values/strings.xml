@@ -3,7 +3,8 @@
     <string name="tab_home">Home</string>
     <string name="tab_panchang">Panchang</string>
     <string name="tab_bookings">Bookings</string>
-    <string name="tab_library">Library</string>
+    <string name="tab_library">Books</string>
+    <string name="tab_audio">Audio</string>
     <string name="tab_profile">Profile</string>
     <string name="date_line">%1$s, %2$d %3$s</string>
     <string name="section_need_panditji">When you need a Panditji</string>

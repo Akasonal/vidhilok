@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 
 /*
  * Granth Sangrah (design v4): how each book looks, the words of the library screens in all three
- * languages side by side (so a Maithili reviewer sees them together), and the Mithila festival year.
+ * languages side by side (so a Maithili reviewer sees them together).
  */
 
 // ───────────────────────── line-art emblems (48 × 48 box, drawn as strokes) ─────────────────────────
@@ -145,7 +145,7 @@ private fun L(mai: String, hi: String, en: String) = Localized(mai, hi, en)
 
 /** Every new word of the library screens, in Maithili, Hindi and English. */
 object Tx {
-    val title = L("ग्रन्थालय", "ग्रंथालय", "Library")
+    val title = L("किताब", "किताबें", "Books")
     val all = L("सब", "सब", "All")
     val brand = L("विधिलोक", "विधिलोक", "Vidhilok")
     val resume = L("जारी राखू", "जारी रखें", "Continue")
@@ -185,86 +185,5 @@ object Tx {
     val chapters = L("अध्याय-सूची", "अध्याय-सूची", "Chapters")
     val readCount = L("पढ़ल", "पढ़े", "read")
 
-    val mithila = L("मिथिला पोथी", "मिथिला पोथी", "Mithila Pothi")
-    val wheel = L("पावनि-चक्र", "पर्व-चक्र", "Festival wheel")
-    val wheelSub = L("चक्र घुमाउ — जे मासक पावनि, तकर पोथी", "चक्र घुमाएँ — जिस माह का पर्व, उसकी पोथी", "Spin the wheel — each month, its festival, its book")
-    val wheelHint = L("चक्र घुमाउ वा मास छुबू", "चक्र घुमाएँ या माह छुएँ", "drag the wheel or tap a month")
-    val nextFestival = L("अगिला पावनि", "अगला पर्व", "Next festival")
-    val now = L("आब", "अभी", "Now")
-    val quiet = L("एहि मासमे कोनो पैघ पावनि नहि", "इस माह में कोई बड़ा पर्व नहीं", "No major festival this month")
     val read = L("पढ़ू", "पढ़ें", "Read")
-    val bookSoon = L("पोथी जल्दी", "पोथी जल्द", "book soon")
-    val mithilaBooks = L("मिथिलाक पोथी", "मिथिला की पोथियाँ", "Books of Mithila")
-    val ritu = L("ऋतु", "ऋतु", "season")
-    val approxNote = L("मास अनुमानसँ — पंचांग जल्दी आओत", "माह अनुमान से — पंचांग जल्द आएगा", "Month is approximate — Panchang coming soon")
-}
-
-// ───────────────────────── Mithila festival year ─────────────────────────
-
-data class Ritu(val name: Localized, val tint: Color, val strong: Color)
-
-val RITUS = listOf(
-    Ritu(L("वसंत", "वसंत", "Spring"), Color(0xFFF7D3DB), Color(0xFFC24660)),
-    Ritu(L("ग्रीष्म", "ग्रीष्म", "Summer"), Color(0xFFFCE0BC), Color(0xFFD9622A)),
-    Ritu(L("वर्षा", "वर्षा", "Monsoon"), Color(0xFFD3E7F6), Color(0xFF2E6E9E)),
-    Ritu(L("शरद", "शरद", "Autumn"), Color(0xFFDCEFDC), Color(0xFF3E7D4F)),
-    Ritu(L("हेमंत", "हेमंत", "Pre-winter"), Color(0xFFF5E6BC), Color(0xFFA87C0E)),
-    Ritu(L("शिशिर", "शिशिर", "Winter"), Color(0xFFDFE0F5), Color(0xFF3A4E9A)),
-)
-
-/** [book]: its own katha in the Mithila collection; [recommend]: a book to read on the day. */
-data class Festival(
-    val title: Localized,
-    val about: Localized,
-    val whenText: Localized,
-    val emblem: Emblem,
-    val book: String? = null,
-    val recommend: String? = null,
-)
-
-data class Month(val name: Localized, val ritu: Int, val festivals: List<Festival>)
-
-val MONTHS = listOf(
-    Month(L("चैत", "चैत्र", "Chaitra"), 0, emptyList()),
-    Month(L("बैसाख", "वैशाख", "Vaishakh"), 0, listOf(
-        Festival(L("जुड़-शीतल", "जुड़-शीतल", "Jur Sital"), L("मैथिल नव वर्ष · जल आ बासि भात", "मैथिल नव वर्ष · जल और बासी भात", "Maithil New Year · water and stale rice"), L("बैसाख १", "वैशाख 1", "Vaishakh 1"), Emblem.KALASH),
-    )),
-    Month(L("जेठ", "ज्येष्ठ", "Jyeshtha"), 1, listOf(
-        Festival(L("बरसाइत", "बरसाइत", "Barsait"), L("वट सावित्री · सोहागक पावनि", "वट सावित्री · सुहाग का पर्व", "Vat Savitri · for married women"), L("जेठ अमावस्या", "ज्येष्ठ अमावस्या", "Jyeshtha Amavasya"), Emblem.TREE),
-    )),
-    Month(L("अखाढ़", "आषाढ़", "Ashadh"), 1, emptyList()),
-    Month(L("साओन", "श्रावण", "Shravan"), 2, listOf(
-        Festival(L("मधुश्रावणी", "मधुश्रावणी", "Madhushravani"), L("नव विवाहिताक पावनि आ कथा", "नव-विवाहिताओं का पर्व और कथा", "Festival and katha of the newly-wed"), L("साओन", "श्रावण", "Shravan"), Emblem.NAG, book = "madhushravani"),
-    )),
-    Month(L("भादव", "भाद्रपद", "Bhadra"), 2, listOf(
-        Festival(L("चौरचन", "चौरचन", "Chaurchan"), L("चौठचन्द्र पूजा", "चौठचन्द्र पूजा", "Moon worship (Chauthchandra)"), L("भादव शुक्ल चतुर्थी", "भाद्रपद शुक्ल चतुर्थी", "Bhadra Shukla Chaturthi"), Emblem.MOON),
-    )),
-    Month(L("आसिन", "आश्विन", "Ashwin"), 3, listOf(
-        Festival(L("जितिया", "जितिया", "Jitiya"), L("संतानक मंगल लेल व्रत", "संतान के मंगल के लिए व्रत", "Fast for the children’s wellbeing"), L("आसिन कृष्ण अष्टमी", "आश्विन कृष्ण अष्टमी", "Ashwin Krishna Ashtami"), Emblem.SUN, book = "jitiya-vrat-katha"),
-        Festival(L("कोजागरा", "कोजागरा", "Kojagara"), L("नव वरक पावनि · मखान आ पान", "नव-वर का पर्व · मखाना और पान", "Festival of the new groom · makhana and paan"), L("आसिन पूर्णिमा", "आश्विन पूर्णिमा", "Ashwin Purnima"), Emblem.LEAF),
-    )),
-    Month(L("कातिक", "कार्तिक", "Kartik"), 3, listOf(
-        Festival(L("सामा–चकेवा", "सामा–चकेवा", "Sama Chakeva"), L("भाइ–बहिनक पावनि · कथा आ गीत", "भाई-बहन का पर्व · कथा और गीत", "Brother–sister festival · story and songs"), L("कातिक शुक्ल द्वितीया–पूर्णिमा", "कार्तिक शुक्ल द्वितीया–पूर्णिमा", "Kartik Shukla 2 – Purnima"), Emblem.BIRDS, book = "sama-chakeva"),
-        Festival(L("छठि", "छठ", "Chhath"), L("सूर्य उपासना", "सूर्य उपासना", "Worship of the Sun"), L("कातिक शुक्ल षष्ठी", "कार्तिक शुक्ल षष्ठी", "Kartik Shukla Shashthi"), Emblem.CHHATH, recommend = "aditya-hridayam"),
-    )),
-    Month(L("अगहन", "अगहन", "Agahan"), 4, emptyList()),
-    Month(L("पूस", "पौष", "Paush"), 4, emptyList()),
-    Month(L("माघ", "माघ", "Magh"), 5, listOf(
-        Festival(L("तिला सकराइत", "तिला संक्रांति", "Tila Sakrait"), L("तिल, चूड़ा–दही", "तिल, चूड़ा-दही", "Sesame, chura and curd"), L("माघ संक्रान्ति", "मकर संक्रांति", "Makar Sankranti"), Emblem.KITE, recommend = "aditya-hridayam"),
-        Festival(L("सरस्वती पूजा", "सरस्वती पूजा", "Saraswati Puja"), L("वसन्त पंचमी", "वसंत पंचमी", "Vasant Panchami"), L("माघ शुक्ल पंचमी", "माघ शुक्ल पंचमी", "Magh Shukla Panchami"), Emblem.VEENA),
-    )),
-    Month(L("फागुन", "फाल्गुन", "Phalgun"), 5, listOf(
-        Festival(L("फगुआ", "फगुआ (होली)", "Phagua (Holi)"), L("रंग आ जोगीरा", "रंग और जोगीरा", "Colours and jogira songs"), L("फागुन पूर्णिमा", "फाल्गुन पूर्णिमा", "Phalgun Purnima"), Emblem.DROPS),
-    )),
-)
-
-/**
- * The Mithila month for a date, approximately: lunar months start near the new moon, which moves
- * by up to two weeks each year. Good enough to open the wheel on the right month until the
- * Panchang (with exact dates) is built; the screen says it is approximate.
- */
-fun approxMonthIndex(date: java.time.LocalDate): Int {
-    // From about the 20th of each month the next lunar month has begun: 22 Dec → Paush, 5 Apr → Chaitra.
-    val base = (date.monthValue - 1 - 3 + 12) % 12
-    return (base + if (date.dayOfMonth >= 20) 1 else 0) % 12
 }

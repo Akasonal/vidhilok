@@ -52,7 +52,6 @@ fun LibraryTab(
     state: Load<List<BookSummary>>,
     onLoad: () -> Unit,
     onOpen: (String) -> Unit,
-    onOpenMithila: () -> Unit,
     lastChapterOf: (String) -> Int = { -1 },
     started: (String) -> Boolean = { false },
     startSearch: Boolean = false,
@@ -83,7 +82,7 @@ fun LibraryTab(
         // The library stays under the deity's page, so it is where it was on coming back.
         Box(Modifier.fillMaxSize()) {
             Box(if (god != null) Modifier.clearAndSetSemantics { } else Modifier) {
-                GranthHome(state.value, lang, lastChapterOf, started, onOpen, onOpenMithila, onSearch = { searchOpen = true }, onDeity = { deity = it })
+                GranthHome(state.value, lang, lastChapterOf, started, onOpen, onSearch = { searchOpen = true }, onDeity = { deity = it })
             }
             if (god != null) DeityPage(god, state.value, lang, onBack = { deity = null }, onOpen = onOpen)
         }

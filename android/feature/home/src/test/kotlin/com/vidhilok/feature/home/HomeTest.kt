@@ -25,6 +25,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import java.io.File
 import java.time.LocalDate
 
@@ -65,7 +69,7 @@ class HomeTest {
         MainScreen(
             HomeUser(name = "Akhil", isPanditji = false, pendingVerification = false, cityName = "पटना", cityTier = "patna"),
             onOpenPujas = { opened = "pujas" }, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {}, appVersion = "0", library = Load.Ready(listOf(book)), onLoadLibrary = {},
-            onOpenBook = {}, onOpenMithila = {}, initialTab = tab, services = services, onOpenPuja = { id, m -> opened = "puja $id $m" }, onOpenSameDay = { opened = "same day $it" }, onSetLanguage = { opened = "language $it" }, today = today, lastBook = book.id, lastChapterOf = { 14 },
+            onOpenBook = {}, initialTab = tab, services = services, onOpenPuja = { id, m -> opened = "puja $id $m" }, onOpenSameDay = { opened = "same day $it" }, onSetLanguage = { opened = "language $it" }, today = today, lastBook = book.id, lastChapterOf = { 14 },
         )
     }
 
@@ -88,8 +92,37 @@ class HomeTest {
         rule.onAllNodes(hasContentDescription("याद दिलाएँ", substring = true)).onFirst().performClick(); settle()
         assertEquals(1, (PanchangPrefs.bells(ctx) - before).size)
     }
-    /** The bag goes straight to Bookings: no pop-up. */
-    @Test fun bag() = show("home8-bag", main(MainTab.HOME)) { rule.onNodeWithContentDescription("आपकी बुकिंग").performClick(); settle(); rule.onNodeWithText("अभी कोई बुकिंग नहीं है").assertExists() }
+    /** The account is opened from the header; its Back goes to Home. The bar has Books and Audio. */
+    @Test fun account() = show("home8-account", main(MainTab.HOME)) {
+        listOf("होम", "पंचांग", "बुकिंग", "किताबें", "ऑडियो").forEach { rule.onNode(hasText(it) and androidx.compose.ui.test.isSelectable()).assertExists() }
+        rule.onNodeWithText("प्रोफ़ाइल").assertDoesNotExist()
+        rule.onNodeWithContentDescription("आपका खाता").performClick(); settle(); rule.onNodeWithText("आपका खाता").assertExists(); save("home8-account-page")
+        rule.onNodeWithContentDescription("वापस").performClick(); settle(); rule.onNodeWithContentDescription("आपका खाता").assertExists()
+    }
+
+    /** Nothing is recorded yet: no play button, only a wish to be told, and the books to read. */
+    @Test fun audio() = show("home8-audio", main(MainTab.AUDIO)) {
+        rule.onNodeWithText("खुलने पर मुझे बताएँ", substring = true).performClick(); settle()
+        assertTrue("audio" in SoonPrefs.wanted(ApplicationProvider.getApplicationContext()))
+        rule.onNodeWithText("दुर्गा सप्तशती").assertExists()
+    }
+    @Test @Config(qualifiers = "en-w320dp-h640dp-xhdpi") fun audioNarrow() = show("home8-audio-320", main(MainTab.AUDIO))
+
+    /** The puja row moves on by itself, and stops once it is swiped. */
+    @Test fun pujaRowDrifts() {
+        lateinit var row: androidx.compose.foundation.lazy.LazyListState
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            row = androidx.compose.foundation.lazy.rememberLazyListState()
+            DriftingRow(row, 0, 100.dp)
+            androidx.compose.foundation.lazy.LazyRow(state = row) { items(9) { androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.size(100.dp)) } }
+        }
+        rule.mainClock.advanceTimeBy(2500); assertEquals(0, row.firstVisibleItemIndex)
+        rule.mainClock.advanceTimeBy(2000); assertEquals(1, row.firstVisibleItemIndex)
+        rule.onNode(hasScrollToIndexAction()).performTouchInput { swipeLeft(startX = right * .8f, endX = right * .5f, durationMillis = 200) }
+        rule.mainClock.advanceTimeBy(2000); val at = row.firstVisibleItemIndex
+        rule.mainClock.advanceTimeBy(12_000); assertEquals(at, row.firstVisibleItemIndex)
+    }
 
     @Test fun languageButton() = show("home8-top", main(MainTab.HOME)) { rule.onNodeWithContentDescription("Change language to English").performClick(); assertEquals("language en", opened) }
 
@@ -157,6 +190,44 @@ class HomeTest {
         h.add(book.id, 120, 3, today)
         assertEquals(4, h.streak(today))
         show("home8-streak", main(MainTab.HOME)) { rule.onNodeWithContentDescription("लगातार 4 दिन पाठ").assertExists() }
+    }
+
+    private fun chat(): HomeChat { HomeChat.forget(); return HomeChat.get(ApplicationProvider.getApplicationContext()) }
+
+    /** Two hours after a question it is gone from the screen and from the phone; a newer one stays until its own time. */
+    @Test fun chatIsDeletedAfterTwoHours() {
+        val t = 1_800_000_000_000L
+        val file = File(ApplicationProvider.getApplicationContext<android.content.Context>().noBackupFilesDir, "home_chat.json")
+        val one = ChatLine("अगली एकादशी कब है?", t, today, null)
+        val ctx = PAskCtx(LocalDate.of(2027, 1, 3), one.text, PKind.VRAT)
+        val leaning = ChatLine("उसका पारण कब?", t + 30_000, today, ctx, t, leans = true)
+        val two = ChatLine("होली कब है?", t + 60_000, today, ctx, t)
+        chat().run { clear(); add(one); add(leaning); add(two); prune(t + CHAT_KEEP_MS - 1); assertEquals(3, lines.size) }
+        // closed and opened again: all are back. Then the first goes, and with it the one that means nothing without it
+        chat().run {
+            assertEquals(listOf(one.text, leaning.text, two.text), lines.map { it.text }); assertEquals(ctx, lines[1].ctx)
+            prune(t + CHAT_KEEP_MS); assertEquals(listOf(two.text), lines.map { it.text })
+        }
+        assertTrue(file.exists() && one.text !in file.readText())
+        // the app is closed; the alarm alone deletes the rest
+        HomeChat.forget()
+        HomeChatEraser().onReceive(ApplicationProvider.getApplicationContext(), android.content.Intent())
+        assertTrue(!file.exists() && chat().lines.isEmpty())
+        // a clock moved back does not keep it longer
+        chat().run { add(one); prune(t - 1); assertTrue(lines.isEmpty() && !file.exists()) }
+    }
+
+    @Test fun chatOnHome() = show("home8-chat", { androidx.compose.runtime.remember { chat().clear() }; main(MainTab.HOME)() }) {
+        rule.onNodeWithContentDescription("पंचांग से पूछें").performClick(); settle()
+        rule.onNodeWithText("अगली एकादशी कब है?").performClick(); settle()
+        rule.onNodeWithText("सफला एकादशी", substring = true).assertExists()
+        rule.onNodeWithText("उसका पारण कब?").performClick(); settle()
+        rule.onNodeWithText("4 जनवरी", substring = true).assertExists()
+        rule.onNodeWithText("होम").assertDoesNotExist() // the bar steps aside
+        assertEquals(2, HomeChat.get(ApplicationProvider.getApplicationContext()).lines.size)
+    }
+    @Test @Config(qualifiers = "en-w320dp-h800dp-xhdpi") fun chatNarrow() = show("home8-chat-320", { androidx.compose.runtime.remember { chat().clear() }; main(MainTab.HOME)() }) {
+        rule.onNodeWithContentDescription("Ask the Panchang").performClick(); settle(); rule.onNodeWithText("Wedding muhurat").performClick(); settle()
     }
 
     /** Every puja has all three languages, and every puja that needs a muhurat finds its dates in the Panchang. */

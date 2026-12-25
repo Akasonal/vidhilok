@@ -148,7 +148,7 @@ private fun DrawScope.aripan(color: Color, side: Float) {
     for (r in listOf(30f, 116f, 132f)) drawCircle(color, r * s, c, style = stroke)
 }
 
-// ───────────────────────── the pothi opens ─────────────────────────
+// ───────────────────────── the book opens ─────────────────────────
 
 internal object PothiOpening {
     /** Books already opened while the app is running: the whole opening moment is shown once, not at every visit. */

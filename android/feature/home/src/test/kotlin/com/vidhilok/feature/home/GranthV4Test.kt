@@ -173,7 +173,7 @@ class GranthV4Test {
         File(File("build/screens").apply { mkdirs() }, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private val tab = @Composable { LibraryTab(Load.Ready(books), onLoad = {}, onOpen = {}, onOpenMithila = {}, lastChapterOf = { if (it == DURGA) 14 else -1 }, started = { it == DURGA }) }
+    private val tab = @Composable { LibraryTab(Load.Ready(books), onLoad = {}, onOpen = {}, lastChapterOf = { if (it == DURGA) 14 else -1 }, started = { it == DURGA }) }
 
     @Test fun library() { show(tab); save("granth-library") }
     @Test @Config(qualifiers = "+w360dp-h2200dp") fun libraryWhole() {
@@ -195,7 +195,7 @@ class GranthV4Test {
     /** The book flies up, opens, the deity stands; then, and only then, the book is opened. */
     @Test fun openingMoment() {
         var opened: String? = null
-        show { BookOpenerHost({ "दुर्गा सप्तशती" }, { opened = it }) { open -> LibraryTab(Load.Ready(books), {}, open, {}) } }
+        show { BookOpenerHost({ "दुर्गा सप्तशती" }, { opened = it }) { open -> LibraryTab(Load.Ready(books), {}, open) } }
         rule.onAllNodes(hasClickAction() and hasContentDescription("ग्रंथ खोलें", substring = true)).onFirst().performClick()
         rule.waitForIdle()
         for (at in listOf(400, 1100, 2100, 3000)) { rule.mainClock.advanceTimeBy(if (at == 400) 400L else 800L); save("granth-opening-$at") }
@@ -245,7 +245,7 @@ class GranthV4Test {
         save("granth-finish")
         rule.onNode(hasClickAction() and hasText("हनुमान जी को माला अर्पित करें")).performScrollTo().performClick(); settle(2400); save("granth-finish-given")
         rule.onNodeWithText("स्वीकार हो आपकी श्रद्धा").assertExists()
-        rule.onNode(hasClickAction() and hasText("ग्रंथालय लौटें")).assertExists()
+        rule.onNode(hasClickAction() and hasText("किताबों पर लौटें")).assertExists()
     }
 
     @Test fun chaptersPage() {

@@ -10,8 +10,6 @@
 
 **Tagline**
 
-- Maithili: **विधि सँ, श्रद्धा सँ**
-- Hindi: **विधि से, श्रद्धा से**
 - English: **Rooted in ritual, guided by faith**
 
 **Promise line (in-app and listing):** **Sahi Daam, Bharosemand Panditji** — fair price, trusted Panditji.
@@ -137,7 +135,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 
 ### F2. Home (Devotee)
 1. Today: date + tithi, sunrise/sunset, any festival or vrat today/tomorrow.
-2. Quick actions: **Free consultation**, **Book Panditji**, **Group Puja**, **Brahman Bhoj** (while switched on), **Library**, **Shubhkamna card**.
+2. Quick actions: **Free consultation**, **Book Panditji**, **Group Puja**, **Brahman Bhoj** (while switched on), **Books**, **Shubhkamna card**.
 3. My upcoming bookings/consultations with status.
 4. Upcoming festivals (next 3), each with "Remind me".
 5. Services switched off for the user's city show as "Coming soon to your city" (no dead ends).
@@ -157,7 +155,7 @@ Every service has an **admin switch per city** (on / off / "coming soon").
 - Templates are managed by admin; artwork is ours or licensed.
 - *(The daily quote is removed from the app and from notifications.)*
 
-### F5. Library (texts)
+### F5. Books (texts; called "Books" in the app)
 **R1 books:** Hanuman Chalisa, Durga Saptashati, Bhagavad Gita — **original text only** (meanings in R2). More books added over time.
 
 - Browse book → chapter → verse; search in Devanagari or Roman letters.

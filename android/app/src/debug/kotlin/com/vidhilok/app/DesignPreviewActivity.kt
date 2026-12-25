@@ -18,7 +18,6 @@ import com.vidhilok.feature.home.PujaDetailScreen
 import com.vidhilok.feature.home.PujaListScreen
 import com.vidhilok.feature.home.ServicesState
 import com.vidhilok.feature.home.ServicesViewModel
-import com.vidhilok.feature.home.MithilaScreen
 import com.vidhilok.feature.home.PanditApp
 import com.vidhilok.feature.onboarding.CitiesUiState
 import com.vidhilok.feature.onboarding.LanguageScreen
@@ -34,7 +33,7 @@ import com.vidhilok.feature.onboarding.WelcomeScreen
  * without signing in. Prices come from the live public price list.
  *
  *   adb shell am start -n com.vidhilok.app/.DesignPreviewActivity --es screen home
- *   screens: welcome, signup, join, explore, review, panditji, home, panchang, bookings, library, profile, mithila, pujas, puja, book:<id>, language
+ *   screens: welcome, signup, join, explore, review, panditji, home, panchang, bookings, library, audio, profile, pujas, puja, book:<id>, language
  */
 class DesignPreviewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +52,7 @@ class DesignPreviewActivity : AppCompatActivity() {
                         val books by lib.books.collectAsStateWithLifecycle()
                         PanditApp(
                             if (screen == "explore") null else user.copy(isPanditji = true, pendingVerification = screen == "review", phone = "9800000000"),
-                            books, { lib.loadBooks() }, {}, {}, {}, {}, {}, {}, BuildConfig.VERSION_NAME,
+                            books, { lib.loadBooks() }, {}, {}, {}, {}, {}, BuildConfig.VERSION_NAME,
                         )
                     }
                     screen == "signup" -> ProfileScreen(
@@ -61,10 +60,6 @@ class DesignPreviewActivity : AppCompatActivity() {
                         cities = CitiesUiState.Loading, save = SaveUiState.Idle, onLoadCities = {}, onSave = {}, onSaved = {},
                     )
                     screen == "language" -> LanguageScreen(currentTag = "mai") {}
-                    screen == "mithila" -> {
-                        val books by lib.books.collectAsStateWithLifecycle()
-                        MithilaScreen(books, onLoadLibrary = { lib.loadBooks() }, onOpenBook = {}, onBack = {})
-                    }
                     screen.startsWith("book") -> {
                         val book by lib.book.collectAsStateWithLifecycle()
                         LaunchedEffect(Unit) { lib.openBook(screen.substringAfter(":", "hanuman-chalisa")) }
@@ -87,7 +82,7 @@ class DesignPreviewActivity : AppCompatActivity() {
                         MainScreen(
                             user, onOpenPujas = {}, onEditProfile = {}, onChangeLanguage = {}, onSignOut = {},
                             appVersion = BuildConfig.VERSION_NAME, library = books, onLoadLibrary = { lib.loadBooks() },
-                            onOpenBook = {}, onOpenMithila = {}, initialTab = tab, services = services,
+                            onOpenBook = {}, initialTab = tab, services = services,
                         )
                     }
                 }

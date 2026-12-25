@@ -218,7 +218,7 @@ const LOGO=(()=>{const C=180;let p='';for(let i=0;i<8;i++){const a=i*Math.PI/4-M
  <path d="M162 190h36c-2 10-9 14-18 14s-16-4-18-14z" fill="#C9A24E" stroke="none"/><path d="M180 160c7 9 7 17 0 27-7-10-7-18 0-27z" fill="#F2B45C" stroke="none"/><path d="M180 172c3 4 3 8 0 12-3-4-3-8 0-12z" fill="#FFF2D2" stroke="none"/></svg>`})();
 const DIYA=`<svg class="dy" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#FFC46B" opacity=".18"/><path d="M22 70h76c-4 20-20 30-38 30S26 90 22 70z" fill="#C9A24E"/><path d="M60 22c12 16 12 28 0 44-12-16-12-28 0-44z" fill="#F2B45C"/><path d="M60 40c5 8 5 14 0 22-5-8-5-14 0-22z" fill="#FFF2D2"/></svg>`;
 const HELP=`<span class="help">📞 ${T('मदद','Help')}</span>`;
-const NAV=on=>`<div class="nav">${[['today','🏠',T('आज','Today')],['req','🔔',T('अनुरोध','Requests'),5],['pan','🌞',T('पंचांग','Panchang')],['pothi','📖',T('पोथी','Pothi')],['me','🙏',T('मैं','Me')]].map(x=>`<span class="${x[0]===on?'on':''}"><i>${x[1]}</i>${x[2]}${x[3]?`<sup>${x[3]}</sup>`:''}</span>`).join('')}</div>`;
+const NAV=on=>`<div class="nav">${[['today','🏠',T('आज','Today')],['req','🔔',T('अनुरोध','Requests'),5],['pan','🌞',T('पंचांग','Panchang')],['pothi','📖',T('किताबें','Books')],['me','🙏',T('मैं','Me')]].map(x=>`<span class="${x[0]===on?'on':''}"><i>${x[1]}</i>${x[2]}${x[3]?`<sup>${x[3]}</sup>`:''}</span>`).join('')}</div>`;
 
 /* sample Panchang days (illustration only; the real app computes them) */
 const WD={0:[T('रवि','Sun'),8],1:[T('सोम','Mon'),2],2:[T('मंगल','Tue'),7],3:[T('बुध','Wed'),5],4:[T('गुरु','Thu'),6],5:[T('शुक्र','Fri'),4],6:[T('शनि','Sat'),3]};
@@ -252,16 +252,16 @@ const DAYS=[
 /* ---------- screens ---------- */
 const SCR={
 welcome:s=>`<div class="wel"><div class="role ${s.p?'p':''}" data-t="p"><i></i><b class="${s.p?'':'on'}">🙏 ${T('भक्त','Devotee')}</b><b class="${s.p?'on':''}">🕉 ${T('पंडित जी','Panditji')}</b></div>
- ${LOGO}<h3>Vidhilok</h3><div class="tagl">${T('विधि से, श्रद्धा से','Rooted in ritual, guided by faith')}</div>
+ ${LOGO}<h3>Vidhilok</h3><div class="tagl">${T('Rooted in ritual, guided by faith','Rooted in ritual, guided by faith')}</div>
  <div class="lng"><span class="${HI?'':'on'}">English</span><span class="${HI?'on':''}">हिन्दी</span><span>मैथिली</span></div>
  ${s.p?`<div class="msg">${T('पंडित जी, प्रणाम। Vidhilok से जुड़कर अपने शहर के परिवारों की पूजा कराएँ।','Pranam, Panditji. Join Vidhilok and perform pujas for families in your city.')}</div>
   <div class="btn"><span class="g">G</span>${T('Google से जुड़ें','Join with Google')}<small>${T('3 छोटे क़दम · 5 मिनट','3 short steps · 5 minutes')}</small></div>
   <div class="btn l">${T('पहले ऐप देखें','Look around first')}</div><div class="hp">📞 ${T('मदद चाहिए? हमें कॉल करें','Need help? Call us')}</div>`
- :`<div class="msg">${T('पूजा, पंचांग और पोथी, एक जगह।','Puja, Panchang and Pothi in one place.')}</div><div class="btn"><span class="g">G</span>${T('Google से शुरू करें','Continue with Google')}</div>`}</div>`,
+ :`<div class="msg">${T('पूजा, पंचांग और किताबें, एक जगह।','Puja, Panchang and Books in one place.')}</div><div class="btn"><span class="g">G</span>${T('Google से शुरू करें','Continue with Google')}</div>`}</div>`,
 explore:s=>`<div class="ph"><div class="exp">👀 ${T('आप ऐप देख रहे हैं। ये नमूना बुकिंग हैं।','You are looking around. These are sample bookings.')}<span>${T('जुड़ें','Join')}</span></div>
  <div class="lbl" style="margin-top:14px">${T('आपके लिए बुकिंग (नमूना)','Bookings for you (sample)')}</div>
  <div class="li">${[[T('गृह प्रवेश','Griha Pravesh'),T('रवि 3 जन · लहेरियासराय','Sun 3 Jan · Laheriasarai'),'₹3,100'],[T('मुंडन','Mundan'),T('शुक्र 8 जन · दरभंगा','Fri 8 Jan · Darbhanga'),'₹1,500']].map(x=>`<div class="it"><div class="ic">🪔</div><div class="x"><b>${x[0]}</b><span>${x[1]}</span><div class="bt"><span class="p">${T('स्वीकार','Accept')}</span><span>${T('नहीं','No')}</span></div></div><div class="am">${x[2]}</div></div>`).join('')}</div>
- <div class="note">${T('पंचांग और पोथी पूरी खुली हैं। बुकिंग लेने, कॉल करने या दाम सुझाने के लिए जुड़ना होगा।','Panchang and Pothi are fully open. Taking bookings, calls or suggesting prices needs you to join.')}</div></div>${NAV('today')}
+ <div class="note">${T('पंचांग और किताबें पूरी खुली हैं। बुकिंग लेने, कॉल करने या दाम सुझाने के लिए जुड़ना होगा।','Panchang and Books are fully open. Taking bookings, calls or suggesting prices needs you to join.')}</div></div>${NAV('today')}
  <div class="dim"></div><div class="sheet">🙏<b>${T('बुकिंग लेने के लिए जुड़ें','Join to take bookings')}</b><p>${T('3 छोटे क़दम: पहचान पत्र, फ़ोटो, फ़ोन। 1–2 दिन में जाँच पूरी।','3 short steps: ID, photo, phone. Review done in 1–2 days.')}</p><div class="btn"><span class="g">G</span>${T('Google से जुड़ें','Join with Google')}</div><div style="margin-top:12px;font-size:13px;font-weight:800;color:#8A7462">${T('अभी नहीं','Not now')}</div></div>`,
 id:s=>`<div class="ph"><div class="st"></div>${HELP}<div class="hd"><span class="bk">←</span><span class="pg">${T('क़दम 1 / 3','Step 1 of 3')}</span></div><div class="prog"><i class="on"></i><i></i><i></i></div>
  <div class="h1">${T('पहचान पत्र की फ़ोटो','Photo of your ID')}</div><p>${T('कोई एक चुनें। नाम और उम्र अपने आप भर जाएँगे।','Pick any one. Name and age fill in by themselves.')}</p>
@@ -392,11 +392,11 @@ $('n5').innerHTML=T(`<table class="t"><tr><th>हिस्सा</th><th>तय<
 <tr><td>शुरुआत</td><td>ऊपर भक्त / पंडित जी बटन, पहले से भक्त; पंचतत्त्व लोगो, सांध्य-आरती रंग</td><td>✓ तय</td></tr>
 <tr><td>जुड़ना</td><td>Google से; "ऐप देखें" ज़रूरी नहीं; 3 क़दम: पहचान पत्र (कोई एक) → फ़ोटो → फ़ोन; हर स्क्रीन पर मदद</td><td>✓ तय</td></tr>
 <tr><td>जाँच</td><td>टीम + जानकार पंडित जी का कॉल, 1–2 दिन, फिर बधाई संदेश; कॉल से नंबर भी पक्का</td><td>✓ तय</td></tr>
-<tr><td>नीचे के बटन</td><td>आज · अनुरोध · पंचांग · पोथी · मैं</td><td>✓ तय</td></tr>
+<tr><td>नीचे के बटन</td><td>आज · अनुरोध · पंचांग · किताबें · मैं</td><td>✓ तय</td></tr>
 <tr><td>आज</td><td>बुकिंग चालू/बंद, अगली पूजा (कॉल, रास्ता, विधि), याद दिलाना 1 दिन / 5 घंटे / 1 घंटे, आज-कल-हफ़्ता-महीना</td><td>✓ तय</td></tr>
 <tr><td>अनुरोध</td><td>नई बुकिंग (2 घंटे में जवाब), कॉल, संदेश</td><td>✓ तय</td></tr>
 <tr><td>पंचांग</td><td>भक्त ऐप जैसा + पत्रा का सरल अर्थ, किसी भी तारीख़ के लिए; आने वाले पर्व-मुहूर्त; पूरे साल सूचना; WhatsApp</td><td>v5 में नया, आपकी हाँ चाहिए</td></tr>
-<tr><td>पोथी</td><td>भक्त ऐप वाली reader v3, हूबहू</td><td>✓ तय</td></tr>
+<tr><td>किताबें</td><td>भक्त ऐप वाली reader v3, हूबहू</td><td>✓ तय</td></tr>
 <tr><td>दाम</td><td>पंडित जी सिर्फ़ सुझाव देते हैं; जानकार पंडित जी कॉल करते हैं; कोई सीमा/हिस्सा नहीं दिखता</td><td>v5 में नया, आपकी हाँ चाहिए</td></tr>
 <tr><td>मैं</td><td>सेटिंग की सूची + अलग "मेरी कमाई"</td><td>v5 में नया, आपकी हाँ चाहिए</td></tr></table>
 <p><b>अब भी बाक़ी सवाल (v4 से):</b></p><ol><li>पंडित जी की कम से कम उम्र 18? ज़्यादा की सीमा?</li><li>पंडित जी चुनते ही ऐप हिन्दी में?</li><li>जानकार पंडित जी का कॉल आवाज़ वाला या वीडियो?</li><li>"कौन-सी पूजा कराते हैं" जाँच वाले कॉल से पहले चाहिए, या बाद में ठीक है?</li><li>नया: पत्रा वाला "आज का दिन" और आने वाले मुहूर्त भक्त ऐप में भी जाएँ? (नियम कहता है हाँ, पंचांग दोनों में एक जैसा।)</li></ol>`,
@@ -404,11 +404,11 @@ $('n5').innerHTML=T(`<table class="t"><tr><th>हिस्सा</th><th>तय<
 <tr><td>Start</td><td>Devotee / Panditji switch on top, Devotee by default; Pancha Tattva logo, sandhya-aarti colours</td><td>✓ decided</td></tr>
 <tr><td>Joining</td><td>With Google; "look around" optional; 3 steps: ID (any one) → photo → phone; Help on every screen</td><td>✓ decided</td></tr>
 <tr><td>Review</td><td>Team + senior Panditji call, 1–2 days, then a welcome message; the call also confirms the number</td><td>✓ decided</td></tr>
-<tr><td>Bottom tabs</td><td>Today · Requests · Panchang · Pothi · Me</td><td>✓ decided</td></tr>
+<tr><td>Bottom tabs</td><td>Today · Requests · Panchang · Books · Me</td><td>✓ decided</td></tr>
 <tr><td>Today</td><td>Bookings on/off, next puja (call, route, vidhi), reminders 1 day / 5 hours / 1 hour, today-tomorrow-week-month</td><td>✓ decided</td></tr>
 <tr><td>Requests</td><td>New bookings (reply in 2 hours), calls, messages</td><td>✓ decided</td></tr>
 <tr><td>Panchang</td><td>Same as devotee + plain meaning of the patra for any date; coming events and muhurats; all-year notices; WhatsApp</td><td>new in v5, needs your yes</td></tr>
-<tr><td>Pothi</td><td>The devotee reader v3, exactly</td><td>✓ decided</td></tr>
+<tr><td>Books</td><td>The devotee reader v3, exactly</td><td>✓ decided</td></tr>
 <tr><td>Prices</td><td>Panditji only suggest; a senior Panditji calls; no ranges or shares shown</td><td>new in v5, needs your yes</td></tr>
 <tr><td>Me</td><td>Settings list + separate "My earnings"</td><td>new in v5, needs your yes</td></tr></table>
 <p><b>Still open (from v4):</b></p><ol><li>Minimum age for Panditji 18? Any upper limit?</li><li>Switch the app to Hindi when Panditji is chosen?</li><li>Senior Panditji call: voice or video?</li><li>"Pujas you perform": needed before the review call, or fine after?</li><li>New: should the patra "what today means" and coming muhurats go into the devotee app too? (The rule says yes: Panchang is the same in both.)</li></ol>`);

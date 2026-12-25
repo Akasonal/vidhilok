@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | **3.0** |
+| Version | **3.1** |
 | Date | 25 Dec 2026 |
 | Owner | Akhil Anand |
 | Status | The foundation (sections 1–6) was approved on 22 Dec 2026. The final screen designs in section 0 were approved on 25 Dec 2026. |
@@ -21,10 +21,11 @@ This table says which design is in force. The file is the visual reference; this
 | Home, puja page | `design/home-premium-v8.html` | 7.1, 7.3 | 25 Dec 2026 |
 | Bookings, all pujas, same-day puja | `design/bookings-v5.html` with `design/same-day.js` | 7.6 | 25 Dec 2026 |
 | Panchang | `design/panchang-v23.html` | 7.8 | 25 Dec 2026 |
-| Library: Granthalaya and reader | `design/granth-v4.html` | 7.7 | 25 Dec 2026 |
+| Books: the books page and reader | `design/granth-v4.html` | 7.7 | 25 Dec 2026 |
 | First screen, the Panditji's app | `design/panditji-v5.html` | 7.4 | In the app since 0.13 |
 | Pop-up for name, mobile and city | `design/onboarding-v1.html` | 7.4 | In the app since 0.14 |
-| Audio paath (demo, not in the app yet) | `design/reader-audio-demo.html` | 7.9 | Not yet |
+| Audio tab | This document | 7.10 | 25 Dec 2026 |
+| Playing audio in the reader (demo, not in the app yet) | `design/reader-audio-demo.html` | 7.9 | Not yet |
 
 Shared by several designs: `design/puja-shared.js` (the nine pujas) and the pictures in `design/coming-soon`, `design/granth-assets` and `design/panchang-assets`.
 
@@ -63,7 +64,7 @@ Shared by several designs: `design/puja-shared.js` (the nine pujas) and the pict
 | **Jal** · Water | ☽ crescent (flow) | Ganga teal `#23616A` | `#DDEBEA` | Group Puja, festivals |
 | **Agni** · Fire | ▲ triangle (rising flame) | Kumkum ember `#9E3B24` | `#F5E2D8` | Panditji at Home; **main buttons** |
 | **Vayu** · Air | ✡ six-pointed star (movement) | Incense smoke `#5E7C78` | `#E5EDEA` | Free consultation (breath, voice) |
-| **Akash** · Space | ◉ circle with bindu (all-holding) | Twilight indigo `#232B47` | `#E6E8F0` | Library, mantras, Panchang (sound, *shabda*, is Akash's quality) |
+| **Akash** · Space | ◉ circle with bindu (all-holding) | Twilight indigo `#232B47` | `#E6E8F0` | Books, mantras, Panchang (sound, *shabda*, is Akash's quality) |
 
 Rules:
 
@@ -96,7 +97,7 @@ All text meets WCAG AA (4.5:1 for body text). White text is used only on deep el
 
 | Role | Font | Why |
 |---|---|---|
-| Headings, puja names, logo | **Tiro Devanagari Hindi** (with its matching Latin letters) | Made for Hindi and Sanskrit book printing — classical, like a printed pothi, and very readable |
+| Headings, puja names, logo | **Tiro Devanagari Hindi** (with its matching Latin letters) | Made for Hindi and Sanskrit book printing — classical, like a printed book, and very readable |
 | Body, buttons, labels | **Mukta** (Regular, Medium, SemiBold) | Designed for Devanagari and Latin together; clear on cheap screens |
 
 Both fonts are under the SIL Open Font License and are **bundled in the app** (about 1 MB), so they work offline and look the same on every phone. Licence files: `docs/licenses/`.
@@ -142,7 +143,7 @@ Body text is larger than usual because many users are elders. Every size scales 
 ## 5. Icons
 
 - **Service icons are the tattva yantra signs**, drawn as outlines in the element's deep colour on its tint.
-- **Interface icons** (home, calendar, book, profile, search, bell) are simple outline icons, 1.8 dp stroke, rounded ends.
+- **Interface icons** (home, calendar, book, headphones, profile, search, bell) are simple outline icons, 1.8 dp stroke, rounded ends.
 - Every icon in navigation has a word under it.
 
 ---
@@ -174,18 +175,40 @@ Body text is larger than usual because many users are elders. Every size scales 
 
 ## 7. Screen patterns
 
+### 7.0 Bottom bar and account
+
+The bar floats at the foot of every tab. Five tabs, in this order:
+
+| Tab | हिन्दी | मैथिली |
+|---|---|---|
+| Home | होम | होम |
+| Panchang | पंचांग | पंचांग |
+| Bookings | बुकिंग | बुकिंग |
+| **Books** (was "Library") | किताबें | किताब |
+| **Audio** | ऑडियो | ऑडियो |
+
+**Your account** is not in the bar. It opens from the person button in the header of Home, on its own page with Back: name, details, edit profile, language, sign out. Back goes to Home.
+
+The Panditji's app has its own bar: Today, Requests, Panchang, Books, Me.
+
 ### 7.1 Home (Devotee)
 
 Top to bottom:
 
-1. **Sky.** Dark sky with the day's real moon; an arc of moons to look at other days. Header: logo, name and city on the left; search, bell, bag and the gold **language button** on the right. The language button changes the whole app between English and Hindi at one tap (Maithili is chosen on the profile tab). Under the day's name: its festival, and "Kharmas · day 10" while Kharmas lasts. **Read today** suggests one granth, with the chapter reached, and 🪔 with the days read in a row.
+1. **Sky.** Dark sky with the day's real moon; an arc of moons to look at other days. Header: logo, name, tagline ("Rooted in ritual, guided by faith", the same line in every language and on the first screen; up to three lines on a small phone) and city on the left; search, bell, **account** and the gold **language button** on the right. The language button changes the whole app between English and Hindi at one tap (Maithili is chosen on the account page). Under the day's name: its festival, and "Kharmas · day 10" while Kharmas lasts. **Read today** suggests one granth, with the chapter reached, and 🪔 with the days read in a row.
 2. **Today's journey.** One small card in place of the old compact Panchang: the day's times as steps up to a temple, in the order they come: sunrise, Rahu kaal (red edge), Abhijit (green edge), sunset, moonrise. A diya stands on the step of the present time. Above: the tithi with its end, and one line about now ("Now Rahu kaal, till 12:00 pm"). A tap opens the Panchang; the WhatsApp button shares the day.
-3. **Puja from Panditji.** A switch: At home, On call, Same day. Small cards with the deity's picture, name, best day and full price.
-4. **Ask Panditji.** No chat. The design has a message (typed or recorded, required) and "Request a call". See 7.9 for what the app shows today.
+3. **Puja from Panditji.** A switch: At home, On call, Same day. Small cards with the deity's picture, name, best day and full price. **The row moves by itself**: one card every 3 seconds, slowly, and back to the start after the last. It stops as soon as the person swipes it, and never moves when animations are off or a screen reader is on. The same row on Bookings does this too.
+4. **Ask Panditji.** Not a chat. The design has a message (typed or recorded, required) and "Request a call". See 7.9 for what the app shows today.
 5. **Coming soon.** One row to swipe: Audio paath, Brahman Bhoj, puja kit. "Notify me" is kept on the phone.
 6. **Continue reading**, last, only when a granth is open: cover, place, progress, "Continue".
 
-There are **no pop-ups and no floating button** on Home. The bell opens a page of the coming festivals and vrats, each with a reminder for the evening before. The bag goes straight to Bookings.
+There are **no pop-ups** on Home. The bell opens a page of the coming festivals and vrats, each with a reminder for the evening before.
+
+**Ask the Panchang** is the one floating button: a round gold 💬 at the bottom right. It opens a chat over the whole screen (the bar steps aside):
+
+- A greeting with six ready questions, a field to type in, and a microphone. After an answer: one or two follow-up questions.
+- Every answer comes from the Panchang on the phone, so it works offline. Each shows what was understood, the date with the days left, Remind me and See in calendar. If the Panchang has no answer, it says so and does not guess.
+- **The chat is kept for 2 hours, then deleted.** Each question goes 2 hours after it was asked, also when the app is closed. A follow-up that makes no sense alone ("when is its parana?") goes together with the question before it. Signing out deletes it at once. It is kept only on the phone, and the page says that it will be deleted.
 
 **Deity colours** (card tint · button · text). They are used on that puja's cards and page only:
 
@@ -240,9 +263,9 @@ Further states in the design: cancel page (amounts and a reason), puja day (canc
 
 **Cancellation rule:** a family can cancel until 11:59 pm the day before. 10% of the total price is kept, only from what was paid, and a reason is needed. The date cannot be changed; cancel and book again. If no Panditji is found, or Vidhilok cancels, everything is returned.
 
-### 7.7 Library: Granthalaya and reader
+### 7.7 Books and reader
 
-**Granthalaya** (the Library tab), top to bottom:
+**Books** (the tab), top to bottom:
 
 1. **Stage.** Book covers stand in a ring; the day's book is in front. Swipe to turn the ring. Below it: name, one line, and "Open the granth".
 2. **Deities.** A row of pictures. Each opens a page with the deity, a mantra and the books.
@@ -289,8 +312,17 @@ These parts are final in the design but are not shown as working in the app, bec
 | "Notify me" and "Tell me when it opens" | The wish is kept on the phone and shown as kept |
 | Price for a puja on call | "Price soon" |
 | Community puja | Hidden (the design shows it only when a Panditji is available) |
-| Audio paath | "Coming soon" card |
+| Audio paath | "Coming soon" card on Home, and the Audio tab (7.10). No play button |
 | GST line in the bill | Not shown, until GST registration and an accountant's confirmation |
+
+### 7.10 Audio
+
+Nothing is recorded yet, and the tab says so. Top to bottom:
+
+1. Title and a violet card: picture, "Coming soon", one line (the books in a Panditji's voice) and "Tell me when it opens", kept on the phone.
+2. **Until then, read**: every book as a row with its cover. A tap opens the book.
+
+When recordings exist, the rows get a play button; the player follows `design/reader-audio-demo.html`.
 
 ---
 
@@ -307,7 +339,9 @@ These parts are final in the design but are not shown as working in the app, bec
 | `SkyHeader` | Indigo band with aripan dots and rounded bottom |
 | `ElementHeader` | Element-coloured band with aripan watermark |
 | `ModeSwitch` | Rounded switch between ways of doing a puja; 48 dp tall |
-| `PujaRow` | Swipeable puja cards, 158 dp wide, with dots; the same on Home and Bookings |
+| `PujaRow` | Swipeable puja cards, 158 dp wide, with dots; the same on Home and Bookings. Moves by itself (`DriftingRow`) until it is swiped |
+| `ChatButton`, `ChatPage` | The gold 💬 on Home and the chat it opens |
+| `AudioTab` | The Audio page |
 | `GodPicture` | A deity's picture, cropped so the face is never cut |
 | `PujaPicCard` | One puja: picture, name, best day, full price; used by the rows and by All pujas |
 | `JourneyCard` | The day's times as steps up to a temple |
@@ -361,3 +395,4 @@ These parts are final in the design but are not shown as working in the app, bec
 | 1.0 | 22 Dec 2026 | First version, from design concept v2 ("Aripan + Pancha Tattva"), approved by Akhil. |
 | 2.0 | 25 Dec 2026 | Four final designs: Home v7, Bookings v4, Granthalaya v4, Panchang v15. New section 0 with the rule that every design change updates this document. Deity pictures and colours, puja page, cancellation rule, and the list of parts waiting for the server. |
 | 3.0 | 25 Dec 2026 | Home v8, Bookings v5 and Panchang v23 are final. Home: "Today's journey" card, language button, no pop-ups, no chat. Bookings: recommended puja, All pujas page, same-day page. Panchang: advice first, five ghat steps, calendar, the year's road. The Panchang chat, the daily question, the lotus and "My sky" are gone. All older design files were deleted. |
+| 3.1 | 25 Dec 2026 | One tagline everywhere, in every language: "Rooted in ritual, guided by faith". Bottom bar: Library is now **Books**, new **Audio** tab, the account moved to the header of Home (in place of the bag). **Ask the Panchang** chat is back on Home and is deleted after 2 hours. The puja row moves by itself. The festival-wheel page and its card were removed from Books. |

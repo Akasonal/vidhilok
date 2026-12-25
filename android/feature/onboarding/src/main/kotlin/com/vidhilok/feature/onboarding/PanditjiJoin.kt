@@ -90,7 +90,7 @@ internal object JoinTx {
     fun greeting(p: Boolean) = if (p) {
         Say("पंडित जी, प्रणाम। Vidhilok सँ जुड़ि अपन शहरक परिवारक पूजा कराउ।", "पंडित जी, प्रणाम। Vidhilok से जुड़कर अपने शहर के परिवारों की पूजा कराएँ।", "Pranam, Panditji. Join Vidhilok and perform pujas for families in your city.")
     } else {
-        Say("पूजा, पंचांग आ पोथी, एक्के ठाम।", "पूजा, पंचांग और पोथी, एक जगह।", "Puja, Panchang and Pothi in one place.")
+        Say("पूजा, पंचांग आ किताब, एक्के ठाम।", "पूजा, पंचांग और किताब, एक जगह।", "Puja, Panchang and Books in one place.")
     }
     fun google(p: Boolean) = if (p) Say("Google सँ जुड़ू", "Google से जुड़ें", "Join with Google") else Say("Google सँ शुरू करू", "Google से शुरू करें", "Continue with Google")
     val googleSub = Say("3 छोट डेग · 5 मिनट", "3 छोटे क़दम · 5 मिनट", "3 short steps · 5 minutes")

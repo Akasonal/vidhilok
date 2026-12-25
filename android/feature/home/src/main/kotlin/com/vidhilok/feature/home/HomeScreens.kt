@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +68,12 @@ enum class MainTab(val icon: LineIcon, val label: Int) {
     PANCHANG(LineIcon.CALENDAR, R.string.tab_panchang),
     BOOKINGS(LineIcon.BOOKINGS, R.string.tab_bookings),
     LIBRARY(LineIcon.BOOK, R.string.tab_library),
+    AUDIO(LineIcon.AUDIO, R.string.tab_audio),
+    /** The account page: opened from the header of Home, not from the bar. */
     PROFILE(LineIcon.PROFILE, R.string.tab_profile),
+    ;
+
+    companion object { val BAR = entries - PROFILE }
 }
 
 /** The signed-in app: five tabs with the bottom bar. */
@@ -81,7 +88,6 @@ fun MainScreen(
     library: Load<List<BookSummary>>,
     onLoadLibrary: () -> Unit,
     onOpenBook: (String) -> Unit,
-    onOpenMithila: () -> Unit,
     initialTab: MainTab = MainTab.HOME,
     lastBook: String? = null,
     lastChapterOf: (String) -> Int = { -1 },
@@ -91,7 +97,7 @@ fun MainScreen(
     onOpenSameDay: (String?) -> Unit = {},
     /** The language button on Home. */
     onSetLanguage: (String) -> Unit = {},
-    /** Shown on the profile tab to the few people who are a devotee and a Panditji. */
+    /** Shown on the account page to the few people who are a devotee and a Panditji. */
     onSwitchRole: () -> Unit = {},
     today: java.time.LocalDate = java.time.LocalDate.now(),
 ) {
@@ -99,6 +105,7 @@ fun MainScreen(
     // Back on any other tab goes to Home; only Back on Home leaves the app. Declared before the tab
     // content, so a tab's own Back (an open search, sheet or book) is handled first.
     androidx.activity.compose.BackHandler(enabled = tab != MainTab.HOME) { tab = MainTab.HOME }
+    var chatOpen by remember { mutableStateOf(false) }
     var searchNext by remember { mutableStateOf(false) }
 
     val titles = (library as? Load.Ready)?.value.orEmpty().associate { it.id to it.title }
@@ -106,7 +113,7 @@ fun MainScreen(
     val started: (String) -> Boolean = { lastChapterOf(it) >= 0 || it == lastBook }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // Panchang messages are set up on the phone each time the app opens; a tapped one opens its day.
-    androidx.compose.runtime.LaunchedEffect(Unit) { PanchangAlarms.schedule(ctx) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { PanchangAlarms.schedule(ctx); HomeChat.get(ctx).prune() }
     val panchangLink = PanchangLink.date.value
     androidx.compose.runtime.LaunchedEffect(panchangLink) { if (panchangLink != null) tab = MainTab.PANCHANG }
     BookOpenerHost(titleOf = { titles[it]?.pick(lang).orEmpty() }, onOpenBook = onOpenBook) { open ->
@@ -119,20 +126,21 @@ fun MainScreen(
                         CosmosHome(
                             user, library, services, onLoadLibrary, open, onOpenPujas, onOpenPuja,
                             onOpenPanchang = { tab = MainTab.PANCHANG }, onOpenDay = { PanchangLink.date.value = it }, onSearch = { searchNext = true; tab = MainTab.LIBRARY },
-                            onOpenBookings = { tab = MainTab.BOOKINGS }, onOpenSameDay = { onOpenSameDay(null) }, onSetLanguage = onSetLanguage,
+                            onOpenAccount = { tab = MainTab.PROFILE }, onOpenSameDay = { onOpenSameDay(null) }, onSetLanguage = onSetLanguage, onChat = { chatOpen = it },
                             lastBook = lastBook, lastChapterOf = lastChapterOf, today = today,
                         )
                     }
                     MainTab.PANCHANG -> PanchangTab(onBook = { d, id -> if (d == today) onOpenSameDay(id) else if (id != null) onOpenPuja(id, PujaMode.HOME) else onOpenPujas() }, today = today)
                     MainTab.BOOKINGS -> BookingsTab(user, services, onOpenPujas, onOpenPuja, onOpenDay = { PanchangLink.date.value = it }, onOpenSameDay = { onOpenSameDay(null) }, today = today)
                     MainTab.LIBRARY -> LibraryTab(
-                        library, onLoadLibrary, open, onOpenMithila, lastChapterOf, started,
+                        library, onLoadLibrary, open, lastChapterOf, started,
                         startSearch = searchNext, onSearchStarted = { searchNext = false },
                     )
-                    MainTab.PROFILE -> ProfileTab(user, onEditProfile, onChangeLanguage, onSignOut, appVersion, onSwitchRole)
+                    MainTab.AUDIO -> AudioTab(library, onLoadLibrary, lang, open)
+                    MainTab.PROFILE -> ProfileTab(user, { tab = MainTab.HOME }, onEditProfile, onChangeLanguage, { HomeChat.get(ctx).clear(); onSignOut() }, appVersion, onSwitchRole)
                 }
                 }
-            FloatingBar(MainTab.entries.map { it.icon to stringResource(it.label) }, tab.ordinal, Modifier.align(Alignment.BottomCenter)) { tab = MainTab.entries[it] }
+            if (!chatOpen) FloatingBar(MainTab.BAR.map { it.icon to stringResource(it.label) }, MainTab.BAR.indexOf(tab), Modifier.align(Alignment.BottomCenter)) { tab = MainTab.BAR[it] }
         }
     }
 }
@@ -202,6 +210,7 @@ fun EmptyState(tattva: Tattva, title: String, body: String, actions: @Composable
 @Composable
 private fun ProfileTab(
     user: HomeUser,
+    onBack: () -> Unit,
     onEditProfile: () -> Unit,
     onChangeLanguage: () -> Unit,
     onSignOut: () -> Unit,
@@ -222,8 +231,14 @@ private fun ProfileTab(
                 .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                 .background(Brush.verticalGradient(p.sky)),
         ) {
+            Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
+            val back = HcTx.back.pick(appLanguage())
+            Row(Modifier.padding(start = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack).semantics { contentDescription = back }, contentAlignment = Alignment.Center) { LineIconView(LineIcon.BACK, HeaderText, Modifier.size(24.dp), strokeWidth = 2.2f) }
+                Text(HcTx.account.pick(appLanguage()), style = MaterialTheme.typography.titleLarge, color = HeaderText)
+            }
             Row(
-                Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 26.dp),
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 26.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
@@ -243,6 +258,7 @@ private fun ProfileTab(
                     )
                     if (user.email != null) Text(user.email, style = MaterialTheme.typography.bodySmall, color = HeaderText.copy(alpha = 0.75f))
                 }
+            }
             }
         }
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

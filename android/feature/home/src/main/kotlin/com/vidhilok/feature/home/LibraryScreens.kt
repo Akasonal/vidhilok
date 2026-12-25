@@ -54,58 +54,6 @@ import com.vidhilok.core.designsystem.Vidhilok
 import java.time.LocalDate
 import kotlinx.coroutines.flow.map
 
-// ───────────────────────── Library tab ─────────────────────────
-
-/** Entry to the Mithila page: a small festival wheel, and the next festival. */
-@Composable
-fun MithilaEntry(onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    val lang = appLanguage()
-    val p = Vidhilok.palette
-    val now = approxMonthIndex(LocalDate.now())
-    val next = (1..12).map { (now + it) % 12 }.first { MONTHS[it].festivals.isNotEmpty() }
-    Surface(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable(onClick = onOpen),
-        shape = RoundedCornerShape(22.dp),
-        color = Color(0xFFFFF4EC),
-        border = BorderStroke(1.dp, Color(0xFFF3D5C4)),
-    ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            MiniWheel(now, Modifier.size(52.dp))
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(Tx.mithila.pick(lang), style = MaterialTheme.typography.titleMedium, color = Color(0xFFB8322A))
-                Text(
-                    "${Tx.nextFestival.pick(lang)}: ${MONTHS[next].festivals.first().title.pick(lang)} · ${MONTHS[next].name.pick(lang)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = p.muted,
-                )
-            }
-            Text("›", style = MaterialTheme.typography.titleLarge, color = p.muted)
-        }
-    }
-}
-
-/** The twelve months as a little ring, the current one raised. */
-@Composable
-fun MiniWheel(now: Int, modifier: Modifier) {
-    Canvas(modifier) {
-        val c = Offset(size.width / 2, size.height / 2)
-        val r = size.minDimension / 2
-        for (j in 0 until 12) {
-            val start = (j - now) * 30f - 90f - 15f
-            val ritu = RITUS[MONTHS[j].ritu]
-            val outer = if (j == now) r else r * 0.86f
-            drawArc(
-                if (j == now) ritu.strong else ritu.tint, start + 1f, 28f, useCenter = true,
-                topLeft = Offset(c.x - outer, c.y - outer), size = androidx.compose.ui.geometry.Size(2 * outer, 2 * outer),
-            )
-        }
-        drawCircle(Color.White, r * 0.32f, c)
-        drawCircle(Color(0xFFB8322A), r * 0.32f, c, style = Stroke(1.5.dp.toPx()))
-        drawCircle(Color(0xFFB8322A), r * 0.1f, c)
-    }
-}
-
 // ───────────────────────── Reader ─────────────────────────
 
 /**
